@@ -3,7 +3,7 @@
 # 見つかったらコミットを止める。有効にするには、リポジトリの直下で npm run setup を実行する（README.md の「秘密の値の検査」）。
 #
 # 誤検知でどうしても通したいときは、その行に「gitleaks:allow」というコメントを書く。
-# フックを飛ばす git commit --no-verify もできるが、GitHub の Actions でも同じ検査が動くので、そこで見つかる。
+# フックを飛ばす git commit --no-verify もできるが、GitHub 側では調べていないので、飛ばした分は誰も調べない。
 
 if ! command -v gitleaks >/dev/null 2>&1; then
   echo "gitleaks が入っていないので、秘密の値の検査ができない。入れてからコミットし直すこと:" >&2

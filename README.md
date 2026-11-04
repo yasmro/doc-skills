@@ -54,12 +54,7 @@ cd ~/src/doc-skills/skills/report-html && npm install
 
 ## 秘密の値の検査（gitleaks）
 
-API キー・トークン・パスワードなどが紛れ込まないよう、gitleaks で2か所で調べる。
-
-| どこで | いつ | 見つかったら |
-|---|---|---|
-| 手元（`.githooks/pre-commit`） | コミットの前に、git add した分を調べる | コミットを止める |
-| GitHub Actions（`.github/workflows/gitleaks.yml`） | push と PR のたびに、全履歴を調べる | 失敗として通知が来る |
+API キー・トークン・パスワードなどが紛れ込まないよう、コミットの前に gitleaks で調べる（`.githooks/pre-commit`）。git add した分に秘密の値らしいものがあれば、コミットを止める。
 
 clone したら、最初に1回だけ次を実行して、手元の検査を有効にする（gitleaks がなければ `brew install gitleaks`）。
 
@@ -69,4 +64,5 @@ npm run setup
 
 - **誤検知のとき**: その行に `gitleaks:allow` とコメントを書く
 - **本物が見つかったとき**: 値を消すだけでなく、その値自体を無効にして作り直す。一度でもコミットや push をした値は、漏れたものとして扱う
-- **gitleaks の版**: 手元と Actions で版をそろえる。Actions 側の版（`GITLEAKS_VERSION`）は Dependabot が追わないので、手で上げる
+- **フックを飛ばさない**: `git commit --no-verify` でフックを飛ばせるが、GitHub 側では調べていないので、飛ばした分は誰も調べない
+- **履歴をまとめて調べる**: リポジトリの直下で `gitleaks git --redact -v .` を実行すると、これまでの全コミットを調べられる
