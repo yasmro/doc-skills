@@ -1,0 +1,45 @@
+/* @theme violet
+   紫と青緑のテーマ。英数字は Jost、日本語は Zen Kaku Gothic New。表紙は白に左の帯
+   make-theme.mjs で作った（--name violet --primary #6A3FD0 --secondary #0F766E --font-ja "Zen Kaku Gothic New" --font-latin Jost --cover light --radius 12 --about "紫と青緑のテーマ。英数字は Jost、日本語は Zen Kaku Gothic New。表紙は白に左の帯"）。
+   色を直すときは、このファイルを手で書き換えず、make-theme.mjs をもう一度実行する */
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&family=Fira+Mono:wght@400;700&display=swap');
+:root {
+  /* 黒（文字） */
+  --ink: #333333;
+  --ink-sub: #4e4e4e;
+  --ink-muted: #666666;
+  /* 面と線 */
+  --paper: #ffffff;
+  --paper-sub: #fafafa;
+  --rule: #cccccc;
+  --rule-strong: #939393;
+  /* 主の色（ライト・決めた色・ダーク）。決めた色は #6a3fd0 */
+  --primary-light: #f0eeff;
+  --primary: #6a3fd0;
+  --primary-dark: #5723b6;
+  --primary-text: #6a3fd0;
+  --on-primary: #ffffff;
+  /* 2つ目の色。決めた色は #0f766e */
+  --secondary-light: #def6f3;
+  --secondary: #0f766e;
+  --secondary-dark: #11514c;
+  --secondary-text: #0f766e;
+  --on-secondary: #ffffff;
+  /* 蛍光ペン（mark） */
+  --mark: #ddd9fe;
+  /* 表紙（light）と章の区切り（primary） */
+  --cover-bg: #ffffff;
+  --cover-ink: #333333;
+  --cover-kicker: #6a3fd0;
+  --cover-band: #6a3fd0;
+  --section-bg: #6a3fd0;
+  --section-ink: #ffffff;
+  /* 書体 */
+  --font-body: 'Jost', 'Zen Kaku Gothic New', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-heading: var(--font-body);
+  --font-mono: 'Fira Mono', ui-monospace, Menlo, Consolas, monospace;
+  --heading-weight: 700;
+  --heading-tracking: -0.01em;
+  /* 角の丸み */
+  --radius: 12px;
+}

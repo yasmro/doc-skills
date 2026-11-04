@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+// スライドの HTML に、テーマ（themes/<名前>.css）を入れる。<style id="theme"> の中身だけを差し替える。
+//
+// 使い方: node scripts/apply-theme.mjs <スライドの HTML> <テーマの名前 か テーマのファイル>
+//   例: node scripts/apply-theme.mjs ~/work/review.slides.html navy-gold
+//   テーマの一覧: node scripts/apply-theme.mjs --list
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
+import { dirname, join, resolve } from 'path';
+import { fileURLToPath } from 'url';
+
+const themesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'themes');
+const [, , target, themeArg] = process.argv;
+
+if (target === '--list') {
+  for (const f of readdirSync(themesDir).filter(f => f.endsWith('.css')).sort()) {
+    const head = readFileSync(join(themesDir, f), 'utf8').match(/\/\* @theme (\S+)\n\s*([^\n]*)/);
+    console.log(`${f.replace(/\.css$/, '').padEnd(16)} ${head?.[2] ?? ''}`);
+  }
+  process.exit(0);
+}
+if (!target || !themeArg) {
+  console.error('使い方: node scripts/apply-theme.mjs <スライドの HTML> <テーマの名前 か テーマのファイル>');
+  console.error('テーマの一覧: node scripts/apply-theme.mjs --list');
+  process.exit(2);
+}
+
+const themePath = existsSync(themeArg) ? resolve(themeArg) : join(themesDir, `${themeArg}.css`);
+if (!existsSync(themePath)) {
+  console.error(`テーマ「${themeArg}」がない。node scripts/apply-theme.mjs --list で一覧を見るか、make-theme.mjs で作る。`);
+  process.exit(1);
+}
+const theme = readFileSync(themePath, 'utf8').trim();
+const html = readFileSync(target, 'utf8');
+const re = /(<style id="theme">)[\s\S]*?(<\/style>)/;
+if (!re.test(html)) {
+  console.error(`${target} にテーマを入れる場所（<style id="theme">）がない。template.html から作り直したものか確かめること。`);
+  process.exit(1);
+}
+const next = html.replace(re, (_, a, b) => `${a}\n${theme}\n${b}`);
+if (next !== html) writeFileSync(target, next);
+console.log(`テーマ ${themePath.split('/').pop()} を入れた: ${target}`);

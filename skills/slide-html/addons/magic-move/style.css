@@ -1,0 +1,24 @@
+/* Magic Move の追加機能の見た目。@shikijs/magic-move の style.css のあとに続けて埋め込む */
+/* 元のコード（.magic-move-step）は、組み立ての材料として残しておき、見せない。
+   追加機能が入っていないとき（.is-ready がない）は、最後の状態のコードをそのまま見せる */
+.magic-move > .magic-move-step,
+.magic-move > .magic-move-data { display: none; }
+.magic-move:not(.is-ready) > .magic-move-step:last-of-type { display: block; }
+/* 動く表示は読み上げから外してあるので、最後の状態のコードを、見た目だけ隠して読み上げに残す */
+.magic-move.is-ready > .magic-move-step:last-of-type {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.magic-move > .magic-move-view { padding: var(--code-pad, 32px) 40px; margin: 0; }
+/* コードの色は build.mjs がテーマの変数（--primary-text など）で付ける */
+@media (prefers-reduced-motion: reduce) {
+  .magic-move .shiki-magic-move-item,
+  .magic-move .shiki-magic-move-move,
+  .magic-move .shiki-magic-move-enter-active,
+  .magic-move .shiki-magic-move-leave-active { transition: none !important; }
+}

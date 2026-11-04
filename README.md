@@ -8,7 +8,7 @@
 |---|---|---|
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす | 使える |
 | [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す | 使える |
-| slide-html | スライド用の HTML。土台は report-html と共通 | これから作る |
+| [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通 | 使える |
 
 言語は、いまは日本語だけ。英語は、書体（`shared/css/fonts-en.css`）と書き方の決まり（writing の中の言語ごとのファイル）を足して対応する予定。
 
@@ -23,7 +23,9 @@ doc-skills/
 │   ├── scripts/         … mermaid.mjs（図を描く）・check.mjs（画像にして確かめる）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
-│   └── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
+│   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
+│   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
+│   └── writing/
 └── scripts/build.mjs    … shared/ を各スキルに写す
 ```
 
@@ -34,8 +36,10 @@ doc-skills/
 ```bash
 git clone git@github.com:yasmro/doc-skills.git ~/src/doc-skills
 ln -s ~/src/doc-skills/skills/report-html ~/.claude/skills/report-html
+ln -s ~/src/doc-skills/skills/slide-html ~/.claude/skills/slide-html
 ln -s ~/src/doc-skills/skills/writing ~/.claude/skills/writing
 cd ~/src/doc-skills/skills/report-html && npm install
+cd ~/src/doc-skills/skills/slide-html && npm install
 ```
 
 スキルごとに `~/.claude/skills/<スキル名>` からリンクを張る。必要なもの（Node.js・Chrome など）と、足りないときの扱いは、各スキルの README を見る。
@@ -44,5 +48,5 @@ cd ~/src/doc-skills/skills/report-html && npm install
 
 1. 共通のもの（`shared/`）か、スキルだけのもの（`skills/<スキル名>/`）かを決めて直す
 2. リポジトリの直下で `npm run build`（写しと見本を作り直す）
-3. 各スキルの README の手順で見た目を確かめる（report-html なら `check.mjs` で画像を見る）
+3. 各スキルの README の手順で見た目を確かめる（report-html なら `check.mjs`、slide-html なら `check-slides.mjs` で画像を見る）
 4. `npm run build:check` で、写しの食い違いがないことを確かめてからコミットする

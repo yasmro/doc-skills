@@ -1,0 +1,29 @@
+<!-- ============ 追加機能 Magic Move の見本（build-examples.mjs が、コードのスライドのあとに差し込む） ============ -->
+<section class="slide">
+  <h2>コードの書き換わりは、語を動かして見せる</h2>
+  <div class="code-area">
+    <div class="magic-move" data-lang="html">
+<pre class="magic-move-step"><code>&lt;section class="slide"&gt;
+  &lt;h2&gt;見出し&lt;/h2&gt;
+&lt;/section&gt;</code></pre>
+<pre class="magic-move-step"><code>&lt;section class="slide"&gt;
+  &lt;h2&gt;結論を書いた見出し&lt;/h2&gt;
+  &lt;ul class="points"&gt;
+    &lt;li&gt;根拠 1&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/section&gt;</code></pre>
+<pre class="magic-move-step"><code>&lt;section class="slide slide-closing"&gt;
+  &lt;h2&gt;結論を書いた見出し&lt;/h2&gt;
+  &lt;ul class="points"&gt;
+    &lt;li&gt;根拠 1&lt;/li&gt;
+    &lt;li&gt;根拠 2&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/section&gt;</code></pre>
+    </div>
+    <div class="callouts is-static">
+      <p class="callout" data-step="1">同じ語は動き、増えた語は薄い状態から出る</p>
+      <p class="callout" data-step="2">押すたびに、次の状態へ書き換わる</p>
+    </div>
+  </div>
+  <aside class="notes">追加機能 Magic Move。コードの状態を pre.magic-move-step で並べ、addons/magic-move/build.mjs で組み立てる。</aside>
+</section>

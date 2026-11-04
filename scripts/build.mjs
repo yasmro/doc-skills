@@ -30,6 +30,14 @@ const SKILLS = {
     // 目印で囲んだ CSS を差し替えるファイル
     html: ['template.html'],
   },
+  'slide-html': {
+    files: {
+      'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
+      'reference/dads-tokens-2.1.0.css': 'reference/dads-tokens-2.1.0.css',
+      'reference/LICENSE-dads-design-tokens': 'reference/LICENSE-dads-design-tokens',
+    },
+    html: ['template.html'],
+  },
 };
 
 const read = p => readFileSync(p, 'utf8');
