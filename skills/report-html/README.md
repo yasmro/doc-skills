@@ -2,7 +2,7 @@
 
 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす Claude Code のスキル。デザインは、デジタル庁デザインシステムの読みやすさのルール（文字の大きさ、色のコントラスト、8 の倍数の余白など）に沿っている。
 
-- 本文は Markdown で書き、日本語のスキル（natural-japanese・yomiyasu）で整えてから HTML にする
+- 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも「拡大して見る」で大きくできる
 - 最後に、ページを画像にして崩れがないかを確かめる（`scripts/check.mjs`）
 
@@ -32,6 +32,7 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | もの | ないとき |
 |---|---|
 | 書体 Zoho Puvi・LINE Seed JP（手元に入れる） | Web から Inter・LINE Seed JP を読む。ネットにつながっていなければヒラギノなどで表示される |
+| スキル writing | natural-japanese で書き、yomiyasu で推敲する |
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲は飛ばす |
 | スキル adhd | 構成の案は Claude が 2〜3 個出す |
 | Orca（チャットに HTML を表示する） | ファイルのパスだけを伝える |

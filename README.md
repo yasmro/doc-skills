@@ -7,7 +7,7 @@
 | スキル | 中身 | 状態 |
 |---|---|---|
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす | 使える |
-| writing | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す | これから作る |
+| [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す | 使える |
 | slide-html | スライド用の HTML。土台は report-html と共通 | これから作る |
 
 言語は、いまは日本語だけ。英語は、書体（`shared/css/fonts-en.css`）と書き方の決まり（writing の中の言語ごとのファイル）を足して対応する予定。
@@ -34,6 +34,7 @@ doc-skills/
 ```bash
 git clone git@github.com:yasmro/doc-skills.git ~/src/doc-skills
 ln -s ~/src/doc-skills/skills/report-html ~/.claude/skills/report-html
+ln -s ~/src/doc-skills/skills/writing ~/.claude/skills/writing
 cd ~/src/doc-skills/skills/report-html && npm install
 ```
 
