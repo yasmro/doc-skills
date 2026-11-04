@@ -51,3 +51,22 @@ cd ~/src/doc-skills/skills/report-html && npm install
 - **Dependabot**: 依存の部品に脆弱性が見つかると通知が来て、直す PR が自動で出る。版上げの PR も、毎週月曜に出る（`.github/dependabot.yml`）。スキルを足して `package.json` が増えたら、この設定の `directories` に足す
 - **PR を取り込む前に**: 部品の版が変わると、図の描かれ方や画像での確認の結果が変わることがある。PR のブランチで、そのスキルのフォルダで `npm install` してから `check.mjs` で template と見本の画像を見て、崩れていなければ取り込む
 - **main の保護**: 非公開リポジトリのブランチ保護は GitHub Free では使えないため、設定していない
+
+## 秘密の値の検査（gitleaks）
+
+API キー・トークン・パスワードなどが紛れ込まないよう、gitleaks で2か所で調べる。
+
+| どこで | いつ | 見つかったら |
+|---|---|---|
+| 手元（`.githooks/pre-commit`） | コミットの前に、git add した分を調べる | コミットを止める |
+| GitHub Actions（`.github/workflows/gitleaks.yml`） | push と PR のたびに、全履歴を調べる | 失敗として通知が来る |
+
+clone したら、最初に1回だけ次を実行して、手元の検査を有効にする（gitleaks がなければ `brew install gitleaks`）。
+
+```bash
+npm run setup
+```
+
+- **誤検知のとき**: その行に `gitleaks:allow` とコメントを書く
+- **本物が見つかったとき**: 値を消すだけでなく、その値自体を無効にして作り直す。一度でもコミットや push をした値は、漏れたものとして扱う
+- **gitleaks の版**: 手元と Actions で版をそろえる。Actions 側の版（`GITLEAKS_VERSION`）は Dependabot が追わないので、手で上げる
