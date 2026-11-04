@@ -1,0 +1,45 @@
+/* @theme dads
+   標準のテーマ。デジタル庁デザインシステムの青と紫、書体は report-html と同じ LINE Seed JP と Zoho Puvi / Inter
+   色の値は design-tokens 2.1.0 から写したもの。コードは Fira Mono。
+   英数字の書体（Report Puvi / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
+@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+:root {
+  /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
+  --ink: #333333;
+  --ink-sub: #4d4d4d;
+  --ink-muted: #666666;
+  /* 面と線 */
+  --paper: #ffffff;
+  --paper-sub: #fafafa;
+  --rule: #cccccc;
+  --rule-strong: #949494;
+  /* 主の色（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
+  --primary-light: #e8f1fe;
+  --primary: #0017c1;
+  --primary-dark: #00118f;
+  --primary-text: #0017c1;
+  --on-primary: #ffffff;
+  /* 2つ目の色 */
+  --secondary-light: #f1eafa;
+  --secondary: #5c10be;
+  --secondary-dark: #41048e;
+  --secondary-text: #5c10be;
+  --on-secondary: #ffffff;
+  /* 蛍光ペン（mark） */
+  --mark: #d9e6ff;
+  /* 表紙と章の区切り */
+  --cover-bg: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 40%), linear-gradient(135deg, #00118f, #0017c1 70%, #0031d8);
+  --cover-ink: #ffffff;
+  --cover-kicker: #ffffff;
+  --cover-band: transparent;
+  --section-bg: #0017c1;
+  --section-ink: #ffffff;
+  /* 書体 */
+  --font-body: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --heading-weight: 800;
+  --heading-tracking: -0.02em;
+  /* 角の丸み */
+  --radius: 24px;
+}
