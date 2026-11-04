@@ -48,7 +48,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `SKILL.md` | Claude が読む手順・デザインの決まり・型と部品の使い分け |
 | `template.html` | 見本のスライド（13 枚）。CSS と型と部品とスクリプトが入っている。スライドはこれをコピーして作る |
 | `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
-| `themes/` | テーマ（`dads`・`navy-gold`・`violet`） |
+| `themes/` | テーマ（`dads`・`navy-gold`） |
 | `examples/` | テーマごとの見本。`npm run build` で作り直す |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |
@@ -73,5 +73,5 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | beautiful-mermaid | MIT | npm で入れる |
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。組み立てのときだけ使い、スライドには入れない |
-| @shikijs/magic-move | MIT | npm で入れる。描く部分（renderer.mjs・style.css）だけを、追加機能を入れたスライドに埋め込む |
-| Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho・Zen Kaku Gothic New・Jost | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない |
+| @shikijs/magic-move（Copyright (c) 2021 Pine Wu、Copyright (c) 2023 Anthony Fu） | MIT | npm で入れる。描く部分（renderer.mjs・style.css）だけを、追加機能を入れたスライドに埋め込む。そのとき、ライセンスの全文も一緒に埋め込む |
+| Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない |

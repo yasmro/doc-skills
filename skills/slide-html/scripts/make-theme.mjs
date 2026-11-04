@@ -7,7 +7,7 @@
 //   node scripts/make-theme.mjs --name <名前> --primary <#色> --secondary <#色> --font-ja "<日本語の書体>" [オプション]
 //
 // オプション:
-//   --font-latin "<英数字の書体>"     英数字だけ別の書体にする（例: "Jost"）。省くと日本語の書体の英数字を使う
+//   --font-latin "<英数字の書体>"     英数字だけ別の書体にする（例: "Inter"）。省くと日本語の書体の英数字を使う
 //   --font-heading "<見出しの書体>"   見出しだけ別の書体にする（例: "Zen Old Mincho"）。本文はゴシック体のままにする
 //   --font-mono "<コードの書体>"      既定は "Fira Mono"
 //   --weights "400;700"              Google Fonts から読む太さ。既定は 400;700（書体が持っていない太さを書くと読み込めない）

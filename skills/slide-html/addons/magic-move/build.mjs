@@ -194,9 +194,14 @@ const dist = dirname(require.resolve('@shikijs/magic-move/core'));
 const renderer = readFileSync(join(dist, 'renderer.mjs'), 'utf8').replace(/^export \{[^}]*\};?\s*$/m, '');
 const version = JSON.parse(readFileSync(join(dist, '..', 'package.json'), 'utf8')).version;
 const libCss = readFileSync(join(dist, 'style.css'), 'utf8');
+// MIT ライセンスは、写しに著作権の表示とライセンスの文を含めることを求める。描く部分を埋め込むので、全文も一緒に入れる
+const license = readFileSync(join(dist, '..', 'LICENSE'), 'utf8').trim().replace(/--/g, '- -');
 const assets = `${BEGIN}
 <!-- 追加機能 Magic Move。addons/magic-move/build.mjs が入れたもの。手で書き換えない（コードを直したら build.mjs をもう一度実行する）
-     描く部分は @shikijs/magic-move ${version}（MIT、Anthony Fu）の renderer.mjs と style.css -->
+     描く部分は @shikijs/magic-move ${version} の renderer.mjs と style.css。ライセンスは次のとおり
+
+${license}
+-->
 <style>
 ${libCss}
 ${readFileSync(join(here, 'style.css'), 'utf8')}</style>
