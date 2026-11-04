@@ -1,0 +1,22 @@
+# 依存の部品の版上げを、Dependabot に PR で出してもらう設定。
+# 脆弱性の通知（Dependabot alerts）と、脆弱性を直す PR（security updates）は、リポジトリの設定で有効にしてある。
+# スキルを足して package.json が増えたら、directories に足す。
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directories:
+      - "/skills/report-html"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 5
+    # 小さな版上げ（minor・patch）は 1 つの PR にまとめる。大きな版上げ（major）は 1 つずつ出る
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "deps"

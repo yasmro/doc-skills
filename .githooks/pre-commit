@@ -1,0 +1,22 @@
+#!/bin/sh
+# コミットしようとしている変更（git add した分）に、秘密の値（API キー・トークン・パスワードなど）がないかを gitleaks で調べる。
+# 見つかったらコミットを止める。有効にするには、リポジトリの直下で npm run setup を実行する（README.md の「秘密の値の検査」）。
+#
+# 誤検知でどうしても通したいときは、その行に「gitleaks:allow」というコメントを書く。
+# フックを飛ばす git commit --no-verify もできるが、GitHub 側では調べていないので、飛ばした分は誰も調べない。
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks が入っていないので、秘密の値の検査ができない。入れてからコミットし直すこと:" >&2
+  echo "  brew install gitleaks   （Mac。ほかは https://github.com/gitleaks/gitleaks#installing）" >&2
+  exit 1
+fi
+
+gitleaks git --pre-commit --staged --redact --no-banner --log-level warn -v .
+status=$?
+if [ $status -ne 0 ]; then
+  echo "" >&2
+  echo "秘密の値らしいものが見つかったので、コミットを止めた（上の一覧を見ること）。" >&2
+  echo "本物なら、その値を消し、その値自体も無効にして作り直す（一度でもコミットした値は漏れたものとして扱う）。" >&2
+  echo "誤検知なら、その行に「gitleaks:allow」とコメントを書いてコミットし直す。" >&2
+fi
+exit $status

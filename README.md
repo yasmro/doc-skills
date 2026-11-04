@@ -45,3 +45,24 @@ cd ~/src/doc-skills/skills/report-html && npm install
 2. リポジトリの直下で `npm run build`（写しと見本を作り直す）
 3. 各スキルの README の手順で見た目を確かめる（report-html なら `check.mjs` で画像を見る）
 4. `npm run build:check` で、写しの食い違いがないことを確かめてからコミットする
+
+## 依存の部品とセキュリティ
+
+- **Dependabot**: 依存の部品に脆弱性が見つかると通知が来て、直す PR が自動で出る。版上げの PR も、毎週月曜に出る（`.github/dependabot.yml`）。スキルを足して `package.json` が増えたら、この設定の `directories` に足す
+- **PR を取り込む前に**: 部品の版が変わると、図の描かれ方や画像での確認の結果が変わることがある。PR のブランチで、そのスキルのフォルダで `npm install` してから `check.mjs` で template と見本の画像を見て、崩れていなければ取り込む
+- **main の保護**: 非公開リポジトリのブランチ保護は GitHub Free では使えないため、設定していない
+
+## 秘密の値の検査（gitleaks）
+
+API キー・トークン・パスワードなどが紛れ込まないよう、コミットの前に gitleaks で調べる（`.githooks/pre-commit`）。git add した分に秘密の値らしいものがあれば、コミットを止める。
+
+clone したら、最初に1回だけ次を実行して、手元の検査を有効にする（gitleaks がなければ `brew install gitleaks`）。
+
+```bash
+npm run setup
+```
+
+- **誤検知のとき**: その行に `gitleaks:allow` とコメントを書く
+- **本物が見つかったとき**: 値を消すだけでなく、その値自体を無効にして作り直す。一度でもコミットや push をした値は、漏れたものとして扱う
+- **フックを飛ばさない**: `git commit --no-verify` でフックを飛ばせるが、GitHub 側では調べていないので、飛ばした分は誰も調べない
+- **履歴をまとめて調べる**: リポジトリの直下で `gitleaks git --redact -v .` を実行すると、これまでの全コミットを調べられる
