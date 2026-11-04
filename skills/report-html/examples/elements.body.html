@@ -1,0 +1,332 @@
+<!-- 要素の見本の本文。CSS とスクリプトは scripts/build-examples.mjs が template.html から取って組み立てる -->
+<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title">要素の見本</p>
+    <div class="nav-group">
+      <p class="nav-group-label">目次</p>
+      <ul class="nav-list">
+        <li><a href="#bg" aria-current="true"><span class="badge badge-p1">1</span><span class="nav-name">背景</span><span class="nav-status">h2〜h6・文中の要素</span></a></li>
+        <li><a href="#found"><span class="badge badge-p0">2</span><span class="nav-name">わかったこと</span><span class="nav-status">表・補足・注意</span></a></li>
+        <li><a href="#fix"><span class="badge badge-p2">3</span><span class="nav-name">直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
+        <li><a href="#next"><span class="badge badge-p2">4</span><span class="nav-name">次にやること</span><span class="nav-status">チェックリスト</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ===== h1・題名の下の補足・要点・件数のまとめ ===== -->
+    <section class="section" id="top" aria-labelledby="top-title">
+      <h1 class="page-title" id="top-title">
+        サンプル: 社内ポータルの一覧ページを速くする
+        <span class="badge badge-p1">P1</span>
+      </h1>
+      <ul class="meta">
+        <li><span class="meta-label">対象:</span> 社内ポータル <code>v2.3.0</code></li>
+        <li><span class="meta-label">作成日:</span> <time datetime="2026-11-05">2026-11-05</time></li>
+        <li><span class="meta-label">状態:</span> <span class="status status-doing">対応中</span></li>
+      </ul>
+
+      <div class="summary">
+        <span class="summary-label">要点</span>
+        <p>社内ポータルの画面のうち 3 つが、表示に 3 秒以上かかっている。原因は、データベースへの問い合わせを表の行の数だけくり返していること。まとめて1回で取る案1で直し、<time datetime="2026-12-10">12月10日</time>のリリースに入れる。</p>
+      </div>
+
+      <ul class="stats">
+        <li><span class="stats-value">3</span><span class="stats-label">表示が遅い画面</span></li>
+        <li><span class="stats-value">1</span><span class="stats-label">修正済み</span></li>
+        <li><span class="stats-value">61,620</span><span class="stats-label">影響する表示（1日あたり）</span></li>
+        <li><span class="stats-value">12/10</span><span class="stats-label">リリースの予定日</span></li>
+      </ul>
+    </section>
+
+    <!-- ===== h2〜h6 と文中の要素 ===== -->
+    <section class="section" id="bg" aria-labelledby="bg-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="bg-title">1. 背景</h2>
+      <p>
+        社内ポータルの目標は、<abbr title="Service Level Objective（サービスの品質の目標）">SLO</abbr> で「画面は 1 秒以内に表示する」と決めている。
+        ところが 10 月のアンケートで、一覧ページが<em>遅すぎて使いにくい</em>という声がいちばん多かった。
+        計測すると、<mark>一覧ページは表示に平均 4.8 秒かかっていた</mark>。
+      </p>
+      <p>
+        手元で確かめるときは、ブラウザで <kbd>Shift</kbd> + <kbd>F5</kbd> を押してキャッシュを消してから読み直す。
+        設定ファイルは <code>config/portal.yml</code> にある。100 行の表なら、問い合わせは 10<sup>2</sup> + 1 回になる。
+        改善前の時間を t<sub>0</sub>、改善後を t<sub>1</sub> と書く。
+        <small>（数値は 2026-10 に検証環境で測ったもの）</small>
+      </p>
+      <p>リリースの予定日は <del>11月28日</del> <ins>12月10日</ins> に変わった。レビューで <q>並び順が変わらないことも確かめてほしい</q> と言われたため。</p>
+
+      <h3>1.1 これまでの動き</h3>
+      <ol>
+        <li>2026-09: 問い合わせ窓口に「一覧ページが遅い」という声が続けて届いた。</li>
+        <li>2026-10: 表示に時間がかかっている画面を洗い出した。
+          <ol>
+            <li>一覧ページ（平均 4.8 秒）</li>
+            <li>検索ページ（平均 3.4 秒）</li>
+            <li>設定ページ（平均 3.1 秒）</li>
+          </ol>
+        </li>
+        <li>2026-11: 直し方を決めた。
+          <ul>
+            <li>問い合わせをまとめて1回にする</li>
+            <li>変わらない値はキャッシュする</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h4>画面ごとの違い</h4>
+      <dl>
+        <dt>一覧ページ</dt>
+        <dd>行ごとに詳細を取りにいく。100 行なら問い合わせは 101 回になる。</dd>
+        <dt>検索ページ</dt>
+        <dd>検索そのものは速い。結果の件数を数える問い合わせだけが遅い。</dd>
+        <dt>設定ページ</dt>
+        <dd>部署の一覧を毎回すべて読み込んでいる。</dd>
+      </dl>
+
+      <h5>検索ページの場合</h5>
+      <p>件数を数える問い合わせに、索引が使われていなかった。索引を足せば、一覧ページと同じ直し方をしなくても速くなる。</p>
+
+      <h6>補足: 古いブラウザの場合</h6>
+      <p><small>社内の古い端末で使われているブラウザでは、表の描画にも 1 秒ほどかかる。台数は 20 台ほどで、来年 3 月に入れ替わる。</small></p>
+
+      <blockquote>
+        <p>利用者がよく使う画面は、操作してから 1 秒以内に表示する。</p>
+        <cite>― 社内システムのデザインガイドライン（2025 年版）より</cite>
+      </blockquote>
+    </section>
+
+    <!-- ===== 表（6列以上・合計の行）・補足・注意 ===== -->
+    <section class="section" id="found" aria-labelledby="found-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="found-title">2. わかったこと</h2>
+      <p>表示が遅い画面は 3 つ。どれも毎日使われる画面なので、優先度は P0 か P1 とした。</p>
+
+      <div class="table-wrap">
+        <table class="data">
+          <caption>表1　表示が遅い画面（6 列以上の表は、すき間が自動で詰まる）</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="num">番号</th>
+              <th scope="col">画面</th>
+              <th scope="col">優先度</th>
+              <th scope="col">原因</th>
+              <th scope="col">状態</th>
+              <th scope="col" class="num">1日の表示</th>
+              <th scope="col">担当</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1</td>
+              <td><code>/search</code></td>
+              <td><span class="badge badge-p0">P0</span></td>
+              <td>件数を数える問い合わせに索引がない</td>
+              <td><span class="status status-done">修正済み</span></td>
+              <td class="num">12,400</td>
+              <td>佐藤</td>
+            </tr>
+            <tr>
+              <td class="num">2</td>
+              <td><code>/items</code></td>
+              <td><span class="badge badge-p1">P1</span></td>
+              <td>行ごとに詳細を問い合わせる</td>
+              <td><span class="status status-doing">対応中</span></td>
+              <td class="num">48,300</td>
+              <td>田中</td>
+            </tr>
+            <tr>
+              <td class="num">3</td>
+              <td><code>/settings</code></td>
+              <td><span class="badge badge-p1">P1</span></td>
+              <td>部署の一覧を毎回すべて読む</td>
+              <td><span class="status">未着手</span></td>
+              <td class="num">920</td>
+              <td>未定</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="5">合計</th>
+              <td class="num">61,620</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="note">
+        <span class="note-label">補足</span>
+        <p>詳細ページは、はじめから1回の問い合わせで取得している。今回の直しの対象ではない。</p>
+      </div>
+
+      <div class="note note-warning">
+        <span class="note-label">注意</span>
+        <p>まとめて取るようにすると、同じ日付の行の並び順が変わることがある。リリースの前に、画面で並び順を確かめる。</p>
+      </div>
+    </section>
+
+    <!-- ===== 比較の表・図（Mermaid・画像）・コード・開閉・区切り線 ===== -->
+    <section class="section" id="fix" aria-labelledby="fix-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="fix-title">3. 直し方</h2>
+
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">観点</th>
+              <th scope="col" class="is-recommended">案1: まとめて1回で取る<span class="recommend-label">推奨</span></th>
+              <th scope="col">案2: キャッシュを足す</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">見込める速さ</th>
+              <td class="is-recommended">1 秒以内（毎回）</td>
+              <td>2 回目以降だけ速くなる</td>
+            </tr>
+            <tr>
+              <th scope="row">作業の見積もり（人日）</th>
+              <td class="is-recommended num">1.5</td>
+              <td class="num">1.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.1 状態の移り変わり</h3>
+      <figure class="figure">
+        <div class="figure-scroll" tabindex="0" role="region" aria-label="対応の状態の移り変わり。未着手から対応中、レビュー中を経て修正済みになる。レビューで指摘があれば対応中に戻る（横に送って見られます）">
+<svg id="mmd-state" class="mermaid" width="500" height="456" role="img" aria-label="対応の状態の移り変わり。未着手から対応中、レビュー中を経て修正済みになる。レビューで指摘があれば対応中に戻る" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384.778 350.40000000000003" style="--bg:#ffffff;--fg:#1a1a1a;--line:#666666;--accent:#333333;--muted:#4d4d4d;--surface:#e8f1fe;--border:#0017c1">
+<style>
+
+  #mmd-state {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="mmd-state-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="mmd-state-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="_start" data-to="未着手" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="67.20499999999998,52.00000000000004 67.20499999999998,92.00000000000004" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="未着手" data-to="対応中" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="担当が決まる" points="67.20499999999998,128.90000000000003 67.20499999999998,217.20000000000005 135.42625,217.20000000000005 135.42625,229.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="対応中" data-to="レビュー中" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="PR を出す" points="157.02875,229.20000000000005 157.02875,217.20000000000005 150.635,217.20000000000005 150.635,156.90000000000003 178.1865,156.90000000000003 178.1865,60.900000000000006" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="レビュー中" data-to="対応中" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="指摘あり" points="207.199,60.900000000000006 207.199,88.9 221.96300000000002,88.9 221.96300000000002,217.20000000000005 178.63125000000002,217.20000000000005 178.63125000000002,229.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="レビュー中" data-to="修正済み" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="マージ" points="236.2115,60.900000000000006 236.2115,88.9 285.13300000000004,88.9 285.13300000000004,161.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="修正済み" data-to="_end" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="リリース" points="285.13300000000004,198.10000000000002 285.13300000000004,298.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<g class="edge-label" data-from="未着手" data-to="対応中" data-label="担当が決まる">
+  <rect x="22.704999999999984" y="163.90000000000003" width="88.93" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="67.16999999999999" y="179.05000000000004" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">担当が決まる</text>
+</g>
+<g class="edge-label" data-from="対応中" data-to="レビュー中" data-label="PR を出す">
+  <rect x="115.635" y="163.90000000000003" width="69.328" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="150.299" y="179.05000000000004" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">PR を出す</text>
+</g>
+<g class="edge-label" data-from="レビュー中" data-to="対応中" data-label="指摘あり">
+  <rect x="188.96300000000002" y="95.9" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="221.54800000000003" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">指摘あり</text>
+</g>
+<g class="edge-label" data-from="レビュー中" data-to="修正済み" data-label="マージ">
+  <rect x="258.13300000000004" y="95.9" width="53.29" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="284.778" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">マージ</text>
+</g>
+<g class="edge-label" data-from="修正済み" data-to="_end" data-label="リリース">
+  <rect x="252.133" y="233.10000000000002" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="284.718" y="248.25000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">リリース</text>
+</g>
+<g class="node" data-id="_start" data-label="" data-shape="state-start">
+  <circle cx="67.20499999999998" cy="38.00000000000004" r="12" fill="var(--_text)" stroke="none" />
+</g>
+<g class="node" data-id="未着手" data-label="未着手" data-shape="rounded">
+  <rect x="24" y="92.00000000000004" width="86.41" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="67.205" y="110.45000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">未着手</text>
+</g>
+<g class="node" data-id="対応中" data-label="対応中" data-shape="rounded">
+  <rect x="113.82375" y="229.20000000000005" width="86.41" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="157.02875" y="247.65000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">対応中</text>
+</g>
+<g class="node" data-id="レビュー中" data-label="レビュー中" data-shape="rounded">
+  <rect x="149.174" y="24" width="116.05" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="207.199" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">レビュー中</text>
+</g>
+<g class="node" data-id="修正済み" data-label="修正済み" data-shape="rounded">
+  <rect x="234.51800000000003" y="161.2" width="101.22999999999999" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="285.13300000000004" y="179.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">修正済み</text>
+</g>
+<g class="node" data-id="_end" data-label="" data-shape="state-end">
+  <circle cx="285.13300000000004" cy="312.40000000000003" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
+  <circle cx="285.13300000000004" cy="312.40000000000003" r="8" fill="var(--_text)" stroke="none" />
+</g>
+</svg>
+</div>
+        <figcaption>図1　対応の状態（Mermaid の状態遷移図）</figcaption>
+      </figure>
+
+      <h3>3.2 画面ごとの表示回数</h3>
+      <figure class="figure">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMjAwIiB3aWR0aD0iNjQwIiBoZWlnaHQ9IjIwMCIgZm9udC1mYW1pbHk9Iidab2hvIFB1dmknLCdMSU5FIFNlZWQgSlBfT1RGJywnSGlyYWdpbm8gU2Fucycsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNmZmZmZmYiLz48dGV4dCB4PSIxNTIiIHk9IjU0IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMWExYTFhIj7kuIDopqfjg5rjg7zjgrg8L3RleHQ+PHJlY3QgeD0iMTY4IiB5PSIzNiIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIyOCIgcng9IjQiIGZpbGw9IiMwMDE3YzEiLz48dGV4dCB4PSI1NzYiIHk9IjU1IiBmb250LXNpemU9IjE0IiBmaWxsPSIjNGQ0ZDRkIj40OCwzMDA8L3RleHQ+PHRleHQgeD0iMTUyIiB5PSIxMTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxYTFhMWEiPuaknOe0ouODmuODvOOCuDwvdGV4dD48cmVjdCB4PSIxNjgiIHk9IjkyIiB3aWR0aD0iMTAzIiBoZWlnaHQ9IjI4IiByeD0iNCIgZmlsbD0iIzAwMTdjMSIvPjx0ZXh0IHg9IjI3OSIgeT0iMTExIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNGQ0ZDRkIj4xMiw0MDA8L3RleHQ+PHRleHQgeD0iMTUyIiB5PSIxNjYiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxYTFhMWEiPuioreWumuODmuODvOOCuDwvdGV4dD48cmVjdCB4PSIxNjgiIHk9IjE0OCIgd2lkdGg9IjgiIGhlaWdodD0iMjgiIHJ4PSI0IiBmaWxsPSIjMDAxN2MxIi8+PHRleHQgeD0iMTg0IiB5PSIxNjciIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM0ZDRkNGQiPjkyMDwvdGV4dD48bGluZSB4MT0iMTY4IiB5MT0iMjQiIHgyPSIxNjgiIHkyPSIxOTYiIHN0cm9rZT0iIzY2NjY2NiIvPjwvc3ZnPg==" width="640" height="200" alt="画面ごとの1日の表示回数。一覧ページが 48,300 回でいちばん多く、検索ページが 12,400 回、設定ページが 920 回">
+        <figcaption>図2　画面ごとの1日の表示回数（画像を img で入れた例）</figcaption>
+      </figure>
+
+      <h3>3.3 直したコード</h3>
+<pre><code>// 行ごとに問い合わせていたのを、まとめて1回で取る
+const ids = items.map(item => item.id);
+const details = await db.itemDetails.findMany({ where: { itemId: { in: ids } } });
+const byId = new Map(details.map(d => [d.itemId, d]));
+return items.map(item => ({ ...item, detail: byId.get(item.id) }));</code></pre>
+
+      <details class="details">
+        <summary>計測の手順</summary>
+        <ol>
+          <li>ブラウザで一覧ページを開き、キャッシュを消して読み直す。</li>
+          <li>次のコマンドで、ページを返すまでの時間を 10 回測る。</li>
+          <li>10 回の平均を記録する。</li>
+        </ol>
+<pre><code>for i in $(seq 10); do
+  curl -s -o /dev/null -w "%{time_total}\n" https://portal.example.com/items
+done</code></pre>
+      </details>
+
+      <hr>
+
+      <p>ここから下は、リリースのあとに確かめること。</p>
+    </section>
+
+    <!-- ===== チェックリスト・問い合わせ先 ===== -->
+    <section class="section" id="next" aria-labelledby="next-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="next-title">4. 次にやること</h2>
+      <ul class="checklist">
+        <li><label><input type="checkbox" checked disabled> 検索ページに索引を足す</label></li>
+        <li><label><input type="checkbox" disabled> 一覧ページの問い合わせをまとめる</label></li>
+        <li><label><input type="checkbox" disabled> 設定ページの部署の一覧をキャッシュする</label></li>
+        <li><label><input type="checkbox" disabled> リリースの翌日に、表示の時間を測り直す</label></li>
+      </ul>
+
+      <h3>問い合わせ先</h3>
+      <address>
+        情報システム部（Slack: <a href="#next">#portal</a>）
+      </address>
+    </section>
+
+  </main>
+</div>

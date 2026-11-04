@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+// examples/ の見本ページを、いまの template.html の CSS とスクリプトで組み立て直す。
+//
+// 使い方: node scripts/build-examples.mjs
+//   - examples/<名前>.body.html（本文だけ）を読み、template.html の <head> とページの最後のスクリプトで包んで
+//     examples/<名前>.html を書き出す
+//   - template.html を直したら、これを実行して見本を作り直し、check.mjs で崩れていないかを確かめる
+//   - 見本の Mermaid の図を描き直すときは、examples/<名前>.mmd を mermaid.mjs にかけ、本文の <div class="figure-scroll"> を差し替える
+import { readFileSync, readdirSync, writeFileSync } from 'fs';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const template = readFileSync(join(root, 'template.html'), 'utf8');
+
+const start = template.indexOf('<div class="layout">');
+const endMark = '</main>\n</div>';
+const end = template.indexOf(endMark);
+if (start < 0 || end < 0) {
+  console.error('template.html の <div class="layout"> … </main></div> が見つからない（template.html の形が変わった可能性がある）');
+  process.exit(1);
+}
+const head = template.slice(0, start);
+const tail = template.slice(end + endMark.length);
+
+const dir = join(root, 'examples');
+for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
+  const body = readFileSync(join(dir, f), 'utf8').replace(/^<!--.*?-->\n/s, '');
+  const title = body.match(/<h1[^>]*>\s*([^<]+?)\s*</)?.[1] ?? '見本';
+  const out = join(dir, f.replace(/\.body\.html$/, '.html'));
+  writeFileSync(out, head.replace(/<title>.*?<\/title>/, `<title>${title}（見本）</title>`) + body.trim() + tail);
+  console.log(out);
+}

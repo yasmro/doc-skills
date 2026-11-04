@@ -1,0 +1,9 @@
+{
+  "name": "doc-skills",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check"
+  }
+}

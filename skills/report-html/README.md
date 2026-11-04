@@ -1,0 +1,83 @@
+# report-html
+
+調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす Claude Code のスキル。デザインは、デジタル庁デザインシステムの読みやすさのルール（文字の大きさ、色のコントラスト、8 の倍数の余白など）に沿っている。
+
+- 本文は Markdown で書き、日本語のスキル（natural-japanese・yomiyasu）で整えてから HTML にする
+- 図は Mermaid か、手描きの SVG で描く。どちらも「拡大して見る」で大きくできる
+- 最後に、ページを画像にして崩れがないかを確かめる（`scripts/check.mjs`）
+
+使い方の手順とデザインの決まりは [SKILL.md](SKILL.md) にある。Claude はそちらを読んで動く。この README は、人がセットアップと保守をするためのもの。
+
+## セットアップ
+
+### 必ず要るもの
+
+| もの | 確かめ方 | 用途 |
+|---|---|---|
+| Node.js 18 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
+| スクリプトの部品 | スキルのフォルダで `npm install` | 下の 2 つが入る |
+| Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
+
+`npm install` で入るもの:
+
+| 部品 | 版 | 用途 |
+|---|---|---|
+| beautiful-mermaid | 1.1.3 | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
+| playwright-core | 1.64.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
+
+Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。`check.mjs` は Chrome → Edge → Chromium の順に探す。
+
+### あれば使うもの
+
+| もの | ないとき |
+|---|---|
+| 書体 Zoho Puvi・LINE Seed JP（手元に入れる） | Web から Inter・LINE Seed JP を読む。ネットにつながっていなければヒラギノなどで表示される |
+| スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲は飛ばす |
+| スキル adhd | 構成の案は Claude が 2〜3 個出す |
+| Orca（チャットに HTML を表示する） | ファイルのパスだけを伝える |
+
+どれかが足りないときに Claude がどう進めるかは、SKILL.md の「道具がそろっていないとき」に書いてある。足りなかったものは、資料を作ったあとの報告に出る。
+
+## Claude Code で使う
+
+このスキルは、リポジトリ [doc-skills](../../README.md) の `skills/report-html/` にある。リポジトリを好きな場所に置き、`~/.claude/skills/report-html` からこのフォルダへリンクを張る。リポジトリで直せば、そのまま Claude Code に反映される。
+
+```bash
+git clone git@github.com:yasmro/doc-skills.git ~/src/doc-skills
+ln -s ~/src/doc-skills/skills/report-html ~/.claude/skills/report-html
+cd ~/src/doc-skills/skills/report-html && npm install
+```
+
+Claude Code に「この調査メモを report-html で資料にして」のように頼むと使われる。
+
+## 直すとき
+
+1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
+2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す
+3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る
+4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
+5. コミットする。区切りのよいところで版の印（タグ）を付ける
+
+`examples/elements.html` は h1〜h6・表・図・開閉・チェックリストなど全部の要素を使った見本。直したところ以外が崩れていないかを、ここで見る。
+
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `SKILL.md` | Claude が読む手順・デザインの決まり・部品の使い分け |
+| `template.html` | 見本のページ。CSS と部品とスクリプトが入っている。資料はこれをコピーして作る |
+| `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
+| `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
+| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・埋め込んだときの表示を調べる（`shared/` の写し） |
+| `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る |
+| `examples/` | 見本のページ（本文と、組み立てたもの） |
+| `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
+
+## 使っているもの
+
+| もの | ライセンス | 使い方 |
+|---|---|---|
+| デジタル庁デザインシステム design-tokens 2.1.0 | MIT | 色や文字の値を写して使っている（`reference/` に全体とライセンス） |
+| beautiful-mermaid | MIT | npm で入れる |
+| playwright-core | Apache-2.0 | npm で入れる |
+| Inter・LINE Seed JP・Fira Mono・Fira Code | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない |

@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+// shared/ の中身を各スキルに写す。スキルは1つのフォルダで完結している必要があるため
+// （Claude Code はスキルのフォルダを1つずつ読み、claude.ai には ZIP で1フォルダずつ入れる）。
+//
+// 使い方（リポジトリの直下で）:
+//   npm run build          … 写す。そのあと、見本のあるスキルは見本も作り直す
+//   npm run build:check    … 写さずに、食い違いがないかだけを調べる（食い違いがあれば終了コード 1）
+//
+// 写すもの:
+//   - CSS: スキルの HTML の中の「@shared-begin <名前>」〜「@shared-end <名前>」を、shared/css/<名前> の中身で差し替える
+//   - ファイル: 下の SKILLS に書いたものを、そのまま写す（.mjs は先頭に「写し」であることの注意を足す）
+// 直すときは shared/ の方を直す。スキルの中の写しを直しても、次に build したときに上書きされる。
+import { execFileSync } from 'child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'fs';
+import { dirname, join, relative } from 'path';
+import { fileURLToPath } from 'url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const checkOnly = process.argv.includes('--check');
+
+// スキルごとに、shared/ から写すファイル（shared/ からの相対パス → スキルの中の相対パス）
+const SKILLS = {
+  'report-html': {
+    files: {
+      'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
+      'scripts/check.mjs': 'scripts/check.mjs',
+      'reference/dads-tokens-2.1.0.css': 'reference/dads-tokens-2.1.0.css',
+      'reference/LICENSE-dads-design-tokens': 'reference/LICENSE-dads-design-tokens',
+    },
+    // 目印で囲んだ CSS を差し替えるファイル
+    html: ['template.html'],
+  },
+};
+
+const read = p => readFileSync(p, 'utf8');
+const changes = [];
+
+function put(path, content) {
+  const before = existsSync(path) ? read(path) : null;
+  if (before === content) return;
+  changes.push(relative(root, path));
+  if (checkOnly) return;
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, content);
+}
+
+function withNotice(src, from) {
+  const notice = `// このファイルは ${from} の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する\n`;
+  return src.startsWith('#!') ? src.replace(/^(#![^\n]*\n)/, `$1${notice}`) : notice + src;
+}
+
+function replaceSharedCss(html, file) {
+  return html.replace(
+    /(\/\* @shared-begin ([\w.-]+)\n[^\n]*\*\/\n)([\s\S]*?)(\/\* @shared-end \2 \*\/)/g,
+    (_, begin, name, _old, end) => {
+      const src = join(root, 'shared/css', name);
+      if (!existsSync(src)) {
+        console.error(`${file}: shared/css/${name} がない`);
+        process.exit(1);
+      }
+      return begin + read(src) + end;
+    },
+  );
+}
+
+for (const [skill, conf] of Object.entries(SKILLS)) {
+  const dir = join(root, 'skills', skill);
+  for (const [from, to] of Object.entries(conf.files)) {
+    const src = read(join(root, 'shared', from));
+    put(join(dir, to), from.endsWith('.mjs') ? withNotice(src, `shared/${from}`) : src);
+  }
+  for (const f of conf.html) {
+    const p = join(dir, f);
+    put(p, replaceSharedCss(read(p), relative(root, p)));
+  }
+}
+
+if (checkOnly) {
+  if (changes.length) {
+    console.error('shared/ とスキルの中の写しが食い違っている。npm run build を実行すること:');
+    for (const c of changes) console.error(`  ${c}`);
+    process.exit(1);
+  }
+  console.log('shared/ とスキルの中の写しは一致している。');
+  process.exit(0);
+}
+
+for (const c of changes) console.log(`更新: ${c}`);
+if (!changes.length) console.log('写しは最新だった。');
+
+// 見本のあるスキルは、見本も作り直す
+for (const skill of readdirSync(join(root, 'skills'))) {
+  const builder = join(root, 'skills', skill, 'scripts/build-examples.mjs');
+  if (existsSync(builder)) execFileSync(process.execPath, [builder], { stdio: 'inherit' });
+}
