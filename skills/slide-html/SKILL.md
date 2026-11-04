@@ -1,6 +1,6 @@
 ---
 name: slide-html
-description: 発表用のスライドを、1ファイルの HTML に起こすときに使う。色と書体はスライドごとにテーマで変えられ、どのテーマでも利用者のガイド『How to Design Presentation』のグランドルールを守る。「スライドにして」「発表資料を HTML で」「slide-html で」と頼まれたとき、またはメモや Markdown から発表用のスライドを作ってほしいと頼まれたときに使う。読む資料（レポート）は report-html、PowerPoint のファイル（.pptx）は pptx のスキルを使い、このスキルは使わない。
+description: 発表用のスライドを、1ファイルの HTML に起こすときに使う。色と書体はスライドごとにテーマで変えられ、どのテーマでも利用者のガイド『How to Design Presentation』のグランドルールを守る。「スライドにして」「発表資料を HTML で」「slide-html で」と頼まれたとき、またはメモや Markdown から発表用のスライドを作ってほしいと頼まれたときに使う。形（Markdown・HTML のページ・スライド）が決まっていない依頼は、writing で形を選んでから使う。1人で読む資料（レポート）は report-html、PowerPoint のファイル（.pptx）は pptx のスキルを使い、このスキルは使わない。
 ---
 
 # slide-html
