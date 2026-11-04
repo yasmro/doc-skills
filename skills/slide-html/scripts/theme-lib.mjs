@@ -89,3 +89,23 @@ export const hueOf = hex => rgbToOklch(typeof hex === 'string' ? hexToRgb(hex) :
 export const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 // 灰色とみなす彩度（OKLCH の C）。これより低い色は、色の数に数えない
 export const NEUTRAL_CHROMA = 0.03;
+
+// テーマの変数（themes/*.css が決める値のうち、色のもの）
+export const THEME_VARS = ['--ink', '--ink-sub', '--ink-muted', '--paper', '--paper-sub', '--primary-light', '--primary', '--primary-dark', '--primary-text', '--on-primary',
+  '--secondary-light', '--secondary', '--secondary-dark', '--secondary-text', '--on-secondary', '--cover-ink', '--cover-kicker', '--section-bg', '--section-ink'];
+
+// コントラスト比 4.5:1 以上が要る、文字と背景の組み合わせ（[名前, 文字の変数, 背景の変数]）。
+// make-theme.mjs（作るとき）と check-slides.mjs（確かめるとき）の両方が、この一覧を使う。
+// 表紙は背景がグラデーションのことがあるので、別に、--cover-ink と --cover-kicker を背景の色ごとに調べる
+export const CONTRAST_PAIRS = [
+  ['本文', '--ink', '--paper'],
+  ['補助の文字', '--ink-sub', '--paper'],
+  ['出典・ページ番号', '--ink-muted', '--paper-sub'],
+  ['主の色の文字', '--primary-text', '--paper-sub'],
+  ['主の色の文字（薄い面の上）', '--primary-text', '--primary-light'],
+  ['本文（主の色の薄い面の上）', '--ink', '--primary-light'],
+  ['主の色の塗りの上の文字', '--on-primary', '--primary'],
+  ['2つ目の色の文字', '--secondary-text', '--paper-sub'],
+  ['2つ目の色の塗りの上の文字', '--on-secondary', '--secondary'],
+  ['章の区切りの文字', '--section-ink', '--section-bg'],
+];

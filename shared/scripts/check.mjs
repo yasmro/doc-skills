@@ -9,7 +9,7 @@
 //       * SVG の描画範囲（viewBox）からはみ出した文字
 //       * SVG の箱（rect）からはみ出した文字
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
-//         ただし書体の配信元（FONT_HOSTS）は通す
+//         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
 //   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
@@ -20,20 +20,11 @@
 // 動かすには、このスキルのフォルダで `npm install`（playwright-core が入る）と、Chrome か Edge が要る（README.md の「セットアップ」）。
 // どちらかが足りないときは、何をすればよいかを出して終了コード 3 で終わる（画像での確認はできていない）
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs';
-import { dirname as dirnameOf } from 'path';
-import { fileURLToPath as toPath } from 'url';
+import { basename, dirname, join, resolve } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 
-const skillRoot = join(dirnameOf(toPath(import.meta.url)), '..');
-let chromium;
-try {
-  ({ chromium } = await import('playwright-core'));
-} catch {
-  console.error(`ブラウザを動かす部品（playwright-core）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
-  console.error('入れられないときは、この確認は飛ばし、出力した HTML を自分のブラウザで開いて目で確かめるよう利用者に頼むこと。');
-  process.exit(3);
-}
-import { basename, resolve, join } from 'path';
-import { pathToFileURL } from 'url';
+const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const [, , input, outArg, widthArg] = process.argv;
 if (!input) {
@@ -50,29 +41,14 @@ mkdirSync(outDir, { recursive: true });
 for (const f of readdirSync(outDir)) if (/^(shot-\d+|wide-.+|embedded-\d+)\.png$/.test(f)) rmSync(join(outDir, f));
 
 // 手元の Chrome → Edge → Playwright が入れた Chromium の順に試す
-let browser;
-for (const opts of [{ channel: 'chrome' }, { channel: 'msedge' }, {}]) {
-  try {
-    browser = await chromium.launch({ ...opts, headless: true });
-    break;
-  } catch {}
-}
-if (!browser) {
-  console.error('Chrome・Edge・Playwright の Chromium のどれも見つからない。次のどれかをしてから、もう一度実行すること:');
-  console.error('  - Google Chrome を入れる');
-  console.error(`  - cd "${skillRoot}" && npx playwright-core install chromium （Chromium を入れる。約 150MB）`);
-  console.error('どれもできないときは、この確認は飛ばし、出力した HTML を自分のブラウザで開いて目で確かめるよう利用者に頼むこと。');
-  process.exit(3);
-}
+const browser = await launchBrowser(skillRoot);
 const page = await browser.newPage({ viewport: { width, height: chunk } });
 
-// 書体の配信元。これ以外への通信は止め、記録だけする
-const FONT_HOSTS = ['rsms.me', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-const isFontHost = url => FONT_HOSTS.includes(new URL(url).hostname);
+// 書体の配信元（browser.mjs の isFontRequest）。これ以外への通信は止め、記録だけする
 const external = [];
 await page.route(/^https?:\/\//, route => {
   const url = route.request().url();
-  if (isFontHost(url)) return route.continue();
+  if (isFontRequest(url)) return route.continue();
   external.push(url);
   return route.abort();
 });
@@ -84,7 +60,6 @@ await page.evaluate(() => document.fonts.ready);
 const cdp = await page.context().newCDPSession(page);
 await cdp.send('DOM.enable');
 await cdp.send('CSS.enable');
-const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
 const fontsUsed = {};
 for (const [name, selector] of [
   ['本文', '.summary p'],
@@ -93,16 +68,14 @@ for (const [name, selector] of [
   ['手描きの図', '.figure svg text'],
   ['コード', 'code'],
 ]) {
-  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
-  if (!nodeId) continue;
-  const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
-  fontsUsed[name] = fonts.map(f => `${f.familyName}${f.isCustomFont ? '（Web）' : '（手元）'}`).join('、');
+  const fonts = await platformFonts(cdp, selector);
+  if (fonts !== null) fontsUsed[name] = fonts;
 }
 
 const pageErrors = [];
 page.on('pageerror', e => pageErrors.push(e.message));
 
-const problems = await page.evaluate(fontHosts => {
+const { problems, urls } = await page.evaluate(() => {
   const out = [];
   const label = el => {
     const id = el.id ? `#${el.id}` : '';
@@ -145,18 +118,18 @@ const problems = await page.evaluate(fontHosts => {
     }
   }
 
-  // ファイルの中に書かれた外部への読み込み
+  // ファイルの中に書かれた外部への読み込み（書体の配信元かどうかは、ページの外で isFontRequest が決める）
+  const urls = [];
   for (const el of document.querySelectorAll('[src], [href]')) {
     const v = el.getAttribute('src') || el.getAttribute('href');
-    if (/^https?:\/\//.test(v) && el.tagName !== 'A' && !fontHosts.includes(new URL(v).hostname)) {
-      out.push(`外部を読み込んでいる: ${v}`);
-    }
+    if (/^https?:\/\//.test(v) && el.tagName !== 'A') urls.push(v);
   }
   for (const s of document.querySelectorAll('style')) {
     if (/@import\s+url\(\s*['"]?https?:/.test(s.textContent)) out.push('外部を読み込んでいる: <style> の @import');
   }
-  return out;
-}, FONT_HOSTS);
+  return { problems: out, urls };
+});
+for (const v of urls) if (!isFontRequest(v)) problems.push(`外部を読み込んでいる: ${v}`);
 
 for (const url of external) problems.push(`外部へ通信しようとした（止めた）: ${url}`);
 

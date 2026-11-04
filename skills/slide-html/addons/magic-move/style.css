@@ -1,11 +1,12 @@
 /* Magic Move の追加機能の見た目。@shikijs/magic-move の style.css のあとに続けて埋め込む */
 /* 元のコード（.magic-move-step）は、組み立ての材料として残しておき、見せない。
-   追加機能が入っていないとき（.is-ready がない）は、最後の状態のコードをそのまま見せる */
+   追加機能が動いていないとき（.is-ready がない）は、最後の状態のコードをそのまま見せる。
+   動いているときは、runtime.js が最後の状態に .is-final を付ける（あとから足す表示の pre が「最後の pre」になるので、
+   :last-of-type では選べない）。動く表示は読み上げから外してあるので、.is-final を見た目だけ隠して読み上げに残す */
 .magic-move > .magic-move-step,
 .magic-move > .magic-move-data { display: none; }
 .magic-move:not(.is-ready) > .magic-move-step:last-of-type { display: block; }
-/* 動く表示は読み上げから外してあるので、最後の状態のコードを、見た目だけ隠して読み上げに残す */
-.magic-move.is-ready > .magic-move-step:last-of-type {
+.magic-move.is-ready > .magic-move-step.is-final {
   display: block;
   position: absolute;
   width: 1px;

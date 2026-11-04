@@ -24,18 +24,10 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { NEUTRAL_CHROMA, contrast, hueDiff, hueOf, isPrimaryLike, rgbToHex } from './theme-lib.mjs';
+import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
+import { CONTRAST_PAIRS, NEUTRAL_CHROMA, THEME_VARS, contrast, hueDiff, hueOf, isPrimaryLike, rgbToHex } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-let chromium;
-try {
-  ({ chromium } = await import('playwright-core'));
-} catch {
-  console.error(`ブラウザを動かす部品（playwright-core）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
-  console.error('入れられないときは、この確認は飛ばし、出力した HTML を自分のブラウザで開いて目で確かめるよう利用者に頼むこと。');
-  process.exit(3);
-}
-
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const outArg = opt('--out');
@@ -55,20 +47,8 @@ const outDir = outArg ? resolve(outArg) : join('/tmp/slide-html-shots', basename
 mkdirSync(outDir, { recursive: true });
 for (const f of readdirSync(outDir)) if (/\.(png|pdf)$/.test(f) || f.endsWith('.tmp.html')) rmSync(join(outDir, f));
 
-let browser;
-for (const o of [{ channel: 'chrome' }, { channel: 'msedge' }, {}]) {
-  try { browser = await chromium.launch({ ...o, headless: true }); break; } catch {}
-}
-if (!browser) {
-  console.error('Chrome・Edge・Playwright の Chromium のどれも見つからない。次のどれかをしてから、もう一度実行すること:');
-  console.error('  - Google Chrome を入れる');
-  console.error(`  - cd "${skillRoot}" && npx playwright-core install chromium （Chromium を入れる。約 150MB）`);
-  console.error('どれもできないときは、この確認は飛ばし、出力した HTML を自分のブラウザで開いて目で確かめるよう利用者に頼むこと。');
-  process.exit(3);
-}
+const browser = await launchBrowser(skillRoot);
 
-// 書体の配信元。これ以外への通信は止め、記録だけする
-const FONT_HOSTS = ['rsms.me', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 const problems = [];
 const external = new Set();
 const pageErrors = [];
@@ -77,7 +57,7 @@ const pageErrors = [];
 const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
 await context.route(/^https?:\/\//, route => {
   const u = route.request().url();
-  if (FONT_HOSTS.includes(new URL(u).hostname)) return route.continue();
+  if (isFontRequest(u)) return route.continue(); // 書体の配信元（browser.mjs）。これ以外への通信は止め、記録だけする
   external.add(u);
   return route.abort();
 });
@@ -110,8 +90,6 @@ if (!info) {
 const { total, steps } = info;
 
 // ---- テーマ（グランドルールの色の決まり） ----
-const THEME_VARS = ['--ink', '--ink-sub', '--ink-muted', '--paper', '--paper-sub', '--primary-light', '--primary', '--primary-dark', '--primary-text', '--on-primary',
-  '--secondary-light', '--secondary', '--secondary-dark', '--secondary-text', '--on-secondary', '--cover-ink', '--cover-kicker', '--section-bg', '--section-ink'];
 const theme = await page.evaluate(names => {
   const cs = getComputedStyle(document.documentElement);
   const vars = Object.fromEntries(names.map(n => [n, window.__toRgb(cs.getPropertyValue(n).trim())]));
@@ -125,14 +103,7 @@ const missing = THEME_VARS.filter(n => !tv[n]);
 if (!theme.name || missing.length) {
   problems.push(`テーマ: 入っていないか、足りない値がある（${missing.join('、') || '<style id="theme"> が空'}）。node scripts/apply-theme.mjs <HTML> <テーマ> で入れる`);
 } else {
-  const pairs = [
-    ['本文', '--ink', '--paper'], ['補助の文字', '--ink-sub', '--paper'], ['出典・ページ番号', '--ink-muted', '--paper-sub'],
-    ['主の色の文字', '--primary-text', '--paper-sub'], ['主の色の文字（薄い面の上）', '--primary-text', '--primary-light'],
-    ['本文（主の色の薄い面の上）', '--ink', '--primary-light'], ['主の色の塗りの上の文字', '--on-primary', '--primary'],
-    ['2つ目の色の文字', '--secondary-text', '--paper-sub'], ['2つ目の色の塗りの上の文字', '--on-secondary', '--secondary'],
-    ['章の区切りの文字', '--section-ink', '--section-bg'],
-  ];
-  for (const [label, fg, bg] of pairs) {
+  for (const [label, fg, bg] of CONTRAST_PAIRS) {
     const r = contrast(tv[fg], tv[bg]);
     if (r < 4.5) problems.push(`テーマ: ${label}のコントラスト比が ${r.toFixed(2)}:1（${fg} ${tv[fg]} / ${bg} ${tv[bg]}）。4.5:1 以上にする`);
   }
@@ -156,11 +127,8 @@ await cdp.send('CSS.enable');
 const fontsUsed = {};
 async function fontOf(name, selector) {
   if (fontsUsed[name]) return;
-  const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
-  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
-  if (!nodeId) return;
-  const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
-  if (fonts.length) fontsUsed[name] = fonts.map(f => `${f.familyName}${f.isCustomFont ? '（Web）' : '（手元）'}`).join('、');
+  const fonts = await platformFonts(cdp, selector);
+  if (fonts) fontsUsed[name] = fonts;
 }
 
 const go = (i, s) => page.evaluate(([i, s]) => new Promise(res => {
@@ -195,7 +163,8 @@ for (let i = 0; i < total; i++) {
       const text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
       return `<${el.tagName.toLowerCase()}${cls}>「${text}」`;
     };
-    const isDecor = el => el.closest('.source, .slide-number, .notes, .deck-progress, .cover-meta');
+    // 飾りと、画面に出さない材料（Magic Move の元のコード。最後の状態は読み上げ用に見た目だけ隠してある）は除く
+    const isDecor = el => el.closest('.source, .slide-number, .notes, .deck-progress, .cover-meta, .magic-move-step');
     // スライドの外・下の余白へのはみ出し。下の余白（120px）のうち、上の 24px までは許す
     const limitBottom = sr.top + (1080 - 96) * scale;
     for (const el of slide.querySelectorAll('*')) {

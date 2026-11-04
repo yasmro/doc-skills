@@ -603,26 +603,17 @@ pre.code.has-hl .line:not(.is-hl) { opacity: 0.62; }
   justify-content: center;
   gap: 24px;
 }
-.figure > img, .figure > svg, .figure > .browser, .figure > .figure-scroll {
+.figure > img, .figure > svg, .figure > .browser, .figure > .figure-fit, .figure > .figure-scroll {
   max-width: 100%;
   min-height: 0;
   flex: 0 1 auto;
 }
 .figure > img, .figure > svg { max-height: 100%; height: auto; }
-.figure > .figure-scroll { display: flex; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
-.figure > .figure-scroll > svg { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+/* Mermaid の図（mermaid.mjs --fit で作る .figure-fit）は、図の面に収まるように縮めて置く。
+   .figure-scroll は --fit を付け忘れた図。スライドでは横に送らず、同じように縮める */
+.figure > .figure-fit, .figure > .figure-scroll { display: flex; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
+.figure > .figure-fit > svg, .figure > .figure-scroll > svg { max-width: 100%; max-height: 100%; width: auto; height: auto; }
 .figure figcaption { font-size: var(--fs-caption); color: var(--ink-sub); text-align: center; }
-/* Mermaid の図の色を、テーマの色に合わせる（図の根元の style に書かれた色を上書きする） */
-.figure svg.mermaid {
-  --bg: var(--paper) !important;
-  --fg: var(--ink) !important;
-  --line: var(--ink-muted) !important;
-  --accent: var(--ink) !important;
-  --muted: var(--ink-sub) !important;
-  --surface: var(--primary-light) !important;
-  --border: var(--primary) !important;
-}
-
 /* ブラウザの枠。画面の写真や、その場で動かす見本（.demo）を入れる */
 .browser {
   display: flex;
@@ -1322,12 +1313,13 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
 .shiki-magic-move-container{position:relative;white-space:pre}.shiki-magic-move-line-number{opacity:.3;-webkit-user-select:none;-moz-user-select:none;user-select:none}.shiki-magic-move-item{display:inline-block;transition:color var(--smm-duration,.5s) var(--smm-easing,"ease")}.shiki-magic-move-enter-active,.shiki-magic-move-leave-active,.shiki-magic-move-move{transition:all var(--smm-duration,.5s) var(--smm-easing,"ease")}.shiki-magic-move-container-resize,.shiki-magic-move-container-restyle{transition:all var(--smm-duration,.5s) var(--smm-easing,"ease");transition-delay:calc(var(--smm-duration, .5s)*var(--smm-delay-container, 1))}.shiki-magic-move-move{transition-delay:calc(var(--smm-duration, .5s)*var(--smm-delay-move, 1) + var(--smm-stagger, 0));z-index:1}.shiki-magic-move-enter-active{transition-delay:calc(var(--smm-duration, .5s)*var(--smm-delay-enter, 1) + var(--smm-stagger, 0));z-index:1}.shiki-magic-move-leave-active{transition-delay:calc(var(--smm-duration, .5s)*var(--smm-delay-leave, 1) + var(--smm-stagger, 0))}.shiki-magic-move-enter-from,.shiki-magic-move-leave-to{opacity:0}br.shiki-magic-move-leave-active{display:none}
 /* Magic Move の追加機能の見た目。@shikijs/magic-move の style.css のあとに続けて埋め込む */
 /* 元のコード（.magic-move-step）は、組み立ての材料として残しておき、見せない。
-   追加機能が入っていないとき（.is-ready がない）は、最後の状態のコードをそのまま見せる */
+   追加機能が動いていないとき（.is-ready がない）は、最後の状態のコードをそのまま見せる。
+   動いているときは、runtime.js が最後の状態に .is-final を付ける（あとから足す表示の pre が「最後の pre」になるので、
+   :last-of-type では選べない）。動く表示は読み上げから外してあるので、.is-final を見た目だけ隠して読み上げに残す */
 .magic-move > .magic-move-step,
 .magic-move > .magic-move-data { display: none; }
 .magic-move:not(.is-ready) > .magic-move-step:last-of-type { display: block; }
-/* 動く表示は読み上げから外してあるので、最後の状態のコードを、見た目だけ隠して読み上げに残す */
-.magic-move.is-ready > .magic-move-step:last-of-type {
+.magic-move.is-ready > .magic-move-step.is-final {
   display: block;
   position: absolute;
   width: 1px;
@@ -1677,17 +1669,27 @@ function forceReflow() {
     return { duration: raw.duration, states: raw.states.map(i => lists[i]), fwd: raw.fwd.map(pair), back: raw.back.map(pair) };
   }
 
-  const blocks = [...document.querySelectorAll('.magic-move')].map(el => {
-    const data = inflate(JSON.parse(el.querySelector('.magic-move-data').textContent));
+  const blocks = [];
+  for (const el of document.querySelectorAll('.magic-move')) {
+    // 組み立てたあとに足した部品にはデータがない。その部品だけ飛ばし、ほかの部品は動かす（CSS が最後の状態のコードを見せる）
+    const dataEl = el.querySelector(':scope > .magic-move-data');
+    if (!dataEl) {
+      console.warn('Magic Move: 組み立てていない部品がある。node addons/magic-move/build.mjs をもう一度実行すること', el);
+      continue;
+    }
+    const data = inflate(JSON.parse(dataEl.textContent));
+    // 最後の状態のコードに印を付ける（CSS が、見た目だけ隠して読み上げに残す）
+    const steps = el.querySelectorAll(':scope > .magic-move-step');
+    steps[steps.length - 1]?.classList.add('is-final');
     const view = document.createElement('pre');
     view.className = 'code magic-move-view';
-    view.setAttribute('aria-hidden', 'true'); // 読み上げは、元のコード（最後の状態）を使う
+    view.setAttribute('aria-hidden', 'true'); // 読み上げは、最後の状態の元のコードを使う
     el.append(view);
     el.classList.add('is-ready');
     const renderer = new MagicMoveRenderer(view, { duration: data.duration, containerStyle: false });
     renderer.replace(data.states[0]);
-    return { el, data, renderer, state: 0 };
-  });
+    blocks.push({ el, data, renderer, state: 0 });
+  }
   if (!blocks.length) return;
 
   function show(b, target, animate) {
@@ -1706,23 +1708,42 @@ function forceReflow() {
     b.state = target;
   }
 
-  // スライドのステップの数と、コードの状態の番号を合わせる（ステップ 0 が最初のコード）
-  function update(slide, step, animate) {
+  // スライドのステップと、コードの状態の番号を合わせる（ステップ 0 が最初のコード）。
+  // 動かすのは同じスライドの中でステップが進んだ・戻ったときだけ。スライドを替えたときは、動かさずに合わせる
+  let lastIndex = -1;
+  function update(slide, index, step, animate) {
     for (const b of blocks) {
       if (!slide.contains(b.el)) continue;
       const offset = Number(b.el.dataset.from || 0); // このステップから動き始める
-      show(b, Math.min(Math.max(step - offset, 0), b.data.states.length - 1), animate);
+      show(b, Math.min(Math.max(step - offset, 0), b.data.states.length - 1), animate && index === lastIndex);
     }
+    lastIndex = index;
   }
-  document.addEventListener('slide-html:change', e => update(e.detail.slide, e.detail.step, e.detail.animate));
-  // 一覧と印刷では、最後の状態を出す
+  document.addEventListener('slide-html:change', e => update(e.detail.slide, e.detail.index, e.detail.step, e.detail.animate));
+
+  // 一覧と印刷では、全部の部品で最後の状態を出す。戻ったら、今のスライドとステップに合わせ直す
   const showLast = () => blocks.forEach(b => show(b, b.data.states.length - 1, false));
+  const restore = () => {
+    const d = window.slideDeck;
+    if (!d) return;
+    const slide = document.querySelectorAll('.deck > .slide')[d.index];
+    for (const b of blocks) {
+      if (slide.contains(b.el)) update(slide, d.index, d.step, false);
+      else show(b, 0, false); // ほかのスライドは、最初の状態に戻しておく（入るときに合わせ直す）
+    }
+  };
   addEventListener('beforeprint', showLast);
-  new MutationObserver(() => { if (document.body.classList.contains('is-overview')) showLast(); })
-    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('afterprint', restore);
+  let overview = false;
+  new MutationObserver(() => {
+    const now = document.body.classList.contains('is-overview');
+    if (now === overview) return;
+    overview = now;
+    now ? showLast() : restore();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
   // このスクリプトより先に、最初のスライドが描かれている
-  const d = window.slideDeck;
-  if (d) update(document.querySelectorAll('.deck > .slide')[d.index], d.step, false);
+  restore();
 })();
 </script>
 <!-- @addon magic-move end -->

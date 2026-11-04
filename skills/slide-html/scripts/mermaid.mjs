@@ -2,8 +2,11 @@
 // このファイルは shared/scripts/mermaid.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
 // Mermaid の .mmd を、デジタル庁の色で SVG にして、HTML にそのまま貼れる形で出す。
 //
-// 使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率]
+// 使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit]
 //   - 標準出力に <div class="figure-scroll"><svg ...>...</svg></div> を出す。これを <figure> の中に貼る
+//   - --palette theme: 色を、ページのテーマの CSS 変数（--paper・--ink・--primary など。slide-html のテーマ）で付ける。
+//     省くと dads（デジタル庁の色を直接書く。report-html）
+//   - --fit: 横に送らず、図の面の幅に合わせて縮めて見せる（slide-html）。<div class="figure-fit"> で包み、幅の注意は出さない
 //   - 同じフォルダに <入力>.svg も書き出す（確認用。HTML には埋め込むので後で消してよい）
 //   - 拡大率の既定は 1.3。そのままだと文字が 11px 前後で、本文（16px）より小さすぎるため
 //   - 本文の幅（800px）より広い図は縮めず、横に送って見る（.figure-scroll）
@@ -14,7 +17,7 @@
 //   - 書体の指定と外部フォントの読み込みを消し、ページ本文の書体と字形の機能（palt など）を受け継ぐようにする
 //
 // 図を描くのは npm の beautiful-mermaid（MIT）。このスキルのフォルダで `npm install` しておく（README.md の「セットアップ」）
-import { readFileSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { basename, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -24,26 +27,36 @@ try {
   ({ renderMermaidSVG } = await import('beautiful-mermaid'));
 } catch {
   console.error(`図を描く部品（beautiful-mermaid）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
-  console.error('入れられないとき（ネットにつながらないなど）は、Mermaid をやめて手描きの SVG で描く（svg-guidelines.md）。');
+  console.error(`入れられないとき（ネットにつながらないなど）は、Mermaid をやめて手描きの SVG で描く${existsSync(join(skillRoot, 'svg-guidelines.md')) ? '（svg-guidelines.md）' : ''}。`);
   process.exit(3);
 }
 
-const [, , input, alt, scaleArg] = process.argv;
-if (!input || !alt) {
-  console.error('使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率]');
+const argv = process.argv.slice(2);
+const flag = name => { const i = argv.indexOf(name); if (i < 0) return undefined; const [, v] = argv.splice(i, 2); return v; };
+const fitAt = argv.indexOf('--fit');
+const fit = fitAt >= 0;
+if (fit) argv.splice(fitAt, 1);
+const palette = flag('--palette') ?? 'dads';
+const [input, alt, scaleArg] = argv;
+if (!input || !alt || !['dads', 'theme'].includes(palette)) {
+  console.error('使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit]');
   process.exit(2);
 }
 const scale = Number(scaleArg ?? 1.3);
 const svgPath = input.replace(/\.mmd$/i, '') + '.svg';
 const prefix = 'mmd-' + basename(input).replace(/\.mmd$/i, '').replace(/[^A-Za-z0-9_-]/g, '-');
 
+// 図の色。dads はデジタル庁の色（report-html の svg-guidelines.md の「通常」と文字・線の色）。
+// theme はページのテーマの CSS 変数を指すだけなので、テーマを替えると図の色も付いてくる
+const PALETTES = {
+  dads: { bg: '#ffffff', fg: '#1a1a1a', line: '#666666', accent: '#333333', muted: '#4d4d4d', surface: '#e8f1fe', border: '#0017c1' },
+  theme: { bg: 'var(--paper)', fg: 'var(--ink)', line: 'var(--ink-muted)', accent: 'var(--ink)', muted: 'var(--ink-sub)', surface: 'var(--primary-light)', border: 'var(--primary)' },
+};
+
 let svg;
 try {
   svg = renderMermaidSVG(readFileSync(input, 'utf8'), {
-    // デジタル庁の色（svg-guidelines.md の「通常」と文字・線の色）
-    bg: '#ffffff', fg: '#1a1a1a',
-    line: '#666666', accent: '#333333', muted: '#4d4d4d',
-    surface: '#e8f1fe', border: '#0017c1',
+    ...PALETTES[palette],
     font: 'Inter', // 箱の大きさを決めるときの目安。書体の指定はあとで消し、ページの書体を受け継ぐ
     padding: 24,
     nodeSpacing: 24,
@@ -99,6 +112,10 @@ svg = svg.replace(root, newRoot);
 
 // 図の面（.figure）の内側の幅。本文の幅 800px から、左右の余白 24px と枠線 1px を引いたもの
 const FIGURE_INNER_WIDTH = 750;
+if (fit) {
+  process.stdout.write(`<div class="figure-fit">\n${svg.trim()}\n</div>\n`);
+  process.exit(0);
+}
 if (w > FIGURE_INNER_WIDTH) {
   console.error(`この図は幅 ${w}px で、図の面の内側の幅（${FIGURE_INNER_WIDTH}px）より広い。縮めずに横に送って見る図になる。`);
   console.error('縦向き（flowchart TB）にする・問いを菱形でなく角の丸い箱にする・倍率を下げる（3つ目の引数）で収まらないかを先に試すこと。');

@@ -24,7 +24,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { contrast, hexToRgb, hueDiff, hueOf, isPrimaryLike, mix, rgbToOklch, tone, untilContrast } from './theme-lib.mjs';
+import { CONTRAST_PAIRS, contrast, hexToRgb, hueDiff, hueOf, isPrimaryLike, mix, rgbToOklch, tone, untilContrast } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -111,11 +111,15 @@ else if (sectionMode === 'light') section = { bg: p.light, ink };
 else section = { bg: p.fill, ink: p.on };
 
 // ---- コントラスト比を確かめる ----
+// check-slides.mjs と同じ組み合わせ（theme-lib.mjs の CONTRAST_PAIRS）で確かめる
+const vars = {
+  '--ink': ink, '--ink-sub': inkSub, '--ink-muted': inkMuted, '--paper': paper, '--paper-sub': paperSub,
+  '--primary-light': p.light, '--primary': p.fill, '--primary-text': p.text, '--on-primary': p.on,
+  '--secondary-light': s.light, '--secondary': s.fill, '--secondary-text': s.text, '--on-secondary': s.on,
+  '--section-bg': section.bg, '--section-ink': section.ink,
+};
 const pairs = [
-  ['本文', ink, paper], ['補助の文字', inkSub, paper], ['出典・ページ番号', inkMuted, paperSub],
-  ['主の色の文字', p.text, paperSub], ['主の色の文字（薄い面の上）', p.text, p.light], ['本文（主の色の薄い面の上）', ink, p.light],
-  ['主の色の塗りの上の文字', p.on, p.fill], ['2つ目の色の文字', s.text, paperSub], ['2つ目の色の塗りの上の文字', s.on, s.fill],
-  ['章の区切りの文字', section.ink, section.bg],
+  ...CONTRAST_PAIRS.map(([label, fg, bg]) => [label, vars[fg], vars[bg]]),
   ...cover.colors.flatMap(c => [['表紙の文字', cover.ink, c], ['表紙の上のラベル', cover.kicker, c]]),
 ];
 const failed = [];

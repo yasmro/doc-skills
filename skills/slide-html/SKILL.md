@@ -81,10 +81,14 @@ yomiyasu のあとは、文の中身を変えない。HTML に流し込むとき
 ### 5. 図を作る
 
 - 手順の流れは、図にせず `.flow`（流れの部品）を使う。番号が付き、文字も大きいまま並ぶ
-- やり取り・状態・関係の図は Mermaid（`scripts/mermaid.mjs`）。**縦向き（`flowchart TB` など）にし、箱は 6 個まで**にする。スライドの幅に合わせて縮めるので、横に長い図は文字が小さくなる。倍率（3つ目の引数）は 3 前後から試す
-  - mermaid.mjs は report-html と同じものなので、「横に送って見る図になる」「figcaption に（横に送って見られます）と書く」と出ることがある。スライドでは横に送らずに縮めるので、その指示は無視し、`aria-label` の「（横に送って見られます）」も消す
+- やり取り・状態・関係の図は Mermaid（`scripts/mermaid.mjs`）。スライドでは、必ず `--palette theme --fit` を付ける（色がテーマに付いてくる・横に送らず縮めて置く）。**縦向き（`flowchart TB` など）にし、箱は 6 個まで**にする。スライドの幅に合わせて縮めるので、横に長い図は文字が小さくなる。倍率（3つ目の引数）は 3 前後から試す
+
+```bash
+node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキスト>" 3 --palette theme --fit
+```
+
 - 「どこが問題か」を指す説明の図は、手描きの SVG。文字は `font-size` 28 以上（`viewBox` の幅を 1664 にすると、画面の大きさとそろう）。色は `style="fill: var(--primary-light); stroke: var(--primary)"` のように、style でテーマの変数を使う（テーマを変えても図の色が付いてくる）。`fill="var(--primary)"` のような属性の書き方では変数が使えない
-- Mermaid の図の色は、テーマの色に自動で合わせる（箱は主の色のライト、枠は主の色）
+- Mermaid の図の色は、`--palette theme` でテーマの色になる（箱は主の色のライト、枠は主の色）
 - 画面の説明は、写真を `.browser`（ブラウザの枠）に入れ、要点を吹き出し（`.callout`）で指す
 
 ### 6. HTML に流し込む
