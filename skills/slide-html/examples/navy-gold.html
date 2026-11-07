@@ -696,11 +696,19 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
 .slide [data-step]:not(.is-shown) { opacity: 0; translate: 0 24px; }
 .callout[data-step]:not(.is-shown) { translate: -16px 0; }
 
+/* 強調のステップ。.focus-group の中の data-focus="1" を付けた要素を、1 回目の押しで強め、ほかを薄くする。
+   最初は全部を見せ、最後の1回で全体に戻る。押す回数は「data-focus の最大 + 1」で決まる。
+   PDF と一覧では薄くしないので、全部が読める。PowerPoint では「強調：透過性」で同じことができる */
+.focus-group [data-focus] { transition: opacity var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out); }
+.focus-group.is-focusing [data-focus]:not(.is-focus) { opacity: 0.25; }
+.focus-group.is-focusing .col.is-focus,
+.focus-group.is-focusing .tiles > li.is-focus { border-color: var(--primary); }
+
 /* スライドを替えるときは、ふわっと入れ替える（View Transitions に対応したブラウザだけ） */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide [data-step], pre.code .line { transition: none; }
+  .slide [data-step], pre.code .line, .focus-group [data-focus] { transition: none; }
   .slide [data-step]:not(.is-shown) { translate: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
@@ -736,6 +744,7 @@ body.is-overview .deck {
 body.is-overview .slide { display: flex; position: relative; zoom: 0.2; cursor: pointer; }
 body.is-overview .slide.is-current { outline: 32px solid var(--focus-glow); }
 body.is-overview .slide [data-step] { opacity: 1; translate: none; transition: none; }
+body.is-overview .focus-group [data-focus] { opacity: 1; transition: none; }
 body.is-overview .deck-progress { display: none; }
 
 /* 操作の説明（? キー） */
@@ -809,6 +818,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
     print-color-adjust: exact;
   }
   .slide [data-step] { opacity: 1 !important; translate: none !important; transition: none !important; }
+  .focus-group [data-focus] { opacity: 1 !important; transition: none !important; }
   pre.code .line { opacity: 1 !important; }
   .deck-progress, .deck-help, .presenter { display: none !important; }
 }
@@ -944,17 +954,18 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <h2>図とコードで見せる</h2>
 </section>
 
-<!-- ============ 9. 流れ ============ -->
+<!-- ============ 9. 流れ（1つずつ強調する） ============ -->
 <section class="slide">
   <h2>スライドは4つの手順で作る</h2>
   <div class="body is-center">
-    <ol class="flow">
-      <li><h3>構成</h3>見出しだけを並べ、話の筋を決める</li>
-      <li><h3>本文</h3>writing の決まりで、短い文を書く</li>
-      <li><h3>HTML</h3>型を選んで、見本に流し込む</li>
-      <li><h3>確認</h3>全部のスライドを画像にして見る</li>
+    <ol class="flow focus-group">
+      <li data-focus="1"><h3>構成</h3>見出しだけを並べ、話の筋を決める</li>
+      <li data-focus="2"><h3>本文</h3>writing の決まりで、短い文を書く</li>
+      <li data-focus="3"><h3>HTML</h3>型を選んで、見本に流し込む</li>
+      <li data-focus="4"><h3>確認</h3>全部のスライドを画像にして見る</li>
     </ol>
   </div>
+  <aside class="notes">押すたびに手順を1つずつ強め、ほかを薄くする。5回目の押しで全体に戻る。PDF と一覧では全部が普通に見える。</aside>
 </section>
 
 <!-- ============ 10. コード（行を順に強調し、吹き出しで説明する） ============ -->
@@ -1081,10 +1092,15 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
     });
   });
 
+  // .focus-group の中の data-focus の最大
+  const maxFocus = g => Math.max(0, ...[...g.querySelectorAll('[data-focus]')].map(el => Number(el.dataset.focus) || 0));
+
   const stepsOf = slides.map(s => {
     let n = 0;
     s.querySelectorAll('[data-step]').forEach(el => { n = Math.max(n, Number(el.dataset.step) || 0); });
     s.querySelectorAll('pre.code[data-hl]').forEach(p => { n = Math.max(n, parseHl(p.dataset.hl).length); });
+    // 強調のステップは、data-focus の最大の次の1回で全体に戻す
+    s.querySelectorAll('.focus-group').forEach(g => { const m = maxFocus(g); if (m) n = Math.max(n, m + 1); });
     // 追加機能（addons/）の部品は、data-steps に押す回数を書いておく
     s.querySelectorAll('[data-steps]').forEach(el => { n = Math.max(n, Number(el.dataset.steps) || 0); });
     return n;
@@ -1118,6 +1134,11 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
       const lines = step > 0 ? (parseHl(p.dataset.hl)[step - 1] ?? []) : [];
       p.querySelectorAll('.line').forEach((l, k) => l.classList.toggle('is-hl', lines.includes(k + 1)));
       p.classList.toggle('has-hl', lines.length > 0);
+    });
+    cur.querySelectorAll('.focus-group').forEach(g => {
+      const on = step > 0 && step <= maxFocus(g);
+      g.classList.toggle('is-focusing', on);
+      g.querySelectorAll('[data-focus]').forEach(el => el.classList.toggle('is-focus', on && Number(el.dataset.focus) === step));
     });
     deck.style.setProperty('--progress', total > 1 ? idx / (total - 1) : 1);
     // 追加機能に、今のスライドとステップを知らせる

@@ -3,12 +3,14 @@
 //   - isFontRequest: 外から読み込んでよい書体のファイルか（それ以外への通信は止める）
 //   - platformFonts: 要素の文字が、実際にどの書体で表示されたか（Chrome の開発者向けの機能で取る）
 
-// 書体の配信元。Google Fonts と rsms.me（Inter）は全部を通す。
-// jsDelivr は何でも配るので、書体のファイル（Inter の予備の配信元）だけを通す
-const FONT_HOSTS = ['rsms.me', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+// 書体の配信元。Google Fonts・rsms.me（Inter）・Adobe Fonts（use.typekit.net と p.typekit.net）は全部を通す。
+// jsDelivr は何でも配るので、書体のファイル（Inter の予備の配信元）と、Gen Interface JP の書体の CSS だけを通す
+const FONT_HOSTS = ['rsms.me', 'fonts.googleapis.com', 'fonts.gstatic.com', 'use.typekit.net', 'p.typekit.net'];
 export function isFontRequest(url) {
   const u = new URL(url);
   if (FONT_HOSTS.includes(u.hostname)) return true;
+  // Gen Interface JP（npm の gen-interface-jp）は、書体の CSS も jsDelivr から配る
+  if (u.hostname === 'cdn.jsdelivr.net' && /^\/npm\/gen-interface-jp@[^/]+\/cdn\/[^/]+\.css$/.test(u.pathname)) return true;
   return u.hostname === 'cdn.jsdelivr.net' && /\.(woff2?|ttf|otf)$/i.test(u.pathname);
 }
 
