@@ -25,6 +25,7 @@ const SKILLS = {
       'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
       'scripts/check.mjs': 'scripts/check.mjs',
       'scripts/browser.mjs': 'scripts/browser.mjs',
+      'scripts/to-artifact.mjs': 'scripts/to-artifact.mjs',
       'reference/dads-tokens-2.1.0.css': 'reference/dads-tokens-2.1.0.css',
       'reference/LICENSE-dads-design-tokens': 'reference/LICENSE-dads-design-tokens',
     },
@@ -35,6 +36,7 @@ const SKILLS = {
     files: {
       'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
       'scripts/browser.mjs': 'scripts/browser.mjs',
+      'scripts/to-artifact.mjs': 'scripts/to-artifact.mjs',
       'reference/dads-tokens-2.1.0.css': 'reference/dads-tokens-2.1.0.css',
       'reference/LICENSE-dads-design-tokens': 'reference/LICENSE-dads-design-tokens',
     },

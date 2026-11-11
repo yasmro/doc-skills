@@ -18,6 +18,15 @@
 | HTML のページ | 1人で読む資料。図や表が多い、ほかのチームや社外に渡す | writing → report-html |
 | スライド | 話しながら見せる。会議や発表で映す | writing → slide-html |
 
+## Claude の Artifact で共有する
+
+report-html と slide-html で作った HTML は、Claude の Artifact（claude.ai の上に置く Web ページ）にして、リンクで共有できる。Artifact には、外から読み込めるものなどに決まりがあるので、`scripts/to-artifact.mjs` で作り替えてから公開する。手順は、各スキルの SKILL.md の「Claude の Artifact にして共有するとき」にある。
+
+- 公開先は、Claude Code にログインしているアカウントの組織になる。公開のたびには選べないので、公開の前に `claude auth status` で組織を確かめる
+- 公開した直後は、自分だけが見られる。見せる範囲（組織の中・リンク）は、公開したページの共有（Share）メニューで決める
+
+## 言語
+
 言語は、いまは日本語だけ。英語は、書体（`shared/css/fonts-en.css`）と書き方の決まり（writing の中の言語ごとのファイル）を足して対応する予定。
 
 ## フォルダの形
@@ -28,7 +37,7 @@ doc-skills/
 │   ├── css/
 │   │   ├── tokens.css   … 色・面・余白（言語に依らない）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・check.mjs（画像にして確かめる）
+│   ├── scripts/         … mermaid.mjs（図を描く）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
