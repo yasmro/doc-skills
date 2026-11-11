@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 別の画面に埋め込まれて開かれたか（Orca のチャットなど）を、描く前に判定する。埋め込まれたときの配置は CSS の「6.」 -->
-<script>if (window.self !== window.top) document.documentElement.classList.add('is-embedded');</script>
+<!-- 別の画面に埋め込まれて開かれたか（Orca のチャットなど）を、描く前に判定する。埋め込まれたときの配置は CSS の「6.」
+     Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのページとして扱う -->
+<script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top) document.documentElement.classList.add('is-embedded');</script>
 <title>サンプル: 社内ポータルの改善点の洗い出し</title>
 <!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
@@ -668,7 +669,8 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
    5. 画面が狭いとき・印刷するとき
    ============================================================ */
 @media (max-width: 960px) {
-  .layout { grid-template-columns: 1fr; }
+  /* 1fr だと、中の広い要素（表・コード）に合わせて列が広がり、横にはみ出す。minmax(0, 1fr) で画面の幅に収める */
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--gray-200); }
   .main { padding: var(--sp-4) var(--sp-3) var(--sp-6); }
   .page-title { font-size: 24px; }

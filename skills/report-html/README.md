@@ -5,6 +5,7 @@
 - 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも「拡大して見る」で大きくできる
 - 最後に、ページを画像にして崩れがないかを確かめる（`scripts/check.mjs`）
+- 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）
 
 使い方の手順とデザインの決まりは [SKILL.md](SKILL.md) にある。Claude はそちらを読んで動く。この README は、人がセットアップと保守をするためのもの。
 
@@ -36,6 +37,7 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲は飛ばす |
 | スキル adhd | 構成の案は Claude が 2〜3 個出す |
 | Orca（チャットに HTML を表示する） | ファイルのパスだけを伝える |
+| Claude の Artifact（claude.ai のアカウントでログインした Claude Code） | 公開せず、ファイルのパスだけを伝える |
 
 どれかが足りないときに Claude がどう進めるかは、SKILL.md の「道具がそろっていないとき」に書いてある。足りなかったものは、資料を作ったあとの報告に出る。
 
@@ -70,6 +72,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・埋め込んだときの表示を調べる（`shared/` の写し） |
+| `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る |
 | `examples/` | 見本のページ（本文と、組み立てたもの） |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
@@ -81,4 +84,4 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | デジタル庁デザインシステム design-tokens 2.1.0 | MIT | 色や文字の値を写して使っている（`reference/` に全体とライセンス） |
 | beautiful-mermaid | MIT | npm で入れる |
 | playwright-core | Apache-2.0 | npm で入れる |
-| Inter・LINE Seed JP・Fira Mono・Fira Code | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない |
+| Inter・LINE Seed JP・Fira Mono・Fira Code | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

@@ -9,6 +9,7 @@
 - キーで送る・1枚の中で順に出す（ステップ）・並んだ要素を1つずつ強調する・コードの行を順に強調する・一覧・全画面・発表者の画面（メモと次のスライド）
 - 印刷すると 1 枚 1 ページの PDF になる
 - 最後に、全部のスライドを画像にして、崩れとグランドルールに反する所（小さい文字・テーマにない色・足りないコントラスト比など）を確かめる（`scripts/check-slides.mjs`）
+- 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）。Artifact の中では、発表者の画面と印刷は使えない
 
 使い方の手順とデザインの決まりは [SKILL.md](SKILL.md) にある。Claude はそちらを読んで動く。この README は、人がセットアップと保守をするためのもの。
 
@@ -55,6 +56,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/theme-lib.mjs` | 色の計算 |
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/` に組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
 | `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・操作・PDF を調べる |
+| `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にする（`shared/` の写し） |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 
@@ -74,4 +76,4 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。組み立てのときだけ使い、スライドには入れない |
 | @shikijs/magic-move（Copyright (c) 2021 Pine Wu、Copyright (c) 2023 Anthony Fu） | MIT | npm で入れる。描く部分（renderer.mjs・style.css）だけを、追加機能を入れたスライドに埋め込む。そのとき、ライセンスの全文も一緒に埋め込む |
-| Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない |
+| Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |
