@@ -7,7 +7,7 @@
      Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのスライドとして扱う -->
 <script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
 <title>サンプル: slide-html で作るスライドの見本</title>
-<style> の 0. で登録する -->
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
 /* @shared-begin fonts-ja.css
