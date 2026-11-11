@@ -10,12 +10,14 @@
 //       * <html lang> は外れるので、同じ値をスクリプトで付け直す（日本語の字形の選び方に効く）
 //       * Google Fonts 以外から読む書体のファイル（Inter など）を取り寄せ、data URI で埋め込む。Artifact は Google Fonts の書体しか読ませない
 //       * 同じフォルダに置いた画像（<img src="相対パス">）を data URI で埋め込む
+//       * スライドのメモ（<aside class="notes">）を外す。Artifact では発表者の画面を使わず、残すと見た人がファイルから読めるため
+//       * 古い template.html で作った HTML なら、先頭の埋め込みの判定と、狭い画面で横にはみ出す所を今のものに差し替える
 //   - 次のものを見つけたら一覧にして出す（見つかったら終了コード 1）
-//       * Artifact が読ませないもの: Google Fonts 以外の CSS、決まった CDN 以外のスクリプト、外の画像やページの埋め込み、取り寄せられなかった書体
+//       * Artifact が読ませないもの: Google Fonts 以外の CSS、決まった CDN 以外のスクリプト、外の画像やページの埋め込み、埋め込めなかった書体と画像
 //       * 16MB を超える大きさ
 //   - そのあと、Artifact の中と同じ形（Artifact の骨組みで包み、読み込みの制限をかけ、別の画面の枠に入れる）で開き、確かめる
 //       * Orca 用の表示（.is-embedded）になっていないか
-//       * 読み込めなかった書体・止められた読み込み・スクリプトのエラー・背景色のない body
+//       * 読み込めなかった書体と画像・止められた読み込み・ファイルに入っていないものの読み込み・スクリプトのエラー・背景色のない body
 //       * スマートフォンの幅（390px）で横にはみ出していないか
 //       * パソコン（ライト）とスマートフォン（ダーク）の最初の画面を artifact-desktop.png・artifact-phone.png に写す
 //       * 出力先フォルダの既定は /tmp/artifact-shots/<名前>/
@@ -47,6 +49,8 @@ if (outPath === htmlPath) {
   console.error('出力先が、もとの HTML と同じになっている。--out で別の名前にすること');
   process.exit(2);
 }
+// 前の出力は先に消す。途中で終わったときに、古いファイルを公開してしまわないように
+rmSync(outPath, { force: true });
 const shotsDir = shotsArg ? resolve(shotsArg) : join('/tmp/artifact-shots', basename(outPath, '.html'));
 
 // Artifact が読ませる配信元（Artifact の決まり。CSP で強制され、ほかは何も言わずに止められる）
@@ -65,6 +69,7 @@ const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image
 
 const problems = [];
 const notes = [];
+const done = [];
 const src = readFileSync(htmlPath, 'utf8');
 if (/<meta name="doc-skills:host"/.test(src)) {
   console.error('このファイルは、すでに Artifact 用に作り替えてある。もとの HTML を渡すこと');
@@ -72,13 +77,16 @@ if (/<meta name="doc-skills:host"/.test(src)) {
 }
 
 // ---- 1. 骨組みを外す ----
-const lang = src.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
+const htmlAttrs = src.match(/<html\b([^>]*)>/i)?.[1] ?? '';
+const lang = htmlAttrs.match(/\blang="([^"]+)"/i)?.[1];
 const headMatch = src.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
 const bodyMatch = src.match(/<body\b([^>]*)>([\s\S]*)<\/body>/i);
 if (!headMatch || !bodyMatch) {
   console.error('<head> か <body> が見つからない。report-html・slide-html の template.html から作った HTML を渡すこと');
   process.exit(2);
 }
+const otherHtmlAttrs = htmlAttrs.replace(/\blang="[^"]*"/i, '').trim();
+if (otherHtmlAttrs) problems.push(`<html> の属性（${otherHtmlAttrs}）は、Artifact では外れる。中の要素に移す`);
 if (bodyMatch[1].trim()) problems.push(`<body> の属性（${bodyMatch[1].trim()}）は、Artifact では外れる。中の要素に移す`);
 let head = headMatch[1]
   .replace(/<meta\s+charset=[^>]*>\s*/i, '')
@@ -87,74 +95,123 @@ const title = head.match(/<title>[\s\S]*?<\/title>/i)?.[0];
 if (title) head = head.replace(title, '');
 else problems.push('<title> がない。Artifact の一覧に出る名前になるので、付ける');
 
+// 目印を見ない古い template.html の判定は、Artifact の中でも Orca 用の表示にしてしまう。目印を先に見る今の判定に差し替える
+const OLD_DETECTS = [
+  "if (window.self !== window.top) document.documentElement.classList.add('is-embedded');",
+  "if (window.self !== window.top && !/[?&]embed\\b/.test(location.search)) document.documentElement.classList.add('is-embedded');",
+];
+for (const old of OLD_DETECTS) {
+  if (!head.includes(`<script>${old}</script>`)) continue;
+  head = head.replace(`<script>${old}</script>`, () => `<script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else ${old}</script>`);
+  done.push('古い template.html の埋め込みの判定を、今のものに差し替えた（スライドなら、操作の説明に P が残るが、Artifact の中では使えない）');
+}
+// 古い report-html の template.html は、画面が狭いと列が中の広い要素に合わせて広がり、横にはみ出す。Artifact はスマートフォンでも開かれるので直す
+const OLD_NARROW = '  .layout { grid-template-columns: 1fr; }\n';
+if (head.includes(OLD_NARROW)) {
+  head = head.replace(OLD_NARROW, '  .layout { grid-template-columns: minmax(0, 1fr); }\n');
+  done.push('古い template.html の、狭い画面で横にはみ出す所を直した');
+}
+
+// スライドのメモは発表者の画面でしか使わない。Artifact では発表者の画面を使わないので、見た人がファイルから読めないよう外す
+let body = bodyMatch[2];
+const notesCount = body.match(/<aside class="notes">[\s\S]*?<\/aside>/g)?.length ?? 0;
+if (notesCount) {
+  body = body.replace(/[ \t]*<aside class="notes">[\s\S]*?<\/aside>\n?/g, '');
+  done.push(`スライドのメモ（.notes）を ${notesCount} 個外した`);
+}
+
 let out = [
   title,
   '<meta name="doc-skills:host" content="artifact">',
   lang && `<script>document.documentElement.lang = ${JSON.stringify(lang)};</script>`,
   head.trim(),
-  bodyMatch[2].trim(),
+  body.trim(),
 ].filter(Boolean).join('\n') + '\n';
 
 // ---- 2. Google Fonts 以外の書体のファイルを埋め込む ----
 const fetched = new Map();
-async function fetchFont(url) {
-  if (fetched.has(url)) return fetched.get(url);
-  let result = null;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
-    if (res.ok) {
+// 取り寄せた中身を { buf } で返す。取り寄せられなければ { error }
+function fetchFont(url) {
+  if (!fetched.has(url)) fetched.set(url, (async () => {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+      if (!res.ok) return { error: `${res.status} が返った` };
       const buf = Buffer.from(await res.arrayBuffer());
-      const sha = createHash('sha256').update(buf).digest('hex');
-      if (KNOWN_FONTS[url] && KNOWN_FONTS[url] !== sha) notes.push(`書体のファイルの中身が、知っているものと違うので使わなかった: ${url}`);
-      else if (buf.length) result = buf;
+      if (KNOWN_FONTS[url] && createHash('sha256').update(buf).digest('hex') !== KNOWN_FONTS[url]) return { error: '中身が、控えた sha256 と違う。配信元で書き換わっていないか確かめる' };
+      return buf.length ? { buf } : { error: '中身が空' };
+    } catch (e) {
+      return { error: `取り寄せられない（${e.cause?.code ?? e.name}）。ネットにつながっているか確かめる` };
     }
-  } catch {}
-  fetched.set(url, result);
-  return result;
+  })());
+  return fetched.get(url);
 }
 
-const faces = [...out.matchAll(/@font-face\s*\{[^}]*\}/g)].map(m => m[0]);
+// 書体は <style> の中だけを見る（本文の <pre> に書いた CSS の見本は変えない）
+const STYLE_BLOCK = /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi;
+const faces = [...out.matchAll(STYLE_BLOCK)].flatMap(m => [...m[2].matchAll(/@font-face\s*\{[^}]*\}/g)].map(f => f[0]));
 const localOnlyFamilies = new Set();
+const replacedFaces = new Map();
 for (const face of faces) {
   const family = face.match(/font-family:\s*['"]?([^'";]+)/)?.[1];
   const srcValue = face.match(/src:\s*([^;]+);/)?.[1] ?? '';
-  const remote = [...srcValue.matchAll(/url\(\s*(['"]?)(https?:[^'")]+)\1\s*\)(\s*format\([^)]*\))?/g)];
+  const remote = [...srcValue.matchAll(/url\(\s*(['"]?)(https?:[^'")]+)\1\s*\)(\s*format\([^)]*\))?/g)].map(m => m[2]);
   if (!/url\(/.test(srcValue)) { if (family) localOnlyFamilies.add(family); continue; }
-  if (!remote.length || remote.every(m => m[2].startsWith(FONT_HOST))) continue;
-  const candidates = remote.map(m => m[2]).sort((a, b) => Boolean(KNOWN_FONTS[b]) - Boolean(KNOWN_FONTS[a]));
+  if (!remote.length || remote.every(u => u.startsWith(FONT_HOST))) continue;
+  // sha256 を控えた URL があれば、それだけを使う。合わないときに、控えていない配信元へ黙って切り替えないため
+  const pinned = remote.filter(u => KNOWN_FONTS[u]);
   let embedded = null;
-  for (const url of candidates) {
+  const errors = [];
+  for (const url of pinned.length ? pinned : remote) {
     const type = FONT_TYPES[extname(new URL(url).pathname).toLowerCase()];
-    const buf = type && await fetchFont(url);
-    if (buf) { embedded = `url(data:${type[0]};base64,${buf.toString('base64')}) format('${type[1]}')`; break; }
+    if (!type) { errors.push(`${url}: 書体のファイル（woff2・woff・ttf・otf）ではない`); continue; }
+    const r = await fetchFont(url);
+    if (r.buf) { embedded = `url(data:${type[0]};base64,${r.buf.toString('base64')}) format('${type[1]}')`; break; }
+    errors.push(`${url}: ${r.error}`);
   }
   if (!embedded) {
-    problems.push(`書体「${family}」のファイルを取り寄せられず、埋め込めなかった（${candidates.join('、')}）。ネットにつながっているか確かめる`);
+    problems.push(`書体「${family}」を埋め込めなかった。${errors.join(' / ')}`);
     continue;
   }
   const locals = srcValue.match(/local\([^)]*\)/g) ?? [];
-  // 置き換える文字列に $ が入っても特別な意味にならないよう、関数で渡す
-  out = out.replace(face, () => face.replace(srcValue, () => [...locals, embedded].join(', ')));
+  replacedFaces.set(face, face.replace(srcValue, () => [...locals, embedded].join(', ')));
+  done.push(`書体「${family}」を埋め込んだ`);
 }
+// split と join で置き換える（base64 などに $ が入っても特別な意味にならないように）
+if (replacedFaces.size) out = out.replace(STYLE_BLOCK, (all, open, css, close) => {
+  for (const [from, to] of replacedFaces) css = css.split(from).join(to);
+  return open + css + close;
+});
 
 // ---- 3. 同じフォルダに置いた画像を埋め込む ----
-out = out.replace(/(<img\b[^>]*?\ssrc=")([^"]+)(")/gi, (all, pre, ref, post) => {
+let imageCount = 0;
+const unembedded = new Set(); // 埋め込めなかった画像。ブラウザでの確認で、同じものを重ねて出さない
+out = out.replace(/(<img\b[^>]*?\ssrc=)(["'])([^"']+)\2/gi, (all, pre, q, ref) => {
   if (/^(data:|https?:|blob:)/i.test(ref)) return all;
-  const file = resolve(dirname(htmlPath), decodeURI(ref.split(/[?#]/)[0]));
+  let file;
+  try {
+    file = resolve(dirname(htmlPath), decodeURI(ref.split(/[?#]/)[0]));
+  } catch {
+    problems.push(`画像のパスを読めない（% の書き方が正しくない）: ${ref}`);
+    unembedded.add(ref);
+    return all;
+  }
   const type = IMAGE_TYPES[extname(file).toLowerCase()];
   if (!type || !existsSync(file)) {
     problems.push(`画像を埋め込めなかった: ${ref}`);
+    unembedded.add(ref);
     return all;
   }
-  return `${pre}data:${type};base64,${readFileSync(file).toString('base64')}${post}`;
+  imageCount++;
+  return `${pre}${q}data:${type};base64,${readFileSync(file).toString('base64')}${q}`;
 });
+if (imageCount) done.push(`同じフォルダの画像を ${imageCount} 枚埋め込んだ`);
 
 // ---- 4. Artifact が読ませないものを探す（注釈の中は除く） ----
 const scanHtml = out.replace(/<!--[\s\S]*?-->/g, '');
 const cssText = [...scanHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1].replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
 for (const [, tag] of scanHtml.matchAll(/(<link\b[^>]*>)/gi)) {
   const href = tag.match(/\shref="([^"]+)"/i)?.[1] ?? '';
-  if (/\srel="[^"]*stylesheet/i.test(tag) && !href.startsWith(STYLE_HOST)) problems.push(`Artifact では読み込めない CSS: ${href}（CSS は Google Fonts のものだけ読める。ほかは <style> に入れる）`);
+  if (/\srel="[^"]*stylesheet/i.test(tag) && !href.startsWith(STYLE_HOST)) problems.push(`Artifact では読み込めない CSS: ${href}（CSS は Google Fonts のものだけ読める。書体なら Google Fonts にある書体に替え、ほかの CSS は <style> に入れる）`);
 }
 for (const [, ref] of scanHtml.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)) {
   if (!SCRIPT_HOSTS.some(h => ref.startsWith(h))) problems.push(`Artifact では読み込めないスクリプト: ${ref}（読めるのは cdnjs・jsDelivr の npm・unpkg などだけ。ほかは <script> に入れる）`);
@@ -175,6 +232,10 @@ if (titleText && /[:：]/.test(titleText)) notes.push(`題名「${titleText}」�
 
 writeFileSync(outPath, out);
 console.log(`Artifact 用のファイル: ${outPath}（${(bytes / 1024).toFixed(1)}KB）`);
+if (done.length) {
+  console.log('\n作り替えたこと:');
+  for (const d of done) console.log(`  - ${d}`);
+}
 
 // 終わるときに、確かめることと問題をまとめて出す。ブラウザがなくて途中で終わったとき（終了コード 3）も、作り替えの段階で見つけたものを出す
 process.once('exit', code => {
@@ -213,6 +274,7 @@ mkdirSync(shotsDir, { recursive: true });
 for (const f of readdirSync(shotsDir)) if (/^artifact-.+\.png$/.test(f)) rmSync(join(shotsDir, f));
 
 const blocked = new Set();
+const missing = new Set();
 const fontsLoaded = new Set();
 const shots = [];
 for (const v of [
@@ -231,6 +293,8 @@ for (const v of [
     const u = route.request().url();
     if (u === ARTIFACT) return route.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': CSP }, body: SKELETON + out + '</body></html>' });
     if (u === VIEWER) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: VIEWER_HTML });
+    // 同じ場所のほかのファイル（相対パスの画像など）は、Artifact には載らない。記録して 404 にする
+    if (u.startsWith(ARTIFACT) && !u.endsWith('/favicon.ico')) missing.add(u.slice(ARTIFACT.length));
     if (/^https:\/\/[^/]+\.test\//.test(u)) return route.fulfill({ status: 404, body: '' });
     if (u.startsWith(STYLE_HOST) || u.startsWith(FONT_HOST) || SCRIPT_HOSTS.some(h => u.startsWith(h))) return route.continue();
     blocked.add(u);
@@ -256,6 +320,7 @@ for (const v of [
       embedded: root.classList.contains('is-embedded'),
       overflow: root.scrollWidth - root.clientWidth,
       bodyBg: getComputedStyle(document.body).backgroundColor,
+      brokenImages: [...document.images].filter(i => i.loading !== 'lazy' && (!i.complete || i.naturalWidth === 0)).map(i => (i.getAttribute('src') ?? '').slice(0, 80)),
       failed: [...new Set(faces.filter(f => f.status === 'error' && !localOnly.includes(f.family)).map(f => f.family))],
       loaded: [...new Set(faces.filter(f => f.status === 'loaded').map(f => f.family))],
       issues: window.__artifactIssues ?? [],
@@ -267,6 +332,7 @@ for (const v of [
   if (r.overflow > 1) problems.push(`${label}: 横に ${r.overflow}px はみ出している`);
   if (/rgba\(0, 0, 0, 0\)|transparent/.test(r.bodyBg)) problems.push('body に背景色がない。開いた人の画面の色が透けて見える');
   for (const f of r.failed) problems.push(`書体「${f}」を読み込めない`);
+  for (const i of r.brokenImages) if (!unembedded.has(i)) problems.push(`画像を表示できない: ${i}`);
   problems.push(...r.issues);
   for (const f of r.loaded) fontsLoaded.add(f);
   const file = join(shotsDir, `artifact-${name}.png`);
@@ -276,6 +342,7 @@ for (const v of [
 }
 await browser.close();
 for (const u of blocked) problems.push(`Artifact では読み込めない（止めた）: ${u}`);
+for (const u of missing) if (!unembedded.has(u)) problems.push(`ファイルに入っていないものを読もうとした: ${u}（Artifact には、このファイルしか載らない。画像などは data URI で埋め込む）`);
 
 console.log(`\n読み込めた書体: ${[...fontsLoaded].join('、') || 'なし'}`);
 console.log(`\nArtifact の中で開いたときの画像（${shots.length} 枚）:`);
