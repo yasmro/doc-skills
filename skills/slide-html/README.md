@@ -49,7 +49,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `SKILL.md` | Claude が読む手順・デザインの決まり・型と部品の使い分け |
 | `template.html` | 見本のスライド（13 枚）。CSS と型と部品とスクリプトが入っている。スライドはこれをコピーして作る |
 | `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
-| `themes/` | テーマ（`dads`・`navy-gold`） |
+| `themes/` | テーマ（`dads`・`navy-gold`・`soft-shadow`） |
 | `examples/` | テーマごとの見本。`npm run build` で作り直す |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |

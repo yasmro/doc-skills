@@ -627,31 +627,6 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
 .zoom-stage > svg,
 .zoom-stage > img { display: block; max-width: none; margin: 0 auto; }
 
-/* --- 件数のまとめ。数字を大きく並べ、下に何の数かを書く（枠線で区切り、影は付けない） --- */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--sp-2);
-  margin: var(--sp-3) 0;
-  padding: 0;
-  list-style: none;
-}
-.stats li {
-  margin: 0;
-  padding: var(--sp-2);
-  border: 1px solid var(--gray-200);
-  border-radius: 8px;
-  background: var(--surface);
-}
-.stats-value {
-  display: block;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-}
-.stats-label { display: block; font-size: 14px; line-height: 1.5; color: var(--gray-700); }
-
 /* --- 開閉（長い根拠・ログ・再現手順をたたんでおく）。デジタル庁デザインシステムのディスクロージャーに寄せる --- */
 .details { margin: var(--sp-3) 0; }
 .details > summary {
@@ -721,7 +696,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
 
   <main class="main">
 
-    <!-- ===== h1・題名の下の補足・要点・件数のまとめ ===== -->
+    <!-- ===== h1・題名の下の補足・要点 ===== -->
     <section class="section" id="top" aria-labelledby="top-title">
       <h1 class="page-title" id="top-title">
         サンプル: 社内ポータルの一覧ページを速くする
@@ -737,13 +712,6 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         <span class="summary-label">要点</span>
         <p>社内ポータルの画面のうち 3 つが、表示に 3 秒以上かかっている。原因は、データベースへの問い合わせを表の行の数だけくり返していること。まとめて1回で取る案1で直し、<time datetime="2026-12-10">12月10日</time>のリリースに入れる。</p>
       </div>
-
-      <ul class="stats">
-        <li><span class="stats-value">3</span><span class="stats-label">表示が遅い画面</span></li>
-        <li><span class="stats-value">1</span><span class="stats-label">修正済み</span></li>
-        <li><span class="stats-value">61,620</span><span class="stats-label">影響する表示（1日あたり）</span></li>
-        <li><span class="stats-value">12/10</span><span class="stats-label">リリースの予定日</span></li>
-      </ul>
     </section>
 
     <!-- ===== h2〜h6 と文中の要素 ===== -->

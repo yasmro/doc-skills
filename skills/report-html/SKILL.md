@@ -170,7 +170,6 @@ node scripts/check.mjs <出力した HTML>
 | 状態 | `.status` / `.status-done` / `.status-doing` | 「未着手」「対応中」「修正済み」などを文字で書く |
 | 題名の下の補足 | `.meta` | 出典・読んだ版・進み具合など |
 | 図 | `.figure` + `figcaption` | 図の下に「図1　〜」と、図が言っていることを書く |
-| 件数のまとめ | `.stats` | 資料全体の要点の下に、数字を大きく並べる（3〜5 個）。`<li>` の中に `.stats-value`（数字）と `.stats-label`（何の数か） |
 | 開閉 | `<details class="details">` | 長い根拠・ログ・再現手順をたたんでおく。`<summary>` に中身の名前を書く。印刷するときは自動で開く |
 | チェックリスト | `<ul class="checklist">` | `<li><label><input type="checkbox" disabled> 項目</label></li>`。済んだ項目は `checked` を付ける |
 | 文中の要素 | （要素そのもの） | 強調 `em`（傍点になる）・蛍光ペン `mark`・キー `kbd`・略語 `abbr`・削除と追加 `del` `ins`・引用 `q`（かぎかっこ）`blockquote`・定義 `dl`・区切り `hr` などは、template.html に見た目を入れてある |
