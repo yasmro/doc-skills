@@ -68,10 +68,19 @@
   update();
 
   // 今のページ番号の色は、テーマの主の色の文字（--primary-text）。いちばん暗い背景（黒）の上に置いたパネル
-  // （style.css の面の白 80% で、明るさ 0.604）とのコントラスト比が 4.5:1 に届かないテーマでは、濃いほうの色にする
+  // （style.css の面の白 80% で、明るさ 0.604）とのコントラスト比が 4.5:1 に届かないテーマでは、濃いほうの色にする。
+  // 色は 1px のキャンバスに塗ってから RGB で読む。テーマが oklch などで書いてあると、getComputedStyle は
+  // rgb() ではなくその書き方のまま返すため
   const now = $('.deck-controls-now');
-  const rgb = getComputedStyle(now).color.match(/^rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/);
-  const luminance = rgb && rgb.slice(1)
+  const rgb = (() => {
+    try {
+      const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = getComputedStyle(now).color;
+      ctx.fillRect(0, 0, 1, 1);
+      return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    } catch { return null; }
+  })();
+  const luminance = rgb && rgb
     .reduce((sum, v, i) => { const c = v / 255; return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4); }, 0);
   if (rgb && (0.604 + 0.05) / (luminance + 0.05) < 4.5) now.style.color = 'var(--primary-dark, var(--controls-ink))';
 
