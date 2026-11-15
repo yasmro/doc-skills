@@ -211,6 +211,9 @@ body {
   color: var(--primary-text);
   letter-spacing: 0.04em;
 }
+/* ラベルと見出しがひとまとまりに見えるよう、見出しとの間を 20px にする（.slide の部品どうしの間 48px から、28px 詰める）。
+   表紙のラベルと題名の間は、表紙の決まり（4-1）で別に決めている */
+.slide > .kicker { margin-bottom: -28px; }
 /* 見出しの下に置く、大きめの1〜2文 */
 .lead {
   margin: 0;
@@ -898,9 +901,6 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 
 /* 題名と見出しは、ふつうの太字（700）にする（標準のテーマは 800）。部品の中の見出しも、題名より太くしない */
 .col h3, .flow h3, table.data thead th { font-weight: 700; }
-
-/* 見出しの上のラベルと見出しの間を詰める（64px → 20px）。ラベルと見出しが、ひとまとまりに見えるようにする */
-.slide:not(.slide-cover) > .kicker { margin-bottom: -28px; }
 
 /* 表紙の文字は、右の絵に重ならない幅で折り返す */
 .slide-cover h1, .slide-cover .cover-sub { max-width: 1040px; }

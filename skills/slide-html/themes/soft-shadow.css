@@ -70,9 +70,6 @@
 /* 題名と見出しは、ふつうの太字（700）にする（標準のテーマは 800）。部品の中の見出しも、題名より太くしない */
 .col h3, .flow h3, table.data thead th { font-weight: 700; }
 
-/* 見出しの上のラベルと見出しの間を詰める（64px → 20px）。ラベルと見出しが、ひとまとまりに見えるようにする */
-.slide:not(.slide-cover) > .kicker { margin-bottom: -28px; }
-
 /* 表紙の文字は、右の絵に重ならない幅で折り返す */
 .slide-cover h1, .slide-cover .cover-sub { max-width: 1040px; }
 
