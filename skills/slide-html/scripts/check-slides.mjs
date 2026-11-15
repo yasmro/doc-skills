@@ -17,6 +17,7 @@
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
 //     Orca のように埋め込んだときに 16:9 で収まるか（presenter.png・overview.png・embedded.png）
+//   - 追加機能 controls（操作パネル）が入っていれば、ポインターを動かすと出るか、Next で進むかも試す（controls.png）
 //   - 出力先フォルダの既定は /tmp/slide-html-shots/<HTML の名前>/
 //
 // 動かすには、このスキルのフォルダで `npm install`（playwright-core が入る）と、Chrome か Edge が要る（README.md の「セットアップ」）。
@@ -294,6 +295,31 @@ if (pdfArg) {
   if (pdfPages !== total) problems.push(`PDF のページの数（${pdfPages}）がスライドの数（${total}）と合わない`);
 }
 
+// 追加機能 controls（操作パネル）が入っているとき。ポインターを動かすと出るか、Next で進むかを試す。
+// ポインターを動かすとパネルが3秒出て、あとの画像に写るので、この画面（page）を使う確認の最後に置く
+const hasControls = readFileSync(htmlPath, 'utf8').includes('<!-- @addon controls begin -->');
+if (hasControls) {
+  await go(0, 0);
+  const shown = () => page.evaluate(() => {
+    const el = document.querySelector('.deck-controls');
+    return el ? getComputedStyle(el).opacity === '1' : null;
+  });
+  const before = await shown();
+  if (before === null) problems.push('操作パネル: 追加機能 controls は入っているが、パネルが作られていない');
+  else {
+    if (before) problems.push('操作パネル: ポインターを動かす前から出ている（1枚ずつの画像に写る）');
+    await page.mouse.move(960, 540);
+    if (!(await shown())) problems.push('操作パネル: ポインターを動かしても出ない');
+    else if (total > 1) {
+      await page.click('.deck-controls [data-act="next"]');
+      const afterNext = await page.evaluate(() => location.hash);
+      const expectNext = steps[0] > 0 ? '#1.1' : '#2';
+      if (afterNext !== expectNext) problems.push(`操作パネル: Next を押しても進まない（${afterNext}。期待は ${expectNext}）`);
+    }
+    await page.screenshot({ path: join(outDir, 'controls.png') });
+  }
+}
+
 // 発表者の画面（スライドが2枚以上あるときだけ）
 if (total > 1) {
   const pp = await context.newPage();
@@ -358,7 +384,7 @@ console.log(`\nスライド ${total} 枚（文字数は、コード・出典・�
 for (const s of stats) console.log(`  ${pad(s.i)}  文字 ${String(s.chars).padStart(3)}  ステップ ${s.steps}`);
 console.log(`\n一覧の画像（まずこれを見る）: ${join(outDir, 'sheet.png')}`);
 console.log(`1枚ずつの画像: ${join(outDir, 'slide-01.png')} 〜 slide-${pad(total)}.png`);
-console.log(`操作の画像: overview.png（一覧）・presenter.png（発表者の画面）・embedded.png（埋め込み）`);
+console.log(`操作の画像: overview.png（一覧）・presenter.png（発表者の画面）・embedded.png（埋め込み）${hasControls ? '・controls.png（操作パネル）' : ''}`);
 if (pdfArg) console.log(`PDF: ${resolve(pdfArg)}（${pdfPages} ページ）`);
 if (problems.length) {
   console.log(`\n見つかった問題（${problems.length} 件）:`);
