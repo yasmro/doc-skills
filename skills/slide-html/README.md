@@ -54,7 +54,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |
 | `scripts/theme-lib.mjs` | 色の計算 |
-| `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/` に組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
+| `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
 | `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・操作・PDF を調べる |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にする（`shared/` の写し） |
@@ -65,7 +65,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | もの | 取り入れたこと |
 |---|---|
 | 『How to Design Presentation』（利用者のガイド） | 1 枚 1 メッセージ、文字の大きさ（24pt・最低 18pt）、黒と 2 色、要素ごとに動きを付けない、語の途中で改行しない、吹き出しと矢印の使い方 |
-| [池田泰延「JSがこんなに減る！ HTML・CSS最新技術2026」（Vue Fes Japan 2026）](https://ics-ikeda.github.io/261024_vuefes_2026/) | 決まった大きさの画面を縮めて置く作り、1 枚の中のステップ、コードの行の強調と吹き出し、ブラウザの枠、章の区切りのスライド |
+| [池田泰延「JSがこんなに減る！ HTML・CSS最新技術2026」（Vue Fes Japan 2026）](https://ics-ikeda.github.io/261024_vuefes_2026/) | 決まった大きさの画面を縮めて置く作り、1 枚の中のステップ、コードの行の強調と吹き出し、ブラウザの枠、章の区切りのスライド、画面の下の操作パネル（追加機能 controls） |
 
 ## 使っているもの
 
