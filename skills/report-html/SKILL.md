@@ -15,7 +15,8 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `README.md` | 人が読むセットアップと保守の手順。スクリプトに要る部品（`package.json`）もここに書いてある |
 | `svg-guidelines.md` | 図の描き方の決まり（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にし、HTML にそのまま貼れる形にする（リポジトリの `shared/` の写し） |
-| `scripts/check.mjs` | HTML を画像にして、はみ出し・外部への読み込み・実際に使われた書体・拡大表示が開くか・Orca などに埋め込んだときの表示を調べる（リポジトリの `shared/` の写し） |
+| `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図（`.seq`）の HTML にする（リポジトリの `shared/` の写し） |
+| `scripts/check.mjs` | HTML を画像にして、はみ出し・外部への読み込み・実際に使われた書体・拡大表示が開くか・やり取りの図の文字がはみ出していないか・Orca などに埋め込んだときの表示を調べる（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。デザインを直すときに、崩れていないかをここで見る |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る |
@@ -56,6 +57,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 `svg-guidelines.md` を読んでから描く。
 
 - やり取り・流れ・状態・テーブルの関係 → Mermaid（`scripts/mermaid.mjs`）
+- やり取りを順番に 1 手ずつ見せたい（今と目指す形の比べなど）→ やり取りの図（`scripts/seq.mjs`。書き方は Mermaid の sequenceDiagram）
 - 「どこが問題か」を強調する説明の図 → 手描きの SVG
 
 ### 5. HTML に流し込む
@@ -81,6 +83,7 @@ node scripts/check.mjs <出力した HTML>
 - 問題が一覧に出たら直して、もう一度実行する。
 - 「使われた書体」に、英数字は Zoho Puvi か Inter Variable、日本語は LINE Seed JP が出ていることを確かめる。ヒラギノなどになっていたら、書体の読み込みに失敗している。
 - 出てきた画像（`/tmp/report-html-shots/<名前>/shot-01.png` …、横に送る図があれば `wide-<id>.png` も）を **すべて** Read で開いて、目で確かめる。見るところ: 文字の重なり、図のはみ出し、表の列の幅、色の意味と文字のラベルが合っているか。
+- やり取りの図があれば、場面ごとに全部の手順を出して写した画像（`seq-01-1.png` …）も開く。
 - 埋め込んだとき（Orca など）の画像 `embedded-01.png`・`embedded-02.png` も開く。2 枚目はスクロールしたあとで、目次が左上に残っていればよい。
 - 画像で見て直したら、もう一度実行して画像を見直す。
 
@@ -175,6 +178,7 @@ node scripts/check.mjs <出力した HTML>
 | 文中の要素 | （要素そのもの） | 強調 `em`（傍点になる）・蛍光ペン `mark`・キー `kbd`・略語 `abbr`・削除と追加 `del` `ins`・引用 `q`（かぎかっこ）`blockquote`・定義 `dl`・区切り `hr` などは、template.html に見た目を入れてある |
 | 図の拡大表示 | （スクリプトが作る） | `.figure` の中の図（手描きの SVG・Mermaid・画像）に「拡大して見る」が付く。このボタンを押したときだけ開き（図のクリックでは開かない）、拡大・縮小・ドラッグで送って見られる |
 | 横に送る図 | `.figure-scroll` | Mermaid の図を包む。本文より広い図は縮めずに横に送る（mermaid.mjs が付ける） |
+| やり取りの図 | `.seq`（seq.mjs が作る） | シーケンス図を「次へ」で 1 手ずつ送って見せる。場面が 2 つ以上あればタブで切り替える。図の下に手順のリストが付き、印刷すると全部並ぶ（`svg-guidelines.md`） |
 | 補足 | `.note` | 本筋から外れる情報 |
 | 注意 | `.note.note-warning` | 読み手がやる前に知っておくべきこと |
 | 表 | `.table-wrap` > `table.data` | 横に長い表は `.table-wrap` の中で横に送れる |
@@ -186,8 +190,8 @@ node scripts/check.mjs <出力した HTML>
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/seq.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
 2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す。
-3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。見本には h1〜h6・表・図・開閉・チェックリストなど全部の要素が入っているので、直したところ以外が崩れていないかもここでわかる。
+3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。見本には h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素が入っているので、直したところ以外が崩れていないかもここでわかる。
 4. 新しい部品や要素を足したら、`examples/elements.body.html` にも使う例を足し、この SKILL.md の「部品の使い分け」にも書く。

@@ -504,6 +504,61 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
   color: var(--gray-700);
 }
 
+/* --- やり取りの図（シーケンス図を 1 手ずつ送って見る）。中身は scripts/seq.mjs が作り、動きはページの最後のスクリプトが付ける。
+   スクリプトが動かないとき（印刷も）は、図とリストが全部見え、場面も全部並ぶ --- */
+.seq {
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding: var(--sp-3);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.seq-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.seq-tabs[hidden] { display: none; }
+.seq-tab { font: inherit; font-size: 14px; padding: 4px 16px; color: var(--gray-900); background: var(--surface); border: 1px solid var(--gray-420); border-radius: 999px; cursor: pointer; }
+.seq-tab[aria-selected="true"] { color: #ffffff; background: var(--key-900); border-color: var(--key-900); }
+.seq-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.seq-controls[hidden] { display: none; }
+.seq-controls button { font: inherit; font-size: 14px; padding: 4px 12px; color: var(--key-900); background: var(--surface); border: 1px solid var(--key-900); border-radius: 6px; cursor: pointer; }
+.seq-controls button:disabled { opacity: 0.4; cursor: default; }
+.seq-count { margin-left: auto; font-size: 14px; color: var(--gray-700); }
+.seq-panel + .seq-panel { margin-top: var(--sp-3); }
+.seq-panel-title { margin: 0 0 var(--sp-1); font-weight: 700; }
+.seq-svg { display: block; width: 100%; height: auto; }
+.seq-svg text { font-size: 13px; fill: var(--gray-900); }
+/* 矢印の上の文字は、線と重なっても読めるように白い縁を付ける */
+.seq-msg > text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+/* 選んだときは、縁を選択の面と同じ青にする（白い縁のままだと、白抜きの文字が縁に埋もれて読めない） */
+.seq-msg > text::selection { stroke: var(--key-900); }
+.seq-group { fill: var(--gray-50); stroke: var(--gray-200); }
+.seq-svg .seq-group-label { font-size: 12px; fill: var(--gray-700); }
+.seq-lifeline { stroke: var(--gray-420); stroke-dasharray: 4 4; }
+.seq-head { fill: var(--surface); stroke: var(--gray-600); stroke-width: 1.5; }
+.seq-head.is-grouped { fill: var(--key-50); stroke: var(--key-900); }
+.seq-svg .seq-head-label { font-size: 14px; font-weight: 700; }
+.seq-actor { fill: none; stroke: var(--gray-900); stroke-width: 1.5; stroke-linecap: round; }
+.seq-msg line { stroke: var(--gray-600); stroke-width: 1.5; }
+.seq-msg.is-reply line { stroke-dasharray: 6 4; }
+.seq-msg.is-self rect { fill: var(--surface); stroke: var(--key-900); stroke-width: 1.2; }
+.seq-arrowhead { fill: var(--gray-600); }
+.seq-arrowhead.is-current { fill: var(--key-900); }
+.seq-dot { fill: var(--key-900); }
+.seq-steps { margin: var(--sp-2) 0 0; }
+.seq-steps li { padding: 2px var(--sp-1); border-radius: 4px; }
+.seq-who { margin-right: 0.5em; font-weight: 700; }
+/* スクリプトが動いたとき：今の手順を青で強め、まだの手順は図から消してリストで薄くする。場面は 1 つずつ見せる */
+.seq.js-on .seq-msg { transition: opacity 0.2s; }
+.seq.js-on .seq-msg.is-current line { stroke: var(--key-900); stroke-width: 2.5; }
+.seq.js-on .seq-msg.is-current text { font-weight: 700; fill: var(--key-900); }
+.seq.js-on .seq-msg.is-future { opacity: 0; }
+.seq.js-on .seq-steps li.is-future { opacity: 0.4; }
+.seq.js-on .seq-steps li.is-current { background: var(--key-50); }
+.seq.js-on.has-tabs .seq-panel-title { display: none; }
+.seq.js-on .seq-panel + .seq-panel { margin-top: 0; }
+/* 見せていない場面は、高さを 0 にして隠す（display: none だと、check.mjs が大きさ 0 の要素として拾う） */
+.seq.js-on .seq-panel.is-hidden { visibility: hidden; height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .seq.js-on .seq-msg { transition: none; } }
+
 /* --- 補足（枠で囲むのはこれだけ） --- */
 .note {
   margin: var(--sp-3) 0;
@@ -665,6 +720,16 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   /* 紙では横に送れないので、Mermaid の図も紙の幅に縮める */
   .figure-scroll { overflow: visible; background: none; }
   .figure-scroll > svg { max-width: 100%; height: auto; }
+  /* やり取りの図は、紙では場面も手順も全部見せる */
+  .seq-tabs, .seq-controls { display: none; }
+  .seq.js-on .seq-panel.is-hidden { visibility: visible; height: auto; overflow: visible; }
+  .seq.js-on.has-tabs .seq-panel-title { display: block; }
+  .seq.js-on .seq-panel + .seq-panel { margin-top: var(--sp-3); }
+  .seq.js-on .seq-msg.is-future, .seq.js-on .seq-steps li.is-future { opacity: 1; }
+  .seq.js-on .seq-steps li.is-current { background: none; }
+  .seq.js-on .seq-msg.is-current line { stroke: var(--gray-600); stroke-width: 1.5; }
+  .seq.js-on .seq-msg.is-current text { font-weight: 400; fill: var(--gray-900); }
+  .seq-arrowhead.is-current { fill: var(--gray-600); }
   a { color: inherit; text-decoration: none; }
 }
 
@@ -1110,6 +1175,71 @@ done</code></pre>
   const end = () => { drag = null; stage.classList.remove('is-dragging'); };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
+})();
+</script>
+<script>
+/* やり取りの図（.seq。scripts/seq.mjs が作る）を、1 手ずつ送って見せる
+   - 「次へ」で手順を 1 つ進め、そのやり取りを青で強めて、矢印に沿って点を動かす。まだの手順は図から消し、リストで薄くする
+   - 場面が 2 つ以上あるときは、上のタブで切り替える
+   - 動きを減らす設定（prefers-reduced-motion）では、点を動かさない */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('.seq').forEach(seq => {
+    const tabs = [...seq.querySelectorAll('.seq-tab')];
+    const panels = [...seq.querySelectorAll('.seq-panel')];
+    const controls = seq.querySelector('.seq-controls');
+    if (!panels.length || !controls) return;
+    seq.classList.add('js-on');
+    seq.querySelectorAll('.seq-tabs, .seq-controls').forEach(el => { el.hidden = false; });
+    const count = seq.querySelector('.seq-count');
+    const btn = a => controls.querySelector(`[data-act="${a}"]`);
+    let tab = 0, step = 1;
+    const msgs = () => [...panels[tab].querySelectorAll('.seq-msg')];
+    const fly = g => {
+      const ln = g.querySelector('line');
+      if (!ln) { g.querySelector('rect')?.animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 400 }); return; }
+      const x1 = +ln.getAttribute('x1'), x2 = +ln.getAttribute('x2'), y = +ln.getAttribute('y1');
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('class', 'seq-dot'); dot.setAttribute('r', '6'); dot.setAttribute('cy', y); dot.setAttribute('cx', x1);
+      g.ownerSVGElement.appendChild(dot);
+      const t0 = performance.now(), dur = 550;
+      const tick = t => {
+        const u = Math.min(1, (t - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        dot.setAttribute('cx', x1 + (x2 - x1) * e);
+        if (u < 1) requestAnimationFrame(tick); else dot.remove();
+      };
+      requestAnimationFrame(tick);
+    };
+    const render = animate => {
+      seq.querySelectorAll('.seq-dot').forEach(d => d.remove());
+      const ms = msgs(), lis = [...panels[tab].querySelectorAll('.seq-steps li')];
+      ms.forEach((g, i) => {
+        const k = i + 1;
+        g.classList.toggle('is-current', k === step);
+        g.classList.toggle('is-future', k > step);
+        const ln = g.querySelector('line');
+        if (ln) ln.setAttribute('marker-end', `url(#${k === step ? g.dataset.mc : g.dataset.m})`);
+      });
+      lis.forEach((li, i) => { li.classList.toggle('is-current', i + 1 === step); li.classList.toggle('is-future', i + 1 > step); });
+      count.textContent = `手順 ${step} / ${ms.length}`;
+      btn('first').disabled = btn('prev').disabled = step <= 1;
+      btn('next').disabled = btn('all').disabled = step >= ms.length;
+      if (animate && !reduce) fly(ms[step - 1]);
+    };
+    const show = i => {
+      tab = i; step = 1;
+      tabs.forEach((t, j) => t.setAttribute('aria-selected', String(j === i)));
+      panels.forEach((p, j) => { p.classList.toggle('is-hidden', j !== i); p.setAttribute('aria-hidden', String(j !== i)); });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { show(i); render(true); }));
+    btn('first').addEventListener('click', () => { step = 1; render(true); });
+    btn('prev').addEventListener('click', () => { step = Math.max(1, step - 1); render(false); });
+    btn('next').addEventListener('click', () => { step = Math.min(msgs().length, step + 1); render(true); });
+    btn('all').addEventListener('click', () => { step = msgs().length; render(false); });
+    show(0);
+    render(false);
+  });
 })();
 </script>
 <script>

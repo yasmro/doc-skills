@@ -55,13 +55,13 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 
 ## 直すとき
 
-1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
+1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`seq.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る
 4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
 5. コミットする。区切りのよいところで版の印（タグ）を付ける
 
-`examples/elements.html` は h1〜h6・表・図・開閉・チェックリストなど全部の要素を使った見本。直したところ以外が崩れていないかを、ここで見る。
+`examples/elements.html` は h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素を使った見本。直したところ以外が崩れていないかを、ここで見る。
 
 ## ファイル
 
@@ -71,6 +71,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | `template.html` | 見本のページ。CSS と部品とスクリプトが入っている。資料はこれをコピーして作る |
 | `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
+| `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図にする（`shared/` の写し） |
 | `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・埋め込んだときの表示を調べる（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る |

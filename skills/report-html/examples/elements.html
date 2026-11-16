@@ -504,6 +504,61 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
   color: var(--gray-700);
 }
 
+/* --- やり取りの図（シーケンス図を 1 手ずつ送って見る）。中身は scripts/seq.mjs が作り、動きはページの最後のスクリプトが付ける。
+   スクリプトが動かないとき（印刷も）は、図とリストが全部見え、場面も全部並ぶ --- */
+.seq {
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding: var(--sp-3);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.seq-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.seq-tabs[hidden] { display: none; }
+.seq-tab { font: inherit; font-size: 14px; padding: 4px 16px; color: var(--gray-900); background: var(--surface); border: 1px solid var(--gray-420); border-radius: 999px; cursor: pointer; }
+.seq-tab[aria-selected="true"] { color: #ffffff; background: var(--key-900); border-color: var(--key-900); }
+.seq-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.seq-controls[hidden] { display: none; }
+.seq-controls button { font: inherit; font-size: 14px; padding: 4px 12px; color: var(--key-900); background: var(--surface); border: 1px solid var(--key-900); border-radius: 6px; cursor: pointer; }
+.seq-controls button:disabled { opacity: 0.4; cursor: default; }
+.seq-count { margin-left: auto; font-size: 14px; color: var(--gray-700); }
+.seq-panel + .seq-panel { margin-top: var(--sp-3); }
+.seq-panel-title { margin: 0 0 var(--sp-1); font-weight: 700; }
+.seq-svg { display: block; width: 100%; height: auto; }
+.seq-svg text { font-size: 13px; fill: var(--gray-900); }
+/* 矢印の上の文字は、線と重なっても読めるように白い縁を付ける */
+.seq-msg > text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+/* 選んだときは、縁を選択の面と同じ青にする（白い縁のままだと、白抜きの文字が縁に埋もれて読めない） */
+.seq-msg > text::selection { stroke: var(--key-900); }
+.seq-group { fill: var(--gray-50); stroke: var(--gray-200); }
+.seq-svg .seq-group-label { font-size: 12px; fill: var(--gray-700); }
+.seq-lifeline { stroke: var(--gray-420); stroke-dasharray: 4 4; }
+.seq-head { fill: var(--surface); stroke: var(--gray-600); stroke-width: 1.5; }
+.seq-head.is-grouped { fill: var(--key-50); stroke: var(--key-900); }
+.seq-svg .seq-head-label { font-size: 14px; font-weight: 700; }
+.seq-actor { fill: none; stroke: var(--gray-900); stroke-width: 1.5; stroke-linecap: round; }
+.seq-msg line { stroke: var(--gray-600); stroke-width: 1.5; }
+.seq-msg.is-reply line { stroke-dasharray: 6 4; }
+.seq-msg.is-self rect { fill: var(--surface); stroke: var(--key-900); stroke-width: 1.2; }
+.seq-arrowhead { fill: var(--gray-600); }
+.seq-arrowhead.is-current { fill: var(--key-900); }
+.seq-dot { fill: var(--key-900); }
+.seq-steps { margin: var(--sp-2) 0 0; }
+.seq-steps li { padding: 2px var(--sp-1); border-radius: 4px; }
+.seq-who { margin-right: 0.5em; font-weight: 700; }
+/* スクリプトが動いたとき：今の手順を青で強め、まだの手順は図から消してリストで薄くする。場面は 1 つずつ見せる */
+.seq.js-on .seq-msg { transition: opacity 0.2s; }
+.seq.js-on .seq-msg.is-current line { stroke: var(--key-900); stroke-width: 2.5; }
+.seq.js-on .seq-msg.is-current text { font-weight: 700; fill: var(--key-900); }
+.seq.js-on .seq-msg.is-future { opacity: 0; }
+.seq.js-on .seq-steps li.is-future { opacity: 0.4; }
+.seq.js-on .seq-steps li.is-current { background: var(--key-50); }
+.seq.js-on.has-tabs .seq-panel-title { display: none; }
+.seq.js-on .seq-panel + .seq-panel { margin-top: 0; }
+/* 見せていない場面は、高さを 0 にして隠す（display: none だと、check.mjs が大きさ 0 の要素として拾う） */
+.seq.js-on .seq-panel.is-hidden { visibility: hidden; height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .seq.js-on .seq-msg { transition: none; } }
+
 /* --- 補足（枠で囲むのはこれだけ） --- */
 .note {
   margin: var(--sp-3) 0;
@@ -665,6 +720,16 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   /* 紙では横に送れないので、Mermaid の図も紙の幅に縮める */
   .figure-scroll { overflow: visible; background: none; }
   .figure-scroll > svg { max-width: 100%; height: auto; }
+  /* やり取りの図は、紙では場面も手順も全部見せる */
+  .seq-tabs, .seq-controls { display: none; }
+  .seq.js-on .seq-panel.is-hidden { visibility: visible; height: auto; overflow: visible; }
+  .seq.js-on.has-tabs .seq-panel-title { display: block; }
+  .seq.js-on .seq-panel + .seq-panel { margin-top: var(--sp-3); }
+  .seq.js-on .seq-msg.is-future, .seq.js-on .seq-steps li.is-future { opacity: 1; }
+  .seq.js-on .seq-steps li.is-current { background: none; }
+  .seq.js-on .seq-msg.is-current line { stroke: var(--gray-600); stroke-width: 1.5; }
+  .seq.js-on .seq-msg.is-current text { font-weight: 400; fill: var(--gray-900); }
+  .seq-arrowhead.is-current { fill: var(--gray-600); }
   a { color: inherit; text-decoration: none; }
 }
 
@@ -982,6 +1047,11 @@ return items.map(item => ({ ...item, detail: byId.get(item.id) }));</code></pre>
 done</code></pre>
       </details>
 
+      <h3>3.4 一覧を開いたときのやり取り</h3>
+      <p>直す前と直したあとで、サーバーがデータベースに問い合わせる回数を比べる。上のタブで切り替え、「次へ」で 1 手ずつ進める。</p>
+      <!-- node scripts/seq.mjs examples/seq-before.mmd examples/seq-after.mmd の出力 -->
+      <div class="seq has-tabs"><div class="seq-tabs" role="tablist" aria-label="場面" hidden><button type="button" class="seq-tab" role="tab" aria-selected="true">直す前</button><button type="button" class="seq-tab" role="tab" aria-selected="false">直したあと</button></div><div class="seq-controls" hidden><button type="button" data-act="first">最初から</button><button type="button" data-act="prev">前へ</button><button type="button" data-act="next">次へ</button><button type="button" data-act="all">すべて表示</button><span class="seq-count" aria-live="polite"></span></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">直す前</p><svg class="seq-svg" viewBox="0 0 800 420" role="img" aria-label="直す前のやり取り。登場するのは利用者・ブラウザ・一覧の API・データベース。1. 利用者 → ブラウザ：一覧ページを開く 2. ブラウザ → 一覧の API：一覧を頼む 3. 一覧の API → データベース：一覧を読む 4. データベース → 一覧の API：20 行を返す 5. 一覧の API → データベース：行ごとに詳細を読む。20 回くり返す 6. 一覧の API → ブラウザ：一覧を返す。ここまでで平均 4.8 秒かかる 7. ブラウザ → 利用者：一覧を見せる"><defs><marker id="seq-da0ca1-0-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-da0ca1-0-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="seq-group" d="M412,2 H588 Q596,2 596,10 V410 Q596,418 588,418 H412 Q404,418 404,410 V10 Q404,2 412,2 Z"/><text class="seq-group-label" x="412" y="18">サーバー</text><line class="seq-lifeline" x1="100" y1="84" x2="100" y2="414"/><g class="seq-actor"><circle cx="100" cy="30" r="7"/><line x1="100" y1="37" x2="100" y2="52"/><line x1="89" y1="42" x2="111" y2="42"/><line x1="100" y1="52" x2="91" y2="63"/><line x1="100" y1="52" x2="109" y2="63"/></g><text class="seq-head-label" x="100" y="80" text-anchor="middle">利用者</text><line class="seq-lifeline" x1="300" y1="70" x2="300" y2="414"/><rect class="seq-head" x="225" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="300" y="54" text-anchor="middle">ブラウザ</text><line class="seq-lifeline" x1="500" y1="70" x2="500" y2="414"/><rect class="seq-head is-grouped" x="425" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="500" y="54" text-anchor="middle">一覧の API</text><line class="seq-lifeline" x1="700" y1="70" x2="700" y2="414"/><rect class="seq-head" x="625" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="700" y="54" text-anchor="middle">データベース</text><g class="seq-msg" data-k="1" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="104" y1="110" x2="296" y2="110" marker-end="url(#seq-da0ca1-0-m)"/><text x="136" y="100">1. 一覧ページを開く</text></g><g class="seq-msg" data-k="2" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="304" y1="154" x2="496" y2="154" marker-end="url(#seq-da0ca1-0-m)"/><text x="355" y="144">2. 一覧を頼む</text></g><g class="seq-msg" data-k="3" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="504" y1="198" x2="696" y2="198" marker-end="url(#seq-da0ca1-0-m)"/><text x="555" y="188">3. 一覧を読む</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="696" y1="242" x2="504" y2="242" marker-end="url(#seq-da0ca1-0-m)"/><text x="550" y="232">4. 20 行を返す</text></g><g class="seq-msg" data-k="5" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="504" y1="286" x2="696" y2="286" marker-end="url(#seq-da0ca1-0-m)"/><text x="529" y="276">5. 行ごとに詳細を読む</text></g><g class="seq-msg is-reply" data-k="6" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="496" y1="330" x2="304" y2="330" marker-end="url(#seq-da0ca1-0-m)"/><text x="355" y="320">6. 一覧を返す</text></g><g class="seq-msg" data-k="7" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="296" y1="374" x2="104" y2="374" marker-end="url(#seq-da0ca1-0-m)"/><text x="149" y="364">7. 一覧を見せる</text></g></svg><ol class="seq-steps"><li><span class="seq-who">利用者 → ブラウザ</span>一覧ページを開く</li><li><span class="seq-who">ブラウザ → 一覧の API</span>一覧を頼む</li><li><span class="seq-who">一覧の API → データベース</span>一覧を読む</li><li><span class="seq-who">データベース → 一覧の API</span>20 行を返す</li><li><span class="seq-who">一覧の API → データベース</span>行ごとに詳細を読む。20 回くり返す</li><li><span class="seq-who">一覧の API → ブラウザ</span>一覧を返す。ここまでで平均 4.8 秒かかる</li><li><span class="seq-who">ブラウザ → 利用者</span>一覧を見せる</li></ol></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">直したあと</p><svg class="seq-svg" viewBox="0 0 800 420" role="img" aria-label="直したあとのやり取り。登場するのは利用者・ブラウザ・一覧の API・データベース。1. 利用者 → ブラウザ：一覧ページを開く 2. ブラウザ → 一覧の API：一覧を頼む 3. 一覧の API → データベース：一覧と詳細を、まとめて 1 回で読む 4. データベース → 一覧の API：20 行を詳細つきで返す 5. 一覧の API：行と詳細を組み合わせる 6. 一覧の API → ブラウザ：一覧を返す 7. ブラウザ → 利用者：一覧を見せる"><defs><marker id="seq-da0ca1-1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-da0ca1-1-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="seq-group" d="M412,2 H588 Q596,2 596,10 V410 Q596,418 588,418 H412 Q404,418 404,410 V10 Q404,2 412,2 Z"/><text class="seq-group-label" x="412" y="18">サーバー</text><line class="seq-lifeline" x1="100" y1="84" x2="100" y2="414"/><g class="seq-actor"><circle cx="100" cy="30" r="7"/><line x1="100" y1="37" x2="100" y2="52"/><line x1="89" y1="42" x2="111" y2="42"/><line x1="100" y1="52" x2="91" y2="63"/><line x1="100" y1="52" x2="109" y2="63"/></g><text class="seq-head-label" x="100" y="80" text-anchor="middle">利用者</text><line class="seq-lifeline" x1="300" y1="70" x2="300" y2="414"/><rect class="seq-head" x="225" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="300" y="54" text-anchor="middle">ブラウザ</text><line class="seq-lifeline" x1="500" y1="70" x2="500" y2="414"/><rect class="seq-head is-grouped" x="425" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="500" y="54" text-anchor="middle">一覧の API</text><line class="seq-lifeline" x1="700" y1="70" x2="700" y2="414"/><rect class="seq-head" x="625" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="700" y="54" text-anchor="middle">データベース</text><g class="seq-msg" data-k="1" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="104" y1="110" x2="296" y2="110" marker-end="url(#seq-da0ca1-1-m)"/><text x="136" y="100">1. 一覧ページを開く</text></g><g class="seq-msg" data-k="2" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="304" y1="154" x2="496" y2="154" marker-end="url(#seq-da0ca1-1-m)"/><text x="355" y="144">2. 一覧を頼む</text></g><g class="seq-msg" data-k="3" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="504" y1="198" x2="696" y2="198" marker-end="url(#seq-da0ca1-1-m)"/><text x="478" y="188">3. 一覧と詳細を、まとめて 1 回で読む</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="696" y1="242" x2="504" y2="242" marker-end="url(#seq-da0ca1-1-m)"/><text x="517" y="232">4. 20 行を詳細つきで返す</text></g><g class="seq-msg is-self" data-k="5"><rect x="406" y="266" width="187" height="26" rx="6"/><text x="416" y="284">5. 行と詳細を組み合わせる</text></g><g class="seq-msg is-reply" data-k="6" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="496" y1="330" x2="304" y2="330" marker-end="url(#seq-da0ca1-1-m)"/><text x="355" y="320">6. 一覧を返す</text></g><g class="seq-msg" data-k="7" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="296" y1="374" x2="104" y2="374" marker-end="url(#seq-da0ca1-1-m)"/><text x="149" y="364">7. 一覧を見せる</text></g></svg><ol class="seq-steps"><li><span class="seq-who">利用者 → ブラウザ</span>一覧ページを開く</li><li><span class="seq-who">ブラウザ → 一覧の API</span>一覧を頼む</li><li><span class="seq-who">一覧の API → データベース</span>一覧と詳細を、まとめて 1 回で読む</li><li><span class="seq-who">データベース → 一覧の API</span>20 行を詳細つきで返す</li><li><span class="seq-who">一覧の API</span>行と詳細を組み合わせる</li><li><span class="seq-who">一覧の API → ブラウザ</span>一覧を返す</li><li><span class="seq-who">ブラウザ → 利用者</span>一覧を見せる</li></ol></div></div>
+
       <hr>
 
       <p>ここから下は、リリースのあとに確かめること。</p>
@@ -1132,6 +1202,71 @@ done</code></pre>
   const end = () => { drag = null; stage.classList.remove('is-dragging'); };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
+})();
+</script>
+<script>
+/* やり取りの図（.seq。scripts/seq.mjs が作る）を、1 手ずつ送って見せる
+   - 「次へ」で手順を 1 つ進め、そのやり取りを青で強めて、矢印に沿って点を動かす。まだの手順は図から消し、リストで薄くする
+   - 場面が 2 つ以上あるときは、上のタブで切り替える
+   - 動きを減らす設定（prefers-reduced-motion）では、点を動かさない */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('.seq').forEach(seq => {
+    const tabs = [...seq.querySelectorAll('.seq-tab')];
+    const panels = [...seq.querySelectorAll('.seq-panel')];
+    const controls = seq.querySelector('.seq-controls');
+    if (!panels.length || !controls) return;
+    seq.classList.add('js-on');
+    seq.querySelectorAll('.seq-tabs, .seq-controls').forEach(el => { el.hidden = false; });
+    const count = seq.querySelector('.seq-count');
+    const btn = a => controls.querySelector(`[data-act="${a}"]`);
+    let tab = 0, step = 1;
+    const msgs = () => [...panels[tab].querySelectorAll('.seq-msg')];
+    const fly = g => {
+      const ln = g.querySelector('line');
+      if (!ln) { g.querySelector('rect')?.animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 400 }); return; }
+      const x1 = +ln.getAttribute('x1'), x2 = +ln.getAttribute('x2'), y = +ln.getAttribute('y1');
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('class', 'seq-dot'); dot.setAttribute('r', '6'); dot.setAttribute('cy', y); dot.setAttribute('cx', x1);
+      g.ownerSVGElement.appendChild(dot);
+      const t0 = performance.now(), dur = 550;
+      const tick = t => {
+        const u = Math.min(1, (t - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        dot.setAttribute('cx', x1 + (x2 - x1) * e);
+        if (u < 1) requestAnimationFrame(tick); else dot.remove();
+      };
+      requestAnimationFrame(tick);
+    };
+    const render = animate => {
+      seq.querySelectorAll('.seq-dot').forEach(d => d.remove());
+      const ms = msgs(), lis = [...panels[tab].querySelectorAll('.seq-steps li')];
+      ms.forEach((g, i) => {
+        const k = i + 1;
+        g.classList.toggle('is-current', k === step);
+        g.classList.toggle('is-future', k > step);
+        const ln = g.querySelector('line');
+        if (ln) ln.setAttribute('marker-end', `url(#${k === step ? g.dataset.mc : g.dataset.m})`);
+      });
+      lis.forEach((li, i) => { li.classList.toggle('is-current', i + 1 === step); li.classList.toggle('is-future', i + 1 > step); });
+      count.textContent = `手順 ${step} / ${ms.length}`;
+      btn('first').disabled = btn('prev').disabled = step <= 1;
+      btn('next').disabled = btn('all').disabled = step >= ms.length;
+      if (animate && !reduce) fly(ms[step - 1]);
+    };
+    const show = i => {
+      tab = i; step = 1;
+      tabs.forEach((t, j) => t.setAttribute('aria-selected', String(j === i)));
+      panels.forEach((p, j) => { p.classList.toggle('is-hidden', j !== i); p.setAttribute('aria-hidden', String(j !== i)); });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { show(i); render(true); }));
+    btn('first').addEventListener('click', () => { step = 1; render(true); });
+    btn('prev').addEventListener('click', () => { step = Math.max(1, step - 1); render(false); });
+    btn('next').addEventListener('click', () => { step = Math.min(msgs().length, step + 1); render(true); });
+    btn('all').addEventListener('click', () => { step = msgs().length; render(false); });
+    show(0);
+    render(false);
+  });
 })();
 </script>
 <script>
