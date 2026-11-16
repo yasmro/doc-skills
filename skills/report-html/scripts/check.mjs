@@ -182,6 +182,43 @@ for (const id of wideIds) {
   wideShots.push(file);
 }
 
+// やり取りの図（.seq）は、はじめは 1 手目しか見えないので、場面ごとに「すべて表示」にして写す。
+// 図の文字が図の外にはみ出していないか・箱の名前が箱に収まっているかも確かめる
+const seqShots = [];
+const seqCount = await page.locator('.seq').count();
+for (let i = 0; i < seqCount; i++) {
+  const seq = page.locator('.seq').nth(i);
+  if (!(await seq.evaluate(el => el.classList.contains('js-on')))) {
+    problems.push(`やり取りの図が動かない: ${i + 1} 個目（ページの最後のスクリプトが無いか、止まっている）`);
+    continue;
+  }
+  const tabCount = Math.max(1, await seq.locator('.seq-tab').count());
+  for (let t = 0; t < tabCount; t++) {
+    if (await seq.locator('.seq-tab').count()) await seq.locator('.seq-tab').nth(t).click();
+    await seq.locator('[data-act="all"]').click();
+    const over = await seq.evaluate(el => {
+      const panel = [...el.querySelectorAll('.seq-panel')].find(p => !p.classList.contains('is-hidden'));
+      const svg = panel?.querySelector('.seq-svg');
+      if (!svg) return [];
+      const w = svg.viewBox.baseVal.width, out = [];
+      for (const t of svg.querySelectorAll('text')) {
+        const b = t.getBBox();
+        if (b.x < -1 || b.x + b.width > w + 1) out.push(`図の外にはみ出している「${t.textContent}」`);
+        const box = t.previousElementSibling;
+        if (t.classList.contains('seq-head-label') && box?.classList.contains('seq-head') && b.width > box.getBBox().width - 4) {
+          out.push(`箱に収まらない「${t.textContent}」（as で短い名前にする）`);
+        }
+      }
+      return out;
+    });
+    for (const o of over) problems.push(`やり取りの図 ${i + 1} 個目・場面 ${t + 1}: ${o}`);
+    await page.waitForTimeout(700);
+    const file = join(outDir, `seq-${String(i + 1).padStart(2, '0')}-${t + 1}.png`);
+    await seq.screenshot({ path: file });
+    seqShots.push(file);
+  }
+}
+
 // 別の画面に埋め込んだとき（Orca のチャットなど）を試す
 const embedShots = [];
 {
@@ -231,6 +268,10 @@ console.log(`\n画像（${shots.length} 枚）:`);
 for (const s of shots) console.log(`  ${s}`);
 console.log(`\n埋め込んだとき（Orca など）の画像（${embedShots.length} 枚。2 枚目はスクロールしたあと）:`);
 for (const s of embedShots) console.log(`  ${s}`);
+if (seqShots.length) {
+  console.log(`\nやり取りの図を、場面ごとに全部の手順を出して写したもの（${seqShots.length} 枚）:`);
+  for (const s of seqShots) console.log(`  ${s}`);
+}
 if (wideShots.length) {
   console.log(`\n横に送って見る図の全体（${wideShots.length} 枚）:`);
   for (const s of wideShots) console.log(`  ${s}`);
