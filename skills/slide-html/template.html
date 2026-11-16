@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 別の画面に埋め込まれて開かれたか（Orca のチャットなど）を、描く前に判定する。発表者の画面の中の表示（?embed）はこれとは別に扱う -->
-<script>if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
+<!-- 別の画面に埋め込まれて開かれたか（Orca のチャットなど）を、描く前に判定する。発表者の画面の中の表示（?embed）はこれとは別に扱う
+     Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのスライドとして扱う -->
+<script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
 <title>サンプル: slide-html で作るスライドの見本</title>
-<style> の 0. で登録する -->
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
 /* @shared-begin fonts-ja.css
@@ -210,6 +211,9 @@ body {
   color: var(--primary-text);
   letter-spacing: 0.04em;
 }
+/* ラベルと見出しがひとまとまりに見えるよう、見出しとの間を 16px にする（.slide の部品どうしの間 48px から、32px 詰める）。
+   表紙のラベルと題名の間は、表紙の決まり（4-1）で別に決めている */
+.slide > .kicker { margin-bottom: -32px; }
 /* 見出しの下に置く、大きめの1〜2文 */
 .lead {
   margin: 0;
@@ -1062,6 +1066,7 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
   const params = new URLSearchParams(location.search);
   const isFrame = params.has('embed');       // 発表者の画面の中の表示
   const isPresenter = params.has('presenter'); // 発表者の画面
+  const isArtifact = document.documentElement.classList.contains('is-artifact'); // Claude の Artifact。別の窓を開けないので、発表者の画面は使わない
   if (isFrame) document.documentElement.classList.add('is-frame');
 
   const deck = document.querySelector('.deck');
@@ -1199,7 +1204,7 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
     <dt>数字 + Enter</dt><dd>その番号のスライドへ</dd>
     <dt>O</dt><dd>一覧（押したスライドへ飛ぶ）</dd>
     <dt>F</dt><dd>全画面</dd>
-    <dt>P</dt><dd>発表者の画面（メモ・次のスライド・経過時間）を別の窓で開く</dd>
+    ${isArtifact ? '' : '<dt>P</dt><dd>発表者の画面（メモ・次のスライド・経過時間）を別の窓で開く</dd>'}
     <dt>?</dt><dd>この説明を出す・閉じる</dd></dl></div>`;
   document.body.append(help);
   help.addEventListener('click', () => { help.hidden = true; });
@@ -1219,8 +1224,9 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
     else if (k === 'End') go(total - 1, stepsOf[total - 1]);
     else if (k === 'o' || k === 'O') toggleOverview();
     else if (k === 'Escape') { help.hidden = true; toggleOverview(false); }
-    else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-    else if ((k === 'p' || k === 'P') && !isPresenter) openPresenter();
+    // 全画面は、スマートフォンや Artifact の一部の画面では断られる。断られても何もしない
+    else if (k === 'f' || k === 'F') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
+    else if ((k === 'p' || k === 'P') && !isPresenter && !isArtifact) openPresenter();
     else if (k === '?') help.hidden = !help.hidden;
   });
 

@@ -1,0 +1,109 @@
+/* 追加機能 controls（操作パネル）の見た目。画面の下の中央に、白く透けたパネルを出す。
+   パネルは、スライドの舞台（.deck）の外に置く。舞台と一緒には縮まないので、大きさは画面の px で決める。
+   色は、どのテーマのスライドの上でも読めるように、白い面と黒い文字に固定する。今のページ番号だけ、テーマの主の色にする。
+   面の白は 80%。これより透かすと、色の濃いスライド（章の区切りなど）の上で、今のページ番号のコントラスト比が 4.5:1 を下回る。
+   80% でも届かない明るい主の色（navy-gold の金色など）のテーマでは、runtime.js が濃いほうの色（--primary-dark）に替える */
+.deck-controls {
+  --controls-surface: #fff;
+  --controls-ink: #1f2937;
+  --controls-rule: rgb(25 25 23 / 16%);
+  --controls-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: fixed;
+  inset: auto 0 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
+  margin: 0 auto;
+  padding: 6px;
+  border: 1px solid var(--controls-rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--controls-surface) 80%, transparent);
+  box-shadow: 0 12px 32px rgb(25 25 23 / 13%);
+  color: var(--controls-ink);
+  font-size: 14px;
+  line-height: 1.2;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition: opacity 0.2s ease;
+  user-select: none;
+}
+/* そのままにすると消す。キーで中のボタンに移ったときは、消えていても出す */
+.deck-controls[data-idle] { opacity: 0; pointer-events: none; }
+.deck-controls:has(:focus-visible) { opacity: 1; pointer-events: auto; }
+
+.deck-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.deck-controls button:hover:not(:disabled) { border-color: var(--controls-rule); background: color-mix(in srgb, var(--controls-surface) 32%, transparent); }
+.deck-controls button:active:not(:disabled),
+.deck-controls button[aria-pressed="true"] { background: color-mix(in srgb, var(--controls-ink) 12%, transparent); }
+.deck-controls button:disabled { opacity: 0.34; cursor: default; }
+.deck-controls button:focus-visible { outline: 2px solid var(--controls-ink); outline-offset: 2px; }
+.deck-controls svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 矢印の側は、字の側より余白を狭くする（矢印の絵のまわりに空きがあるため） */
+.deck-controls .deck-controls-prev { padding-inline: 10px 14px; }
+.deck-controls .deck-controls-next { padding-inline: 14px 10px; }
+.deck-controls .deck-controls-icon { position: relative; width: 36px; padding: 6px; }
+
+.deck-controls-divider { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--controls-rule); }
+
+/* ページ番号。今の番号は、0〜9 を縦に並べた帯を動かして替える */
+.deck-controls-count { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 72px; font-variant-numeric: tabular-nums; }
+.deck-controls-now { display: flex; color: var(--primary-text, var(--primary)); font-weight: 700; }
+.deck-controls-digit { height: 1.2em; overflow: clip; text-align: center; }
+.deck-controls-digit > span { display: block; white-space: pre; translate: 0 calc(var(--d, 0) * -10%); transition: translate 0.48s var(--controls-ease); }
+
+/* ボタンの説明。右のボタンで1つの吹き出しを使い、ボタンの間を動かす。
+   ボタンの中の .deck-controls-label は、ボタンの名前と、吹き出しの幅を測るためのもの（見えない） */
+.deck-controls-hints { position: relative; display: flex; gap: inherit; }
+.deck-controls-label,
+.deck-controls-tip { position: absolute; box-sizing: border-box; padding: 8px 12px; font-size: 14px; font-weight: 400; white-space: nowrap; opacity: 0; pointer-events: none; }
+.deck-controls-tip {
+  left: 0;
+  bottom: calc(100% + 14px);
+  border-radius: 8px;
+  background: var(--controls-ink);
+  color: var(--controls-surface);
+  text-align: center;
+  translate: -50% 0;
+  transition: left 0.5s var(--controls-ease), width 0.3s var(--controls-ease), opacity 0.2s ease;
+}
+.deck-controls-tip.is-on { opacity: 1; }
+.deck-controls-tip > span { display: block; overflow: clip; }
+.deck-controls-tip::after { content: ""; position: absolute; left: 50%; top: 100%; border: 6px solid transparent; border-top-color: var(--controls-ink); translate: -50% 0; }
+
+/* 発表者の画面と、その中の表示（?embed）では出さない */
+html.is-frame .deck-controls, body.is-presenter .deck-controls { display: none; }
+/* スライドを入れ替えている間も、ボタンを押せるようにする */
+::view-transition { pointer-events: none; }
+
+@media (width <= 620px) {
+  .deck-controls { gap: 0; padding: 4px; font-size: 12px; }
+  .deck-controls button { min-height: 34px; padding: 6px; }
+  .deck-controls .deck-controls-prev { padding-inline: 4px 8px; }
+  .deck-controls .deck-controls-next { padding-inline: 8px 4px; }
+  .deck-controls .deck-controls-icon { width: 34px; }
+  .deck-controls-divider { margin: 0 2px; }
+  .deck-controls-count { min-width: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-controls, .deck-controls button, .deck-controls-digit > span, .deck-controls-tip { transition: none; }
+}
+@media print { .deck-controls { display: none !important; } }
