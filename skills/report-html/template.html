@@ -514,6 +514,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
   background: var(--surface);
 }
 .seq-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.seq-tabs[hidden] { display: none; }
 .seq-tab { font: inherit; font-size: 14px; padding: 4px 16px; color: var(--gray-900); background: var(--surface); border: 1px solid var(--gray-420); border-radius: 999px; cursor: pointer; }
 .seq-tab[aria-selected="true"] { color: #ffffff; background: var(--key-900); border-color: var(--key-900); }
 .seq-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-2); }
@@ -527,6 +528,8 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .seq-svg text { font-size: 13px; fill: var(--gray-900); }
 /* 矢印の上の文字は、線と重なっても読めるように白い縁を付ける */
 .seq-msg > text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+/* 選んだときは、縁を選択の面と同じ青にする（白い縁のままだと、白抜きの文字が縁に埋もれて読めない） */
+.seq-msg > text::selection { stroke: var(--key-900); }
 .seq-group { fill: var(--gray-50); stroke: var(--gray-200); }
 .seq-svg .seq-group-label { font-size: 12px; fill: var(--gray-700); }
 .seq-lifeline { stroke: var(--gray-420); stroke-dasharray: 4 4; }
@@ -1188,7 +1191,7 @@ done</code></pre>
     const controls = seq.querySelector('.seq-controls');
     if (!panels.length || !controls) return;
     seq.classList.add('js-on');
-    controls.hidden = false;
+    seq.querySelectorAll('.seq-tabs, .seq-controls').forEach(el => { el.hidden = false; });
     const count = seq.querySelector('.seq-count');
     const btn = a => controls.querySelector(`[data-act="${a}"]`);
     let tab = 0, step = 1;

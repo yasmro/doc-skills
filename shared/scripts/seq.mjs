@@ -11,7 +11,7 @@
 // 読める書き方（Mermaid の sequenceDiagram の一部）:
 //   participant A / participant A as 表示名      … 箱で描く
 //   actor A / actor A as 表示名                  … 人の形で描く
-//   box 名前 … end                               … 囲んだ登場人物を 1 つの枠にまとめる（色の指定は読まない）
+//   box 名前 … end                               … 囲んだ登場人物を 1 つの枠にまとめる（名前の前の色の指定 rgb(…)・red などは読まない）
 //   A->>B: 文  /  A-->>B: 文（点線＝返事）       … ->・-->・-)・--)・-x・--x も同じに扱う
 //   A->>A: 文  /  Note over A: 文                … A の中の処理。矢印ではなく枠で描く（Note over A,B は 2 人の間に置く）
 //   title・autonumber・activate・deactivate・%% のコメントは読み飛ばす
@@ -36,6 +36,18 @@ const W = 800;          // 図の幅（viewBox）。本文の幅に合わせて�
 const TOP = 104;        // 1 手目の高さ
 const ROW = 44;         // 1 手の高さ
 const LANES_MAX = 7;    // これより多いと、箱の名前が読めない大きさになる
+// CSS の色の名前。box の最初の語がこのどれかのときだけ、色の指定とみなす（Mermaid と同じ）
+const CSS_COLORS = new Set(('aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue '
+  + 'chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta '
+  + 'darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink '
+  + 'deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey '
+  + 'honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow '
+  + 'lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime '
+  + 'limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen '
+  + 'mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid '
+  + 'palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue '
+  + 'saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle '
+  + 'tomato turquoise violet wheat white whitesmoke yellow yellowgreen transparent currentcolor').split(' '));
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // 文字の幅の見積もり（全角 1 文字＝文字の大きさ、半角＝その 0.62 倍）
@@ -72,7 +84,8 @@ function parse(file) {
       fail(file, no, '最初の行は sequenceDiagram にする');
     }
     let m;
-    if ((m = line.match(/^title\s*:?\s*(.+)$/))) { title = m[1].trim(); return; }
+    // title のあとは、空白か「:」で区切る（titleSvc のように title で始まる id の行を、題名として読まない）
+    if ((m = line.match(/^title(?:\s*:\s*|\s+)(.+)$/))) { title = m[1].trim(); return; }
     if (/^(autonumber|activate|deactivate)\b/.test(line)) return;
     if ((m = line.match(/^(participant|actor)\s+(\S+?)(?:\s+as\s+(.+))?$/))) {
       lane(m[2], (m[3] ?? m[2]).trim(), m[1] === 'actor', no);
@@ -80,8 +93,10 @@ function parse(file) {
     }
     if ((m = line.match(/^box\b\s*(.*)$/))) {
       if (group) fail(file, no, 'box の中に box は書けない');
-      // 色の指定（rgb(…)・色の名前）は読まずに、残りを枠の名前にする
-      const name = m[1].replace(/^(rgba?\([^)]*\)|transparent|[A-Za-z]+)\s+/, '').trim() || m[1].trim();
+      // 色の指定（rgb(…)・色の名前）は読まずに、残りを枠の名前にする。
+      // 最初の語が CSS の色の名前でなければ、その語も名前の一部（「box Slack ワークスペース」の Slack）
+      const c = m[1].match(/^(?:(?:rgba?|hsla?)\s*\([^)]*\)|([A-Za-z]+))\s+(.+)$/);
+      const name = (c && (c[1] === undefined || CSS_COLORS.has(c[1].toLowerCase())) ? c[2] : m[1]).trim();
       group = { name }; groups.push(group);
       return;
     }
@@ -183,10 +198,10 @@ const names = scenes.map((s, i) => labels[i] || s.title || `場面 ${i + 1}`);
 // 同じページに図が 2 つ以上あっても、矢印の部品の id が重ならないように、中身から名前を作る
 const uid = 'seq-' + createHash('sha1').update(files.map(f => readFileSync(f, 'utf8')).join('\n')).digest('hex').slice(0, 6);
 const panels = scenes.map((s, i) => render(s, names[i], `${uid}-${i}`)).join('');
+// タブと操作のボタンは、スクリプトが動いたときだけ出す（hidden を外す）。動かないときは、場面も図もリストも全部見える
 const tabs = scenes.length > 1
-  ? `<div class="seq-tabs" role="tablist" aria-label="場面">${names.map((n, i) => `<button type="button" class="seq-tab" role="tab" aria-selected="${i === 0}">${esc(n)}</button>`).join('')}</div>`
+  ? `<div class="seq-tabs" role="tablist" aria-label="場面" hidden>${names.map((n, i) => `<button type="button" class="seq-tab" role="tab" aria-selected="${i === 0}">${esc(n)}</button>`).join('')}</div>`
   : '';
-// 操作のボタンは、スクリプトが動いたときだけ出す（hidden を外す）。動かないときは図とリストが全部見える
 const controls = '<div class="seq-controls" hidden><button type="button" data-act="first">最初から</button><button type="button" data-act="prev">前へ</button>'
   + '<button type="button" data-act="next">次へ</button><button type="button" data-act="all">すべて表示</button><span class="seq-count" aria-live="polite"></span></div>';
 process.stdout.write(`<div class="seq${scenes.length > 1 ? ' has-tabs' : ''}">${tabs}${controls}${panels}</div>\n`);
