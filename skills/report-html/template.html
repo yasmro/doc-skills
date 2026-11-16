@@ -335,6 +335,9 @@ ol ol { list-style-type: lower-alpha; }
 em { font-style: normal; text-emphasis: filled dot; -webkit-text-emphasis: filled dot; text-emphasis-position: over right; }
 /* 蛍光ペン（読み手に必ず見てほしい語句だけに使う） */
 mark { padding: 0 2px; background: var(--yellow-100); color: inherit; }
+/* 選んだ文字。主の青の面に白抜きで出す。図（SVG）の文字は color ではなく fill で塗るので、fill も白にする */
+::selection { background: var(--key-900); color: #ffffff; }
+svg text::selection, svg tspan::selection { fill: #ffffff; }
 /* キーボードのキー */
 kbd {
   padding: 0 6px;
