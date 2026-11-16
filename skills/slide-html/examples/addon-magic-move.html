@@ -705,8 +705,10 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
    PDF と一覧では薄くしないので、全部が読める。PowerPoint では「強調：透過性」で同じことができる */
 .focus-group [data-focus] { transition: opacity var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
 /* 薄くした文字も 3:1 以上を保つ（スライドの文字は 28px＝21pt 以上なので、WCAG では大きな文字の基準 3:1）。
-   70% の濃さなら、#666 の文字でも白地で 3:1 を保てる。差が小さいので、強調する側に主の色の枠（表は薄い面）を足す */
-.focus-group.is-focusing [data-focus]:not(.is-focus) { opacity: 0.7; }
+   80% の濃さなら、themes/ の 3 つのテーマのどの色の組み合わせでも 3:1 を保てる（いちばん低いのは navy-gold の 3.16:1）。
+   70% では、主の色が明るい navy-gold で、主の色の塗りの上の白い文字が 2.69:1 まで下がった。
+   差が小さいので、強調する側に主の色の枠（表は薄い面）を足す */
+.focus-group.is-focusing [data-focus]:not(.is-focus) { opacity: 0.8; }
 .focus-group.is-focusing .col.is-focus,
 .focus-group.is-focusing .tiles > li.is-focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
 .flow.focus-group.is-focusing > li.is-focus,
