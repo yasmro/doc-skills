@@ -7,6 +7,7 @@
 
 - 1枚は 1920×1080px（16:9）。開いた画面に合わせて全体を縮めるので、どの画面でも同じ見た目になる
 - キーで送る・1枚の中で順に出す（ステップ）・並んだ要素を1つずつ強調する・コードの行を順に強調する・一覧・全画面・発表者の画面（メモと次のスライド）
+- コードには、言語の文法どおりの色をテーマの2色と黒で付ける（`scripts/code-colors.mjs`）。色付けは作るときに済ませ、スライドにスクリプトは足さない
 - 印刷すると 1 枚 1 ページの PDF になる
 - 最後に、全部のスライドを画像にして、崩れとグランドルールに反する所（小さい文字・テーマにない色・足りないコントラスト比など）を確かめる（`scripts/check-slides.mjs`）
 - 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）。Artifact の中では、発表者の画面と印刷は使えない
@@ -17,8 +18,8 @@
 
 | もの | 確かめ方 | 用途 |
 |---|---|---|
-| Node.js 18 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
-| スクリプトの部品 | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.64.1（Chrome を動かす）・shiki 4.6.0 と @shikijs/magic-move 4.6.0（追加機能 magic-move を組み立てる） |
+| Node.js 20 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
+| スクリプトの部品 | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.64.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 7.0.1（コードの中の文字参照を、ブラウザと同じに読む）。shiki は Node.js 20 以上が要る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。
@@ -37,7 +38,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 
 ## 直すとき
 
-1. 共通のもの（`mermaid.mjs`・`reference/`・report-html と共有する書体の登録）はリポジトリの `shared/` を、スライドだけの型・部品・スクリプトは `template.html` を、色と書体は `themes/` を直す
+1. 共通のもの（`mermaid.mjs`・`code-colors.mjs`・`reference/`・report-html と共有する書体の登録）はリポジトリの `shared/` を、スライドだけの型・部品・スクリプトは `template.html` を、色と書体は `themes/` を直す
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す
 3. `examples/` の見本をテーマごとに `node scripts/check-slides.mjs examples/<テーマ>.html --steps` で確かめ、出てきた画像（まず `sheet.png`）を見る
 4. 新しい型や部品を足したら、template.html の見本に使う例を足し、SKILL.md にも書く
@@ -57,6 +58,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
 | `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・操作・PDF を調べる |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
+| `scripts/code-colors.mjs` | スライドの中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にする（`shared/` の写し） |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 
@@ -75,5 +77,6 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | beautiful-mermaid | MIT | npm で入れる |
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。組み立てのときだけ使い、スライドには入れない |
+| entities | BSD-2-Clause | npm で入れる。組み立てのときだけ使い、スライドには入れない |
 | @shikijs/magic-move（Copyright (c) 2021 Pine Wu、Copyright (c) 2023 Anthony Fu） | MIT | npm で入れる。描く部分（renderer.mjs・style.css）だけを、追加機能を入れたスライドに埋め込む。そのとき、ライセンスの全文も一緒に埋め込む |
 | Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

@@ -16,6 +16,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `svg-guidelines.md` | 図の描き方の決まり（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にし、HTML にそのまま貼れる形にする（リポジトリの `shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図（`.seq`）の HTML にする（リポジトリの `shared/` の写し） |
+| `scripts/code-colors.mjs` | HTML の中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
 | `scripts/check.mjs` | HTML を画像にして、はみ出し・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・Orca などに埋め込んだときの表示を調べる（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。デザインを直すときに、崩れていないかをここで見る |
@@ -66,6 +67,12 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 2. 見本の中身を、3 の文章と 4 の図に差し替える。使わない部品（目次・一覧の表など）は消す。
 3. 1件分の節（`<section class="section">`）は必要な数だけくり返す。`id` は節ごとに変え、目次と一覧の表のリンク先をそろえる。
 4. h2・h3 には、`<節の id>-<英語の短い名前>` の `id` を付ける（例: `item-2-causes`）。`id` は、見出しの「#」のリンクで URL の # の後ろになる。節の `id` を頭に付けるのは、ページの中で重ならないようにするため。
+5. コードがあれば、色を付ける。コードは `<pre><code class="language-js">` のように言語を書いておく（下の「部品の使い分け」の「コード」）。コードを直したら、もう一度実行する。
+
+   ```bash
+   cd <スキルのフォルダ>
+   node scripts/code-colors.mjs <出力した HTML>
+   ```
 
 決まり:
 
@@ -141,8 +148,8 @@ node scripts/check.mjs <出力した HTML>
 
 | 足りないもの | 気づき方 | どうするか |
 |---|---|---|
-| Node.js（18 以上） | `node --version` が動かない・18 より古い | 図は手描きの SVG だけで描く。6 の確認は飛ばし、出力した HTML をブラウザで開いて目で確かめるよう利用者に頼む。Artifact にもしない（作り替えに Node.js が要る）。README.md の「セットアップ」を案内する |
-| スクリプトの部品（`node_modules`） | mermaid.mjs か check.mjs が「部品が入っていない」と出して終了コード 3 で終わる | 出てきたコマンド（スキルのフォルダで `npm install`）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ上の行と同じにする |
+| Node.js（20 以上） | `node --version` が動かない・20 より古い | 図は手描きの SVG だけで描く。コードは色を付けずに出す。6 の確認は飛ばし、出力した HTML をブラウザで開いて目で確かめるよう利用者に頼む。Artifact にもしない（作り替えに Node.js が要る）。README.md の「セットアップ」を案内する |
+| スクリプトの部品（`node_modules`） | mermaid.mjs・code-colors.mjs・check.mjs のどれかが「部品が入っていない」と出して終了コード 3 で終わる | 出てきたコマンド（スキルのフォルダで `npm install`）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ上の行と同じにする |
 | Chrome（または Edge） | check.mjs が「どれも見つからない」と出して終了コード 3 で終わる | 出てきた案内（Chrome を入れる、または `npx playwright-core install chromium`）を利用者に伝える。できなければ 6 の確認は飛ばし、目で確かめるよう頼む |
 | writing | スキルの一覧にない | 2 は natural-japanese で書き、yomiyasu で1回だけ推敲する（この順番を固定し、交互に何度もかけない）。報告に「writing を使わずに書いた」と書く |
 | natural-japanese | スキルの一覧にない | 2 は自分で書く。見出しは結論がわかる文にし、結論から書き、各節の頭に要点を置く。報告に「natural-japanese を使わずに書いた」と書く |
@@ -163,6 +170,7 @@ node scripts/check.mjs <出力した HTML>
 | 文字 | 本文 16px・行間 1.7・字の間 0。見出しは 32 / 22 / 18px・字の間 `-0.025rem`（h1〜h6 のほか、目次の題名・優先度のまとまりの名前・「要点」「補足」「注意」のラベル・表の見出し・拡大表示の題名も見出しとして扱う） |
 | 書体 | 英数字は Zoho Puvi（なければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。数字の幅をそろえる tnum は表だけに付ける（`font-variant-numeric: tabular-nums`） |
 | 色 | 主な色は青（`--key-900`）1色。文字と背景のコントラスト比は 4.5:1 以上。色だけで区別せず、必ず文字も添える |
+| コードの色 | `scripts/code-colors.mjs` が、語の種類ごとに付ける。キーワード・タグ・関数は青（`--key-900`）。属性・プロパティ・数は紫（`--purple-800`）。文字列は緑（`--green-900`）。コメントは灰色（`--gray-600`）。演算子などは黒のまま。どれも白の上で 4.5:1 以上ある。文中の `code` には付けない |
 | 背景 | ページは `--page-bg`（#fafafa）。その上に乗る部品（図・コード・補足・P2 のバッジ・拡大表示の枠）は `--surface`（白）にし、白との差が小さいので細い枠線（`--gray-200`）で境目を見せる。図は `<figure>` ごと白い面になる。印刷では背景を白にする |
 | リンク・フォーカス | デジタル庁デザインシステムの指定に合わせる。リンクは訪問済みで紫がかった色、マウスを乗せると下線が太くなる。キーボードで選んだ場所は黒の枠＋黄色の縁（`:focus-visible`。部品ごとに outline を書かない） |
 | 余白 | 8 の倍数（`--sp-1` 〜 `--sp-8`）だけ使う |
@@ -185,6 +193,7 @@ node scripts/check.mjs <出力した HTML>
 | 図の拡大表示 | （スクリプトが作る） | `.figure` の中の図（手描きの SVG・Mermaid・画像）に「拡大して見る」が付く。このボタンを押したときだけ開き（図のクリックでは開かない）、拡大・縮小・ドラッグで送って見られる |
 | 横に送る図 | `.figure-scroll` | Mermaid の図を包む。本文より広い図は縮めずに横に送る（mermaid.mjs が付ける） |
 | やり取りの図 | `.seq`（seq.mjs が作る） | シーケンス図を「次へ」で 1 手ずつ送って見せる。場面が 2 つ以上あればタブで切り替える。図の下に手順のリストが付き、印刷すると全部並ぶ（`svg-guidelines.md`） |
+| コード | `<pre><code class="language-…">` | `language-` のあとに言語の名前（`js`・`ts`・`html`・`css`・`json`・`yaml`・`bash`・`python`・`sql` など）を書き、`scripts/code-colors.mjs` で色を付ける。ログやコマンドの出力のように色の要らないものは、class を付けない。コードの中の `<` `>` `&` は `&lt;` `&gt;` `&amp;` で書く。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる（外したものはスクリプトが知らせる）。check.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す |
 | 補足 | `.note` | 本筋から外れる情報 |
 | 注意 | `.note.note-warning` | 読み手がやる前に知っておくべきこと |
 | 表 | `.table-wrap` > `table.data` | 横に長い表は `.table-wrap` の中で横に送れる |
@@ -196,7 +205,7 @@ node scripts/check.mjs <出力した HTML>
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/seq.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/seq.mjs`・`scripts/code-colors.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
 2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す。
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。見本には h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素が入っているので、直したところ以外が崩れていないかもここでわかる。

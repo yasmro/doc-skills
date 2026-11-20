@@ -16,7 +16,7 @@
   white-space: nowrap;
 }
 .magic-move > .magic-move-view { padding: var(--code-pad, 32px) 40px; margin: 0; }
-/* コードの色は build.mjs がテーマの変数（--primary-text など）で付ける */
+/* コードの色と太さは、template.html の .t-* の CSS が付ける（build.mjs が語に class を付ける） */
 @media (prefers-reduced-motion: reduce) {
   .magic-move .shiki-magic-move-item,
   .magic-move .shiki-magic-move-move,

@@ -11,6 +11,7 @@
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
+//       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
 //   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
@@ -24,6 +25,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
+import { colorProblem, langOf } from './code-colors.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -134,6 +136,15 @@ const { problems, urls } = await page.evaluate(() => {
 for (const v of urls) if (!isFontRequest(v)) problems.push(`外部を読み込んでいる: ${v}`);
 
 for (const url of external) problems.push(`外部へ通信しようとした（止めた）: ${url}`);
+
+// コードの色（scripts/code-colors.mjs）。付け忘れと、言語やコードを直したあとの付け直し忘れ
+const codes = await page.evaluate(() => [...document.querySelectorAll('pre > code[class*="language-"]')]
+  .map(c => ({ cls: c.className, colored: c.getAttribute('data-colored'), text: c.textContent })));
+for (const c of codes) {
+  const lang = langOf(c.cls);
+  const p = lang && colorProblem({ lang, colored: c.colored, text: c.text });
+  if (p) problems.push(`${p}（node scripts/code-colors.mjs <HTML> を実行する）: 「${c.text.trim().replace(/\s+/g, ' ').slice(0, 30)}」`);
+}
 
 // 見出しのリンク（「#」）。拡大表示は図を id ごと複製するので、それを試す前に調べる
 // 選ぶ見出しは、template.html の見出しのリンクのスクリプトと同じ（変えるときは両方を直す）

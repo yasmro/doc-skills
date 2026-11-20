@@ -22,6 +22,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import { createRequire } from 'module';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { parseCode, placeholderTheme } from '../../scripts/code-colors.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const skillRoot = join(here, '..', '..');
@@ -76,16 +77,16 @@ if (flag === '--remove') {
   process.exit(0);
 }
 
-let shiki, core;
+let shiki, core, decodeHTML;
 try {
   shiki = await import('shiki');
   core = await import('@shikijs/magic-move/core');
+  ({ decodeHTML } = await import('entities'));
 } catch {
-  console.error(`Magic Move を組み立てる部品（shiki・@shikijs/magic-move）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
+  console.error(`Magic Move を組み立てる部品（shiki・@shikijs/magic-move・entities）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
   process.exit(3);
 }
 
-const unescape = s => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const blocks = findBlocks(html).map(b => {
   const attr = n => b.open.match(new RegExp(`\\s${n}="([^"]*)"`))?.[1];
   const int = (n, def) => {
@@ -97,7 +98,7 @@ const blocks = findBlocks(html).map(b => {
     return Number(v);
   };
   const codes = [...b.inner.matchAll(/<pre\b[^>]*\bclass="(?:[^"]*\s)?magic-move-step(?:\s[^"]*)?"[^>]*>([\s\S]*?)<\/pre>/g)]
-    .map(x => unescape(x[1]).replace(/^\n/, '').replace(/\n\s*$/, ''));
+    .map(x => parseCode(x[1], decodeHTML).text.replace(/^\n/, '').replace(/\n\s*$/, '')); // 文字参照は scripts/code-colors.mjs と同じに戻す
   return { ...b, lang: attr('data-lang') || 'html', from: int('data-from', 0), duration: int('data-duration', 600), codes };
 });
 
@@ -114,28 +115,10 @@ for (const b of blocks) {
   }
 }
 
-// 語の種類ごとに仮の色を割り当てた Shiki のテーマで色付けし、あとで仮の色をスライドのテーマの変数に置き換える。
-// 塗り分けは template.html の pre.code（.t-tag・.t-attr・.t-str・.t-com）とそろえる（色を増やさない）
-const PLACEHOLDER = {
-  '#000000': 'var(--ink)',            // ふつうの文字・記号
-  '#000001': 'var(--primary-text)',   // タグの名前・キーワード
-  '#000002': 'var(--secondary-text)', // 属性の名前・プロパティ・数
-  '#000003': 'var(--ink-sub)',        // 文字列
-  '#000004': 'var(--ink-muted)',      // コメント
-};
-const theme = {
-  name: 'slide-html',
-  type: 'light',
-  fg: '#000000',
-  bg: '#ffffff',
-  settings: [
-    { settings: { foreground: '#000000' } },
-    { scope: ['entity.name.tag', 'keyword', 'storage', 'support.type.property-name.css', 'entity.name.function', 'support.function'], settings: { foreground: '#000001' } },
-    { scope: ['entity.other.attribute-name', 'variable.other.property', 'support.type.property-name', 'meta.object-literal.key', 'constant.numeric', 'constant.language', 'support.constant'], settings: { foreground: '#000002' } },
-    { scope: ['string', 'string.quoted', 'punctuation.definition.string'], settings: { foreground: '#000003' } },
-    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: '#000004', fontStyle: 'italic' } },
-  ],
-};
+// 語の種類（scripts/code-colors.mjs の TOKEN_CLASSES）ごとに仮の色を割り当てた Shiki のテーマで色付けし、
+// あとで仮の色を語の種類の class（t-key など）に置き換える。色と太さは template.html の CSS（.t-tag など）が付けるので、
+// 動かないコード（pre.code）と同じ見た目になる
+const { theme, classOf } = placeholderTheme('slide-html');
 const langs = [...new Set(blocks.map(b => b.lang))];
 let hl;
 try {
@@ -146,25 +129,22 @@ try {
 }
 // 計算の結果を小さくして埋め込む。runtime.js の inflate() が元の形に戻す
 //   - 語のキー（45 文字ほどの文字列）を、短い番号に置き換える
-//   - 色（var(--shiki-token-…)）を、色の一覧の番号に置き換える
+//   - 語の種類の class を、class の一覧の番号に置き換える（ふつうの文字は -1）
 //   - 同じ並びの語（「進むときの前」と「その状態」など）は、1回だけ入れて番号で指す
 function packer() {
-  const keys = new Map(), colors = [], lists = [], seen = new Map();
+  const keys = new Map(), classIds = new Map(), lists = [], seen = new Map();
   const id = (map, v) => { if (!map.has(v)) map.set(v, map.size); return map.get(v); };
-  const colorIds = new Map();
   return {
     add(info) {
       const list = info.tokens.map(t => {
-        const c = t.color ? id(colorIds, PLACEHOLDER[t.color.toLowerCase()] ?? 'var(--ink)') : -1;
-        const row = [t.content, id(keys, t.key), c];
-        if (t.htmlStyle) row.push(t.htmlStyle);
-        return row;
+        const cls = classOf.get(t.color?.toLowerCase());
+        return [t.content, id(keys, t.key), cls ? id(classIds, cls) : -1];
       });
       const sig = JSON.stringify(list);
       if (!seen.has(sig)) { seen.set(sig, lists.length); lists.push(list); }
       return seen.get(sig);
     },
-    done: () => ({ colors: [...colorIds.keys()], lists }),
+    done: () => ({ classes: [...classIds.keys()], lists }),
   };
 }
 const dataBytes = [];

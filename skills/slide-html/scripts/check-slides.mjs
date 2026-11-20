@@ -13,6 +13,7 @@
 //       * 28px（14pt）より小さい文字。36px（18pt）より小さい本文（出典・ページ番号・図の説明・ラベルは除く）
 //       * 4つ以上ある箇条書き（.points）、見出し（h2）のないスライド
 //       * 読み込めなかった画像、スクリプトのエラー、外部への通信（書体の配信元は通す）
+//       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
 //       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
@@ -26,6 +27,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
+import { colorProblem, langOf } from './code-colors.mjs';
 import { CONTRAST_PAIRS, NEUTRAL_CHROMA, THEME_VARS, contrast, hueDiff, hueOf, isPrimaryLike, rgbToHex } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -209,6 +211,9 @@ for (let i = 0; i < total; i++) {
     const kind = ['slide-cover', 'slide-section', 'slide-statement'].find(c => slide.classList.contains(c));
     if (!kind && !slide.querySelector('h2')) out.push('見出し（h2）がない');
     for (const img of slide.querySelectorAll('img')) if (!img.complete || img.naturalWidth === 0) out.push(`画像を読み込めない: ${label(img)}`);
+    // 言語を書いたコード。色の付け忘れ・付け直し忘れは、ページの外で code-colors.mjs の colorProblem が調べる
+    const codes = [...slide.querySelectorAll('pre > code[class*="language-"]')]
+      .map(c => ({ cls: c.className, colored: c.getAttribute('data-colored'), text: c.textContent }));
     // 使われた色（画面の見本 .browser-body の中と画像は除く）
     const colors = [];
     const seen = new Set();
@@ -237,7 +242,7 @@ for (let i = 0; i < total; i++) {
         if (ps.content !== '""') addColor(ps.color, el);
       }
     }
-    return { out, chars, colors };
+    return { out, chars, colors, codes };
   });
   for (const c of r.colors) {
     const [, C, H] = hueOf(c.rgb);
@@ -247,6 +252,11 @@ for (let i = 0; i < total; i++) {
     if (!offColors.has(hex)) offColors.set(hex, `スライド ${i + 1} の ${c.where}`);
   }
   for (const p of r.out) problems.push(`スライド ${i + 1}: ${p}`);
+  for (const c of r.codes) {
+    const lang = langOf(c.cls);
+    const p = lang && colorProblem({ lang, colored: c.colored, text: c.text });
+    if (p) problems.push(`スライド ${i + 1}: ${p}（node scripts/code-colors.mjs <HTML> を実行する）: 「${c.text.trim().replace(/\s+/g, ' ').slice(0, 24)}」`);
+  }
   stats.push({ i: i + 1, chars: r.chars, steps: steps[i] });
 }
 

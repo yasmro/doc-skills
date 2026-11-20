@@ -188,6 +188,12 @@ pre {
   line-height: 1.6;
 }
 pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+/* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は SKILL.md の「部品の使い分け」）。
+   どれも --surface（白）の上でコントラスト比 4.5:1 以上（いちばん低いコメントで 5.7:1） */
+pre .t-tag, pre .t-key { color: var(--key-900); }
+pre .t-attr, pre .t-prop, pre .t-num { color: var(--purple-800); }
+pre .t-str { color: var(--green-900); }
+pre .t-com { color: var(--gray-600); }
 
 strong { font-weight: 700; }
 
@@ -1077,11 +1083,11 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
       </figure>
 
       <h3 id="fix-code">3.3 直したコード</h3>
-<pre><code>// 行ごとに問い合わせていたのを、まとめて1回で取る
-const ids = items.map(item => item.id);
-const details = await db.itemDetails.findMany({ where: { itemId: { in: ids } } });
-const byId = new Map(details.map(d => [d.itemId, d]));
-return items.map(item => ({ ...item, detail: byId.get(item.id) }));</code></pre>
+<pre><code class="language-js" data-colored="js a4dea1da"><span class="t-com">// 行ごとに問い合わせていたのを、まとめて1回で取る</span>
+<span class="t-key">const</span> ids = items.<span class="t-key">map</span>(item <span class="t-key">=&gt;</span> item.<span class="t-prop">id</span>);
+<span class="t-key">const</span> details = <span class="t-key">await</span> db.<span class="t-prop">itemDetails</span>.<span class="t-key">findMany</span>({ <span class="t-prop">where</span>: { <span class="t-prop">itemId</span>: { <span class="t-prop">in</span>: ids } } });
+<span class="t-key">const</span> byId = <span class="t-key">new Map</span>(details.<span class="t-key">map</span>(d <span class="t-key">=&gt;</span> [d.<span class="t-prop">itemId</span>, d]));
+<span class="t-key">return</span> items.<span class="t-key">map</span>(item <span class="t-key">=&gt;</span> ({ ...item, <span class="t-prop">detail</span>: byId.<span class="t-key">get</span>(item.<span class="t-prop">id</span>) }));</code></pre>
 
       <details class="details">
         <summary>計測の手順</summary>
@@ -1090,9 +1096,9 @@ return items.map(item => ({ ...item, detail: byId.get(item.id) }));</code></pre>
           <li>次のコマンドで、ページを返すまでの時間を 10 回測る。</li>
           <li>10 回の平均を記録する。</li>
         </ol>
-<pre><code>for i in $(seq 10); do
-  curl -s -o /dev/null -w "%{time_total}\n" https://portal.example.com/items
-done</code></pre>
+<pre><code class="language-bash" data-colored="bash 95a46ecb"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
+  <span class="t-key">curl </span><span class="t-attr">-s -o </span>/dev/null <span class="t-attr">-w </span><span class="t-str">"%{time_total}\n" </span>https://portal.example.com/items
+<span class="t-key">done</span></code></pre>
       </details>
 
       <h3 id="fix-sequence">3.4 一覧を開いたときのやり取り</h3>
