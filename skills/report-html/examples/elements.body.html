@@ -281,7 +281,7 @@
       </figure>
 
       <h3 id="fix-code">3.3 直したコード</h3>
-<pre><code class="language-js" data-colored="js"><span class="t-com">// 行ごとに問い合わせていたのを、まとめて1回で取る</span>
+<pre><code class="language-js" data-colored="js a4dea1da"><span class="t-com">// 行ごとに問い合わせていたのを、まとめて1回で取る</span>
 <span class="t-key">const</span> ids = items.<span class="t-key">map</span>(item <span class="t-key">=&gt;</span> item.<span class="t-prop">id</span>);
 <span class="t-key">const</span> details = <span class="t-key">await</span> db.<span class="t-prop">itemDetails</span>.<span class="t-key">findMany</span>({ <span class="t-prop">where</span>: { <span class="t-prop">itemId</span>: { <span class="t-prop">in</span>: ids } } });
 <span class="t-key">const</span> byId = <span class="t-key">new Map</span>(details.<span class="t-key">map</span>(d <span class="t-key">=&gt;</span> [d.<span class="t-prop">itemId</span>, d]));
@@ -294,7 +294,7 @@
           <li>次のコマンドで、ページを返すまでの時間を 10 回測る。</li>
           <li>10 回の平均を記録する。</li>
         </ol>
-<pre><code class="language-bash" data-colored="bash"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
+<pre><code class="language-bash" data-colored="bash 95a46ecb"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
   <span class="t-key">curl </span><span class="t-attr">-s -o </span>/dev/null <span class="t-attr">-w </span><span class="t-str">"%{time_total}\n" </span>https://portal.example.com/items
 <span class="t-key">done</span></code></pre>
       </details>

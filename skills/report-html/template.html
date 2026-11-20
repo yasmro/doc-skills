@@ -1060,7 +1060,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
           <li>次のコマンドで、ページを返すまでの時間を 10 回測る。</li>
           <li>10 回の平均を記録する。</li>
         </ol>
-<pre><code class="language-bash" data-colored="bash"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
+<pre><code class="language-bash" data-colored="bash 95a46ecb"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
   <span class="t-key">curl </span><span class="t-attr">-s -o </span>/dev/null <span class="t-attr">-w </span><span class="t-str">"%{time_total}\n" </span>https://portal.example.com/items
 <span class="t-key">done</span></code></pre>
       </details>

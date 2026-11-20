@@ -185,9 +185,9 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 
 | 足りないもの | 気づき方 | どうするか |
 |---|---|---|
-| Node.js（18 以上） | `node --version` が動かない・18 より古い | テーマは dads にする（テーマを入れるにも作るにも Node.js が要る）。図は手描きの SVG か `.flow` だけで描く。コードは色を付けずに出す。7 の確認は飛ばし、出力した HTML をブラウザで開いて目で確かめるよう利用者に頼む。Artifact にもしない（作り替えに Node.js が要る） |
+| Node.js（20 以上） | `node --version` が動かない・20 より古い | テーマは dads にする（テーマを入れるにも作るにも Node.js が要る）。図は手描きの SVG か `.flow` だけで描く。コードは色を付けずに出す。7 の確認は飛ばし、出力した HTML をブラウザで開いて目で確かめるよう利用者に頼む。Artifact にもしない（作り替えに Node.js が要る） |
 | スクリプトの部品（`node_modules`） | スクリプトが「部品が入っていない」と出して終了コード 3 で終わる | 出てきたコマンド（スキルのフォルダで `npm install`）を実行してよいか利用者に聞き、よければ実行してやり直す |
-| コードの色と追加機能の部品（shiki など） | `scripts/code-colors.mjs` か `addons/<名前>/build.mjs` が「部品が入っていない」と出して終了コード 3 で終わる | スキルのフォルダで `npm install` してよいか利用者に聞く。入れられなければ、コードは色を付けずに出し、追加機能は入れず、ふつうの `pre.code`（`data-hl` で行を強調する）で書く |
+| コードの色と追加機能の部品（shiki など） | `scripts/code-colors.mjs` か `addons/<名前>/build.mjs` が「部品が入っていない」と出して終了コード 3 で終わる | スキルのフォルダで `npm install` してよいか利用者に聞く。入れられなければ、コードは色を付けずに出す。追加機能も入れず、ふつうの `pre.code`（`data-hl` で行を強調する）で書く |
 | Chrome（または Edge） | check-slides.mjs が「どれも見つからない」と出して終了コード 3 で終わる | 出てきた案内を利用者に伝える。できなければ 7 の確認は飛ばし、目で確かめるよう頼む |
 | writing | スキルの一覧にない | 2 は natural-japanese で書き、yomiyasu で1回だけ推敲する。報告に「writing を使わずに書いた」と書く |
 | natural-japanese・yomiyasu | スキルの一覧にない | 書く・推敲するのは自分で行う。報告にそのことを書く |
@@ -263,7 +263,7 @@ node scripts/make-theme.mjs --name <名前> --primary "#色" --secondary "#色" 
 
 | 追加機能 | できること | 合う資料 | 増える大きさ | 要るもの |
 |---|---|---|---|---|
-| `magic-move` | コードの書き換わりを、同じ語は動かし、消える語は薄くして消し、増える語は薄い状態から出して見せる | コードを少しずつ書き足して説明するスライドがある | 描く部分 約 18KB（ライセンスの全文を含む）＋ 部品1つにつき数 KB（コード 3 状態・8 行で約 4KB） | Node.js と、スキルのフォルダで `npm install`（shiki・@shikijs/magic-move） |
+| `magic-move` | コードの書き換わりを、同じ語は動かし、消える語は薄くして消し、増える語は薄い状態から出して見せる | コードを少しずつ書き足して説明するスライドがある | 描く部分 約 18KB（ライセンスの全文を含む）＋ 部品1つにつき数 KB（コード 3 状態・8 行で約 4KB） | Node.js と、スキルのフォルダで `npm install`（shiki・@shikijs/magic-move・entities） |
 | `controls` | 画面の下に操作パネルを出す。前へ・次へ・ページ番号・一覧・発表者の画面・印刷・全画面のボタンが並ぶ。ポインターを動かすか画面に触れると出て、3秒そのままにすると消える | URL で公開する・ファイルを送るなど、聞き手が自分でスライドを送って読む資料。タブレットやスマートフォンで見る人がいる資料 | 約 14KB | Node.js（`npm install` は要らない） |
 
 聞き方の例:
@@ -335,7 +335,7 @@ node addons/controls/build.mjs <出力した HTML>
 | ラベル | `.label`（`.label-sub` 2つ目の色・`.label-gray` 灰色） | 段組みの頭や表の中の短い札 |
 | 数字 | `ul.stats` ＞ `li` ＞ `.stats-value` ＋ `.stats-label` | 2〜4 個。数字の単位は `.stats-value` の中の `<small>` |
 | 流れ | `ol.flow` ＞ `li` ＞ `h3` ＋ 文 | 手順。番号と矢印は CSS が付ける。3〜5 個 |
-| コード | `.code-area` ＞ `pre.code` ＋ `.callouts` | 12 行ほどまで。`<code class="language-html">` のように言語（`html`・`css`・`js`・`ts`・`json`・`bash` など）を書き、`scripts/code-colors.mjs` で色を付ける（テーマの2色と黒で付く。色の要らない出力には class を付けない）。言語を書いたのに色を付けていないコードは、check-slides.mjs が問題として出す。吹き出しを使わないときは `.code-area.is-wide` |
+| コード | `.code-area` ＞ `pre.code` ＋ `.callouts` | 12 行ほどまで。`<code class="language-html">` のように言語（`html`・`css`・`js`・`ts`・`json`・`bash` など）を書き、`scripts/code-colors.mjs` で色を付ける（テーマの2色と黒で付く。色の要らない出力には class を付けない）。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる。check-slides.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す。吹き出しを使わないときは `.code-area.is-wide` |
 | コードの行の強調 | `pre.code` の `data-hl="2\|4-6"` | ステップ1で2行目、ステップ2で4〜6行目を強調し、ほかの行を薄くする |
 | 吹き出し | `.callouts` ＞ `p.callout` | `style="--at: 5"` で、コードの5行目の高さに置く。コード以外の横に置くときは `.callouts.is-static`（上から並べる） |
 | 図 | `figure.figure` ＋ `figcaption` | 画像・SVG・Mermaid を、残りの高さに収まるように縮めて置く。figcaption は「図1　〜」と、図が言っていることを書く |

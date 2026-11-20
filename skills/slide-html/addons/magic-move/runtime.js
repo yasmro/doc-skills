@@ -5,10 +5,10 @@
   // build.mjs が小さくした計算の結果を、描く部分が読める形に戻す
   function inflate(raw) {
     const lists = raw.lists.map(list => ({
-      tokens: list.map(([content, key, color, htmlStyle]) => {
+      tokens: list.map(([content, key, cls]) => {
         const t = { content, key: `t${key}` };
-        if (color >= 0) t.color = raw.colors[color];
-        if (htmlStyle) t.htmlStyle = htmlStyle;
+        // 色と太さは、template.html の .t-* の CSS が付ける
+        if (cls >= 0) t.htmlClass = raw.classes[cls];
         return t;
       }),
     }));

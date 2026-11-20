@@ -17,8 +17,8 @@
 
 | もの | 確かめ方 | 用途 |
 |---|---|---|
-| Node.js 18 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
-| スクリプトの部品 | スキルのフォルダで `npm install` | 下の 3 つが入る |
+| Node.js 20 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
+| スクリプトの部品 | スキルのフォルダで `npm install` | 下の 4 つが入る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
 `npm install` で入るもの:
@@ -27,7 +27,8 @@
 |---|---|---|
 | beautiful-mermaid | 1.1.3 | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
 | playwright-core | 1.64.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
-| shiki | 4.6.0 | コードに色を付ける（`scripts/code-colors.mjs`） |
+| shiki | 4.6.0 | コードに色を付ける（`scripts/code-colors.mjs`）。Node.js 20 以上が要る |
+| entities | 7.0.1 | コードの中の文字参照（`&lt;`・`&hellip;` など）を、ブラウザと同じに読む（`scripts/code-colors.mjs`） |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。`check.mjs` は Chrome → Edge → Chromium の順に探す。
 
@@ -76,7 +77,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図にする（`shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
-| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・見出しの id・コードの色の付け忘れ・埋め込んだときの表示を調べる（`shared/` の写し） |
+| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・埋め込んだときの表示を調べる（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る |
 | `examples/` | 見本のページ（本文と、組み立てたもの） |
@@ -90,4 +91,5 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | beautiful-mermaid | MIT | npm で入れる |
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。作るときだけ使い、ページには入れない |
+| entities | BSD-2-Clause | npm で入れる。作るときだけ使い、ページには入れない |
 | Inter・LINE Seed JP・Fira Mono・Fira Code | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

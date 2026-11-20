@@ -18,8 +18,8 @@
 
 | もの | 確かめ方 | 用途 |
 |---|---|---|
-| Node.js 18 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
-| スクリプトの部品 | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.64.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる） |
+| Node.js 20 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
+| スクリプトの部品 | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.64.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 7.0.1（コードの中の文字参照を、ブラウザと同じに読む）。shiki は Node.js 20 以上が要る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。
@@ -77,5 +77,6 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | beautiful-mermaid | MIT | npm で入れる |
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。組み立てのときだけ使い、スライドには入れない |
+| entities | BSD-2-Clause | npm で入れる。組み立てのときだけ使い、スライドには入れない |
 | @shikijs/magic-move（Copyright (c) 2021 Pine Wu、Copyright (c) 2023 Anthony Fu） | MIT | npm で入れる。描く部分（renderer.mjs・style.css）だけを、追加機能を入れたスライドに埋め込む。そのとき、ライセンスの全文も一緒に埋め込む |
 | Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |
