@@ -4,6 +4,7 @@
 
 - 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも「拡大して見る」で大きくできる
+- 節の題名・h2・h3 には「#」のリンクが付く。押すと、その見出しへの URL をコピーできる
 - 最後に、ページを画像にして崩れがないかを確かめる（`scripts/check.mjs`）
 - 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）
 
@@ -72,7 +73,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図にする（`shared/` の写し） |
-| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・埋め込んだときの表示を調べる（`shared/` の写し） |
+| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・見出しの id・埋め込んだときの表示を調べる（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る |
 | `examples/` | 見本のページ（本文と、組み立てたもの） |

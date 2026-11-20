@@ -323,6 +323,37 @@ h6 {
   color: var(--gray-700);
 }
 
+/* --- 見出しのリンク（「#」）。ページの最後のスクリプトが、節の題名・h2・h3 の後ろに付ける ---
+   マウスを乗せたときと、キーボードで選んだときだけ出す。マウスのない画面（スマートフォンなど）では常に出す */
+.heading-anchor { margin-left: var(--sp-1); font-weight: 400; opacity: 0; }
+.heading-anchor:any-link { color: var(--gray-600); text-decoration: none; }
+/* 節の題名の、優先度・状態の印と「#」のまとまり。「#」だけが次の行に回らないよう、同じ行に置く */
+.page-title-marks { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.page-title-marks > .heading-anchor { margin-left: 0; }
+:is(h1, h2, h3):hover .heading-anchor,
+.heading-anchor:focus-visible { opacity: 1; }
+@media (hover: hover) { .heading-anchor:hover { color: var(--key-900); } }
+@media (hover: none) { .heading-anchor { opacity: 1; } }
+:is(h2, h3)[id] { scroll-margin-top: var(--sp-3); }
+
+/* 「リンクをコピーしました」の知らせ。画面の下に 2 秒だけ出す（スクリプトが作る） */
+.copy-toast {
+  position: fixed;
+  bottom: var(--sp-3);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: 8px;
+  background: var(--gray-900);
+  color: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.copy-toast.is-shown { opacity: 1; }
+
 p { margin: 0 0 var(--sp-2); }
 
 ul, ol { margin: 0 0 var(--sp-2); padding-left: var(--sp-3); }
@@ -713,7 +744,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   /* 紙では背景の灰色を刷らない */
   body, .sidebar { background: #ffffff; }
   .layout { display: block; }
-  .sidebar, .backlink, .zoom-open { display: none; }
+  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast { display: none; }
   /* 開閉（.details）は、印刷の直前にページの最後のスクリプトがすべて開く */
   .main { max-width: none; padding: 0; }
   .section + .section { break-before: page; border-top: 0; margin-top: 0; padding-top: 0; }
@@ -799,7 +830,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
       </p>
       <p>リリースの予定日は <del>11月28日</del> <ins>12月10日</ins> に変わった。レビューで <q>並び順が変わらないことも確かめてほしい</q> と言われたため。</p>
 
-      <h3>1.1 これまでの動き</h3>
+      <h3 id="bg-history">1.1 これまでの動き</h3>
       <ol>
         <li>2026-09: 問い合わせ窓口に「一覧ページが遅い」という声が続けて届いた。</li>
         <li>2026-10: 表示に時間がかかっている画面を洗い出した。
@@ -938,7 +969,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         </table>
       </div>
 
-      <h3>3.1 状態の移り変わり</h3>
+      <h3 id="fix-states">3.1 状態の移り変わり</h3>
       <figure class="figure">
         <div class="figure-scroll" tabindex="0" role="region" aria-label="対応の状態の移り変わり。未着手から対応中、レビュー中を経て修正済みになる。レビューで指摘があれば対応中に戻る（横に送って見られます）">
 <svg id="mmd-state" class="mermaid" width="500" height="456" role="img" aria-label="対応の状態の移り変わり。未着手から対応中、レビュー中を経て修正済みになる。レビューで指摘があれば対応中に戻る" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384.778 350.40000000000003" style="--bg:#ffffff;--fg:#1a1a1a;--line:#666666;--accent:#333333;--muted:#4d4d4d;--surface:#e8f1fe;--border:#0017c1">
@@ -1022,13 +1053,13 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         <figcaption>図1　対応の状態（Mermaid の状態遷移図）</figcaption>
       </figure>
 
-      <h3>3.2 画面ごとの表示回数</h3>
+      <h3 id="fix-views">3.2 画面ごとの表示回数</h3>
       <figure class="figure">
         <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMjAwIiB3aWR0aD0iNjQwIiBoZWlnaHQ9IjIwMCIgZm9udC1mYW1pbHk9Iidab2hvIFB1dmknLCdMSU5FIFNlZWQgSlBfT1RGJywnSGlyYWdpbm8gU2Fucycsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNmZmZmZmYiLz48dGV4dCB4PSIxNTIiIHk9IjU0IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMWExYTFhIj7kuIDopqfjg5rjg7zjgrg8L3RleHQ+PHJlY3QgeD0iMTY4IiB5PSIzNiIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIyOCIgcng9IjQiIGZpbGw9IiMwMDE3YzEiLz48dGV4dCB4PSI1NzYiIHk9IjU1IiBmb250LXNpemU9IjE0IiBmaWxsPSIjNGQ0ZDRkIj40OCwzMDA8L3RleHQ+PHRleHQgeD0iMTUyIiB5PSIxMTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxYTFhMWEiPuaknOe0ouODmuODvOOCuDwvdGV4dD48cmVjdCB4PSIxNjgiIHk9IjkyIiB3aWR0aD0iMTAzIiBoZWlnaHQ9IjI4IiByeD0iNCIgZmlsbD0iIzAwMTdjMSIvPjx0ZXh0IHg9IjI3OSIgeT0iMTExIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNGQ0ZDRkIj4xMiw0MDA8L3RleHQ+PHRleHQgeD0iMTUyIiB5PSIxNjYiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxYTFhMWEiPuioreWumuODmuODvOOCuDwvdGV4dD48cmVjdCB4PSIxNjgiIHk9IjE0OCIgd2lkdGg9IjgiIGhlaWdodD0iMjgiIHJ4PSI0IiBmaWxsPSIjMDAxN2MxIi8+PHRleHQgeD0iMTg0IiB5PSIxNjciIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM0ZDRkNGQiPjkyMDwvdGV4dD48bGluZSB4MT0iMTY4IiB5MT0iMjQiIHgyPSIxNjgiIHkyPSIxOTYiIHN0cm9rZT0iIzY2NjY2NiIvPjwvc3ZnPg==" width="640" height="200" alt="画面ごとの1日の表示回数。一覧ページが 48,300 回でいちばん多く、検索ページが 12,400 回、設定ページが 920 回">
         <figcaption>図2　画面ごとの1日の表示回数（画像を img で入れた例）</figcaption>
       </figure>
 
-      <h3>3.3 直したコード</h3>
+      <h3 id="fix-code">3.3 直したコード</h3>
 <pre><code>// 行ごとに問い合わせていたのを、まとめて1回で取る
 const ids = items.map(item => item.id);
 const details = await db.itemDetails.findMany({ where: { itemId: { in: ids } } });
@@ -1047,7 +1078,7 @@ return items.map(item => ({ ...item, detail: byId.get(item.id) }));</code></pre>
 done</code></pre>
       </details>
 
-      <h3>3.4 一覧を開いたときのやり取り</h3>
+      <h3 id="fix-sequence">3.4 一覧を開いたときのやり取り</h3>
       <p>直す前と直したあとで、サーバーがデータベースに問い合わせる回数を比べる。上のタブで切り替え、「次へ」で 1 手ずつ進める。</p>
       <!-- node scripts/seq.mjs examples/seq-before.mmd examples/seq-after.mmd の出力 -->
       <div class="seq has-tabs"><div class="seq-tabs" role="tablist" aria-label="場面" hidden><button type="button" class="seq-tab" role="tab" aria-selected="true">直す前</button><button type="button" class="seq-tab" role="tab" aria-selected="false">直したあと</button></div><div class="seq-controls" hidden><button type="button" data-act="first">最初から</button><button type="button" data-act="prev">前へ</button><button type="button" data-act="next">次へ</button><button type="button" data-act="all">すべて表示</button><span class="seq-count" aria-live="polite"></span></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">直す前</p><svg class="seq-svg" viewBox="0 0 800 420" role="img" aria-label="直す前のやり取り。登場するのは利用者・ブラウザ・一覧の API・データベース。1. 利用者 → ブラウザ：一覧ページを開く 2. ブラウザ → 一覧の API：一覧を頼む 3. 一覧の API → データベース：一覧を読む 4. データベース → 一覧の API：20 行を返す 5. 一覧の API → データベース：行ごとに詳細を読む。20 回くり返す 6. 一覧の API → ブラウザ：一覧を返す。ここまでで平均 4.8 秒かかる 7. ブラウザ → 利用者：一覧を見せる"><defs><marker id="seq-da0ca1-0-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-da0ca1-0-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="seq-group" d="M412,2 H588 Q596,2 596,10 V410 Q596,418 588,418 H412 Q404,418 404,410 V10 Q404,2 412,2 Z"/><text class="seq-group-label" x="412" y="18">サーバー</text><line class="seq-lifeline" x1="100" y1="84" x2="100" y2="414"/><g class="seq-actor"><circle cx="100" cy="30" r="7"/><line x1="100" y1="37" x2="100" y2="52"/><line x1="89" y1="42" x2="111" y2="42"/><line x1="100" y1="52" x2="91" y2="63"/><line x1="100" y1="52" x2="109" y2="63"/></g><text class="seq-head-label" x="100" y="80" text-anchor="middle">利用者</text><line class="seq-lifeline" x1="300" y1="70" x2="300" y2="414"/><rect class="seq-head" x="225" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="300" y="54" text-anchor="middle">ブラウザ</text><line class="seq-lifeline" x1="500" y1="70" x2="500" y2="414"/><rect class="seq-head is-grouped" x="425" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="500" y="54" text-anchor="middle">一覧の API</text><line class="seq-lifeline" x1="700" y1="70" x2="700" y2="414"/><rect class="seq-head" x="625" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="700" y="54" text-anchor="middle">データベース</text><g class="seq-msg" data-k="1" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="104" y1="110" x2="296" y2="110" marker-end="url(#seq-da0ca1-0-m)"/><text x="136" y="100">1. 一覧ページを開く</text></g><g class="seq-msg" data-k="2" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="304" y1="154" x2="496" y2="154" marker-end="url(#seq-da0ca1-0-m)"/><text x="355" y="144">2. 一覧を頼む</text></g><g class="seq-msg" data-k="3" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="504" y1="198" x2="696" y2="198" marker-end="url(#seq-da0ca1-0-m)"/><text x="555" y="188">3. 一覧を読む</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="696" y1="242" x2="504" y2="242" marker-end="url(#seq-da0ca1-0-m)"/><text x="550" y="232">4. 20 行を返す</text></g><g class="seq-msg" data-k="5" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="504" y1="286" x2="696" y2="286" marker-end="url(#seq-da0ca1-0-m)"/><text x="529" y="276">5. 行ごとに詳細を読む</text></g><g class="seq-msg is-reply" data-k="6" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="496" y1="330" x2="304" y2="330" marker-end="url(#seq-da0ca1-0-m)"/><text x="355" y="320">6. 一覧を返す</text></g><g class="seq-msg" data-k="7" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="296" y1="374" x2="104" y2="374" marker-end="url(#seq-da0ca1-0-m)"/><text x="149" y="364">7. 一覧を見せる</text></g></svg><ol class="seq-steps"><li><span class="seq-who">利用者 → ブラウザ</span>一覧ページを開く</li><li><span class="seq-who">ブラウザ → 一覧の API</span>一覧を頼む</li><li><span class="seq-who">一覧の API → データベース</span>一覧を読む</li><li><span class="seq-who">データベース → 一覧の API</span>20 行を返す</li><li><span class="seq-who">一覧の API → データベース</span>行ごとに詳細を読む。20 回くり返す</li><li><span class="seq-who">一覧の API → ブラウザ</span>一覧を返す。ここまでで平均 4.8 秒かかる</li><li><span class="seq-who">ブラウザ → 利用者</span>一覧を見せる</li></ol></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">直したあと</p><svg class="seq-svg" viewBox="0 0 800 420" role="img" aria-label="直したあとのやり取り。登場するのは利用者・ブラウザ・一覧の API・データベース。1. 利用者 → ブラウザ：一覧ページを開く 2. ブラウザ → 一覧の API：一覧を頼む 3. 一覧の API → データベース：一覧と詳細を、まとめて 1 回で読む 4. データベース → 一覧の API：20 行を詳細つきで返す 5. 一覧の API：行と詳細を組み合わせる 6. 一覧の API → ブラウザ：一覧を返す 7. ブラウザ → 利用者：一覧を見せる"><defs><marker id="seq-da0ca1-1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-da0ca1-1-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="seq-group" d="M412,2 H588 Q596,2 596,10 V410 Q596,418 588,418 H412 Q404,418 404,410 V10 Q404,2 412,2 Z"/><text class="seq-group-label" x="412" y="18">サーバー</text><line class="seq-lifeline" x1="100" y1="84" x2="100" y2="414"/><g class="seq-actor"><circle cx="100" cy="30" r="7"/><line x1="100" y1="37" x2="100" y2="52"/><line x1="89" y1="42" x2="111" y2="42"/><line x1="100" y1="52" x2="91" y2="63"/><line x1="100" y1="52" x2="109" y2="63"/></g><text class="seq-head-label" x="100" y="80" text-anchor="middle">利用者</text><line class="seq-lifeline" x1="300" y1="70" x2="300" y2="414"/><rect class="seq-head" x="225" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="300" y="54" text-anchor="middle">ブラウザ</text><line class="seq-lifeline" x1="500" y1="70" x2="500" y2="414"/><rect class="seq-head is-grouped" x="425" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="500" y="54" text-anchor="middle">一覧の API</text><line class="seq-lifeline" x1="700" y1="70" x2="700" y2="414"/><rect class="seq-head" x="625" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="700" y="54" text-anchor="middle">データベース</text><g class="seq-msg" data-k="1" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="104" y1="110" x2="296" y2="110" marker-end="url(#seq-da0ca1-1-m)"/><text x="136" y="100">1. 一覧ページを開く</text></g><g class="seq-msg" data-k="2" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="304" y1="154" x2="496" y2="154" marker-end="url(#seq-da0ca1-1-m)"/><text x="355" y="144">2. 一覧を頼む</text></g><g class="seq-msg" data-k="3" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="504" y1="198" x2="696" y2="198" marker-end="url(#seq-da0ca1-1-m)"/><text x="478" y="188">3. 一覧と詳細を、まとめて 1 回で読む</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="696" y1="242" x2="504" y2="242" marker-end="url(#seq-da0ca1-1-m)"/><text x="517" y="232">4. 20 行を詳細つきで返す</text></g><g class="seq-msg is-self" data-k="5"><rect x="406" y="266" width="187" height="26" rx="6"/><text x="416" y="284">5. 行と詳細を組み合わせる</text></g><g class="seq-msg is-reply" data-k="6" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="496" y1="330" x2="304" y2="330" marker-end="url(#seq-da0ca1-1-m)"/><text x="355" y="320">6. 一覧を返す</text></g><g class="seq-msg" data-k="7" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="296" y1="374" x2="104" y2="374" marker-end="url(#seq-da0ca1-1-m)"/><text x="149" y="364">7. 一覧を見せる</text></g></svg><ol class="seq-steps"><li><span class="seq-who">利用者 → ブラウザ</span>一覧ページを開く</li><li><span class="seq-who">ブラウザ → 一覧の API</span>一覧を頼む</li><li><span class="seq-who">一覧の API → データベース</span>一覧と詳細を、まとめて 1 回で読む</li><li><span class="seq-who">データベース → 一覧の API</span>20 行を詳細つきで返す</li><li><span class="seq-who">一覧の API</span>行と詳細を組み合わせる</li><li><span class="seq-who">一覧の API → ブラウザ</span>一覧を返す</li><li><span class="seq-who">ブラウザ → 利用者</span>一覧を見せる</li></ol></div></div>
@@ -1068,7 +1099,7 @@ done</code></pre>
         <li><label><input type="checkbox" disabled> リリースの翌日に、表示の時間を測り直す</label></li>
       </ul>
 
-      <h3>問い合わせ先</h3>
+      <h3 id="next-contact">問い合わせ先</h3>
       <address>
         情報システム部（Slack: <a href="#next">#portal</a>）
       </address>
@@ -1267,6 +1298,81 @@ done</code></pre>
     show(0);
     render(false);
   });
+})();
+</script>
+<script>
+/* 見出しのリンク（「#」）
+   - 本文の節の題名（h1）・h2・h3 の後ろに「#」のリンクを付ける。押すとその見出しへ移り、URL をコピーして知らせる
+   - リンク先は見出しの id。節の題名（節の aria-labelledby が指す見出し）だけは、目次と同じく節の id にする
+   - id のない見出しには「<節の id>-h2-1」のような番号の id を補う。見出しを足したり並べ替えたりすると変わるので、
+     資料を作るときに英語の短い id を付けておく（check.mjs が、番号で補った見出しを問題として出す）
+   - Artifact の中では URL をコピーせず、移るだけにする。ページは claude.ai の画面の中の枠で開くので、
+     ページから読める URL は枠の URL になり、人に渡す Artifact の URL にならないため */
+(() => {
+  const headings = [...document.querySelectorAll('.main :is(h1, h2, h3)')].filter(h => !h.closest('figure, dialog, .seq'));
+  if (!headings.length) return;
+  const canCopy = !document.documentElement.classList.contains('is-artifact') && navigator.clipboard;
+
+  const used = new Set([...document.querySelectorAll('[id]')].map(el => el.id));
+  const counts = {};
+  const autoId = (h, section) => {
+    const key = `${section ? `${section.id}-` : ''}h${h.tagName[1]}`;
+    counts[key] = (counts[key] ?? 0) + 1;
+    let id = `${key}-${counts[key]}`;
+    while (used.has(id)) id += '-x';
+    used.add(id);
+    h.dataset.autoId = '';
+    return id;
+  };
+
+  let toast;
+  let timer;
+  const notify = text => {
+    toast.textContent = text;
+    toast.classList.add('is-shown');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('is-shown'), 2000);
+  };
+  if (canCopy) {
+    // 読み上げにも知らせるため、知らせの枠は先に置いておく
+    toast = document.createElement('div');
+    toast.className = 'copy-toast';
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+  }
+
+  for (const h of headings) {
+    const section = h.closest('.section[id]');
+    if (!h.id) h.id = autoId(h, section);
+    const target = section && section.getAttribute('aria-labelledby') === h.id ? section.id : h.id;
+
+    const a = document.createElement('a');
+    a.className = 'heading-anchor';
+    a.href = `#${target}`;
+    a.textContent = '#';
+    a.setAttribute('aria-label', canCopy ? 'リンクをコピー' : 'この見出しへのリンク');
+    // 移る動きはリンクのまま（アドレス欄の # も変わる）。コピーはそれに足すだけ
+    if (canCopy) {
+      a.addEventListener('click', () => {
+        navigator.clipboard.writeText(new URL(`#${target}`, location.href).href)
+          .then(() => notify('リンクをコピーしました'), () => notify('リンクをコピーできませんでした'));
+      });
+    }
+
+    // 節の題名は flex で並べるので、「#」だけが次の行に回らないよう、最後のまとまりに入れる。
+    // 優先度・状態の印があれば印とまとめる（題名の文字と印のあいだに、見えない「#」の幅があかないように）。なければ題名の文字とまとめる
+    let host = h;
+    if (h.classList.contains('page-title')) {
+      const mark = h.querySelector(':scope > :is(.badge, .status)');
+      const nodes = [...h.childNodes];
+      host = document.createElement('span');
+      if (mark) host.className = 'page-title-marks';
+      host.append(...nodes.slice(mark ? nodes.indexOf(mark) : 0));
+      h.append(host);
+    }
+    if (host.lastChild?.nodeType === Node.TEXT_NODE) host.lastChild.textContent = host.lastChild.textContent.trimEnd();
+    host.append(a);
+  }
 })();
 </script>
 <script>

@@ -11,6 +11,7 @@
 //       * SVG の箱（rect）からはみ出した文字
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
+//       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
 //   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
@@ -133,6 +134,26 @@ const { problems, urls } = await page.evaluate(() => {
 for (const v of urls) if (!isFontRequest(v)) problems.push(`外部を読み込んでいる: ${v}`);
 
 for (const url of external) problems.push(`外部へ通信しようとした（止めた）: ${url}`);
+
+// 見出しのリンク（「#」）。拡大表示は図を id ごと複製するので、それを試す前に調べる
+const anchors = await page.evaluate(() => {
+  const text = h => {
+    const c = h.cloneNode(true);
+    c.querySelector('.heading-anchor')?.remove();
+    return c.textContent.trim().replace(/\s+/g, ' ');
+  };
+  const headings = [...document.querySelectorAll('.main :is(h1, h2, h3)')].filter(h => !h.closest('figure, dialog, .seq'));
+  const count = {};
+  for (const el of document.querySelectorAll('[id]')) count[el.id] = (count[el.id] ?? 0) + 1;
+  return {
+    noLink: headings.filter(h => !h.querySelector('.heading-anchor')).length,
+    autoId: headings.filter(h => h.hasAttribute('data-auto-id')).map(text),
+    duplicated: Object.keys(count).filter(id => count[id] > 1),
+  };
+});
+if (anchors.noLink) problems.push(`「#」のリンクが付いていない見出しがある（${anchors.noLink} 個。ページの最後のスクリプトが無いか、止まっている）`);
+for (const t of anchors.autoId) problems.push(`見出しに id がない（URL が番号になる。英語の短い id を付ける）: 「${t}」`);
+for (const id of anchors.duplicated) problems.push(`同じ id が 2 つ以上ある（リンクの移り先がずれる）: ${id}`);
 
 // 拡大表示を試す
 const figureCount = await page.locator('.figure').count();

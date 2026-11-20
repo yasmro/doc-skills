@@ -323,6 +323,37 @@ h6 {
   color: var(--gray-700);
 }
 
+/* --- 見出しのリンク（「#」）。ページの最後のスクリプトが、節の題名・h2・h3 の後ろに付ける ---
+   マウスを乗せたときと、キーボードで選んだときだけ出す。マウスのない画面（スマートフォンなど）では常に出す */
+.heading-anchor { margin-left: var(--sp-1); font-weight: 400; opacity: 0; }
+.heading-anchor:any-link { color: var(--gray-600); text-decoration: none; }
+/* 節の題名の、優先度・状態の印と「#」のまとまり。「#」だけが次の行に回らないよう、同じ行に置く */
+.page-title-marks { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.page-title-marks > .heading-anchor { margin-left: 0; }
+:is(h1, h2, h3):hover .heading-anchor,
+.heading-anchor:focus-visible { opacity: 1; }
+@media (hover: hover) { .heading-anchor:hover { color: var(--key-900); } }
+@media (hover: none) { .heading-anchor { opacity: 1; } }
+:is(h2, h3)[id] { scroll-margin-top: var(--sp-3); }
+
+/* 「リンクをコピーしました」の知らせ。画面の下に 2 秒だけ出す（スクリプトが作る） */
+.copy-toast {
+  position: fixed;
+  bottom: var(--sp-3);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: 8px;
+  background: var(--gray-900);
+  color: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.copy-toast.is-shown { opacity: 1; }
+
 p { margin: 0 0 var(--sp-2); }
 
 ul, ol { margin: 0 0 var(--sp-2); padding-left: var(--sp-3); }
@@ -713,7 +744,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   /* 紙では背景の灰色を刷らない */
   body, .sidebar { background: #ffffff; }
   .layout { display: block; }
-  .sidebar, .backlink, .zoom-open { display: none; }
+  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast { display: none; }
   /* 開閉（.details）は、印刷の直前にページの最後のスクリプトがすべて開く */
   .main { max-width: none; padding: 0; }
   .section + .section { break-before: page; border-top: 0; margin-top: 0; padding-top: 0; }
@@ -809,7 +840,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         <p>改善点は3件見つかった。P0 の1件は修正済みで、次に直すのは P1 の「一覧ページの表示が遅い」。1日の表示回数がいちばん多い画面なので、直したときの効果も大きい。</p>
       </div>
 
-      <h2>一覧</h2>
+      <h2 id="list">一覧</h2>
       <div class="table-wrap">
         <table class="data">
           <thead>
@@ -848,7 +879,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
       </div>
     </section>
 
-    <!-- ===== 1件分の節（見本）。この形をくり返す ===== -->
+    <!-- ===== 1件分の節（見本）。この形をくり返す。h2・h3 には「<節の id>-<英語の短い名前>」の id を付ける（URL の # の後ろになる） ===== -->
     <section class="section" id="item-2" aria-labelledby="item-2-title">
       <a class="backlink" href="#top">← 一覧へ戻る</a>
       <h1 class="page-title" id="item-2-title">
@@ -866,7 +897,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         <p>一覧ページは、表示に平均 <strong>4.8 秒</strong>かかる。サーバーがデータベースへの問い合わせを、<strong>表の行の数だけくり返している</strong>ためだ。まとめて1回で取るように直せば、1 秒以内に収まる見込み。</p>
       </div>
 
-      <h2>どこで時間がかかっているか</h2>
+      <h2 id="item-2-where">どこで時間がかかっているか</h2>
       <!-- 手描きの SVG。描き方の決まりは svg-guidelines.md -->
       <figure class="figure">
         <svg viewBox="0 0 800 240" role="img" aria-labelledby="fig-2-title fig-2-desc">
@@ -912,13 +943,13 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         <figcaption>図1　サーバーが行ごとにデータベースへ問い合わせている</figcaption>
       </figure>
 
-      <h2>2つの原因</h2>
+      <h2 id="item-2-causes">2つの原因</h2>
       <ul>
         <li><strong>問い合わせの回数</strong>: 一覧を1回取ったあと、各行の詳細を1行ずつ取りにいく。100 行なら 101 回になる。</li>
         <li><strong>キャッシュがない</strong>: ほとんど変わらない部署名や担当者名も、毎回データベースから取り直している。</li>
       </ul>
 
-      <h2>ページを開いたときの流れ</h2>
+      <h2 id="item-2-flow">ページを開いたときの流れ</h2>
       <!-- Mermaid の図。scripts/mermaid.mjs の出力をそのまま貼る -->
       <figure class="figure">
         <div class="figure-scroll" tabindex="0" role="region" aria-label="一覧ページを開いたときの流れ。サーバーは一覧を1回取得したあと、行の数だけ詳細を取得しにいくので、表示に平均 4.8 秒かかる（横に送って見られます）">
@@ -1011,7 +1042,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
 done</code></pre>
       </details>
 
-      <h2>直し方の比較</h2>
+      <h2 id="item-2-options">直し方の比較</h2>
       <div class="table-wrap">
         <table class="data">
           <thead>
@@ -1240,6 +1271,81 @@ done</code></pre>
     show(0);
     render(false);
   });
+})();
+</script>
+<script>
+/* 見出しのリンク（「#」）
+   - 本文の節の題名（h1）・h2・h3 の後ろに「#」のリンクを付ける。押すとその見出しへ移り、URL をコピーして知らせる
+   - リンク先は見出しの id。節の題名（節の aria-labelledby が指す見出し）だけは、目次と同じく節の id にする
+   - id のない見出しには「<節の id>-h2-1」のような番号の id を補う。見出しを足したり並べ替えたりすると変わるので、
+     資料を作るときに英語の短い id を付けておく（check.mjs が、番号で補った見出しを問題として出す）
+   - Artifact の中では URL をコピーせず、移るだけにする。ページは claude.ai の画面の中の枠で開くので、
+     ページから読める URL は枠の URL になり、人に渡す Artifact の URL にならないため */
+(() => {
+  const headings = [...document.querySelectorAll('.main :is(h1, h2, h3)')].filter(h => !h.closest('figure, dialog, .seq'));
+  if (!headings.length) return;
+  const canCopy = !document.documentElement.classList.contains('is-artifact') && navigator.clipboard;
+
+  const used = new Set([...document.querySelectorAll('[id]')].map(el => el.id));
+  const counts = {};
+  const autoId = (h, section) => {
+    const key = `${section ? `${section.id}-` : ''}h${h.tagName[1]}`;
+    counts[key] = (counts[key] ?? 0) + 1;
+    let id = `${key}-${counts[key]}`;
+    while (used.has(id)) id += '-x';
+    used.add(id);
+    h.dataset.autoId = '';
+    return id;
+  };
+
+  let toast;
+  let timer;
+  const notify = text => {
+    toast.textContent = text;
+    toast.classList.add('is-shown');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('is-shown'), 2000);
+  };
+  if (canCopy) {
+    // 読み上げにも知らせるため、知らせの枠は先に置いておく
+    toast = document.createElement('div');
+    toast.className = 'copy-toast';
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+  }
+
+  for (const h of headings) {
+    const section = h.closest('.section[id]');
+    if (!h.id) h.id = autoId(h, section);
+    const target = section && section.getAttribute('aria-labelledby') === h.id ? section.id : h.id;
+
+    const a = document.createElement('a');
+    a.className = 'heading-anchor';
+    a.href = `#${target}`;
+    a.textContent = '#';
+    a.setAttribute('aria-label', canCopy ? 'リンクをコピー' : 'この見出しへのリンク');
+    // 移る動きはリンクのまま（アドレス欄の # も変わる）。コピーはそれに足すだけ
+    if (canCopy) {
+      a.addEventListener('click', () => {
+        navigator.clipboard.writeText(new URL(`#${target}`, location.href).href)
+          .then(() => notify('リンクをコピーしました'), () => notify('リンクをコピーできませんでした'));
+      });
+    }
+
+    // 節の題名は flex で並べるので、「#」だけが次の行に回らないよう、最後のまとまりに入れる。
+    // 優先度・状態の印があれば印とまとめる（題名の文字と印のあいだに、見えない「#」の幅があかないように）。なければ題名の文字とまとめる
+    let host = h;
+    if (h.classList.contains('page-title')) {
+      const mark = h.querySelector(':scope > :is(.badge, .status)');
+      const nodes = [...h.childNodes];
+      host = document.createElement('span');
+      if (mark) host.className = 'page-title-marks';
+      host.append(...nodes.slice(mark ? nodes.indexOf(mark) : 0));
+      h.append(host);
+    }
+    if (host.lastChild?.nodeType === Node.TEXT_NODE) host.lastChild.textContent = host.lastChild.textContent.trimEnd();
+    host.append(a);
+  }
 })();
 </script>
 <script>
