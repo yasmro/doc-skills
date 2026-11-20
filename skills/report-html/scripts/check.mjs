@@ -12,6 +12,7 @@
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
+//       * 言語を書いたのに、色を付けていないコード（scripts/code-colors.mjs をまだ実行していない）
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
 //   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
@@ -98,6 +99,11 @@ const { problems, urls } = await page.evaluate(() => {
   // 読み込めなかった画像
   for (const img of document.images) {
     if (!img.complete || img.naturalWidth === 0) out.push(`画像を読み込めない: ${label(img)}`);
+  }
+
+  // 言語を書いたのに、色を付けていないコード（scripts/code-colors.mjs をまだ実行していない）
+  for (const c of document.querySelectorAll('pre > code[class*="language-"]:not([data-colored])')) {
+    out.push(`コードに色が付いていない（node scripts/code-colors.mjs <HTML> を実行する）: ${label(c)}`);
   }
 
   // SVG の文字

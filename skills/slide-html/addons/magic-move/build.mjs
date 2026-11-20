@@ -22,6 +22,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import { createRequire } from 'module';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { placeholderTheme } from '../../scripts/code-colors.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const skillRoot = join(here, '..', '..');
@@ -114,27 +115,18 @@ for (const b of blocks) {
   }
 }
 
-// 語の種類ごとに仮の色を割り当てた Shiki のテーマで色付けし、あとで仮の色をスライドのテーマの変数に置き換える。
-// 塗り分けは template.html の pre.code（.t-tag・.t-attr・.t-str・.t-com）とそろえる（色を増やさない）
-const PLACEHOLDER = {
-  '#000000': 'var(--ink)',            // ふつうの文字・記号
-  '#000001': 'var(--primary-text)',   // タグの名前・キーワード
-  '#000002': 'var(--secondary-text)', // 属性の名前・プロパティ・数
-  '#000003': 'var(--ink-sub)',        // 文字列
-  '#000004': 'var(--ink-muted)',      // コメント
-};
-const theme = {
-  name: 'slide-html',
-  type: 'light',
-  fg: '#000000',
-  bg: '#ffffff',
-  settings: [
-    { settings: { foreground: '#000000' } },
-    { scope: ['entity.name.tag', 'keyword', 'storage', 'support.type.property-name.css', 'entity.name.function', 'support.function'], settings: { foreground: '#000001' } },
-    { scope: ['entity.other.attribute-name', 'variable.other.property', 'support.type.property-name', 'meta.object-literal.key', 'constant.numeric', 'constant.language', 'support.constant'], settings: { foreground: '#000002' } },
-    { scope: ['string', 'string.quoted', 'punctuation.definition.string'], settings: { foreground: '#000003' } },
-    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: '#000004', fontStyle: 'italic' } },
-  ],
+// 語の種類（scripts/code-colors.mjs の TOKEN_CLASSES）ごとに仮の色を割り当てた Shiki のテーマで色付けし、
+// あとで仮の色をスライドのテーマの変数に置き換える。色と太さは template.html の pre.code（.t-tag など）とそろえる（色を増やさない）
+const { theme, classOf } = placeholderTheme('slide-html');
+const BOLD = { 'font-weight': '700' };
+const STYLE_OF = {
+  't-tag': ['var(--primary-text)', BOLD], // タグの名前・キーワード
+  't-key': ['var(--primary-text)', BOLD],
+  't-attr': ['var(--secondary-text)'],     // 属性の名前・プロパティ・数
+  't-prop': ['var(--secondary-text)'],
+  't-num': ['var(--secondary-text)'],
+  't-str': ['var(--ink-sub)'],             // 文字列
+  't-com': ['var(--ink-muted)'],           // コメント
 };
 const langs = [...new Set(blocks.map(b => b.lang))];
 let hl;
@@ -155,9 +147,10 @@ function packer() {
   return {
     add(info) {
       const list = info.tokens.map(t => {
-        const c = t.color ? id(colorIds, PLACEHOLDER[t.color.toLowerCase()] ?? 'var(--ink)') : -1;
+        const [color = 'var(--ink)', style] = STYLE_OF[classOf.get(t.color?.toLowerCase())] ?? [];
+        const c = t.color ? id(colorIds, color) : -1;
         const row = [t.content, id(keys, t.key), c];
-        if (t.htmlStyle) row.push(t.htmlStyle);
+        if (style) row.push(style);
         return row;
       });
       const sig = JSON.stringify(list);

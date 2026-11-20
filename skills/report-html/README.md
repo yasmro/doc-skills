@@ -4,6 +4,7 @@
 
 - 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも「拡大して見る」で大きくできる
+- コードには、言語の文法どおりの色を付ける（`scripts/code-colors.mjs`）。色付けは作るときに済ませ、ページにスクリプトは足さない
 - 節の題名・h2・h3 には「#」のリンクが付く。Web に置いたページでは、押すとその見出しへの URL をコピーできる
 - 最後に、ページを画像にして崩れがないかを確かめる（`scripts/check.mjs`）
 - 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）
@@ -17,7 +18,7 @@
 | もの | 確かめ方 | 用途 |
 |---|---|---|
 | Node.js 18 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
-| スクリプトの部品 | スキルのフォルダで `npm install` | 下の 2 つが入る |
+| スクリプトの部品 | スキルのフォルダで `npm install` | 下の 3 つが入る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
 `npm install` で入るもの:
@@ -26,6 +27,7 @@
 |---|---|---|
 | beautiful-mermaid | 1.1.3 | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
 | playwright-core | 1.64.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
+| shiki | 4.6.0 | コードに色を付ける（`scripts/code-colors.mjs`） |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。`check.mjs` は Chrome → Edge → Chromium の順に探す。
 
@@ -56,7 +58,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 
 ## 直すとき
 
-1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`seq.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
+1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る
 4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
@@ -73,7 +75,8 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図にする（`shared/` の写し） |
-| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・見出しの id・埋め込んだときの表示を調べる（`shared/` の写し） |
+| `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
+| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・見出しの id・コードの色の付け忘れ・埋め込んだときの表示を調べる（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る |
 | `examples/` | 見本のページ（本文と、組み立てたもの） |
@@ -86,4 +89,5 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | デジタル庁デザインシステム design-tokens 2.1.0 | MIT | 色や文字の値を写して使っている（`reference/` に全体とライセンス） |
 | beautiful-mermaid | MIT | npm で入れる |
 | playwright-core | Apache-2.0 | npm で入れる |
+| shiki | MIT | npm で入れる。作るときだけ使い、ページには入れない |
 | Inter・LINE Seed JP・Fira Mono・Fira Code | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

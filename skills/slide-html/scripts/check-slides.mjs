@@ -13,6 +13,7 @@
 //       * 28px（14pt）より小さい文字。36px（18pt）より小さい本文（出典・ページ番号・図の説明・ラベルは除く）
 //       * 4つ以上ある箇条書き（.points）、見出し（h2）のないスライド
 //       * 読み込めなかった画像、スクリプトのエラー、外部への通信（書体の配信元は通す）
+//       * 言語を書いたのに、色を付けていないコード（scripts/code-colors.mjs をまだ実行していない）
 //       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
@@ -209,6 +210,7 @@ for (let i = 0; i < total; i++) {
     const kind = ['slide-cover', 'slide-section', 'slide-statement'].find(c => slide.classList.contains(c));
     if (!kind && !slide.querySelector('h2')) out.push('見出し（h2）がない');
     for (const img of slide.querySelectorAll('img')) if (!img.complete || img.naturalWidth === 0) out.push(`画像を読み込めない: ${label(img)}`);
+    for (const c of slide.querySelectorAll('pre > code[class*="language-"]:not([data-colored])')) out.push(`コードに色が付いていない（node scripts/code-colors.mjs <HTML> を実行する）: ${label(c)}`);
     // 使われた色（画面の見本 .browser-body の中と画像は除く）
     const colors = [];
     const seen = new Set();
