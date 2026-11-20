@@ -10,6 +10,7 @@
 //       * SVG の箱（rect）からはみ出した文字
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
+//       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
 //   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
@@ -53,6 +54,10 @@ await page.route(/^https?:\/\//, route => {
   return route.abort();
 });
 
+// スクリプトのエラーは、読み込みの途中で起きたものも拾うよう、開く前から受け取る
+const pageErrors = [];
+page.on('pageerror', e => pageErrors.push(e.message));
+
 await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
 
@@ -71,9 +76,6 @@ for (const [name, selector] of [
   const fonts = await platformFonts(cdp, selector);
   if (fonts !== null) fontsUsed[name] = fonts;
 }
-
-const pageErrors = [];
-page.on('pageerror', e => pageErrors.push(e.message));
 
 const { problems, urls } = await page.evaluate(() => {
   const out = [];
@@ -132,6 +134,25 @@ const { problems, urls } = await page.evaluate(() => {
 for (const v of urls) if (!isFontRequest(v)) problems.push(`外部を読み込んでいる: ${v}`);
 
 for (const url of external) problems.push(`外部へ通信しようとした（止めた）: ${url}`);
+
+// 見出しのリンク（「#」）。拡大表示は図を id ごと複製するので、それを試す前に調べる
+// 選ぶ見出しは、template.html の見出しのリンクのスクリプトと同じ（変えるときは両方を直す）
+const anchors = await page.evaluate(() => {
+  const headings = [...document.querySelectorAll('.main :is(h1, h2, h3)')].filter(h => !h.closest('figure, dialog, .seq'));
+  // 図（SVG）の中の id は、矢印の印など図の中だけで使う。同じ図を 2 回貼ると重なるが、リンクの移り先には関わらないので数えない
+  const count = new Map();
+  for (const el of document.querySelectorAll('[id]')) {
+    if (!el.closest('svg')) count.set(el.id, (count.get(el.id) ?? 0) + 1);
+  }
+  return {
+    noLink: headings.filter(h => !h.nextElementSibling?.classList.contains('heading-anchor')).length,
+    autoId: headings.filter(h => h.hasAttribute('data-auto-id')).map(h => h.textContent.trim().replace(/\s+/g, ' ')),
+    duplicated: [...count].filter(([, n]) => n > 1).map(([id]) => id),
+  };
+});
+if (anchors.noLink) problems.push(`「#」のリンクが付いていない見出しがある（${anchors.noLink} 個。ページの最後のスクリプトが無いか、止まっている）`);
+for (const t of anchors.autoId) problems.push(`見出しに id がない（URL が番号になる。英語の短い id を付ける）: 「${t}」`);
+for (const id of anchors.duplicated) problems.push(`同じ id が 2 つ以上ある（リンクの移り先がずれる）: ${id}`);
 
 // 拡大表示を試す
 const figureCount = await page.locator('.figure').count();
