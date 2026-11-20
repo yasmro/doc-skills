@@ -54,6 +54,10 @@ await page.route(/^https?:\/\//, route => {
   return route.abort();
 });
 
+// スクリプトのエラーは、読み込みの途中で起きたものも拾うよう、開く前から受け取る
+const pageErrors = [];
+page.on('pageerror', e => pageErrors.push(e.message));
+
 await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
 
@@ -72,9 +76,6 @@ for (const [name, selector] of [
   const fonts = await platformFonts(cdp, selector);
   if (fonts !== null) fontsUsed[name] = fonts;
 }
-
-const pageErrors = [];
-page.on('pageerror', e => pageErrors.push(e.message));
 
 const { problems, urls } = await page.evaluate(() => {
   const out = [];
@@ -135,19 +136,18 @@ for (const v of urls) if (!isFontRequest(v)) problems.push(`外部を読み込�
 for (const url of external) problems.push(`外部へ通信しようとした（止めた）: ${url}`);
 
 // 見出しのリンク（「#」）。拡大表示は図を id ごと複製するので、それを試す前に調べる
+// 選ぶ見出しは、template.html の見出しのリンクのスクリプトと同じ（変えるときは両方を直す）
 const anchors = await page.evaluate(() => {
-  const text = h => {
-    const c = h.cloneNode(true);
-    c.querySelector('.heading-anchor')?.remove();
-    return c.textContent.trim().replace(/\s+/g, ' ');
-  };
   const headings = [...document.querySelectorAll('.main :is(h1, h2, h3)')].filter(h => !h.closest('figure, dialog, .seq'));
-  const count = {};
-  for (const el of document.querySelectorAll('[id]')) count[el.id] = (count[el.id] ?? 0) + 1;
+  // 図（SVG）の中の id は、矢印の印など図の中だけで使う。同じ図を 2 回貼ると重なるが、リンクの移り先には関わらないので数えない
+  const count = new Map();
+  for (const el of document.querySelectorAll('[id]')) {
+    if (!el.closest('svg')) count.set(el.id, (count.get(el.id) ?? 0) + 1);
+  }
   return {
-    noLink: headings.filter(h => !h.querySelector('.heading-anchor')).length,
-    autoId: headings.filter(h => h.hasAttribute('data-auto-id')).map(text),
-    duplicated: Object.keys(count).filter(id => count[id] > 1),
+    noLink: headings.filter(h => !h.nextElementSibling?.classList.contains('heading-anchor')).length,
+    autoId: headings.filter(h => h.hasAttribute('data-auto-id')).map(h => h.textContent.trim().replace(/\s+/g, ' ')),
+    duplicated: [...count].filter(([, n]) => n > 1).map(([id]) => id),
   };
 });
 if (anchors.noLink) problems.push(`「#」のリンクが付いていない見出しがある（${anchors.noLink} 個。ページの最後のスクリプトが無いか、止まっている）`);

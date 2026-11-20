@@ -323,18 +323,30 @@ h6 {
   color: var(--gray-700);
 }
 
-/* --- 見出しのリンク（「#」）。ページの最後のスクリプトが、節の題名・h2・h3 の後ろに付ける ---
+/* --- 見出しのリンク（「#」）。ページの最後のスクリプトが、節の題名・h2・h3 を .heading-wrap で包み、見出しの左の余白に置く ---
+   見出しの外に置くのは、見出しと節の読み上げの名前に、リンクの名前が混ざらないようにするため。
    マウスを乗せたときと、キーボードで選んだときだけ出す。マウスのない画面（スマートフォンなど）では常に出す */
-/* 「#」は幅を取らないよう、文字の後ろに浮かせて置く。見出しの折り返しは「#」がないときと変わらず、
-   文字が行の端まで届いたときは、右の余白に出る。見出しを基準にして、埋め込んだときのスクロールにも付いてくる */
-:is(h1, h2, h3):has(.heading-anchor) { position: relative; }
-.heading-anchor { position: absolute; margin-left: var(--sp-1); font-weight: 400; opacity: 0; }
+.heading-wrap { position: relative; }
+/* 「#」の大きさと行の高さを、見出しの 1 行目にそろえる（h2・h3・.page-title の文字の大きさと同じ値。狭い画面の .page-title は 5. で変える） */
+.heading-wrap { --anchor-size: 18px; }
+.heading-wrap:has(> h2) { --anchor-size: 22px; }
+.heading-wrap:has(> .page-title) { --anchor-size: 32px; }
+.heading-anchor {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  /* 見出しとの間は外側にあける（内側にあけると、キーボードで選んだときの枠が見出しの文字にかかる） */
+  margin-right: var(--sp-1);
+  font-size: var(--anchor-size);
+  font-weight: 400;
+  line-height: 1.5;
+  opacity: 0;
+  user-select: none;
+}
+/* 「#」は飾りの印として出し、読み上げの名前には入れない（名前は aria-label の「『見出し』へのリンク」） */
+.heading-anchor::before { content: "#"; content: "#" / ""; }
 .heading-anchor:any-link { color: var(--gray-600); text-decoration: none; }
-/* 節の題名の、優先度・状態の印と「#」のまとまり。「#」だけが次の行に回らないよう、同じ行に置く。
-   flex の中では浮かせると左端に寄るので、ここだけ並びに入れる */
-.page-title-marks { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.page-title-marks > .heading-anchor { position: static; margin-left: 0; }
-:is(h1, h2, h3):hover .heading-anchor,
+.heading-wrap:hover .heading-anchor,
 .heading-anchor:focus-visible { opacity: 1; }
 @media (hover: hover) { .heading-anchor:hover { color: var(--key-900); } }
 @media (hover: none) { .heading-anchor { opacity: 1; } }
@@ -742,6 +754,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--gray-200); }
   .main { padding: var(--sp-4) var(--sp-3) var(--sp-6); }
   .page-title { font-size: 24px; }
+  .heading-wrap:has(> .page-title) { --anchor-size: 24px; }
 }
 
 @media print {
@@ -844,7 +857,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         <p>改善点は3件見つかった。P0 の1件は修正済みで、次に直すのは P1 の「一覧ページの表示が遅い」。1日の表示回数がいちばん多い画面なので、直したときの効果も大きい。</p>
       </div>
 
-      <h2 id="list">一覧</h2>
+      <h2 id="top-list">一覧</h2>
       <div class="table-wrap">
         <table class="data">
           <thead>
@@ -1279,16 +1292,19 @@ done</code></pre>
 </script>
 <script>
 /* 見出しのリンク（「#」）
-   - 本文の節の題名（h1）・h2・h3 の後ろに「#」のリンクを付ける。押すとその見出しへ移り、URL をコピーして知らせる
+   - 本文の節の題名（h1）・h2・h3 を .heading-wrap で包み、見出しの左の余白に「#」のリンクを置く。押すとその見出しへ移る
+   - Web に置いたページ（http・https で開き、ほかの画面に埋め込まれていない）でだけ、URL もコピーして知らせる。
+     手元のファイル・Orca などへの埋め込み・Artifact では、コピーできる URL が人に渡せる URL ではない。
+     手元のファイルの URL には、ユーザー名も入る。そのため、これらでは移るだけにする
    - リンク先は見出しの id。節の題名（節の aria-labelledby が指す見出し）だけは、目次と同じく節の id にする
    - id のない見出しには「<節の id>-h2-1」のような番号の id を補う。見出しを足したり並べ替えたりすると変わるので、
      資料を作るときに英語の短い id を付けておく（check.mjs が、番号で補った見出しを問題として出す）
-   - Artifact の中では URL をコピーせず、移るだけにする。ページは claude.ai の画面の中の枠で開くので、
-     ページから読める URL は枠の URL になり、人に渡す Artifact の URL にならないため */
+   - 選ぶ見出しは、check.mjs と同じ（変えるときは両方を直す） */
 (() => {
   const headings = [...document.querySelectorAll('.main :is(h1, h2, h3)')].filter(h => !h.closest('figure, dialog, .seq'));
   if (!headings.length) return;
-  const canCopy = !document.documentElement.classList.contains('is-artifact') && navigator.clipboard;
+  const canCopy = /^https?:$/.test(location.protocol) && window.self === window.top
+    && !document.documentElement.classList.contains('is-artifact') && navigator.clipboard;
 
   const used = new Set([...document.querySelectorAll('[id]')].map(el => el.id));
   const counts = {};
@@ -1305,10 +1321,18 @@ done</code></pre>
   let toast;
   let timer;
   const notify = text => {
-    toast.textContent = text;
-    toast.classList.add('is-shown');
     clearTimeout(timer);
-    timer = setTimeout(() => toast.classList.remove('is-shown'), 2000);
+    // 同じ文を続けて入れても読み上げられるよう、一度空にしてから入れる
+    toast.textContent = '';
+    requestAnimationFrame(() => {
+      toast.textContent = text;
+      toast.classList.add('is-shown');
+    });
+    timer = setTimeout(() => {
+      toast.classList.remove('is-shown');
+      // 消えたあとに古い知らせが読まれないよう、薄れ終わってから文字も消す
+      timer = setTimeout(() => { toast.textContent = ''; }, 200);
+    }, 2000);
   };
   if (canCopy) {
     // 読み上げにも知らせるため、知らせの枠は先に置いておく
@@ -1321,13 +1345,15 @@ done</code></pre>
   for (const h of headings) {
     const section = h.closest('.section[id]');
     if (!h.id) h.id = autoId(h, section);
-    const target = section && section.getAttribute('aria-labelledby') === h.id ? section.id : h.id;
+    // aria-labelledby には id を 2 つ以上書けるので、区切って調べる
+    const labelledBy = (section?.getAttribute('aria-labelledby') ?? '').split(/\s+/);
+    const target = section && labelledBy.includes(h.id) ? section.id : h.id;
+    const name = h.textContent.trim().replace(/\s+/g, ' ');
 
     const a = document.createElement('a');
     a.className = 'heading-anchor';
     a.href = `#${target}`;
-    a.textContent = '#';
-    a.setAttribute('aria-label', canCopy ? 'リンクをコピー' : 'この見出しへのリンク');
+    a.setAttribute('aria-label', `「${name}」へのリンク${canCopy ? 'をコピー' : ''}`);
     // 移る動きはリンクのまま（アドレス欄の # も変わる）。コピーはそれに足すだけ
     if (canCopy) {
       a.addEventListener('click', () => {
@@ -1336,19 +1362,10 @@ done</code></pre>
       });
     }
 
-    // 節の題名は flex で並べるので、「#」を最後のまとまりに入れる（flex の直下に置くと、ひとつの項目として扱われる）。
-    // 優先度・状態の印があれば印とまとめる（題名の文字と印のあいだに、見えない「#」の幅があかないように）。なければ題名の文字とまとめる
-    let host = h;
-    if (h.classList.contains('page-title')) {
-      const mark = h.querySelector(':scope > :is(.badge, .status)');
-      const nodes = [...h.childNodes];
-      host = document.createElement('span');
-      if (mark) host.className = 'page-title-marks';
-      host.append(...nodes.slice(mark ? nodes.indexOf(mark) : 0));
-      h.append(host);
-    }
-    if (host.lastChild?.nodeType === Node.TEXT_NODE) host.lastChild.textContent = host.lastChild.textContent.trimEnd();
-    host.append(a);
+    const wrap = document.createElement('div');
+    wrap.className = 'heading-wrap';
+    h.before(wrap);
+    wrap.append(h, a);
   }
 })();
 </script>

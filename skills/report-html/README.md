@@ -4,7 +4,7 @@
 
 - 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも「拡大して見る」で大きくできる
-- 節の題名・h2・h3 には「#」のリンクが付く。押すと、その見出しへの URL をコピーできる
+- 節の題名・h2・h3 には「#」のリンクが付く。Web に置いたページでは、押すとその見出しへの URL をコピーできる
 - 最後に、ページを画像にして崩れがないかを確かめる（`scripts/check.mjs`）
 - 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）
 
