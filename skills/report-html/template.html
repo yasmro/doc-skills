@@ -325,11 +325,15 @@ h6 {
 
 /* --- 見出しのリンク（「#」）。ページの最後のスクリプトが、節の題名・h2・h3 の後ろに付ける ---
    マウスを乗せたときと、キーボードで選んだときだけ出す。マウスのない画面（スマートフォンなど）では常に出す */
-.heading-anchor { margin-left: var(--sp-1); font-weight: 400; opacity: 0; }
+/* 「#」は幅を取らないよう、文字の後ろに浮かせて置く。見出しの折り返しは「#」がないときと変わらず、
+   文字が行の端まで届いたときは、右の余白に出る。見出しを基準にして、埋め込んだときのスクロールにも付いてくる */
+:is(h1, h2, h3):has(.heading-anchor) { position: relative; }
+.heading-anchor { position: absolute; margin-left: var(--sp-1); font-weight: 400; opacity: 0; }
 .heading-anchor:any-link { color: var(--gray-600); text-decoration: none; }
-/* 節の題名の、優先度・状態の印と「#」のまとまり。「#」だけが次の行に回らないよう、同じ行に置く */
+/* 節の題名の、優先度・状態の印と「#」のまとまり。「#」だけが次の行に回らないよう、同じ行に置く。
+   flex の中では浮かせると左端に寄るので、ここだけ並びに入れる */
 .page-title-marks { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.page-title-marks > .heading-anchor { margin-left: 0; }
+.page-title-marks > .heading-anchor { position: static; margin-left: 0; }
 :is(h1, h2, h3):hover .heading-anchor,
 .heading-anchor:focus-visible { opacity: 1; }
 @media (hover: hover) { .heading-anchor:hover { color: var(--key-900); } }
@@ -1332,7 +1336,7 @@ done</code></pre>
       });
     }
 
-    // 節の題名は flex で並べるので、「#」だけが次の行に回らないよう、最後のまとまりに入れる。
+    // 節の題名は flex で並べるので、「#」を最後のまとまりに入れる（flex の直下に置くと、ひとつの項目として扱われる）。
     // 優先度・状態の印があれば印とまとめる（題名の文字と印のあいだに、見えない「#」の幅があかないように）。なければ題名の文字とまとめる
     let host = h;
     if (h.classList.contains('page-title')) {
