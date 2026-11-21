@@ -235,6 +235,9 @@ strong { font-weight: 700; }
   font-weight: 700;
   color: var(--gray-700);
 }
+/* まとまりの名前が節そのもの（h1）のときは、名前も節へのリンクにする */
+.nav-group-label a { display: block; color: inherit; text-decoration: none; }
+.nav-group-label a:hover { color: var(--key-900); text-decoration: underline; }
 
 .nav-list { margin: 0; padding: 0; list-style: none; }
 
