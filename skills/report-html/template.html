@@ -264,6 +264,28 @@ strong { font-weight: 700; }
   padding: var(--sp-6) var(--sp-8) var(--sp-8);
 }
 
+/* 本文の幅の切り替え（目次の題名の下のボタン）。
+   none には動きを付けられないので、広げた幅は 100%（右の列いっぱい）で持つ。
+   動きは最初の描画のあとに .width-anim を付けてから効かせる（開いた瞬間に動いて見せない） */
+.width-toggle {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 12px;
+  margin: 0 0 var(--sp-3);
+  color: var(--key-900);
+  background: var(--surface);
+  border: 1px solid var(--key-900);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.width-toggle:hover { background: var(--key-50); }
+.width-toggle[aria-pressed="true"] { color: #ffffff; background: var(--key-900); }
+.is-wide .main { max-width: 100%; }
+.width-anim .main { transition: max-width .35s ease; }
+@media (prefers-reduced-motion: reduce) { .width-anim .main { transition: none; } }
+@media (max-width: 960px) { .width-toggle { display: none; } }
+@media print { .width-toggle { display: none; } }
+
 /* ============================================================
    4. 部品
    ============================================================ */
@@ -806,6 +828,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   <!-- ===== 左の目次。優先度ごとにまとめ、件名と状態を並べる ===== -->
   <nav class="sidebar" aria-label="目次">
     <p class="sidebar-title">社内ポータルの改善点</p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
 
     <div class="nav-group">
       <p class="nav-group-label">P0</p>
@@ -1386,6 +1409,30 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   window.addEventListener('afterprint', () => {
     opened.forEach(d => { d.open = false; });
     opened = [];
+  });
+})();
+</script>
+<script>
+/* 本文の幅を、標準と画面いっぱいで切り替える。選んだ幅はブラウザに覚える（保存できない環境では毎回標準で開く） */
+(() => {
+  const btn = document.querySelector('.width-toggle');
+  if (!btn) return;
+  const KEY = 'doc-skills:report-wide';
+  const root = document.documentElement;
+  const apply = (wide) => {
+    root.classList.toggle('is-wide', wide);
+    btn.setAttribute('aria-pressed', String(wide));
+    btn.textContent = wide ? '本文の幅を戻す' : '本文を画面の幅に広げる';
+  };
+  let wide = false;
+  try { wide = localStorage.getItem(KEY) === '1'; } catch (e) { /* 保存を読めない環境では標準の幅で開く */ }
+  apply(wide);
+  btn.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('width-anim')));
+  btn.addEventListener('click', () => {
+    wide = !wide;
+    apply(wide);
+    try { localStorage.setItem(KEY, wide ? '1' : '0'); } catch (e) { /* 保存できなくても切り替えは効く */ }
   });
 })();
 </script>
