@@ -152,7 +152,7 @@ node scripts/check.mjs <出力した HTML>
 | スクリプトの部品（`node_modules`） | mermaid.mjs・code-colors.mjs・check.mjs のどれかが「部品が入っていない」と出して終了コード 3 で終わる | 出てきたコマンド（スキルのフォルダで `npm install`）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ上の行と同じにする |
 | Chrome（または Edge） | check.mjs が「どれも見つからない」と出して終了コード 3 で終わる | 出てきた案内（Chrome を入れる、または `npx playwright-core install chromium`）を利用者に伝える。できなければ 6 の確認は飛ばし、目で確かめるよう頼む |
 | writing | スキルの一覧にない | 2 は natural-japanese で書き、yomiyasu で1回だけ推敲する（この順番を固定し、交互に何度もかけない）。報告に「writing を使わずに書いた」と書く |
-| natural-japanese | スキルの一覧にない | 2 は自分で書く。見出しは結論がわかる文にし、結論から書き、各節の頭に要点を置く。報告に「natural-japanese を使わずに書いた」と書く |
+| natural-japanese | スキルの一覧にない | 2 は自分で書く。見出しは番号付きの 1〜2 語のラベルにし（writing の「6. 見出し」）、結論から書き、各節の頭に要点を置く。報告に「natural-japanese を使わずに書いた」と書く |
 | yomiyasu | スキルの一覧にない | 推敲は飛ばす。代わりに、資料と読み比べて、数値・名前・確かめていないことが資料どおりかだけを確かめる。報告に「yomiyasu の推敲はしていない」と書く |
 | adhd | スキルの一覧にない | 構成から考えてと頼まれたら、案を 2〜3 個出して利用者に選んでもらう |
 | Orca（チャットへの表示） | 環境変数 `ORCA_CHAT_SCRATCH_DIR` がない | チャットには表示しない。出力したファイルのパスだけを伝える |
