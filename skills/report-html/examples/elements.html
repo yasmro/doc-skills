@@ -235,6 +235,9 @@ strong { font-weight: 700; }
   font-weight: 700;
   color: var(--gray-700);
 }
+/* まとまりの名前が節そのもの（h1）のときは、名前も節へのリンクにする */
+.nav-group-label a { display: block; color: inherit; text-decoration: none; }
+.nav-group-label a:hover { color: var(--key-900); text-decoration: underline; }
 
 .nav-list { margin: 0; padding: 0; list-style: none; }
 
@@ -836,6 +839,9 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         <li><a href="#fix"><span class="badge badge-p2">3</span><span class="nav-name">直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
         <li><a href="#next"><span class="badge badge-p2">4</span><span class="nav-name">次にやること</span><span class="nav-status">チェックリスト</span></a></li>
       </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-label"><a href="#next">名前そのものが節のまとまり</a></p>
     </div>
   </nav>
 
