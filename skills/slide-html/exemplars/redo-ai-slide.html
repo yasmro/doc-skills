@@ -1,0 +1,64 @@
+<!-- title: 手本: AI に任せる範囲と進め方 -->
+<!--
+  手本。利用者が「AI が作りがち」と赤ペンで指摘した 1 枚のスライド（「論点4：生成AI活用の推進方針とご判断事項」）を、
+  ground-rules.md の「AI が作りがちな形を避ける」に沿って 3 枚に作り直したもの。
+  ここにはスライドだけを書く。npm run build が template.html で包み、examples/exemplar-redo-ai-slide.html を作る
+-->
+<!-- ============ 1. 任せる範囲（2つを並べる） ============ -->
+<section class="slide">
+  <h2>AI に任せるのは定型の作業まで。最終的な判断は人が行う</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <span class="label">任せる</span>
+        <ul class="points">
+          <li>資料・議事録の下書きと要約</li>
+          <li>社内問い合わせへの一次回答</li>
+          <li>データの集計とグラフ化</li>
+        </ul>
+      </div>
+      <div class="col">
+        <span class="label label-gray">任せない</span>
+        <ul class="points">
+          <li>最終的な判断</li>
+          <li>機密性の高い情報の扱い</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">AI は人の代わりではなく、社員の仕事を支える道具として使う、という方針をここで口頭で伝える。灰色は『任せない』の意味で使っている。</aside>
+</section>
+
+<!-- ============ 2. 進め方（段階と、つまずきの手当て） ============ -->
+<section class="slide">
+  <h2>3段階で進め、段階ごとのつまずきを先に手当てする</h2>
+  <div class="body">
+    <table class="data">
+      <colgroup><col style="width: 22%"><col style="width: 26%"><col style="width: 26%"><col style="width: 26%"></colgroup>
+      <thead><tr><th></th><th><span class="step-no">1</span>棚卸し</th><th><span class="step-no">2</span>1部門で試す</th><th><span class="step-no">3</span>全社に広げる</th></tr></thead>
+      <tbody>
+        <tr><th>やること</th><td>業務と課題を洗い出す</td><td>効果を測りやすい業務を選んで試す</td><td>手順と担当を決めて広げる</td></tr>
+        <tr><th>気をつけること</th><td>棚卸しそのものを目的にしない</td><td>期待を上げすぎず、小さな効果も伝える</td><td>1人の担当者に頼らない</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">元のスライドでは『リスク』を 3 回くり返していた。共通のラベルは、行見出しとして左に 1 回だけ出す。</aside>
+</section>
+
+<!-- ============ 3. 判断してもらう 3 点 ============ -->
+<section class="slide">
+  <h2>3点を決めていただければ、来月から1部門で試せる</h2>
+  <div class="body">
+    <table class="data">
+      <colgroup><col style="width: 22%"><col style="width: 78%"></colgroup>
+      <thead><tr><th>決めること</th><th>当社の案</th></tr></thead>
+      <tbody>
+        <tr><th>対象の範囲</th><td>まず1部門で試し、効果を見てから広げる</td></tr>
+        <tr><th>効果の測り方</th><td>生産性を約30%上げることを目標にする（測り方は P.12）</td></tr>
+        <tr><th>推進の体制</th><td>部門ごとに担当を1人置き、全体のとりまとめ役を決める</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="source">目標の数値は一般的な傾向から置いたもの。貴社の状況で変わる</p>
+  <aside class="notes">共有する話（1・2 枚目）と、判断してもらう話（この 1 枚）を分けた。長い免責の注釈は、出典の欄の 1 行にした。</aside>
+</section>

@@ -78,7 +78,6 @@
 .col.is-recommended { border-color: var(--primary); background: var(--raised-bg); box-shadow: var(--raise-3); }
 .col.is-weak { background: var(--weak-bg); box-shadow: var(--weak-shadow); }
 .flow > li { background: var(--panel-bg); box-shadow: var(--panel-shadow); }
-.stats > li { padding: 48px; border-left: 0; border-radius: var(--radius); background: var(--panel-bg); box-shadow: var(--panel-shadow); }
 .slide-closing .next { background: var(--panel-bg); box-shadow: var(--panel-shadow); }
 .browser { border-color: transparent; background: var(--raised-bg); box-shadow: var(--raise-3); }
 .browser-bar { background: var(--raised-bg); }
