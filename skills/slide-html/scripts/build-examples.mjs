@@ -52,14 +52,14 @@ for (const name of addons) {
 }
 
 // 手本。exemplars/<名前>.html にはスライドだけを書く（頭の注釈の 1 行目は「<!-- title: 題名 -->」）。
-// template.html の見本のスライドと、見本の画面（スライド 11）だけで使う CSS とスクリプトを外し、手本のスライドに差し替える
-const DECK_RE = /(<main class="deck"[^>]*>\n)[\s\S]*?(<div class="deck-progress")/;
+// template.html の見本のスライドを、手本のスライドに差し替える。見本の画面（スライド 11）だけで使う CSS とスクリプトは、あれば外す
+const DECK_RE = /(<main class="deck"[^>]*>\r?\n)[\s\S]*?(<div class="deck-progress")/;
 const DEMO_RE = /<!-- 見本の画面[\s\S]*?(?=<!-- =)/;
 const exemplarDir = join(root, 'exemplars');
 if (existsSync(exemplarDir)) {
-  if (!DECK_RE.test(template) || !DEMO_RE.test(template)) {
-    console.error('template.html に、手本を差し込む目印（<main class="deck"> と .deck-progress、「見本の画面」の注釈）がない。');
-    console.error('template.html の形を変えたなら、scripts/build-examples.mjs の DECK_RE と DEMO_RE も合わせること。');
+  if (!DECK_RE.test(template)) {
+    console.error('template.html に、手本を差し込む目印（<main class="deck"> と .deck-progress）がない。');
+    console.error('template.html の形を変えたなら、scripts/build-examples.mjs の DECK_RE も合わせること。');
     process.exit(1);
   }
   for (const f of readdirSync(exemplarDir).filter(f => f.endsWith('.html'))) {

@@ -14,8 +14,8 @@
 //       * 4つ以上ある箇条書き（.points）、見出し（h2）のないスライド
 //       * 読み込めなかった画像、スクリプトのエラー、外部への通信（書体の配信元は通す）
 //       * AI が作りがちな形（ground-rules.md の「AI が作りがちな形を避ける」）: 見出しの頭の名札（「論点4：」）・【】・
-//         0 で埋めた番号（01）・左の飾りの縦線・並んだ要素での同じラベルのくり返し・同じ役目の列の幅の違い・
-//         上下の段の列の端のずれ・3 行以上ある出典の欄
+//         頭に 0 を付けた番号（01）・左の飾りの縦線・並んだ要素での同じラベルのくり返し・同じ役目の列の幅の違い・
+//         上下に重ねた段の列の端のずれ・幅が 0 か短すぎる横棒グラフ・3 行以上ある出典の欄
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
 //       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
@@ -183,7 +183,7 @@ for (let i = 0; i < total; i++) {
       else if (b.bottom > limitBottom + 1 && !el.closest('.slide-section, .slide-cover')) out.push(`下の余白（出典とページ番号の場所）にはみ出している: ${label(el)}`);
     }
     // 箱の中で切れている中身（overflow: hidden で隠れている）
-    for (const el of slide.querySelectorAll('pre.code, .col, .callout, .flow > li, .browser-body, .figure, .body, .cols, td, th, .bars-track')) {
+    for (const el of slide.querySelectorAll('pre.code, .col, .callout, .flow > li, .browser-body, .figure, .body, .cols, td, th, .bars')) {
       if (el.scrollWidth > el.clientWidth + 2) out.push(`中身が横に収まっていない（${el.scrollWidth - el.clientWidth}px）: ${label(el)}`);
       if (el.scrollHeight > el.clientHeight + 2 && getComputedStyle(el).overflowY !== 'visible') out.push(`中身が縦に収まっていない（${el.scrollHeight - el.clientHeight}px）: ${label(el)}`);
     }
@@ -218,67 +218,117 @@ for (let i = 0; i < total; i++) {
     // AI が作りがちな形（ground-rules.md の「AI が作りがちな形を避ける」）。コード・図・画面の見本・飾りは除く
     const ai = new Set();
     const skip = el => isDecor(el) || el.closest('pre, svg, .browser-body, .magic-move');
-    const shown = el => { const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
+    // 見えるか。親が隠れているときも見えないとみなす
+    const shown = el => (el.checkVisibility ? el.checkVisibility() : getComputedStyle(el).display !== 'none');
     const items = [...slide.querySelectorAll('*')].filter(el => !skip(el) && shown(el));
+    // 「論点4：」「STEP 1：」のような名札。「：」の後ろが数字のもの（9:30 などの時刻）は除く
+    const TAG_RE = /^([^\s：:]{1,12}(?:\s[^\s：:]{1,4})?)[：:](?![0-9０-９])/;
     for (const h of slide.querySelectorAll('h1, h2')) {
-      const tag = h.textContent.trim().match(/^[^\s：:]{1,12}[：:]/);
+      const tag = h.textContent.trim().match(TAG_RE);
       if (tag) ai.add(`見出しの頭に名札「${tag[0]}」がある（名札を付けず、それだけで中身がわかる文にする）`);
     }
+    // 頭に 0 を付けた番号（01・STEP 01・01.）。日付（2026-01-05）・時刻（09:30）・小数・4 桁以上の数は除く
+    const ZERO_RE = /(?:^|[^\d.,:/-])0[1-9](?=$|[.\s　)）])/;
+    // 内側の影のうち、左だけに引いた線（x が 3px 以上で、y とぼかしが 0）
+    const insetLeftBar = boxShadow => boxShadow.split(/,(?![^(]*\))/).some(sh => {
+      if (!/\binset\b/.test(sh)) return false;
+      const [x, y, blur] = sh.replace(/[a-z-]+\([^)]*\)|#[\da-f]+|\binset\b/gi, ' ').trim().split(/\s+/).map(parseFloat);
+      return x >= 3 && y === 0 && blur === 0;
+    });
     for (const el of items) {
       const cs = getComputedStyle(el);
       const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('');
       if (/[【】]/.test(own)) ai.add(`【】を使っている（見出しにも強調にも使わない）: ${label(el)}`);
-      // 0 で埋めた番号。文字で書いたものと、CSS の番号（decimal-leading-zero）の両方を見る
-      if (!el.children.length && /^0\d$/.test(el.textContent.trim())) ai.add(`番号を 0 で埋めている（01 ではなく 1 にする）: ${label(el)}`);
-      for (const pseudo of ['::before', '::after']) {
-        if (getComputedStyle(el, pseudo).content.includes('decimal-leading-zero')) ai.add(`番号を 0 で埋めている（CSS の decimal-leading-zero）: ${label(el)}`);
-      }
-      // 左だけに引いた太い線（枠線か、内側の影）
+      if (ZERO_RE.test(own)) ai.add(`番号の頭に 0 を付けている（01 ではなく 1 にする）: ${label(el)}`);
+      const zeroCounter = ['::before', '::after'].some(p => getComputedStyle(el, p).content.includes('decimal-leading-zero'))
+        || (cs.display === 'list-item' && cs.listStyleType.includes('leading-zero'));
+      if (zeroCounter) ai.add(`番号の頭に 0 を付けている（CSS の decimal-leading-zero）: ${label(el)}`);
+      // 左に引いた太い線。枠線（ほかの辺より 3 倍以上太い）・内側の影・::before と ::after の細長い塗りを見る。
+      // 強調している行の線（コードの行の強調）は pre の中なので、ここには来ない
       const width = side => (cs[`border${side}Style`] === 'none' ? 0 : parseFloat(cs[`border${side}Width`]));
-      const shadowBar = [...cs.boxShadow.matchAll(/(\d+(?:\.\d+)?)px 0px 0px(?: 0px)? inset/g)].some(m => Number(m[1]) >= 3);
-      if ((width('Left') >= 3 && Math.max(width('Top'), width('Right'), width('Bottom')) < 1) || shadowBar) {
-        ai.add(`左に飾りの縦線がある（何を示す線かを言えなければ引かない）: ${label(el)}`);
+      const borderBar = width('Left') >= 3 && width('Left') >= 3 * Math.max(width('Top'), width('Right'), width('Bottom'));
+      const pseudoBar = ['::before', '::after'].some(p => {
+        const ps = getComputedStyle(el, p);
+        if (ps.content === 'none' || ps.content === 'normal' || ps.position !== 'absolute') return false;
+        const w = parseFloat(ps.width), h = parseFloat(ps.height);
+        const painted = ps.backgroundColor !== 'rgba(0, 0, 0, 0)' || ps.backgroundImage !== 'none';
+        return painted && w >= 3 && w <= 16 && h >= 4 * w && parseFloat(ps.left) <= 8;
+      });
+      if (borderBar || insetLeftBar(cs.boxShadow) || pseudoBar) {
+        ai.add(`左に飾りの縦線がある（見た人が説明なしで意味を読み取れない線は引かない）: ${label(el)}`);
       }
     }
-    // 並んだ要素（同じ親の、同じタグと最初の class が同じ子）。ラベルのくり返しと、横に並んだときの幅を見る
+    // ラベルの候補。要素の先頭にある札と太字（.label・.kicker・dt・strong・b）と、小見出し（h3〜h5）の文字。
+    // 「リスク：形骸化」のように「：」があれば、その前まで。文の途中の太字は数えない
+    const LABEL_RE = /^([^：:]{1,12})[：:](?![0-9０-９])/;
+    const leading = el => {
+      for (const n of el.parentElement.childNodes) {
+        if (n === el) return true;
+        if (n.nodeType === 1 || n.textContent.trim()) return false;
+      }
+      return false;
+    };
+    const labelsOf = k => {
+      const found = new Set();
+      for (const el of k.querySelectorAll('.label, .kicker, dt, strong, b, h3, h4, h5, p, li')) {
+        const text = el.textContent.trim().replace(/\s+/g, ' ');
+        const prefix = text.match(LABEL_RE)?.[1];
+        if (prefix) found.add(prefix);
+        else if (text && (/^H[3-5]$/.test(el.tagName) || (el.matches('.label, .kicker, dt, strong, b') && leading(el)))) found.add(text);
+      }
+      return found;
+    };
+    // 並んだ要素（同じ親の、同じタグと最初の class が同じ子）。ラベルのくり返しと、横に並んだ列の幅を見る。
+    // 表の行とセルは、同じ札がくり返されてよいので除く
     const rows = [];
     const BOXES = new Set(['block', 'flex', 'grid', 'list-item', 'flow-root']);
     for (const parent of [slide, ...items]) {
       const groups = new Map();
       for (const k of parent.children) {
-        if (skip(k) || !shown(k)) continue;
+        if (skip(k) || !shown(k) || /^(TR|TD|TH|THEAD|TBODY|TFOOT|COL|COLGROUP)$/.test(k.tagName)) continue;
         const key = `${k.tagName}.${k.classList[0] ?? ''}`;
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(k);
       }
       for (const group of groups.values()) {
         if (group.length < 2) continue;
-        // ラベル: 最初のラベル・小見出し・太字の文字。「リスク：形骸化」のように「：」があれば、その前まで
         const seen = new Map();
-        for (const k of group) {
-          const head = k.querySelector('.label, .kicker, h3, h4, h5, dt, strong, b');
-          const text = (head ?? k).textContent.trim().replace(/\s+/g, ' ');
-          const key = text.match(/^([^：:]{1,12})[：:]/)?.[1] ?? (head ? text : '');
-          if (key) seen.set(key, (seen.get(key) ?? 0) + 1);
-        }
+        for (const k of group) for (const key of labelsOf(k)) seen.set(key, (seen.get(key) ?? 0) + 1);
         for (const [key, n] of seen) if (n > 1) ai.add(`並んだ要素で、同じラベル「${key}」を ${n} 回くり返している（共通のラベルは、左に 1 回だけ出す）: ${label(parent)}`);
-        // 横に並んだ箱（上端がそろったもの）
-        const boxes = group.filter(k => BOXES.has(getComputedStyle(k).display) && getComputedStyle(k).position !== 'absolute');
-        const rects = boxes.map(k => k.getBoundingClientRect());
+        // 列: grid の子か、flex で幅を分け合う子（flex-grow が 0 より大きいか、flex-basis を決めたもの）。
+        // 中身の幅で大きさが決まる札などは、列とみなさない
+        const pd = getComputedStyle(parent).display;
+        const cols = group.filter(k => {
+          const ks = getComputedStyle(k);
+          if (!BOXES.has(ks.display) || ks.position === 'absolute' || ks.position === 'fixed') return false;
+          if (pd.includes('grid')) return true;
+          return pd.includes('flex') && (parseFloat(ks.flexGrow) > 0 || ks.flexBasis !== 'auto');
+        });
+        const rects = cols.map(k => k.getBoundingClientRect());
         if (rects.length < 2 || rects.some(b => Math.abs(b.top - rects[0].top) > 4)) continue;
         const ws = rects.map(b => b.width / scale);
         if (Math.max(...ws) - Math.min(...ws) > 8) ai.add(`同じ役目の列の幅がそろっていない（${ws.map(w => Math.round(w)).join('・')}px）: ${label(parent)}`);
-        rows.push({ parent, rects: [...rects].sort((a, b) => a.left - b.left) });
+        const box = { top: Math.min(...rects.map(b => b.top)), bottom: Math.max(...rects.map(b => b.bottom)), left: Math.min(...rects.map(b => b.left)), right: Math.max(...rects.map(b => b.right)) };
+        rows.push({ parent, box, rects: [...rects].sort((a, b) => a.left - b.left) });
       }
     }
-    // 上下の段の列の端。列の数が同じ段どうしで、左右の端がずれていないか（入れ子の段は比べない）
+    // 上下に重ねた段の列の端。列の数が同じで、縦に並び、横の範囲が重なる段どうしだけを比べる（入れ子の段は比べない）
     for (let a = 0; a < rows.length; a++) {
       for (let b = a + 1; b < rows.length; b++) {
         const [x, y] = [rows[a], rows[b]];
         if (x.rects.length !== y.rects.length || x.parent.contains(y.parent) || y.parent.contains(x.parent)) continue;
+        const stacked = x.box.bottom <= y.box.top + 1 || y.box.bottom <= x.box.top + 1;
+        const overlapX = Math.min(x.box.right, y.box.right) > Math.max(x.box.left, y.box.left);
+        if (!stacked || !overlapX) continue;
         const off = x.rects.some((r, i) => Math.abs(r.left - y.rects[i].left) / scale > 4 || Math.abs(r.right - y.rects[i].right) / scale > 4);
-        if (off) ai.add(`上下の段で、列の端がそろっていない（${x.rects.length} 列の段が 2 つ）: ${label(x.parent)} と ${label(y.parent)}`);
+        if (off) ai.add(`上下の段で、列の端がそろっていない（${x.rects.length} 列の段が 2 つ。同じ並びの続きなら端をそろえる。別の話なら、上下に並べずにスライドを分ける）: ${label(x.parent)} と ${label(y.parent)}`);
       }
+    }
+    // 横棒グラフ。幅が 0 の棒（--max・--value の書き忘れ）と、狭い場所に置いて短くなった棒
+    for (const bars of slide.querySelectorAll('.bars')) {
+      const ws = [...bars.querySelectorAll('.bars-bar')].map(b => b.getBoundingClientRect().width / scale);
+      if (ws.some(w => w < 1)) ai.add(`横棒グラフに幅が 0 の棒がある（.bars の --max と、各行の --value を書く）: ${label(bars)}`);
+      else if (ws.length && Math.max(...ws) < 400) ai.add(`横棒グラフの置き場所が狭く、いちばん長い棒が ${Math.round(Math.max(...ws))}px しかない（段組みの中に置かず、スライドの幅で使う）: ${label(bars)}`);
     }
     // 出典の欄の行の数。免責のような長い注釈は書かない
     for (const s of slide.querySelectorAll('.source')) {

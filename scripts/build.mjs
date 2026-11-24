@@ -10,6 +10,7 @@
 //   - CSS: スキルの HTML の中の「@shared-begin <名前>」〜「@shared-end <名前>」を、shared/css/<名前> の中身で差し替える
 //   - ファイル: 下の SKILLS に書いたものを、そのまま写す（.mjs は先頭に「写し」であることの注意を足す）
 //   - コードの色: 下の SKILLS の colored に書いたファイルのコードに、写した scripts/code-colors.mjs で色を付け直す
+//     （/ で終わるものはフォルダで、中の .html をすべて対象にする）
 //     （色の分け方を変えたときに、見本のコードもそろえる。--check では付け直しが要るかだけを調べる）
 // 直すときは shared/ の方を直す。スキルの中の写しを直しても、次に build したときに上書きされる。
 import { execFileSync, spawnSync } from 'child_process';
@@ -48,7 +49,7 @@ const SKILLS = {
       'reference/LICENSE-dads-design-tokens': 'reference/LICENSE-dads-design-tokens',
     },
     html: ['template.html'],
-    colored: ['template.html'],
+    colored: ['template.html', 'exemplars/'],
   },
 };
 
@@ -99,7 +100,8 @@ for (const [skill, conf] of Object.entries(SKILLS)) {
 const uncolored = [];
 for (const [skill, conf] of Object.entries(SKILLS)) {
   const dir = join(root, 'skills', skill);
-  for (const f of conf.colored) {
+  const files = conf.colored.flatMap(f => (f.endsWith('/') ? (existsSync(join(dir, f)) ? readdirSync(join(dir, f)).filter(x => x.endsWith('.html')).map(x => f + x) : []) : [f]));
+  for (const f of files) {
     const p = join(dir, f);
     const before = read(p);
     const r = spawnSync(process.execPath, [join(dir, 'scripts/code-colors.mjs'), p, ...(checkOnly ? ['--check'] : [])], { encoding: 'utf8' });

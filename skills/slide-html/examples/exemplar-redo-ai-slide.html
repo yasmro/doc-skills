@@ -370,7 +370,8 @@ body {
 }
 
 /* 4-3. 目次。中身が空なら、JavaScript が章の題名から作る。
-   番号は 0 で埋めず（01 ではなく 1）、項目の間に仕切り線を引かない（ground-rules.md の「AI が作りがちな形を避ける」） */
+   番号は頭に 0 を付けず、項目の間に仕切り線を引かない（ground-rules.md の「AI が作りがちな形を避ける」）。
+   番号は手順の番号と同じ丸（下の .flow）にする。「1 1枚に1つのメッセージ」のように、数字が続いて見えないため */
 .agenda {
   counter-reset: agenda;
   display: flex;
@@ -380,17 +381,10 @@ body {
 .agenda > li {
   counter-increment: agenda;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 32px;
   font-size: var(--fs-lead);
   font-weight: 700;
-}
-.agenda > li::before {
-  content: counter(agenda);
-  font-size: var(--fs-small);
-  font-weight: 800;
-  color: var(--primary-text);
-  font-variant-numeric: tabular-nums;
 }
 
 /* 4-4. 1つのメッセージだけを大きく出す */
@@ -452,12 +446,12 @@ body {
 
 /* 4-6. 数を比べる横棒グラフ。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる
    （ground-rules.md の「AI が作りがちな形を避ける」）。.bars の --max に目盛りの最大、各行の --value に値を書く。
-   強める行は .is-key（主の色）、比べる相手は灰色。値は棒の先に、文字の色で書く。棒はどれも同じ左の端から伸ばす */
+   ラベル・棒・値の 3 列に並べる。値の列は、いちばん長い値の幅だけ取るので、狭い場所でも値と棒が重ならない。
+   強める行は .is-key（主の色）。比べる相手は明るい灰色（--rule-strong）にし、白黒でも強める行と見分けやすくする。
+   棒の長さは、値を文字で添えて読み取らせる（棒の色だけに頼らない）。棒はどれも同じ左の端から伸ばす */
 .bars {
-  --bar-thickness: 48px;
-  --value-space: 280px; /* 棒の先に書く値の場所。いちばん長い棒でも、値が右にはみ出さない */
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
   column-gap: 40px;
   row-gap: 48px;
   align-content: center;
@@ -470,13 +464,12 @@ body {
   align-items: center;
 }
 .bars-label { font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
-.bars-track { display: flex; align-items: center; gap: 24px; }
 .bars-bar {
-  flex: none;
-  width: calc((100% - var(--value-space)) * var(--value) / var(--max));
-  height: var(--bar-thickness);
+  justify-self: start;
+  width: calc(100% * var(--value) / var(--max));
+  height: 48px;
   border-radius: 0 8px 8px 0; /* 値の側だけ少し丸め、始まりは四角にする */
-  background: var(--ink-muted);
+  background: var(--rule-strong);
 }
 .bars > li.is-key .bars-bar { background: var(--primary); }
 .bars-value {
@@ -512,9 +505,10 @@ body {
   font-size: var(--fs-small);
   line-height: 1.5;
 }
-/* 手順の番号の丸。.flow の番号と、.flow の外（表の見出しなど）で手順の番号を出す .step-no を、同じ形にする。
+/* 番号の丸。手順（.flow）・目次（.agenda）・.flow の外で手順の番号を出す .step-no を、同じ形にする。
    番号と言葉が離れて見えるので、「2 1部門で試す」のように数字が続いても読み違えない */
 .flow > li::before,
+.agenda > li::before,
 .step-no {
   display: grid;
   place-items: center;
@@ -527,7 +521,11 @@ body {
   font-weight: 800;
 }
 .flow > li::before { content: counter(flow); }
+.agenda > li::before { content: counter(agenda); flex: none; }
 .step-no { display: inline-grid; margin-right: 24px; vertical-align: middle; }
+/* 番号の丸と言葉を横に並べる入れ物。言葉が折り返しても、2 行目が丸の下に回らない */
+.step { display: flex; align-items: center; gap: 24px; }
+.step > .step-no { flex: none; margin-right: 0; }
 /* 次の手順への矢印 */
 .flow > li + li::after {
   content: "";
@@ -901,7 +899,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 </head>
 <body>
 <main class="deck" aria-roledescription="スライド">
-<!-- ============ 1. 任せる範囲（2つを並べる） ============ -->
+<!-- ============ 1. 任せる範囲（共有） ============ -->
 <section class="slide">
   <h2>AI に任せるのは定型の作業まで。最終的な判断は人が行う</h2>
   <div class="body">
@@ -909,55 +907,80 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
       <div class="col">
         <span class="label">任せる</span>
         <ul class="points">
-          <li>資料・議事録の下書きと要約</li>
+          <li>資料と議事録の作成・要約・共有</li>
           <li>社内問い合わせへの一次回答</li>
-          <li>データの集計とグラフ化</li>
+          <li>データの集計と可視化</li>
         </ul>
       </div>
       <div class="col">
-        <span class="label label-gray">任せない</span>
+        <span class="label">任せない</span>
         <ul class="points">
-          <li>最終的な判断</li>
-          <li>機密性の高い情報の扱い</li>
+          <li>最終的な意思決定</li>
+          <li>機密情報の扱い（個別に判断する）</li>
         </ul>
       </div>
     </div>
   </div>
-  <aside class="notes">AI は人の代わりではなく、社員の仕事を支える道具として使う、という方針をここで口頭で伝える。灰色は『任せない』の意味で使っている。</aside>
+  <aside class="notes">
+    方針として、AI は人の代わりではなく、社員の力を引き出す伴走者として使う、とここで口頭で伝える。
+    「任せない」も「任せる」と同じ色のラベルにした。違いは言葉で示す。色を変えると、見た人がその意味を探してしまう。
+  </aside>
 </section>
 
-<!-- ============ 2. 進め方（段階と、つまずきの手当て） ============ -->
+<!-- ============ 2. 進め方（共有） ============ -->
 <section class="slide">
-  <h2>3段階で進め、段階ごとのつまずきを先に手当てする</h2>
+  <h2>業務の棚卸し・導入・定着の3段階で、小さく始めて広げる</h2>
+  <div class="body is-center">
+    <ol class="flow">
+      <li><h3>業務を棚卸しして、課題を決める</h3></li>
+      <li><h3>効果の出やすい業務から導入する</h3></li>
+      <li><h3>改善を続けて定着させる</h3></li>
+    </ol>
+  </div>
+  <aside class="notes">
+    手順の題名は、それだけで何をするかがわかる句にした。題名を言い換えるだけの補足は書かない。
+    あわせて口頭で伝えること: ガイドラインを整えて、安心して使える環境を作る（案）。スケジュールは状況に応じて見直し、詳しくは別に相談する。段階の順序や範囲は、今後の検討で変わることがある。
+  </aside>
+</section>
+
+<!-- ============ 3. つまずきやすい所（共有） ============ -->
+<section class="slide">
+  <h2>どの段階にも、つまずきやすい所が1つずつある</h2>
   <div class="body">
     <table class="data">
-      <colgroup><col style="width: 22%"><col style="width: 26%"><col style="width: 26%"><col style="width: 26%"></colgroup>
-      <thead><tr><th></th><th><span class="step-no">1</span>棚卸し</th><th><span class="step-no">2</span>1部門で試す</th><th><span class="step-no">3</span>全社に広げる</th></tr></thead>
+      <colgroup><col style="width: 24%"><col style="width: 22%"><col style="width: 54%"></colgroup>
+      <thead><tr><th>段階</th><th>つまずき</th><th>起きること</th></tr></thead>
       <tbody>
-        <tr><th>やること</th><td>業務と課題を洗い出す</td><td>効果を測りやすい業務を選んで試す</td><td>手順と担当を決めて広げる</td></tr>
-        <tr><th>気をつけること</th><td>棚卸しそのものを目的にしない</td><td>期待を上げすぎず、小さな効果も伝える</td><td>1人の担当者に頼らない</td></tr>
+        <tr><th><span class="step"><span class="step-no">1</span>棚卸し</span></th><td>形骸化</td><td>棚卸しが目的になり、現場の負荷が増える</td></tr>
+        <tr><th><span class="step"><span class="step-no">2</span>導入</span></th><td>期待のずれ</td><td>期待が大きすぎて、効果を実感しにくい</td></tr>
+        <tr><th><span class="step"><span class="step-no">3</span>定着</span></th><td>属人化</td><td>担当者1人に頼り、続かなくなる</td></tr>
       </tbody>
     </table>
   </div>
-  <aside class="notes">元のスライドでは『リスク』を 3 回くり返していた。共通のラベルは、行見出しとして左に 1 回だけ出す。</aside>
+  <aside class="notes">
+    元のスライドでは、段階ごとの箱に「リスク」を 3 回くり返していた。共通のラベルは、列の見出しに 1 回だけ出す。
+  </aside>
 </section>
 
-<!-- ============ 3. 判断してもらう 3 点 ============ -->
+<!-- ============ 4. 決めていただきたいこと（判断） ============ -->
 <section class="slide">
-  <h2>3点を決めていただければ、来月から1部門で試せる</h2>
+  <h2>範囲・測り方・体制の3点を決めていただきたい</h2>
   <div class="body">
     <table class="data">
-      <colgroup><col style="width: 22%"><col style="width: 78%"></colgroup>
-      <thead><tr><th>決めること</th><th>当社の案</th></tr></thead>
+      <colgroup><col style="width: 24%"><col style="width: 76%"></colgroup>
+      <thead><tr><th>決めること</th><th>決めていただきたい問い</th></tr></thead>
       <tbody>
-        <tr><th>対象の範囲</th><td>まず1部門で試し、効果を見てから広げる</td></tr>
-        <tr><th>効果の測り方</th><td>生産性を約30%上げることを目標にする（測り方は P.12）</td></tr>
-        <tr><th>推進の体制</th><td>部門ごとに担当を1人置き、全体のとりまとめ役を決める</td></tr>
+        <tr><th>対象の範囲</th><td>全社で進めるか、一部の部門で進めるか</td></tr>
+        <tr><th>効果の測り方</th><td>何の指標で、誰が、どう測るか（当社の案: 生産性を約30%上げる）</td></tr>
+        <tr><th>推進の体制</th><td>誰が責任を持ち、改善をどう続けるか</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="source">目標の数値は一般的な傾向から置いたもの。貴社の状況で変わる</p>
-  <aside class="notes">共有する話（1・2 枚目）と、判断してもらう話（この 1 枚）を分けた。長い免責の注釈は、出典の欄の 1 行にした。</aside>
+  <p class="source">30% は一般的な傾向から置いた目標。貴社の状況で変わる</p>
+  <aside class="notes">
+    共有する話（1〜3 枚目）と、判断してもらう話（この 1 枚）を分けた。「ご判断いただきたい点」は見出しに 1 回だけ出す。
+    30% の根拠は、元の資料の 12 ページにある。数値は一般的な傾向で、貴社の状況によって大きく変わる。最終的な判断は貴社が行う。
+  </aside>
 </section>
 
 <div class="deck-progress" aria-hidden="true"></div>
