@@ -3,6 +3,7 @@
 //   - template.html に、標準のテーマ（themes/dads.css）を入れる
 //   - themes/ のテーマごとに、template.html にそのテーマを入れた examples/<テーマ>.html を作る
 //   - 追加機能（addons/<名前>/）ごとに、見本のスライド（example-slide.html）を差し込んだ examples/addon-<名前>.html を作る
+//   - 手本（exemplars/<名前>.html）ごとに、そのスライドを template.html で包んだ examples/exemplar-<名前>.html を作る
 // テーマを足したり直したりしたら、npm run build を実行し、examples/ の見本を check-slides.mjs で画像にして見る
 import { execFileSync } from 'child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
@@ -47,5 +48,30 @@ for (const name of addons) {
   } catch (e) {
     rmSync(out, { force: true });
     console.log(`見本を作れなかった: addon-${name}（${(e.stderr?.toString() || e.message).trim().split('\n')[0]}）`);
+  }
+}
+
+// 手本。exemplars/<名前>.html にはスライドだけを書く（頭の注釈の 1 行目は「<!-- title: 題名 -->」）。
+// template.html の見本のスライドを、手本のスライドに差し替える。見本の画面（スライド 11）だけで使う CSS とスクリプトは、あれば外す
+const DECK_RE = /(<main class="deck"[^>]*>\r?\n)[\s\S]*?(<div class="deck-progress")/;
+const DEMO_RE = /<!-- 見本の画面[\s\S]*?(?=<!-- =)/;
+const exemplarDir = join(root, 'exemplars');
+if (existsSync(exemplarDir)) {
+  if (!DECK_RE.test(template)) {
+    console.error('template.html に、手本を差し込む目印（<main class="deck"> と .deck-progress）がない。');
+    console.error('template.html の形を変えたなら、scripts/build-examples.mjs の DECK_RE も合わせること。');
+    process.exit(1);
+  }
+  for (const f of readdirSync(exemplarDir).filter(f => f.endsWith('.html'))) {
+    const src = readFileSync(join(exemplarDir, f), 'utf8');
+    const title = src.match(/<!--\s*title:\s*(.+?)\s*-->/)?.[1] ?? f;
+    // 頭の注釈（題名と説明）だけを外す。スライドの区切りの注釈（<!-- ==== -->）は残す
+    const slides = src.replace(/^\s*(?:<!--(?!\s*=)[\s\S]*?-->\s*)+/, '').trim();
+    const html = template
+      .replace(DECK_RE, (_, open, close) => `${open}${slides}\n\n${close}`)
+      .replace(DEMO_RE, '')
+      .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`);
+    writeFileSync(join(outDir, `exemplar-${f}`), html);
+    console.log(`手本: skills/slide-html/examples/exemplar-${f}`);
   }
 }

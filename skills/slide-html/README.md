@@ -9,7 +9,7 @@
 - キーで送る・1枚の中で順に出す（ステップ）・並んだ要素を1つずつ強調する・コードの行を順に強調する・一覧・全画面・発表者の画面（メモと次のスライド）
 - コードには、言語の文法どおりの色をテーマの2色と黒で付ける（`scripts/code-colors.mjs`）。色付けは作るときに済ませ、スライドにスクリプトは足さない
 - 印刷すると 1 枚 1 ページの PDF になる
-- 最後に、全部のスライドを画像にして、崩れとグランドルールに反する所（小さい文字・テーマにない色・足りないコントラスト比など）を確かめる（`scripts/check-slides.mjs`）
+- 最後に、全部のスライドを画像にして、崩れとグランドルールに反する所（小さい文字・テーマにない色・足りないコントラスト比・AI が作りがちな形など）を確かめる（`scripts/check-slides.mjs`）
 - 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）。Artifact の中では、発表者の画面と印刷は使えない
 
 使い方の手順とデザインの決まりは [SKILL.md](SKILL.md) にある。Claude はそちらを読んで動く。この README は、人がセットアップと保守をするためのもの。
@@ -40,7 +40,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 
 1. 共通のもの（`mermaid.mjs`・`code-colors.mjs`・`reference/`・report-html と共有する書体の登録）はリポジトリの `shared/` を、スライドだけの型・部品・スクリプトは `template.html` を、色と書体は `themes/` を直す
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す
-3. `examples/` の見本をテーマごとに `node scripts/check-slides.mjs examples/<テーマ>.html --steps` で確かめ、出てきた画像（まず `sheet.png`）を見る
+3. `examples/` の見本と手本を `node scripts/check-slides.mjs examples/<名前>.html --steps` で確かめ、出てきた画像（まず `sheet.png`）を見る
 4. 新しい型や部品を足したら、template.html の見本に使う例を足し、SKILL.md にも書く
 
 ## ファイル
@@ -51,12 +51,13 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `template.html` | 見本のスライド（13 枚）。CSS と型と部品とスクリプトが入っている。スライドはこれをコピーして作る |
 | `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
 | `themes/` | テーマ（`dads`・`navy-gold`・`soft-shadow`） |
-| `examples/` | テーマごとの見本。`npm run build` で作り直す |
+| `examples/` | テーマごとの見本と、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
+| `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |
 | `scripts/theme-lib.mjs` | 色の計算 |
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
-| `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・操作・PDF を調べる |
+| `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・AI が作りがちな形・操作・PDF を調べる |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/code-colors.mjs` | スライドの中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にする（`shared/` の写し） |
@@ -66,6 +67,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 
 | もの | 取り入れたこと |
 |---|---|
+| 利用者が AI の作ったスライドに入れた赤ペンの指摘（2026年11月） | AI が作りがちな形を避ける決まり（見出しの名札・意味のないかぎかっこ・ラベルのくり返し・0 で埋めた番号・飾りの縦線・幅のずれ・長い注釈など）と、その自動の確かめ |
 | 『How to Design Presentation』（利用者のガイド） | 1 枚 1 メッセージ、文字の大きさ（24pt・最低 18pt）、黒と 2 色、要素ごとに動きを付けない、語の途中で改行しない、吹き出しと矢印の使い方 |
 | [池田泰延「JSがこんなに減る！ HTML・CSS最新技術2026」（Vue Fes Japan 2026）](https://ics-ikeda.github.io/261024_vuefes_2026/) | 決まった大きさの画面を縮めて置く作り、1 枚の中のステップ、コードの行の強調と吹き出し、ブラウザの枠、章の区切りのスライド、画面の下の操作パネル（追加機能 controls） |
 

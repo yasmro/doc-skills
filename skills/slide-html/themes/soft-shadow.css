@@ -46,7 +46,7 @@
   --radius: 40px;
 
   /* ---- ここから下は、このテーマが足した値（影の付け方） ---- */
-  /* 浮いた部品。面の色と、影の大きさ 3 つ（小: 吹き出し・キー、中: 段組み・流れ・数字、大: 推奨の段組み・ブラウザの枠） */
+  /* 浮いた部品。面の色と、影の大きさ 3 つ（小: 吹き出し・キー、中: 段組み・流れ、大: 推奨の段組み・ブラウザの枠） */
   --raised-bg: #f0f4f8;
   --raise-1: -8px -8px 16px #ffffff, 8px 8px 16px #d3dae4;
   --raise-2: -16px -16px 32px #ffffff, 16px 16px 32px #cfd6e1;
@@ -57,7 +57,7 @@
   --sink-bg: #f0f4f8;
   --sink: inset 10px 10px 20px #cfd6e1, inset -10px -10px 20px #ffffff;
   --sink-1: inset 4px 4px 8px #cfd6e1, inset -4px -4px 8px #ffffff;
-  /* 役目ごとの割り当て。ふつうの部品（段組み・流れ・数字・次にしてほしいこと）と、弱い方の段組み */
+  /* 役目ごとの割り当て。ふつうの部品（段組み・流れ・次にしてほしいこと）と、弱い方の段組み */
   --panel-bg: var(--raised-bg);
   --panel-shadow: var(--raise-2);
   --weak-bg: var(--sink-bg);
@@ -78,7 +78,6 @@
 .col.is-recommended { border-color: var(--primary); background: var(--raised-bg); box-shadow: var(--raise-3); }
 .col.is-weak { background: var(--weak-bg); box-shadow: var(--weak-shadow); }
 .flow > li { background: var(--panel-bg); box-shadow: var(--panel-shadow); }
-.stats > li { padding: 48px; border-left: 0; border-radius: var(--radius); background: var(--panel-bg); box-shadow: var(--panel-shadow); }
 .slide-closing .next { background: var(--panel-bg); box-shadow: var(--panel-shadow); }
 .browser { border-color: transparent; background: var(--raised-bg); box-shadow: var(--raise-3); }
 .browser-bar { background: var(--raised-bg); }
