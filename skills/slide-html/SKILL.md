@@ -69,7 +69,7 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 
 ### 3. 本文を書く（writing）
 
-2 の Markdown に、スライドごとの本文と話す人のメモを書き足す。`/writing` の手順で書く（natural-japanese で書き、yomiyasu で1回だけ推敲する）。
+2 の Markdown に、スライドごとの本文と話す人のメモを書き足す。`/writing` の手順で書く（natural-japanese で書き、yomiyasu で1回だけ推敲し、推敲の前と後で意味を確かめる）。
 
 スライドの文は、文書の文より短くする。
 

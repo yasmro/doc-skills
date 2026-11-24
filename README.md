@@ -7,7 +7,7 @@
 | スキル | 中身 | 状態 |
 |---|---|---|
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす | 使える |
-| [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す | 使える |
+| [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu・nihongo-check を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通 | 使える |
 
 形は、場面に合わせて3つから選ぶ。形の決まっていない依頼（「まとめて」「資料にして」）では、writing が最初に形を選び、HTML なら report-html か slide-html に引き継ぐ。
@@ -60,6 +60,20 @@ cd ~/src/doc-skills/skills/slide-html && npm install
 ```
 
 スキルごとに `~/.claude/skills/<スキル名>` からリンクを張る。必要なもの（Node.js・Chrome など）と、足りないときの扱いは、各スキルの README を見る。
+
+writing は、推敲の前と後で意味が変わっていないかを、コマンド `nihongo-check` で確かめる。このコマンドは日本語のスキル nihongo（[AnIT012/nihongo](https://github.com/AnIT012/nihongo)）に付いていて、Python 3.10 以上で動く。次のコマンドで入れる。
+
+```bash
+pip install "git+https://github.com/AnIT012/nihongo.git@v3.1.1"
+```
+
+手元の Python が 3.10 より古いときは、uv で Python ごと入れる。
+
+```bash
+uv tool install --python 3.13 "git+https://github.com/AnIT012/nihongo.git@v3.1.1"
+```
+
+コマンドがないときは、writing はその確かめを手で行う。
 
 ## 直すとき
 
