@@ -8,7 +8,7 @@
 <script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
 <title>サンプル: slide-html で作るスライドの見本</title>
 <!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
 /* @shared-begin fonts-ja.css
    ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
@@ -363,7 +363,7 @@ body {
   right: 80px;
   bottom: -120px;
   font-size: 640px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   color: color-mix(in srgb, var(--section-ink) 7%, transparent);
   pointer-events: none;
@@ -423,7 +423,7 @@ body {
 .col h3 {
   margin: 0;
   font-size: var(--fs-body);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
 }
 .col.is-recommended { border: 4px solid var(--primary); background: var(--primary-light); }
@@ -518,7 +518,7 @@ body {
   background: var(--primary);
   color: var(--on-primary);
   font-size: var(--fs-small);
-  font-weight: 800;
+  font-weight: 700;
 }
 .flow > li::before { content: counter(flow); }
 .agenda > li::before { content: counter(agenda); flex: none; }
@@ -538,7 +538,7 @@ body {
   background: var(--primary);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
-.flow h3 { margin: 0; font-size: var(--fs-body); font-weight: 800; line-height: 1.3; }
+.flow h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
 
 /* 4-8. コード。行を強調し、吹き出しで説明する */
 .code-area {
@@ -683,7 +683,7 @@ table.data {
   font-variant-numeric: tabular-nums;
 }
 table.data th, table.data td { padding: 20px 24px; text-align: left; vertical-align: top; }
-table.data thead th { border-bottom: 4px solid var(--ink); font-weight: 800; }
+table.data thead th { border-bottom: 4px solid var(--ink); font-weight: 700; }
 table.data tbody td, table.data tbody th { border-bottom: 2px solid var(--rule); }
 table.data tbody th { font-weight: 700; }
 table.data .num { text-align: right; }
@@ -911,7 +911,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 
 <!-- ============ 2. 目次（中身は JavaScript が章の題名から作る） ============ -->
 <section class="slide">
-  <h2>このスライドで話す2つのこと</h2>
+  <h2>このスライドで話すこと</h2>
   <div class="body is-center">
     <ol class="agenda"></ol>
   </div>
@@ -983,7 +983,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 
 <!-- ============ 9. 流れ（1つずつ強調する） ============ -->
 <section class="slide">
-  <h2>スライドは4つの手順で作る</h2>
+  <h2>スライドは、筋・本文・型・確かめの順に作る</h2>
   <div class="body is-center">
     <ol class="flow focus-group">
       <li data-focus="1"><h3>見出しだけで話の筋を決める</h3></li>

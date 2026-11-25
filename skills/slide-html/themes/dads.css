@@ -2,7 +2,7 @@
    標準のテーマ。デジタル庁デザインシステムの青と紫、書体は report-html と同じ LINE Seed JP と Zoho Puvi / Inter
    色の値は design-tokens 2.1.0 から写したもの。コードは Fira Mono。
    英数字の書体（Report Puvi / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
-@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
   --ink: #333333;
@@ -38,7 +38,7 @@
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
   --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
-  --heading-weight: 800;
+  --heading-weight: 700;
   --heading-tracking: -0.02em;
   /* 角の丸み */
   --radius: 24px;

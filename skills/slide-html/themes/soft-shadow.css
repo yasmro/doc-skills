@@ -4,7 +4,7 @@
    手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、枠線を影に置き換える決まりを足している。
    色を直したら、check-slides.mjs でコントラスト比を確かめる。
    英数字の書体（Report Puvi / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
-@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
   --ink: #333333;
@@ -66,9 +66,6 @@
   --numeral-color: var(--section-bg);
   --numeral-shadow: -12px -12px 28px #5a4dff, 16px 16px 32px #2114c9;
 }
-
-/* 題名と見出しは、ふつうの太字（700）にする（標準のテーマは 800）。部品の中の見出しも、題名より太くしない */
-.col h3, .flow h3, table.data thead th { font-weight: 700; }
 
 /* 表紙の文字は、右の絵に重ならない幅で折り返す */
 .slide-cover h1, .slide-cover .cover-sub { max-width: 1040px; }
