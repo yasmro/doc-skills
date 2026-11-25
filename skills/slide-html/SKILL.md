@@ -20,7 +20,7 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 |---|---|
 | `template.html` | 見本のスライド（13枚）。CSS・すべての型と部品・スライドを動かすスクリプトが入っている。毎回これをコピーして使う。テーマは標準（dads）が入っている |
 | `ground-rules.md` | グランドルール。どのテーマでも守る決まりと、ガイドのページ、確かめ方 |
-| `themes/` | テーマ。`dads`（標準。デジタル庁の青と紫・LINE Seed JP）、`navy-gold`（ガイドの見た目に近い金色と紺・明朝の見出し）、`soft-shadow`（うすい青灰色の面と青。部品を影で浮かせる。書体は dads と同じで、題名は太さ 700） |
+| `themes/` | テーマ。`dads`（標準。デジタル庁の青と紫・LINE Seed JP）、`navy-gold`（ガイドの見た目に近い金色と紺・明朝の見出し）、`soft-shadow`（うすい青灰色の面と青。部品を影で浮かせる。書体は dads と同じで、題名は太さ 700）、`dads-gen`（dads と同じ色で、書体を Gen Interface JP にしたもの）、`dads-gen-puvi`（dads-gen の英数字を Zoho Puvi にしたもの。Puvi が手元になければ dads-gen と同じ見た目） |
 | `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`exemplar-` で始まるものは手本（下の `exemplars/`） |
 | `exemplars/` | 手本。AI が作りがちな形を避けて作ったスライドを、スライドだけで書いたもの。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る。いまは `redo-ai-slide`（赤ペンで指摘されたスライドを3枚に作り直したもの） |
 | `README.md` | 人が読むセットアップと保守の手順 |
@@ -114,7 +114,7 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 - 最後の `<script>`（スライドを動かすスクリプト）は消さない・書き換えない。ページ番号・章の番号・目次の中身は、このスクリプトが入れるので書かなくてよい。
 - `<style>` は書き換えない。足りない部品があるときだけ、最後の `<style>` に足す。色はテーマの変数（`--ink`・`--primary` など。下の「テーマの変数」）だけを使い、色の値（`#...`）を直接書かない。文字は `--fs-*` の大きさだけを使う。
 - `<style id="theme">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で入れ直す。
-- 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter、Google Fonts）。画像は同じフォルダに置くか、data URL で埋め込む。
+- 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter、Google Fonts、テーマ dads-gen・dads-gen-puvi の jsDelivr の Gen Interface JP）。画像は同じフォルダに置くか、data URL で埋め込む。
 - API キー・トークン・パスワードなどの秘密の値は書かない。画面の写真に写っているときも伏せる。
 
 ### 7. 画像にして確かめる
@@ -157,6 +157,7 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
    - 問題が一覧に出たら、もとの HTML を直して、もう一度実行する。`.artifact.html` は手で直さない。
    - 「確かめること」に題名が出たら、もとの HTML の `<title>` を名前だけにする（例: 「サンプル: 〜の見本」→「〜の見本」）。題名は Artifact の一覧に出る名前になる。
    - 出てきた画像 `artifact-desktop.png`（パソコン）と `artifact-phone.png`（スマートフォン・ダークモード）を Read で開いて見る。
+   - テーマが dads-gen・dads-gen-puvi のときは、Gen Interface JP のうち、スライドで使う字を含むファイルだけを埋め込む。見本のスライドで約 3.8MB になる（dads なら 1MB に満たない）。字の多いスライドでは大きくなるが、上限の 16MB を超えたら一覧に出る。
    - 終了コード 3（ブラウザの部品がない）で終わったときも、`.artifact.html` はできている。「見つかった問題」が出ていなければ公開してよいが、公開したページを開いて目で確かめるよう利用者に頼む。問題が出ていれば、先に直す。
 3. 利用者に「<orgName> に公開します」と伝えてから、Artifact ツールで `<名前>.artifact.html` を公開する。`description` に、何の発表かを1文で書く。`icon` は `slides` にする。
 4. 直して公開し直すときは、もとの HTML を直し、2 からやり直す。同じ会話の中なら、同じファイルをもう一度公開すると、同じ URL のまま新しくなる。別の会話なら、前の URL を `url` に渡す。
@@ -218,6 +219,7 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 |---|---|
 | テーマの指定がない | 標準の `dads` を使う |
 | 名前で指定された（「navy-gold で」） | そのテーマを使う。一覧は `node scripts/apply-theme.mjs --list` |
+| 書体だけ指定された（「Gen Interface JP で」「Noto Sans JP で」「デジタル庁の書体で」） | `dads-gen` を使う。dads と同じ色で、書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にしたテーマ。「Zoho Puvi と Gen Interface JP で」なら `dads-gen-puvi`（英数字だけ Puvi） |
 | 雰囲気だけ言われた（「落ち着いた感じで」「会社の色で」） | 既にあるテーマの見本（`examples/<テーマ>.html`）を見せて選んでもらう。合うものがなければ、次の「テーマの作り方」で作る |
 | 色や書体が決まっている（会社の色・イベントの色） | 次の「テーマの作り方」で作る |
 

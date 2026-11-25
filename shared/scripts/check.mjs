@@ -128,8 +128,9 @@ const { problems, urls } = await page.evaluate(() => {
     const v = el.getAttribute('src') || el.getAttribute('href');
     if (/^https?:\/\//.test(v) && el.tagName !== 'A') urls.push(v);
   }
+  // <style> の @import も同じように扱う（書体を差し替えた <style id="fonts"> は、書体の CSS を @import で読む）
   for (const s of document.querySelectorAll('style')) {
-    if (/@import\s+url\(\s*['"]?https?:/.test(s.textContent)) out.push('外部を読み込んでいる: <style> の @import');
+    for (const m of s.textContent.matchAll(/@import\s+(?:url\(\s*)?['"]?(https?:[^'")\s;]+)/g)) urls.push(m[1]);
   }
   return { problems: out, urls };
 });

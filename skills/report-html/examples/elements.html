@@ -824,6 +824,9 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   .is-embedded .sidebar { position: static; height: auto; }
 }
 </style>
+<!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Inter）で出る。
+     手で書き換えず、scripts/apply-fonts.mjs で入れる（SKILL.md の「書体を選ぶ」） -->
+<style id="fonts"></style>
 </head>
 <body>
 <div class="layout">

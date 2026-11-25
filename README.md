@@ -66,6 +66,17 @@ report-html と slide-html で作った HTML は、Claude の Artifact（claude.
 - 公開先は、Claude Code にログインしているアカウントの組織になる。公開のたびには選べないので、公開の前に `claude auth status` で組織を確かめる
 - 公開した直後は、自分だけが見られる。見せる範囲（組織の中・リンク）は、公開したページの共有（Share）メニューで決める
 
+## 書体
+
+標準の書体は、日本語が LINE Seed JP、英数字が Zoho Puvi（なければ Inter）。書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にした版と、英数字は Zoho Puvi のまま日本語だけ Gen Interface JP にした版も選べる。
+
+| スキル | Gen Interface JP | Zoho Puvi + Gen Interface JP |
+|---|---|---|
+| report-html | `node scripts/apply-fonts.mjs <HTML> gen` | `node scripts/apply-fonts.mjs <HTML> gen-puvi` |
+| slide-html | テーマ `dads-gen`（dads と同じ色） | テーマ `dads-gen-puvi`（dads と同じ色） |
+
+Artifact にするときは、Gen Interface JP のうち、資料で使う字を含むファイルだけを埋め込む。
+
 ## 言語
 
 言語は、いまは日本語だけ。英語は、書体（`shared/css/fonts-en.css`）と書き方の決まり（writing の中の言語ごとのファイル）を足して対応する予定。

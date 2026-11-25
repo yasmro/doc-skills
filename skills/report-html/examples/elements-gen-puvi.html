@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 別の画面に埋め込まれて開かれたか（Orca のチャットなど）を、描く前に判定する。埋め込まれたときの配置は CSS の「6.」
+     Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのページとして扱う -->
+<script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top) document.documentElement.classList.add('is-embedded');</script>
+<title>サンプル: 社内ポータルの一覧ページを速くする（見本）</title>
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
+<style>
+/* @shared-begin fonts-ja.css
+   ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   日本語の資料の書体（英数字の大きさを日本語に合わせる・書体の並び・字形の機能）
+   英数字の書体は、同じ文字の大きさでも日本語（LINE Seed JP）より小さく見える。
+   size-adjust は @font-face の中でしか使えないので、英数字の書体を別名で登録し直し、そこで大きくする。
+   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）
+   - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
+     jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
+   - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
+     110% だと大文字はそろうが、小文字が 4% ほど大きくなる
+   - unicode-range で英数字と欧文の記号だけに絞る。日本語の文に入る記号（かっこ・中黒など）は日本語の書体で出す
+   ============================================================ */
+@font-face { font-family: 'Report Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 700; src: local('ZohoPuvi-Bold'), local('Zoho Puvi Bold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 100 900; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+
+:root {
+  /* 書体。英数字 → 日本語の順に並べる。英数字の書体は日本語の字を持たないので、日本語は LINE Seed JP で出る
+     - Report Puvi / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Inter
+     - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
+  --font-sans: 'Report Puvi', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
+  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+}
+
+body {
+  /* 字形の機能。書体は持っていない機能を無視するので、まとめて指定してよい
+     - palt: 日本語の字の幅を詰める（LINE Seed JP）
+     - case: かっこ・ハイフンなどの記号を、大文字の高さに合わせる（Inter・Zoho Puvi）
+     - cv02 / cv03 / cv04 / cv08 / cv10: Inter の字形の切り替え。1・6・9・大文字の I・大文字の G などの形を変える
+       （Zoho Puvi は持っていないので変わらない）。https://rsms.me/inter/lab/ で見比べられる
+     数字の幅をそろえる tnum は、表（table.data）だけに付ける。本文では数字を詰めたほうが読みやすいため */
+  font-feature-settings: "palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10";
+}
+/* @shared-end fonts-ja.css */
+
+/* @shared-begin tokens.css
+   ここから @shared-end までは shared/css/tokens.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   色・面・余白のトークン（言語に依らない）
+   デジタル庁デザインシステム design-tokens 2.1.0（MIT）から、使う分だけ写したもの。
+   全体は reference/dads-tokens-2.1.0.css。ここにない色を使うときは、そこから写して足す。
+   ============================================================ */
+:root {
+  /* いつも明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない） */
+  color-scheme: light;
+
+  /* 主の色（青） */
+  --key-50: #e8f1fe;
+  --key-100: #d9e6ff;
+  --key-200: #c5d7fb;
+  --key-800: #0031d8;
+  --key-900: #0017c1;
+  --key-1000: #00118f;
+
+  /* 灰色 */
+  --gray-50: #f2f2f2;
+  --gray-100: #e6e6e6;
+  --gray-200: #cccccc;
+  --gray-420: #949494;
+  --gray-600: #666666;
+  --gray-700: #4d4d4d;
+  --gray-800: #333333;
+  --gray-900: #1a1a1a;
+
+  /* 意味のある色。文字色は、組み合わせる背景に対してコントラスト比 4.5:1 以上のものを選んである */
+  --red-50: #fdeeee;     /* P0・問題の背景 */
+  --red-1000: #a90000;   /* P0・問題の文字と線（red-50 の上で 6.9:1） */
+  --orange-50: #ffeee2;  /* P1 の背景 */
+  --orange-900: #ac3e00; /* P1 の文字と線（orange-50 の上で 5.4:1） */
+  --yellow-50: #fbf5e0;  /* 注意の背景 */
+  --yellow-100: #fff0b3; /* 蛍光ペン（mark）の背景。本文の文字は 15:1 以上 */
+  --yellow-1100: #6e5600;/* 注意の文字と線（yellow-50 の上で 6.4:1） */
+  --green-50: #e6f5ec;   /* 完了の背景 */
+  --green-900: #115a36;  /* 完了の文字と線（green-50 の上で 7.3:1） */
+  --purple-50: #f1eafa;  /* 2つ目の主体（相手）の背景。図で自社と他社、A 案と B 案などを描き分けるときの B */
+  --purple-800: #5c10be; /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
+
+  /* リンクとフォーカスの色（デジタル庁デザインシステムの指定） */
+  --link-visited: #8b008b; /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
+  --link-active: #c74700;  /* 押している間（orange-800。--page-bg の上で 4.7:1） */
+  --focus-ring: #000000;
+  --focus-glow: #ffd43d;   /* yellow-300 */
+
+  /* 面の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
+     上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
+     --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
+  --page-bg: #fafafa;
+  --surface: #ffffff;
+
+  /* 余白は 8 の倍数だけ使う */
+  --sp-1: 8px;
+  --sp-2: 16px;
+  --sp-3: 24px;
+  --sp-4: 32px;
+  --sp-5: 40px;
+  --sp-6: 48px;
+  --sp-8: 64px;
+}
+/* @shared-end tokens.css */
+
+/* ============================================================
+   2. 土台
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--gray-900);
+  background: var(--page-bg);
+  /* 字形の機能。書体は持っていない機能を無視するので、まとめて指定してよい
+     - palt: 日本語の字の幅を詰める（LINE Seed JP）
+     - case: かっこ・ハイフンなどの記号を、大文字の高さに合わせる（Inter・Zoho Puvi）
+     - cv02 / cv03 / cv04 / cv08 / cv10: Inter の字形の切り替え。1・6・9・大文字の I・大文字の G などの形を変える
+       （Zoho Puvi は持っていないので変わらない）。https://rsms.me/inter/lab/ で見比べられる
+     数字の幅をそろえる tnum は、表（table.data）だけに付ける。本文では数字を詰めたほうが読みやすいため */
+  font-feature-settings: "palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10";
+  /* 本文の字の間は空けない。見出しだけ少し詰める（「見出しの役目をするもの」の指定を参照） */
+  letter-spacing: 0;
+  /* 文字の縁をなめらかにする（Mac の Chrome・Safari と Firefox） */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* リンク。デジタル庁デザインシステムのリンクの状態（通常・訪問済み・マウスを乗せたとき・押している間）に合わせる */
+a:any-link {
+  color: var(--key-900);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:visited { color: var(--link-visited); }
+@media (hover: hover) {
+  a:hover { color: var(--key-1000); text-decoration-thickness: 3px; }
+}
+a:active { color: var(--link-active); text-decoration-thickness: 1px; }
+
+/* フォーカス（キーボードで選んでいる場所）。デジタル庁デザインシステムの指定（黒の枠＋黄色の縁）。
+   どの部品でも同じ見た目にするので、部品ごとに outline を書かない */
+:focus-visible {
+  outline: 4px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-glow);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-size: 0.875em;
+  padding: 2px 6px;
+  border: 1px solid var(--gray-200);
+  border-radius: 4px;
+  background: var(--surface);
+  /* 長い識別子（ID・URL・トークンの先頭など）は、表のセルの中でも途中で折り返す */
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: var(--sp-3) 0;
+  padding: var(--sp-2) var(--sp-3);
+  overflow-x: auto;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-size: 14px;
+  line-height: 1.6;
+}
+pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+/* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は SKILL.md の「部品の使い分け」）。
+   どれも --surface（白）の上でコントラスト比 4.5:1 以上（いちばん低いコメントで 5.7:1） */
+pre .t-tag, pre .t-key { color: var(--key-900); }
+pre .t-attr, pre .t-prop, pre .t-num { color: var(--purple-800); }
+pre .t-str { color: var(--green-900); }
+pre .t-com { color: var(--gray-600); }
+
+strong { font-weight: 700; }
+
+/* ============================================================
+   3. 全体の配置（左に目次、右に本文）
+   ============================================================ */
+.layout {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* 目次を消したときは、本文だけの1列にする */
+.layout:not(:has(> .sidebar)) { grid-template-columns: minmax(0, 1fr); }
+.layout:not(:has(> .sidebar)) .main { margin: 0 auto; }
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: var(--sp-4) var(--sp-3);
+  border-right: 1px solid var(--gray-200);
+  background: var(--page-bg);
+}
+
+.sidebar-title {
+  margin: 0 0 var(--sp-3);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.nav-group + .nav-group { margin-top: var(--sp-3); }
+
+.nav-group-label {
+  margin: 0 0 var(--sp-1);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-700);
+}
+/* まとまりの名前が節そのもの（h1）のときは、名前も節へのリンクにする */
+.nav-group-label a { display: block; color: inherit; text-decoration: none; }
+.nav-group-label a:hover { color: var(--key-900); text-decoration: underline; }
+
+.nav-list { margin: 0; padding: 0; list-style: none; }
+
+.nav-list a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: 8px;
+  color: var(--gray-900);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.nav-list a:hover { background: var(--gray-100); }
+.nav-list a[aria-current="true"] { background: var(--key-50); }
+.nav-list a[aria-current="true"] .nav-name { font-weight: 700; color: var(--key-900); }
+
+.nav-status {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--gray-700);
+}
+
+.main {
+  max-width: calc(800px + var(--sp-8) * 2);
+  padding: var(--sp-6) var(--sp-8) var(--sp-8);
+}
+
+/* 本文の幅の切り替え（目次の題名の下のボタン）。
+   none には動きを付けられないので、広げた幅は 100%（右の列いっぱい）で持つ。
+   動きは最初の描画のあとに .width-anim を付けてから効かせる（開いた瞬間に動いて見せない） */
+.width-toggle {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 12px;
+  margin: 0 0 var(--sp-3);
+  color: var(--key-900);
+  background: var(--surface);
+  border: 1px solid var(--key-900);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.width-toggle:hover { background: var(--key-50); }
+.width-toggle[aria-pressed="true"] { color: #ffffff; background: var(--key-900); }
+.is-wide .main { max-width: 100%; }
+.width-anim .main { transition: max-width .35s ease; }
+@media (prefers-reduced-motion: reduce) { .width-anim .main { transition: none; } }
+@media (max-width: 960px) { .width-toggle { display: none; } }
+@media print { .width-toggle { display: none; } }
+
+/* ============================================================
+   4. 部品
+   ============================================================ */
+
+/* --- 見出し --- */
+h1, h2, h3, h4, h5, h6 { margin: 0; line-height: 1.5; }
+
+/* 見出しの役目をするものは、すべて字の間を少し詰める（本文は 0）。
+   見出しの部品を足したときは、ここにも足す */
+h1, h2, h3, h4, h5, h6,
+dt,
+.sidebar-title,
+.nav-group-label,
+.summary-label,
+.note-label,
+table.data caption,
+table.data thead th,
+table.data tbody th,
+.details > summary,
+.zoom-title {
+  letter-spacing: -0.025rem;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+h2 {
+  margin: var(--sp-6) 0 var(--sp-2);
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--gray-200);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+h3 {
+  margin: var(--sp-4) 0 var(--sp-1);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* h4〜h6 は本文と同じかそれより小さい。大きさではなく、太さ・色・位置で段を分ける */
+h4 {
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: 17px;
+  font-weight: 700;
+}
+h5 {
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gray-700);
+}
+h6 {
+  margin: var(--sp-2) 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-700);
+}
+
+/* --- 見出しのリンク（「#」）。ページの最後のスクリプトが、節の題名・h2・h3 を .heading-wrap で包み、見出しの左の余白に置く ---
+   見出しの外に置くのは、見出しと節の読み上げの名前に、リンクの名前が混ざらないようにするため。
+   マウスを乗せたときと、キーボードで選んだときだけ出す。マウスのない画面（スマートフォンなど）では常に出す */
+.heading-wrap { position: relative; }
+/* 「#」の大きさと行の高さを、見出しの 1 行目にそろえる（h2・h3・.page-title の文字の大きさと同じ値。狭い画面の .page-title は 5. で変える） */
+.heading-wrap { --anchor-size: 18px; }
+.heading-wrap:has(> h2) { --anchor-size: 22px; }
+.heading-wrap:has(> .page-title) { --anchor-size: 32px; }
+.heading-anchor {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  /* 見出しとの間は外側にあける（内側にあけると、キーボードで選んだときの枠が見出しの文字にかかる） */
+  margin-right: var(--sp-1);
+  font-size: var(--anchor-size);
+  font-weight: 400;
+  line-height: 1.5;
+  opacity: 0;
+  user-select: none;
+}
+/* 「#」は飾りの印として出し、読み上げの名前には入れない（名前は aria-label の「『見出し』へのリンク」） */
+.heading-anchor::before { content: "#"; content: "#" / ""; }
+.heading-anchor:any-link { color: var(--gray-600); text-decoration: none; }
+.heading-wrap:hover .heading-anchor,
+.heading-anchor:focus-visible { opacity: 1; }
+@media (hover: hover) { .heading-anchor:hover { color: var(--key-900); } }
+@media (hover: none) { .heading-anchor { opacity: 1; } }
+:is(h2, h3)[id] { scroll-margin-top: var(--sp-3); }
+
+/* 「リンクをコピーしました」の知らせ。画面の下に 2 秒だけ出す（スクリプトが作る） */
+.copy-toast {
+  position: fixed;
+  bottom: var(--sp-3);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: 8px;
+  background: var(--gray-900);
+  color: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.copy-toast.is-shown { opacity: 1; }
+
+p { margin: 0 0 var(--sp-2); }
+
+ul, ol { margin: 0 0 var(--sp-2); padding-left: var(--sp-3); }
+li + li { margin-top: var(--sp-1); }
+li > ul, li > ol { margin: var(--sp-1) 0 0; }
+ol ol { list-style-type: lower-alpha; }
+
+/* --- 文中の要素 --- */
+/* 強調。日本語に斜体は合わないので、傍点にする */
+em { font-style: normal; text-emphasis: filled dot; -webkit-text-emphasis: filled dot; text-emphasis-position: over right; }
+/* 蛍光ペン（読み手に必ず見てほしい語句だけに使う） */
+mark { padding: 0 2px; background: var(--yellow-100); color: inherit; }
+/* 選んだ文字。主の青の面に白抜きで出す。図（SVG）の文字は color ではなく fill で塗るので、fill も白にする */
+::selection { background: var(--key-900); color: #ffffff; }
+svg text::selection, svg tspan::selection { fill: #ffffff; }
+/* キーボードのキー */
+kbd {
+  padding: 0 6px;
+  border: 1px solid var(--gray-420);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  white-space: nowrap;
+}
+/* 略語。マウスを乗せると正式な名前が出る */
+abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+small { font-size: 14px; }
+del { color: var(--gray-700); }
+ins { text-decoration: underline; text-underline-offset: 3px; }
+/* 上付き・下付きで行の間が広がらないようにする */
+sub, sup { font-size: 0.75em; line-height: 0; position: relative; vertical-align: baseline; }
+sup { top: -0.5em; }
+sub { bottom: -0.25em; }
+/* かぎかっこで囲む（q 要素） */
+q { quotes: "「" "」" "『" "』"; }
+address { font-style: normal; }
+input[type="checkbox"] { accent-color: var(--key-900); }
+
+/* --- チェックリスト。資料の中では押せない（disabled）ので、ブラウザの灰色の見た目ではなく自前で描く --- */
+.checklist { padding-left: 0; list-style: none; }
+.checklist label { display: inline-flex; align-items: baseline; gap: var(--sp-1); }
+.checklist input[type="checkbox"] {
+  flex: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--gray-700);
+  border-radius: 4px;
+  background: var(--surface);
+  position: relative;
+  top: 2px;
+}
+.checklist input[type="checkbox"]:checked {
+  border-color: var(--key-900);
+  background: var(--key-900) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+/* 済んだ項目は文字も薄くする（色だけに頼らず、チェックの印でも示している） */
+.checklist li:has(input:checked) { color: var(--gray-700); }
+
+/* --- 引用。灰色の線で示す（要点の青の線と見分ける） --- */
+blockquote {
+  margin: var(--sp-3) 0;
+  padding: 0 0 0 var(--sp-3);
+  border-left: 4px solid var(--gray-200);
+  color: var(--gray-700);
+}
+blockquote p:last-of-type { margin-bottom: var(--sp-1); }
+blockquote cite { font-size: 14px; font-style: normal; }
+
+/* --- 区切り線 --- */
+hr { margin: var(--sp-6) 0; border: 0; border-top: 1px solid var(--gray-200); }
+
+/* --- 定義リスト（用語と説明） --- */
+dl { margin: 0 0 var(--sp-2); }
+dt { font-weight: 700; }
+dd { margin: 0 0 var(--sp-2) var(--sp-3); }
+
+/* --- 節（1件分のまとまり）。節と節のあいだは太めの灰色線で区切る --- */
+.section { scroll-margin-top: var(--sp-3); }
+.section + .section {
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-6);
+  border-top: 4px solid var(--gray-200);
+}
+
+/* --- 戻るリンク --- */
+.backlink {
+  display: inline-block;
+  margin-bottom: var(--sp-2);
+  font-size: 14px;
+}
+
+/* --- 題名の下の補足（出典・読んだ版・進み具合） --- */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--gray-700);
+}
+.meta li + li { margin-top: 0; }
+.meta dt, .meta-label { font-weight: 700; }
+
+/* --- 要点（1節に1つだけ）。枠では囲まず、青の太い線で示す --- */
+.summary {
+  margin: var(--sp-4) 0;
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
+  border-left: 4px solid var(--key-900);
+}
+.summary-label {
+  display: block;
+  margin-bottom: var(--sp-1);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--key-900);
+}
+.summary p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* --- 優先度のバッジ。色だけでなく P0/P1/P2 の文字で区別する --- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--sp-1);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.page-title .badge { font-size: 16px; }
+.badge-p0 { color: var(--red-1000); background: var(--red-50); }
+.badge-p1 { color: var(--orange-900); background: var(--orange-50); }
+.badge-p2 { color: var(--gray-700); background: var(--surface); }
+
+/* --- 状態（未着手・対応中・修正済み）。文字で書き、色は補助 --- */
+.status { font-size: 14px; font-weight: 700; color: var(--gray-700); white-space: nowrap; }
+.status-done { color: var(--green-900); }
+.status-doing { color: var(--key-900); }
+
+/* --- 図 --- */
+.figure { margin: var(--sp-3) 0 var(--sp-4); }
+/* 図は白い面に載せる（ページの背景は灰色）。説明と「拡大して見る」も同じ面に入れる */
+.figure {
+  padding: var(--sp-3);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+}
+/* 手描きの SVG は本文の幅いっぱいに広げる */
+.figure > svg { display: block; width: 100%; height: auto; }
+.figure > img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+/* Mermaid の SVG は width 属性の大きさのまま出す。本文より広いときは縮めず、横に送って見る */
+.figure-scroll {
+  overflow-x: auto;
+  border-radius: 8px;
+  /* 続きがある側にだけ影が出る（端まで送ると、背景色の帯が影を隠す）。帯の色は図の面（--surface・白）と同じにする */
+  background:
+    linear-gradient(to right, #ffffff 30%, rgba(255, 255, 255, 0)) left / 40px 100% no-repeat local,
+    linear-gradient(to left, #ffffff 30%, rgba(255, 255, 255, 0)) right / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)) left / 16px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)) right / 16px 100% no-repeat scroll;
+}
+.figure-scroll > svg { display: block; max-width: none; margin: 0 auto; }
+.figure figcaption {
+  margin-top: var(--sp-1);
+  font-size: 14px;
+  color: var(--gray-700);
+}
+
+/* --- やり取りの図（シーケンス図を 1 手ずつ送って見る）。中身は scripts/seq.mjs が作り、動きはページの最後のスクリプトが付ける。
+   スクリプトが動かないとき（印刷も）は、図とリストが全部見え、場面も全部並ぶ --- */
+.seq {
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding: var(--sp-3);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.seq-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.seq-tabs[hidden] { display: none; }
+.seq-tab { font: inherit; font-size: 14px; padding: 4px 16px; color: var(--gray-900); background: var(--surface); border: 1px solid var(--gray-420); border-radius: 999px; cursor: pointer; }
+.seq-tab[aria-selected="true"] { color: #ffffff; background: var(--key-900); border-color: var(--key-900); }
+.seq-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.seq-controls[hidden] { display: none; }
+.seq-controls button { font: inherit; font-size: 14px; padding: 4px 12px; color: var(--key-900); background: var(--surface); border: 1px solid var(--key-900); border-radius: 6px; cursor: pointer; }
+.seq-controls button:disabled { opacity: 0.4; cursor: default; }
+.seq-count { margin-left: auto; font-size: 14px; color: var(--gray-700); }
+.seq-panel + .seq-panel { margin-top: var(--sp-3); }
+.seq-panel-title { margin: 0 0 var(--sp-1); font-weight: 700; }
+.seq-svg { display: block; width: 100%; height: auto; }
+.seq-svg text { font-size: 13px; fill: var(--gray-900); }
+/* 矢印の上の文字は、線と重なっても読めるように白い縁を付ける */
+.seq-msg > text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+/* 選んだときは、縁を選択の面と同じ青にする（白い縁のままだと、白抜きの文字が縁に埋もれて読めない） */
+.seq-msg > text::selection { stroke: var(--key-900); }
+.seq-group { fill: var(--gray-50); stroke: var(--gray-200); }
+.seq-svg .seq-group-label { font-size: 12px; fill: var(--gray-700); }
+.seq-lifeline { stroke: var(--gray-420); stroke-dasharray: 4 4; }
+.seq-head { fill: var(--surface); stroke: var(--gray-600); stroke-width: 1.5; }
+.seq-head.is-grouped { fill: var(--key-50); stroke: var(--key-900); }
+.seq-svg .seq-head-label { font-size: 14px; font-weight: 700; }
+.seq-actor { fill: none; stroke: var(--gray-900); stroke-width: 1.5; stroke-linecap: round; }
+.seq-msg line { stroke: var(--gray-600); stroke-width: 1.5; }
+.seq-msg.is-reply line { stroke-dasharray: 6 4; }
+.seq-msg.is-self rect { fill: var(--surface); stroke: var(--key-900); stroke-width: 1.2; }
+.seq-arrowhead { fill: var(--gray-600); }
+.seq-arrowhead.is-current { fill: var(--key-900); }
+.seq-dot { fill: var(--key-900); }
+.seq-steps { margin: var(--sp-2) 0 0; }
+.seq-steps li { padding: 2px var(--sp-1); border-radius: 4px; }
+.seq-who { margin-right: 0.5em; font-weight: 700; }
+/* スクリプトが動いたとき：今の手順を青で強め、まだの手順は図から消してリストで薄くする。場面は 1 つずつ見せる */
+.seq.js-on .seq-msg { transition: opacity 0.2s; }
+.seq.js-on .seq-msg.is-current line { stroke: var(--key-900); stroke-width: 2.5; }
+.seq.js-on .seq-msg.is-current text { font-weight: 700; fill: var(--key-900); }
+.seq.js-on .seq-msg.is-future { opacity: 0; }
+.seq.js-on .seq-steps li.is-future { opacity: 0.4; }
+.seq.js-on .seq-steps li.is-current { background: var(--key-50); }
+.seq.js-on.has-tabs .seq-panel-title { display: none; }
+.seq.js-on .seq-panel + .seq-panel { margin-top: 0; }
+/* 見せていない場面は、高さを 0 にして隠す（display: none だと、check.mjs が大きさ 0 の要素として拾う） */
+.seq.js-on .seq-panel.is-hidden { visibility: hidden; height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .seq.js-on .seq-msg { transition: none; } }
+
+/* --- 補足（枠で囲むのはこれだけ） --- */
+.note {
+  margin: var(--sp-3) 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.note-label { display: block; margin-bottom: 4px; font-weight: 700; color: var(--gray-700); }
+.note p:last-child, .note ul:last-child { margin-bottom: 0; }
+
+/* 注意の補足。黄の線と「注意」の文字で示す */
+.note-warning {
+  border-color: var(--yellow-1100);
+  border-left-width: 4px;
+  background: var(--yellow-50);
+}
+.note-warning .note-label { color: var(--yellow-1100); }
+
+/* --- 表。見出しは太字、黒い線で区切る、数値は右寄せ --- */
+.table-wrap { margin: var(--sp-3) 0; overflow-x: auto; }
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.6;
+  /* 表の数字だけ幅をそろえ（tnum）、縦にけたがそろうようにする。
+     font-feature-settings で書くと本文の指定（palt など）が丸ごと置き換わるので、別の指定で足す */
+  font-variant-numeric: tabular-nums;
+}
+table.data caption {
+  margin-bottom: var(--sp-1);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-700);
+}
+table.data th, table.data td {
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--gray-200);
+  text-align: left;
+  vertical-align: top;
+}
+table.data thead th {
+  border-bottom: 2px solid var(--gray-900);
+  font-weight: 700;
+  white-space: nowrap;
+}
+table.data tbody tr:last-child > * { border-bottom: 1px solid var(--gray-900); }
+table.data tbody th { font-weight: 700; white-space: nowrap; }
+/* 合計の行（tfoot）。黒い線で区切り、太字にする */
+table.data tfoot :is(th, td) { border-top: 2px solid var(--gray-900); border-bottom: 1px solid var(--gray-900); font-weight: 700; }
+table.data:has(tfoot) tbody tr:last-child > * { border-bottom: 1px solid var(--gray-200); }
+table.data .num { text-align: right; white-space: nowrap; }
+
+/* 6 列以上の表は、すき間を詰め、列の見出しも折り返す（本文の幅に収めやすくする） */
+table.data:has(tr > :nth-child(6)) :is(th, td) { padding: var(--sp-1) 12px; }
+table.data:has(tr > :nth-child(6)) thead th { white-space: normal; min-width: 4em; }
+
+/* 推奨の列や行だけ薄い青で塗り、「推奨」の文字も添える */
+table.data .is-recommended { background: var(--key-50); }
+.recommend-label {
+  display: inline-block;
+  margin-left: var(--sp-1);
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--key-900);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+/* --- 図の拡大表示。ボタンと拡大の枠はページの最後のスクリプトが作る --- */
+.figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-2); }
+
+.zoom-open,
+.zoom-bar button {
+  padding: 2px var(--sp-1);
+  border: 1px solid var(--key-900);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--key-900);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.zoom-open:hover,
+.zoom-bar button:hover { background: var(--key-50); }
+
+dialog.zoom {
+  width: min(1200px, calc(100vw - var(--sp-4)));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--gray-900);
+  box-shadow: 0 8px 24px 5px rgba(0, 0, 0, 0.1), 0 2px 10px 0 rgba(0, 0, 0, 0.3);
+}
+dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
+
+.zoom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--gray-200);
+}
+.zoom-title { font-size: 14px; font-weight: 700; color: var(--gray-700); }
+.zoom-actions { display: flex; align-items: center; gap: var(--sp-1); }
+.zoom-level { min-width: 4em; text-align: right; font-size: 14px; color: var(--gray-700); }
+
+/* 拡大した図は、はみ出した分をドラッグか、縦横のスクロールで送って見る */
+.zoom-stage { overflow: auto; padding: var(--sp-3); cursor: grab; }
+.zoom-stage.is-dragging { cursor: grabbing; user-select: none; }
+.zoom-stage > svg,
+.zoom-stage > img { display: block; max-width: none; margin: 0 auto; }
+
+/* --- 開閉（長い根拠・ログ・再現手順をたたんでおく）。デジタル庁デザインシステムのディスクロージャーに寄せる --- */
+.details { margin: var(--sp-3) 0; }
+.details > summary {
+  cursor: pointer;
+  color: var(--key-900);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) { .details > summary:hover { text-decoration-thickness: 3px; } }
+.details[open] > summary { margin-bottom: var(--sp-2); }
+
+/* ============================================================
+   5. 画面が狭いとき・印刷するとき
+   ============================================================ */
+@media (max-width: 960px) {
+  /* 1fr だと、中の広い要素（表・コード）に合わせて列が広がり、横にはみ出す。minmax(0, 1fr) で画面の幅に収める */
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--gray-200); }
+  .main { padding: var(--sp-4) var(--sp-3) var(--sp-6); }
+  .page-title { font-size: 24px; }
+  .heading-wrap:has(> .page-title) { --anchor-size: 24px; }
+}
+
+@media print {
+  /* 紙では背景の灰色を刷らない */
+  body, .sidebar { background: #ffffff; }
+  .layout { display: block; }
+  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast { display: none; }
+  /* 開閉（.details）は、印刷の直前にページの最後のスクリプトがすべて開く */
+  .main { max-width: none; padding: 0; }
+  .section + .section { break-before: page; border-top: 0; margin-top: 0; padding-top: 0; }
+  /* 紙では横に送れないので、Mermaid の図も紙の幅に縮める */
+  .figure-scroll { overflow: visible; background: none; }
+  .figure-scroll > svg { max-width: 100%; height: auto; }
+  /* やり取りの図は、紙では場面も手順も全部見せる */
+  .seq-tabs, .seq-controls { display: none; }
+  .seq.js-on .seq-panel.is-hidden { visibility: visible; height: auto; overflow: visible; }
+  .seq.js-on.has-tabs .seq-panel-title { display: block; }
+  .seq.js-on .seq-panel + .seq-panel { margin-top: var(--sp-3); }
+  .seq.js-on .seq-msg.is-future, .seq.js-on .seq-steps li.is-future { opacity: 1; }
+  .seq.js-on .seq-steps li.is-current { background: none; }
+  .seq.js-on .seq-msg.is-current line { stroke: var(--gray-600); stroke-width: 1.5; }
+  .seq.js-on .seq-msg.is-current text { font-weight: 400; fill: var(--gray-900); }
+  .seq-arrowhead.is-current { fill: var(--gray-600); }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* ============================================================
+   6. 別の画面に埋め込まれたとき（Orca のチャットなど。html に .is-embedded が付く）
+   表示の枠がページの高さに合わせて広がるので、画面の高さ（100vh）を基準にできず、目次の固定表示も効かない。
+   そこでページの高さを 860px に決め、.layout の中をスクロールさせる。目次はその中で左に固定されたままになる
+   ============================================================ */
+.is-embedded body { height: 860px; overflow: hidden; }
+.is-embedded .layout { height: 860px; min-height: 0; overflow-y: auto; }
+.is-embedded .sidebar { position: sticky; top: 0; height: 860px; }
+@media (max-width: 960px) {
+  .is-embedded .sidebar { position: static; height: auto; }
+}
+</style>
+<!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Inter）で出る。
+     手で書き換えず、scripts/apply-fonts.mjs で入れる（SKILL.md の「書体を選ぶ」） -->
+<style id="fonts">
+/* @fonts gen-puvi
+   英数字は Zoho Puvi（なければ Inter）、日本語は Gen Interface JP。題名の日本語は Gen Interface JP Display
+   - Gen Puvi: 手元の Zoho Puvi を、Gen Interface JP の英字（Inter）の大きさにそろえて登録し直したもの（Web からは読み込まない）。
+     103% は、大文字の高さ（101.8% で一致）と小文字の高さ（104.4% で一致）の間。標準の Report Puvi の 106% は LINE Seed JP に合わせた値なので使わない
+   - Zoho Puvi が手元になければ、英数字は Gen Interface JP の中の Inter で出る
+   - Gen Interface JP の読み方・字の幅・字形の切り替えは gen.css と同じ（gen.css の注釈）
+   - 太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す */
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/400.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/700.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/display-700.css');
+@font-face { font-family: 'Gen Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Puvi'; font-weight: 700; src: local('ZohoPuvi-Bold'), local('Zoho Puvi Bold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+:root {
+  --font-sans: 'Gen Puvi', 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+}
+.page-title { font-family: 'Gen Puvi', 'Gen Interface JP Display', var(--font-sans); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title">要素の見本</p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
+    <div class="nav-group">
+      <p class="nav-group-label">目次</p>
+      <ul class="nav-list">
+        <li><a href="#bg" aria-current="true"><span class="badge badge-p1">1</span><span class="nav-name">背景</span><span class="nav-status">h2〜h6・文中の要素</span></a></li>
+        <li><a href="#found"><span class="badge badge-p0">2</span><span class="nav-name">わかったこと</span><span class="nav-status">表・補足・注意</span></a></li>
+        <li><a href="#fix"><span class="badge badge-p2">3</span><span class="nav-name">直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
+        <li><a href="#next"><span class="badge badge-p2">4</span><span class="nav-name">次にやること</span><span class="nav-status">チェックリスト</span></a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-label"><a href="#next">名前そのものが節のまとまり</a></p>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ===== h1・題名の下の補足・要点 ===== -->
+    <section class="section" id="top" aria-labelledby="top-title">
+      <h1 class="page-title" id="top-title">
+        サンプル: 社内ポータルの一覧ページを速くする
+        <span class="badge badge-p1">P1</span>
+      </h1>
+      <ul class="meta">
+        <li><span class="meta-label">対象:</span> 社内ポータル <code>v2.3.0</code></li>
+        <li><span class="meta-label">作成日:</span> <time datetime="2026-11-05">2026-11-05</time></li>
+        <li><span class="meta-label">状態:</span> <span class="status status-doing">対応中</span></li>
+      </ul>
+
+      <div class="summary">
+        <span class="summary-label">要点</span>
+        <p>社内ポータルの画面のうち 3 つが、表示に 3 秒以上かかっている。原因は、データベースへの問い合わせを表の行の数だけくり返していること。まとめて1回で取る案1で直し、<time datetime="2026-12-10">12月10日</time>のリリースに入れる。</p>
+      </div>
+    </section>
+
+    <!-- ===== h2〜h6 と文中の要素 ===== -->
+    <section class="section" id="bg" aria-labelledby="bg-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="bg-title">1. 背景</h2>
+      <p>
+        社内ポータルの目標は、<abbr title="Service Level Objective（サービスの品質の目標）">SLO</abbr> で「画面は 1 秒以内に表示する」と決めている。
+        ところが 10 月のアンケートで、一覧ページが<em>遅すぎて使いにくい</em>という声がいちばん多かった。
+        計測すると、<mark>一覧ページは表示に平均 4.8 秒かかっていた</mark>。
+      </p>
+      <p>
+        手元で確かめるときは、ブラウザで <kbd>Shift</kbd> + <kbd>F5</kbd> を押してキャッシュを消してから読み直す。
+        設定ファイルは <code>config/portal.yml</code> にある。100 行の表なら、問い合わせは 10<sup>2</sup> + 1 回になる。
+        改善前の時間を t<sub>0</sub>、改善後を t<sub>1</sub> と書く。
+        <small>（数値は 2026-10 に検証環境で測ったもの）</small>
+      </p>
+      <p>リリースの予定日は <del>11月28日</del> <ins>12月10日</ins> に変わった。レビューで <q>並び順が変わらないことも確かめてほしい</q> と言われたため。</p>
+
+      <h3 id="bg-history">1.1 これまでの動き</h3>
+      <ol>
+        <li>2026-09: 問い合わせ窓口に「一覧ページが遅い」という声が続けて届いた。</li>
+        <li>2026-10: 表示に時間がかかっている画面を洗い出した。
+          <ol>
+            <li>一覧ページ（平均 4.8 秒）</li>
+            <li>検索ページ（平均 3.4 秒）</li>
+            <li>設定ページ（平均 3.1 秒）</li>
+          </ol>
+        </li>
+        <li>2026-11: 直し方を決めた。
+          <ul>
+            <li>問い合わせをまとめて1回にする</li>
+            <li>変わらない値はキャッシュする</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h4>画面ごとの違い</h4>
+      <dl>
+        <dt>一覧ページ</dt>
+        <dd>行ごとに詳細を取りにいく。100 行なら問い合わせは 101 回になる。</dd>
+        <dt>検索ページ</dt>
+        <dd>検索そのものは速い。結果の件数を数える問い合わせだけが遅い。</dd>
+        <dt>設定ページ</dt>
+        <dd>部署の一覧を毎回すべて読み込んでいる。</dd>
+      </dl>
+
+      <h5>検索ページの場合</h5>
+      <p>件数を数える問い合わせに、索引が使われていなかった。索引を足せば、一覧ページと同じ直し方をしなくても速くなる。</p>
+
+      <h6>補足: 古いブラウザの場合</h6>
+      <p><small>社内の古い端末で使われているブラウザでは、表の描画にも 1 秒ほどかかる。台数は 20 台ほどで、来年 3 月に入れ替わる。</small></p>
+
+      <blockquote>
+        <p>利用者がよく使う画面は、操作してから 1 秒以内に表示する。</p>
+        <cite>― 社内システムのデザインガイドライン（2025 年版）より</cite>
+      </blockquote>
+    </section>
+
+    <!-- ===== 表（6列以上・合計の行）・補足・注意 ===== -->
+    <section class="section" id="found" aria-labelledby="found-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="found-title">2. わかったこと</h2>
+      <p>表示が遅い画面は 3 つ。どれも毎日使われる画面なので、優先度は P0 か P1 とした。</p>
+
+      <div class="table-wrap">
+        <table class="data">
+          <caption>表1　表示が遅い画面（6 列以上の表は、すき間が自動で詰まる）</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="num">番号</th>
+              <th scope="col">画面</th>
+              <th scope="col">優先度</th>
+              <th scope="col">原因</th>
+              <th scope="col">状態</th>
+              <th scope="col" class="num">1日の表示</th>
+              <th scope="col">担当</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1</td>
+              <td><code>/search</code></td>
+              <td><span class="badge badge-p0">P0</span></td>
+              <td>件数を数える問い合わせに索引がない</td>
+              <td><span class="status status-done">修正済み</span></td>
+              <td class="num">12,400</td>
+              <td>佐藤</td>
+            </tr>
+            <tr>
+              <td class="num">2</td>
+              <td><code>/items</code></td>
+              <td><span class="badge badge-p1">P1</span></td>
+              <td>行ごとに詳細を問い合わせる</td>
+              <td><span class="status status-doing">対応中</span></td>
+              <td class="num">48,300</td>
+              <td>田中</td>
+            </tr>
+            <tr>
+              <td class="num">3</td>
+              <td><code>/settings</code></td>
+              <td><span class="badge badge-p1">P1</span></td>
+              <td>部署の一覧を毎回すべて読む</td>
+              <td><span class="status">未着手</span></td>
+              <td class="num">920</td>
+              <td>未定</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="5">合計</th>
+              <td class="num">61,620</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="note">
+        <span class="note-label">補足</span>
+        <p>詳細ページは、はじめから1回の問い合わせで取得している。今回の直しの対象ではない。</p>
+      </div>
+
+      <div class="note note-warning">
+        <span class="note-label">注意</span>
+        <p>まとめて取るようにすると、同じ日付の行の並び順が変わることがある。リリースの前に、画面で並び順を確かめる。</p>
+      </div>
+    </section>
+
+    <!-- ===== 比較の表・図（Mermaid・画像）・コード・開閉・区切り線 ===== -->
+    <section class="section" id="fix" aria-labelledby="fix-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="fix-title">3. 直し方</h2>
+
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">観点</th>
+              <th scope="col" class="is-recommended">案1: まとめて1回で取る<span class="recommend-label">推奨</span></th>
+              <th scope="col">案2: キャッシュを足す</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">見込める速さ</th>
+              <td class="is-recommended">1 秒以内（毎回）</td>
+              <td>2 回目以降だけ速くなる</td>
+            </tr>
+            <tr>
+              <th scope="row">作業の見積もり（人日）</th>
+              <td class="is-recommended num">1.5</td>
+              <td class="num">1.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="fix-states">3.1 状態の移り変わり</h3>
+      <figure class="figure">
+        <div class="figure-scroll" tabindex="0" role="region" aria-label="対応の状態の移り変わり。未着手から対応中、レビュー中を経て修正済みになる。レビューで指摘があれば対応中に戻る（横に送って見られます）">
+<svg id="mmd-state" class="mermaid" width="500" height="456" role="img" aria-label="対応の状態の移り変わり。未着手から対応中、レビュー中を経て修正済みになる。レビューで指摘があれば対応中に戻る" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384.778 350.40000000000003" style="--bg:#ffffff;--fg:#1a1a1a;--line:#666666;--accent:#333333;--muted:#4d4d4d;--surface:#e8f1fe;--border:#0017c1">
+<style>
+
+  #mmd-state {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="mmd-state-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="mmd-state-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="_start" data-to="未着手" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="67.20499999999998,52.00000000000004 67.20499999999998,92.00000000000004" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="未着手" data-to="対応中" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="担当が決まる" points="67.20499999999998,128.90000000000003 67.20499999999998,217.20000000000005 135.42625,217.20000000000005 135.42625,229.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="対応中" data-to="レビュー中" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="PR を出す" points="157.02875,229.20000000000005 157.02875,217.20000000000005 150.635,217.20000000000005 150.635,156.90000000000003 178.1865,156.90000000000003 178.1865,60.900000000000006" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="レビュー中" data-to="対応中" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="指摘あり" points="207.199,60.900000000000006 207.199,88.9 221.96300000000002,88.9 221.96300000000002,217.20000000000005 178.63125000000002,217.20000000000005 178.63125000000002,229.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="レビュー中" data-to="修正済み" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="マージ" points="236.2115,60.900000000000006 236.2115,88.9 285.13300000000004,88.9 285.13300000000004,161.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<polyline class="edge" data-from="修正済み" data-to="_end" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="リリース" points="285.13300000000004,198.10000000000002 285.13300000000004,298.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-state-arrowhead)" />
+<g class="edge-label" data-from="未着手" data-to="対応中" data-label="担当が決まる">
+  <rect x="22.704999999999984" y="163.90000000000003" width="88.93" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="67.16999999999999" y="179.05000000000004" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">担当が決まる</text>
+</g>
+<g class="edge-label" data-from="対応中" data-to="レビュー中" data-label="PR を出す">
+  <rect x="115.635" y="163.90000000000003" width="69.328" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="150.299" y="179.05000000000004" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">PR を出す</text>
+</g>
+<g class="edge-label" data-from="レビュー中" data-to="対応中" data-label="指摘あり">
+  <rect x="188.96300000000002" y="95.9" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="221.54800000000003" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">指摘あり</text>
+</g>
+<g class="edge-label" data-from="レビュー中" data-to="修正済み" data-label="マージ">
+  <rect x="258.13300000000004" y="95.9" width="53.29" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="284.778" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">マージ</text>
+</g>
+<g class="edge-label" data-from="修正済み" data-to="_end" data-label="リリース">
+  <rect x="252.133" y="233.10000000000002" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="284.718" y="248.25000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">リリース</text>
+</g>
+<g class="node" data-id="_start" data-label="" data-shape="state-start">
+  <circle cx="67.20499999999998" cy="38.00000000000004" r="12" fill="var(--_text)" stroke="none" />
+</g>
+<g class="node" data-id="未着手" data-label="未着手" data-shape="rounded">
+  <rect x="24" y="92.00000000000004" width="86.41" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="67.205" y="110.45000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">未着手</text>
+</g>
+<g class="node" data-id="対応中" data-label="対応中" data-shape="rounded">
+  <rect x="113.82375" y="229.20000000000005" width="86.41" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="157.02875" y="247.65000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">対応中</text>
+</g>
+<g class="node" data-id="レビュー中" data-label="レビュー中" data-shape="rounded">
+  <rect x="149.174" y="24" width="116.05" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="207.199" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">レビュー中</text>
+</g>
+<g class="node" data-id="修正済み" data-label="修正済み" data-shape="rounded">
+  <rect x="234.51800000000003" y="161.2" width="101.22999999999999" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="285.13300000000004" y="179.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">修正済み</text>
+</g>
+<g class="node" data-id="_end" data-label="" data-shape="state-end">
+  <circle cx="285.13300000000004" cy="312.40000000000003" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
+  <circle cx="285.13300000000004" cy="312.40000000000003" r="8" fill="var(--_text)" stroke="none" />
+</g>
+</svg>
+</div>
+        <figcaption>図1　対応の状態（Mermaid の状態遷移図）</figcaption>
+      </figure>
+
+      <h3 id="fix-views">3.2 画面ごとの表示回数</h3>
+      <figure class="figure">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMjAwIiB3aWR0aD0iNjQwIiBoZWlnaHQ9IjIwMCIgZm9udC1mYW1pbHk9Iidab2hvIFB1dmknLCdMSU5FIFNlZWQgSlBfT1RGJywnSGlyYWdpbm8gU2Fucycsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNmZmZmZmYiLz48dGV4dCB4PSIxNTIiIHk9IjU0IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMWExYTFhIj7kuIDopqfjg5rjg7zjgrg8L3RleHQ+PHJlY3QgeD0iMTY4IiB5PSIzNiIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIyOCIgcng9IjQiIGZpbGw9IiMwMDE3YzEiLz48dGV4dCB4PSI1NzYiIHk9IjU1IiBmb250LXNpemU9IjE0IiBmaWxsPSIjNGQ0ZDRkIj40OCwzMDA8L3RleHQ+PHRleHQgeD0iMTUyIiB5PSIxMTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxYTFhMWEiPuaknOe0ouODmuODvOOCuDwvdGV4dD48cmVjdCB4PSIxNjgiIHk9IjkyIiB3aWR0aD0iMTAzIiBoZWlnaHQ9IjI4IiByeD0iNCIgZmlsbD0iIzAwMTdjMSIvPjx0ZXh0IHg9IjI3OSIgeT0iMTExIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNGQ0ZDRkIj4xMiw0MDA8L3RleHQ+PHRleHQgeD0iMTUyIiB5PSIxNjYiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxYTFhMWEiPuioreWumuODmuODvOOCuDwvdGV4dD48cmVjdCB4PSIxNjgiIHk9IjE0OCIgd2lkdGg9IjgiIGhlaWdodD0iMjgiIHJ4PSI0IiBmaWxsPSIjMDAxN2MxIi8+PHRleHQgeD0iMTg0IiB5PSIxNjciIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM0ZDRkNGQiPjkyMDwvdGV4dD48bGluZSB4MT0iMTY4IiB5MT0iMjQiIHgyPSIxNjgiIHkyPSIxOTYiIHN0cm9rZT0iIzY2NjY2NiIvPjwvc3ZnPg==" width="640" height="200" alt="画面ごとの1日の表示回数。一覧ページが 48,300 回でいちばん多く、検索ページが 12,400 回、設定ページが 920 回">
+        <figcaption>図2　画面ごとの1日の表示回数（画像を img で入れた例）</figcaption>
+      </figure>
+
+      <h3 id="fix-code">3.3 直したコード</h3>
+<pre><code class="language-js" data-colored="js a4dea1da"><span class="t-com">// 行ごとに問い合わせていたのを、まとめて1回で取る</span>
+<span class="t-key">const</span> ids = items.<span class="t-key">map</span>(item <span class="t-key">=&gt;</span> item.<span class="t-prop">id</span>);
+<span class="t-key">const</span> details = <span class="t-key">await</span> db.<span class="t-prop">itemDetails</span>.<span class="t-key">findMany</span>({ <span class="t-prop">where</span>: { <span class="t-prop">itemId</span>: { <span class="t-prop">in</span>: ids } } });
+<span class="t-key">const</span> byId = <span class="t-key">new Map</span>(details.<span class="t-key">map</span>(d <span class="t-key">=&gt;</span> [d.<span class="t-prop">itemId</span>, d]));
+<span class="t-key">return</span> items.<span class="t-key">map</span>(item <span class="t-key">=&gt;</span> ({ ...item, <span class="t-prop">detail</span>: byId.<span class="t-key">get</span>(item.<span class="t-prop">id</span>) }));</code></pre>
+
+      <details class="details">
+        <summary>計測の手順</summary>
+        <ol>
+          <li>ブラウザで一覧ページを開き、キャッシュを消して読み直す。</li>
+          <li>次のコマンドで、ページを返すまでの時間を 10 回測る。</li>
+          <li>10 回の平均を記録する。</li>
+        </ol>
+<pre><code class="language-bash" data-colored="bash 95a46ecb"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
+  <span class="t-key">curl </span><span class="t-attr">-s -o </span>/dev/null <span class="t-attr">-w </span><span class="t-str">"%{time_total}\n" </span>https://portal.example.com/items
+<span class="t-key">done</span></code></pre>
+      </details>
+
+      <h3 id="fix-sequence">3.4 一覧を開いたときのやり取り</h3>
+      <p>直す前と直したあとで、サーバーがデータベースに問い合わせる回数を比べる。上のタブで切り替え、「次へ」で 1 手ずつ進める。</p>
+      <!-- node scripts/seq.mjs examples/seq-before.mmd examples/seq-after.mmd の出力 -->
+      <div class="seq has-tabs"><div class="seq-tabs" role="tablist" aria-label="場面" hidden><button type="button" class="seq-tab" role="tab" aria-selected="true">直す前</button><button type="button" class="seq-tab" role="tab" aria-selected="false">直したあと</button></div><div class="seq-controls" hidden><button type="button" data-act="first">最初から</button><button type="button" data-act="prev">前へ</button><button type="button" data-act="next">次へ</button><button type="button" data-act="all">すべて表示</button><span class="seq-count" aria-live="polite"></span></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">直す前</p><svg class="seq-svg" viewBox="0 0 800 420" role="img" aria-label="直す前のやり取り。登場するのは利用者・ブラウザ・一覧の API・データベース。1. 利用者 → ブラウザ：一覧ページを開く 2. ブラウザ → 一覧の API：一覧を頼む 3. 一覧の API → データベース：一覧を読む 4. データベース → 一覧の API：20 行を返す 5. 一覧の API → データベース：行ごとに詳細を読む。20 回くり返す 6. 一覧の API → ブラウザ：一覧を返す。ここまでで平均 4.8 秒かかる 7. ブラウザ → 利用者：一覧を見せる"><defs><marker id="seq-da0ca1-0-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-da0ca1-0-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="seq-group" d="M412,2 H588 Q596,2 596,10 V410 Q596,418 588,418 H412 Q404,418 404,410 V10 Q404,2 412,2 Z"/><text class="seq-group-label" x="412" y="18">サーバー</text><line class="seq-lifeline" x1="100" y1="84" x2="100" y2="414"/><g class="seq-actor"><circle cx="100" cy="30" r="7"/><line x1="100" y1="37" x2="100" y2="52"/><line x1="89" y1="42" x2="111" y2="42"/><line x1="100" y1="52" x2="91" y2="63"/><line x1="100" y1="52" x2="109" y2="63"/></g><text class="seq-head-label" x="100" y="80" text-anchor="middle">利用者</text><line class="seq-lifeline" x1="300" y1="70" x2="300" y2="414"/><rect class="seq-head" x="225" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="300" y="54" text-anchor="middle">ブラウザ</text><line class="seq-lifeline" x1="500" y1="70" x2="500" y2="414"/><rect class="seq-head is-grouped" x="425" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="500" y="54" text-anchor="middle">一覧の API</text><line class="seq-lifeline" x1="700" y1="70" x2="700" y2="414"/><rect class="seq-head" x="625" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="700" y="54" text-anchor="middle">データベース</text><g class="seq-msg" data-k="1" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="104" y1="110" x2="296" y2="110" marker-end="url(#seq-da0ca1-0-m)"/><text x="136" y="100">1. 一覧ページを開く</text></g><g class="seq-msg" data-k="2" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="304" y1="154" x2="496" y2="154" marker-end="url(#seq-da0ca1-0-m)"/><text x="355" y="144">2. 一覧を頼む</text></g><g class="seq-msg" data-k="3" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="504" y1="198" x2="696" y2="198" marker-end="url(#seq-da0ca1-0-m)"/><text x="555" y="188">3. 一覧を読む</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="696" y1="242" x2="504" y2="242" marker-end="url(#seq-da0ca1-0-m)"/><text x="550" y="232">4. 20 行を返す</text></g><g class="seq-msg" data-k="5" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="504" y1="286" x2="696" y2="286" marker-end="url(#seq-da0ca1-0-m)"/><text x="529" y="276">5. 行ごとに詳細を読む</text></g><g class="seq-msg is-reply" data-k="6" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="496" y1="330" x2="304" y2="330" marker-end="url(#seq-da0ca1-0-m)"/><text x="355" y="320">6. 一覧を返す</text></g><g class="seq-msg" data-k="7" data-m="seq-da0ca1-0-m" data-mc="seq-da0ca1-0-mc"><line x1="296" y1="374" x2="104" y2="374" marker-end="url(#seq-da0ca1-0-m)"/><text x="149" y="364">7. 一覧を見せる</text></g></svg><ol class="seq-steps"><li><span class="seq-who">利用者 → ブラウザ</span>一覧ページを開く</li><li><span class="seq-who">ブラウザ → 一覧の API</span>一覧を頼む</li><li><span class="seq-who">一覧の API → データベース</span>一覧を読む</li><li><span class="seq-who">データベース → 一覧の API</span>20 行を返す</li><li><span class="seq-who">一覧の API → データベース</span>行ごとに詳細を読む。20 回くり返す</li><li><span class="seq-who">一覧の API → ブラウザ</span>一覧を返す。ここまでで平均 4.8 秒かかる</li><li><span class="seq-who">ブラウザ → 利用者</span>一覧を見せる</li></ol></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">直したあと</p><svg class="seq-svg" viewBox="0 0 800 420" role="img" aria-label="直したあとのやり取り。登場するのは利用者・ブラウザ・一覧の API・データベース。1. 利用者 → ブラウザ：一覧ページを開く 2. ブラウザ → 一覧の API：一覧を頼む 3. 一覧の API → データベース：一覧と詳細を、まとめて 1 回で読む 4. データベース → 一覧の API：20 行を詳細つきで返す 5. 一覧の API：行と詳細を組み合わせる 6. 一覧の API → ブラウザ：一覧を返す 7. ブラウザ → 利用者：一覧を見せる"><defs><marker id="seq-da0ca1-1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-da0ca1-1-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="seq-group" d="M412,2 H588 Q596,2 596,10 V410 Q596,418 588,418 H412 Q404,418 404,410 V10 Q404,2 412,2 Z"/><text class="seq-group-label" x="412" y="18">サーバー</text><line class="seq-lifeline" x1="100" y1="84" x2="100" y2="414"/><g class="seq-actor"><circle cx="100" cy="30" r="7"/><line x1="100" y1="37" x2="100" y2="52"/><line x1="89" y1="42" x2="111" y2="42"/><line x1="100" y1="52" x2="91" y2="63"/><line x1="100" y1="52" x2="109" y2="63"/></g><text class="seq-head-label" x="100" y="80" text-anchor="middle">利用者</text><line class="seq-lifeline" x1="300" y1="70" x2="300" y2="414"/><rect class="seq-head" x="225" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="300" y="54" text-anchor="middle">ブラウザ</text><line class="seq-lifeline" x1="500" y1="70" x2="500" y2="414"/><rect class="seq-head is-grouped" x="425" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="500" y="54" text-anchor="middle">一覧の API</text><line class="seq-lifeline" x1="700" y1="70" x2="700" y2="414"/><rect class="seq-head" x="625" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="700" y="54" text-anchor="middle">データベース</text><g class="seq-msg" data-k="1" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="104" y1="110" x2="296" y2="110" marker-end="url(#seq-da0ca1-1-m)"/><text x="136" y="100">1. 一覧ページを開く</text></g><g class="seq-msg" data-k="2" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="304" y1="154" x2="496" y2="154" marker-end="url(#seq-da0ca1-1-m)"/><text x="355" y="144">2. 一覧を頼む</text></g><g class="seq-msg" data-k="3" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="504" y1="198" x2="696" y2="198" marker-end="url(#seq-da0ca1-1-m)"/><text x="478" y="188">3. 一覧と詳細を、まとめて 1 回で読む</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="696" y1="242" x2="504" y2="242" marker-end="url(#seq-da0ca1-1-m)"/><text x="517" y="232">4. 20 行を詳細つきで返す</text></g><g class="seq-msg is-self" data-k="5"><rect x="406" y="266" width="187" height="26" rx="6"/><text x="416" y="284">5. 行と詳細を組み合わせる</text></g><g class="seq-msg is-reply" data-k="6" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="496" y1="330" x2="304" y2="330" marker-end="url(#seq-da0ca1-1-m)"/><text x="355" y="320">6. 一覧を返す</text></g><g class="seq-msg" data-k="7" data-m="seq-da0ca1-1-m" data-mc="seq-da0ca1-1-mc"><line x1="296" y1="374" x2="104" y2="374" marker-end="url(#seq-da0ca1-1-m)"/><text x="149" y="364">7. 一覧を見せる</text></g></svg><ol class="seq-steps"><li><span class="seq-who">利用者 → ブラウザ</span>一覧ページを開く</li><li><span class="seq-who">ブラウザ → 一覧の API</span>一覧を頼む</li><li><span class="seq-who">一覧の API → データベース</span>一覧と詳細を、まとめて 1 回で読む</li><li><span class="seq-who">データベース → 一覧の API</span>20 行を詳細つきで返す</li><li><span class="seq-who">一覧の API</span>行と詳細を組み合わせる</li><li><span class="seq-who">一覧の API → ブラウザ</span>一覧を返す</li><li><span class="seq-who">ブラウザ → 利用者</span>一覧を見せる</li></ol></div></div>
+
+      <hr>
+
+      <p>ここから下は、リリースのあとに確かめること。</p>
+    </section>
+
+    <!-- ===== チェックリスト・問い合わせ先 ===== -->
+    <section class="section" id="next" aria-labelledby="next-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="next-title">4. 次にやること</h2>
+      <ul class="checklist">
+        <li><label><input type="checkbox" checked disabled> 検索ページに索引を足す</label></li>
+        <li><label><input type="checkbox" disabled> 一覧ページの問い合わせをまとめる</label></li>
+        <li><label><input type="checkbox" disabled> 設定ページの部署の一覧をキャッシュする</label></li>
+        <li><label><input type="checkbox" disabled> リリースの翌日に、表示の時間を測り直す</label></li>
+      </ul>
+
+      <h3 id="next-contact">問い合わせ先</h3>
+      <address>
+        情報システム部（Slack: <a href="#next">#portal</a>）
+      </address>
+    </section>
+
+  </main>
+</div>
+<script>
+/* 図の拡大表示
+   - .figure の中の図（手描きの SVG・Mermaid の SVG・画像）に「拡大して見る」ボタンを付ける。拡大の枠はこのボタンを押したときだけ開く（図をクリックしても開かない）
+   - 拡大の枠の中では、ボタンかキーボード（+ / - / 0）で倍率を変え、ドラッグで送って見る。Esc か枠の外のクリックで閉じる
+   - 枠の高さは、開くときにスクリプトで決める（CSS で画面の高さを基準にしない。Orca など、ページの高さに合わせて
+     枠を広げる表示先では、高さの基準が使えないため） */
+(() => {
+  const figures = [...document.querySelectorAll('.figure')];
+  if (!figures.length || typeof HTMLDialogElement === 'undefined') return;
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'zoom';
+  dialog.setAttribute('aria-label', '図の拡大表示');
+  dialog.innerHTML = `
+    <div class="zoom-bar">
+      <span class="zoom-title"></span>
+      <div class="zoom-actions">
+        <button type="button" data-act="out" aria-label="縮小">縮小</button>
+        <button type="button" data-act="fit">全体</button>
+        <button type="button" data-act="in" aria-label="拡大">拡大</button>
+        <span class="zoom-level" aria-live="polite"></span>
+        <button type="button" data-act="close">閉じる</button>
+      </div>
+    </div>
+    <div class="zoom-stage"></div>`;
+  document.body.append(dialog);
+
+  const stage = dialog.querySelector('.zoom-stage');
+  const title = dialog.querySelector('.zoom-title');
+  const level = dialog.querySelector('.zoom-level');
+  let item = null;
+  let natural = { w: 0, h: 0 };
+  let scale = 1;
+  let fitScale = 1;
+
+  const sourceOf = fig => fig.querySelector(':scope > svg, :scope > img, :scope > .figure-scroll > svg');
+
+  const naturalSize = el => {
+    if (el.tagName === 'IMG') return { w: el.naturalWidth, h: el.naturalHeight };
+    const vb = el.viewBox?.baseVal;
+    const w = Number(el.getAttribute('width')) || vb?.width || el.getBoundingClientRect().width;
+    const h = Number(el.getAttribute('height')) || vb?.height || el.getBoundingClientRect().height;
+    return { w, h };
+  };
+
+  const apply = () => {
+    item.style.width = `${Math.round(natural.w * scale)}px`;
+    item.style.height = `${Math.round(natural.h * scale)}px`;
+    level.textContent = `${Math.round(scale * 100)}%`;
+  };
+
+  const zoomBy = f => { scale = Math.min(4, Math.max(0.25, scale * f)); apply(); };
+
+  const open = fig => {
+    const src = sourceOf(fig);
+    if (!src) return;
+    natural = naturalSize(src);
+    // 複製しても id は変えない。Mermaid の図の CSS（#mmd-… {}）と矢印の参照が、そのまま複製にも効く
+    item = src.cloneNode(true);
+    item.removeAttribute('width');
+    item.removeAttribute('height');
+    stage.replaceChildren(item);
+    title.textContent = fig.querySelector('figcaption')?.firstChild?.textContent?.trim() || '図';
+
+    // ページの高さに合わせて表示先の枠が広がる場合（Orca など）は、拡大の枠をクリックした図の近くに出す
+    const fitsContent = document.documentElement.scrollHeight <= window.innerHeight + 1;
+    const viewH = fitsContent ? Math.min(window.innerHeight, 900) : window.innerHeight;
+    if (fitsContent) {
+      const top = Math.max(16, Math.min(fig.getBoundingClientRect().top, window.innerHeight - viewH));
+      Object.assign(dialog.style, { margin: '0 auto', top: `${top}px` });
+    } else {
+      Object.assign(dialog.style, { margin: '', top: '' });
+    }
+    dialog.showModal();
+
+    const barH = dialog.querySelector('.zoom-bar').offsetHeight;
+    stage.style.maxHeight = `${Math.max(200, viewH * 0.9 - barH)}px`;
+    const pad = 48;
+    fitScale = Math.min(1.5, (stage.clientWidth - pad) / natural.w, (parseFloat(stage.style.maxHeight) - pad) / natural.h);
+    scale = Math.max(fitScale, 1);
+    apply();
+  };
+
+  for (const fig of figures) {
+    const src = sourceOf(fig);
+    if (!src) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zoom-open';
+    btn.textContent = '拡大して見る';
+    btn.addEventListener('click', () => open(fig));
+    let cap = fig.querySelector('figcaption');
+    if (!cap) { cap = document.createElement('figcaption'); fig.append(cap); }
+    cap.append(btn);
+  }
+
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) return dialog.close();
+    const act = e.target.closest('button')?.dataset.act;
+    if (act === 'in') zoomBy(1.25);
+    if (act === 'out') zoomBy(0.8);
+    if (act === 'fit') { scale = fitScale; apply(); }
+    if (act === 'close') dialog.close();
+  });
+  dialog.addEventListener('keydown', e => {
+    if (e.key === '+' || e.key === '=') zoomBy(1.25);
+    if (e.key === '-') zoomBy(0.8);
+    if (e.key === '0') { scale = fitScale; apply(); }
+  });
+  dialog.addEventListener('close', () => stage.replaceChildren());
+
+  // ドラッグで送って見る
+  let drag = null;
+  stage.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('is-dragging');
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    stage.scrollLeft = drag.left - (e.clientX - drag.x);
+    stage.scrollTop = drag.top - (e.clientY - drag.y);
+  });
+  const end = () => { drag = null; stage.classList.remove('is-dragging'); };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+})();
+</script>
+<script>
+/* やり取りの図（.seq。scripts/seq.mjs が作る）を、1 手ずつ送って見せる
+   - 「次へ」で手順を 1 つ進め、そのやり取りを青で強めて、矢印に沿って点を動かす。まだの手順は図から消し、リストで薄くする
+   - 場面が 2 つ以上あるときは、上のタブで切り替える
+   - 動きを減らす設定（prefers-reduced-motion）では、点を動かさない */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('.seq').forEach(seq => {
+    const tabs = [...seq.querySelectorAll('.seq-tab')];
+    const panels = [...seq.querySelectorAll('.seq-panel')];
+    const controls = seq.querySelector('.seq-controls');
+    if (!panels.length || !controls) return;
+    seq.classList.add('js-on');
+    seq.querySelectorAll('.seq-tabs, .seq-controls').forEach(el => { el.hidden = false; });
+    const count = seq.querySelector('.seq-count');
+    const btn = a => controls.querySelector(`[data-act="${a}"]`);
+    let tab = 0, step = 1;
+    const msgs = () => [...panels[tab].querySelectorAll('.seq-msg')];
+    const fly = g => {
+      const ln = g.querySelector('line');
+      if (!ln) { g.querySelector('rect')?.animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 400 }); return; }
+      const x1 = +ln.getAttribute('x1'), x2 = +ln.getAttribute('x2'), y = +ln.getAttribute('y1');
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('class', 'seq-dot'); dot.setAttribute('r', '6'); dot.setAttribute('cy', y); dot.setAttribute('cx', x1);
+      g.ownerSVGElement.appendChild(dot);
+      const t0 = performance.now(), dur = 550;
+      const tick = t => {
+        const u = Math.min(1, (t - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        dot.setAttribute('cx', x1 + (x2 - x1) * e);
+        if (u < 1) requestAnimationFrame(tick); else dot.remove();
+      };
+      requestAnimationFrame(tick);
+    };
+    const render = animate => {
+      seq.querySelectorAll('.seq-dot').forEach(d => d.remove());
+      const ms = msgs(), lis = [...panels[tab].querySelectorAll('.seq-steps li')];
+      ms.forEach((g, i) => {
+        const k = i + 1;
+        g.classList.toggle('is-current', k === step);
+        g.classList.toggle('is-future', k > step);
+        const ln = g.querySelector('line');
+        if (ln) ln.setAttribute('marker-end', `url(#${k === step ? g.dataset.mc : g.dataset.m})`);
+      });
+      lis.forEach((li, i) => { li.classList.toggle('is-current', i + 1 === step); li.classList.toggle('is-future', i + 1 > step); });
+      count.textContent = `手順 ${step} / ${ms.length}`;
+      btn('first').disabled = btn('prev').disabled = step <= 1;
+      btn('next').disabled = btn('all').disabled = step >= ms.length;
+      if (animate && !reduce) fly(ms[step - 1]);
+    };
+    const show = i => {
+      tab = i; step = 1;
+      tabs.forEach((t, j) => t.setAttribute('aria-selected', String(j === i)));
+      panels.forEach((p, j) => { p.classList.toggle('is-hidden', j !== i); p.setAttribute('aria-hidden', String(j !== i)); });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { show(i); render(true); }));
+    btn('first').addEventListener('click', () => { step = 1; render(true); });
+    btn('prev').addEventListener('click', () => { step = Math.max(1, step - 1); render(false); });
+    btn('next').addEventListener('click', () => { step = Math.min(msgs().length, step + 1); render(true); });
+    btn('all').addEventListener('click', () => { step = msgs().length; render(false); });
+    show(0);
+    render(false);
+  });
+})();
+</script>
+<script>
+/* 見出しのリンク（「#」）
+   - 本文の節の題名（h1）・h2・h3 を .heading-wrap で包み、見出しの左の余白に「#」のリンクを置く。押すとその見出しへ移る
+   - Web に置いたページ（http・https で開き、ほかの画面に埋め込まれていない）でだけ、URL もコピーして知らせる。
+     手元のファイル・Orca などへの埋め込み・Artifact では、コピーできる URL が人に渡せる URL ではない。
+     手元のファイルの URL には、ユーザー名も入る。そのため、これらでは移るだけにする
+   - リンク先は見出しの id。節の題名（節の aria-labelledby が指す見出し）だけは、目次と同じく節の id にする
+   - id のない見出しには「<節の id>-h2-1」のような番号の id を補う。見出しを足したり並べ替えたりすると変わるので、
+     資料を作るときに英語の短い id を付けておく（check.mjs が、番号で補った見出しを問題として出す）
+   - 選ぶ見出しは、check.mjs と同じ（変えるときは両方を直す） */
+(() => {
+  const headings = [...document.querySelectorAll('.main :is(h1, h2, h3)')].filter(h => !h.closest('figure, dialog, .seq'));
+  if (!headings.length) return;
+  const canCopy = /^https?:$/.test(location.protocol) && window.self === window.top
+    && !document.documentElement.classList.contains('is-artifact') && navigator.clipboard;
+
+  const used = new Set([...document.querySelectorAll('[id]')].map(el => el.id));
+  const counts = {};
+  const autoId = (h, section) => {
+    const key = `${section ? `${section.id}-` : ''}h${h.tagName[1]}`;
+    counts[key] = (counts[key] ?? 0) + 1;
+    let id = `${key}-${counts[key]}`;
+    while (used.has(id)) id += '-x';
+    used.add(id);
+    h.dataset.autoId = '';
+    return id;
+  };
+
+  let toast;
+  let timer;
+  const notify = text => {
+    clearTimeout(timer);
+    // 同じ文を続けて入れても読み上げられるよう、一度空にしてから入れる
+    toast.textContent = '';
+    requestAnimationFrame(() => {
+      toast.textContent = text;
+      toast.classList.add('is-shown');
+    });
+    timer = setTimeout(() => {
+      toast.classList.remove('is-shown');
+      // 消えたあとに古い知らせが読まれないよう、薄れ終わってから文字も消す
+      timer = setTimeout(() => { toast.textContent = ''; }, 200);
+    }, 2000);
+  };
+  if (canCopy) {
+    // 読み上げにも知らせるため、知らせの枠は先に置いておく
+    toast = document.createElement('div');
+    toast.className = 'copy-toast';
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+  }
+
+  for (const h of headings) {
+    const section = h.closest('.section[id]');
+    if (!h.id) h.id = autoId(h, section);
+    // aria-labelledby には id を 2 つ以上書けるので、区切って調べる
+    const labelledBy = (section?.getAttribute('aria-labelledby') ?? '').split(/\s+/);
+    const target = section && labelledBy.includes(h.id) ? section.id : h.id;
+    const name = h.textContent.trim().replace(/\s+/g, ' ');
+
+    const a = document.createElement('a');
+    a.className = 'heading-anchor';
+    a.href = `#${target}`;
+    a.setAttribute('aria-label', `「${name}」へのリンク${canCopy ? 'をコピー' : ''}`);
+    // 移る動きはリンクのまま（アドレス欄の # も変わる）。コピーはそれに足すだけ
+    if (canCopy) {
+      a.addEventListener('click', () => {
+        navigator.clipboard.writeText(new URL(`#${target}`, location.href).href)
+          .then(() => notify('リンクをコピーしました'), () => notify('リンクをコピーできませんでした'));
+      });
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'heading-wrap';
+    h.before(wrap);
+    wrap.append(h, a);
+  }
+})();
+</script>
+<script>
+/* 印刷するときは、開閉（.details）をすべて開いて中身も刷る。印刷が終わったら元に戻す */
+(() => {
+  let opened = [];
+  window.addEventListener('beforeprint', () => {
+    opened = [...document.querySelectorAll('details:not([open])')];
+    opened.forEach(d => { d.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    opened.forEach(d => { d.open = false; });
+    opened = [];
+  });
+})();
+</script>
+<script>
+/* 本文の幅を、標準と画面いっぱいで切り替える。選んだ幅はブラウザに覚える（保存できない環境では毎回標準で開く） */
+(() => {
+  const btn = document.querySelector('.width-toggle');
+  if (!btn) return;
+  const KEY = 'doc-skills:report-wide';
+  const root = document.documentElement;
+  const apply = (wide) => {
+    root.classList.toggle('is-wide', wide);
+    btn.setAttribute('aria-pressed', String(wide));
+    btn.textContent = wide ? '本文の幅を戻す' : '本文を画面の幅に広げる';
+  };
+  let wide = false;
+  try { wide = localStorage.getItem(KEY) === '1'; } catch (e) { /* 保存を読めない環境では標準の幅で開く */ }
+  apply(wide);
+  btn.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('width-anim')));
+  btn.addEventListener('click', () => {
+    wide = !wide;
+    apply(wide);
+    try { localStorage.setItem(KEY, wide ? '1' : '0'); } catch (e) { /* 保存できなくても切り替えは効く */ }
+  });
+})();
+</script>
+</body>
+</html>
