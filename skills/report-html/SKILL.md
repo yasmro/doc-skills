@@ -12,6 +12,8 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | ファイル | 中身 |
 |---|---|
 | `template.html` | 見本のページ。CSS と、すべての部品が入っている。毎回これをコピーして使う |
+| `fonts/` | 標準と違う書体（`gen`: Gen Interface JP、`gen-puvi`: Zoho Puvi と Gen Interface JP）。下の「書体を選ぶ」 |
+| `scripts/apply-fonts.mjs` | HTML の書体を、`fonts/` の書体に差し替える（`<style id="fonts">` の中身を入れ替える） |
 | `README.md` | 人が読むセットアップと保守の手順。スクリプトに要る部品（`package.json`）もここに書いてある |
 | `svg-guidelines.md` | 図の描き方の決まり（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にし、HTML にそのまま貼れる形にする（リポジトリの `shared/` の写し） |
@@ -34,6 +36,8 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 - **読み手**: 誰が読むか（チーム内・他チーム・社外）
 - **目的**: 読んだあとに何をしてほしいか（判断する・作業する・知っておく）
 - **出力先**: どこに保存するか。指定がなく元の資料があれば、元の資料と同じフォルダに保存する。名前は `<元の名前>.report.html` などにし、**既にあるファイルは上書きしない**（同じフォルダに一覧の `index.html` などがあることが多い）
+
+書体は、指定がなければ標準のままにし、聞かない（下の「書体を選ぶ」）。
 
 ### 1. 構成を決める（頼まれたときだけ adhd）
 
@@ -74,6 +78,13 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
    node scripts/code-colors.mjs <出力した HTML>
    ```
 
+6. 書体を標準から変えるときは、`apply-fonts.mjs` で入れる（下の「書体を選ぶ」）。`<style id="fonts">` は手で書き換えない。
+
+   ```bash
+   cd <スキルのフォルダ>
+   node scripts/apply-fonts.mjs <出力した HTML> gen
+   ```
+
 決まり:
 
 - ページの最後にある `<script>`（図の拡大表示・見出しのリンク・本文の幅の切り替えなど）は消さない。図ごとの「拡大して見る」ボタンと、見出しの「#」のリンクはこのスクリプトが付けるので、HTML に書き足さなくてよい。
@@ -82,7 +93,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 - 節の `id`（`item-2` など）は、資料の URL を人に渡したあとは付け直さない。付け直すと、その節の見出しの URL もすべて変わる。
 - `id` は URL に出るので、資料を見られない人の目にも触れる。限られた人に見せる資料では、話の中身（金額・取引先の名前など）を `id` に入れない。`item-2-causes` のような、種類だけの名前にする。
 - `<style>` は書き換えない。足りない部品があるときだけ、最後に足す。そのときも色・余白はトークン（`var(--...)`）だけを使う。
-- 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter の書体ファイル、Google Fonts の LINE Seed JP・Fira Mono・Fira Code）。それ以外（CDN のスクリプト・画像の URL など）は読み込まない。
+- 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter の書体ファイル、Google Fonts の LINE Seed JP・Fira Mono・Fira Code、書体を gen にしたときの jsDelivr の Gen Interface JP）。それ以外（CDN のスクリプト・画像の URL など）は読み込まない。
 - API キー・トークン・パスワードなどの秘密の値は書かない。必要なら先頭の数文字だけ残して伏せる（例: `sk-ab…`）。
 
 ### 6. 画像にして確かめる
@@ -93,7 +104,7 @@ node scripts/check.mjs <出力した HTML>
 ```
 
 - 問題が一覧に出たら直して、もう一度実行する。
-- 「使われた書体」に、英数字は Zoho Puvi か Inter Variable、日本語は LINE Seed JP が出ていることを確かめる。ヒラギノなどになっていたら、書体の読み込みに失敗している。
+- 「使われた書体」に、英数字は Zoho Puvi か Inter Variable、日本語は LINE Seed JP が出ていることを確かめる。書体を gen にしたときは、コード以外が Gen Interface JP になっていればよい。gen-puvi では、英数字が Zoho Puvi（手元にあれば）、日本語が Gen Interface JP になっていればよい。ヒラギノなどになっていたら、書体の読み込みに失敗している。
 - 出てきた画像（`/tmp/report-html-shots/<名前>/shot-01.png` …、横に送る図があれば `wide-<id>.png` も）を **すべて** Read で開いて、目で確かめる。見るところ: 文字の重なり、図のはみ出し、表の列の幅、色の意味と文字のラベルが合っているか。
 - やり取りの図があれば、場面ごとに全部の手順を出して写した画像（`seq-01-1.png` …）も開く。
 - 埋め込んだとき（Orca など）の画像 `embedded-01.png`・`embedded-02.png` も開く。2 枚目はスクロールしたあとで、目次が左上に残っていればよい。
@@ -122,6 +133,7 @@ node scripts/check.mjs <出力した HTML>
    - 問題が一覧に出たら、もとの HTML を直して、もう一度実行する。`.artifact.html` は手で直さない。
    - 「確かめること」に題名が出たら、もとの HTML の `<title>` を名前だけにする（例: 「調査: 〜の遅さ」→「〜の遅さの調査」）。題名は Artifact の一覧に出る名前になる。
    - 出てきた画像 `artifact-desktop.png`（パソコン）と `artifact-phone.png`（スマートフォン・ダークモード）を Read で開いて見る。
+   - 書体が gen・gen-puvi のときは、Gen Interface JP のうち、資料で使う字を含むファイルだけを埋め込む。見本のページで約 3.8MB になる（標準の書体なら 1MB に満たない）。字の多い資料では大きくなるが、上限の 16MB を超えたら一覧に出る。
    - 終了コード 3（ブラウザの部品がない）で終わったときも、`.artifact.html` はできている。「見つかった問題」が出ていなければ公開してよいが、公開したページを開いて目で確かめるよう利用者に頼む。問題が出ていれば、先に直す。
 3. 利用者に「<orgName> に公開します」と伝えてから、Artifact ツールで `<名前>.artifact.html` を公開する。`description` に、何の資料かを1文で書く。`icon` は `report` にする。
 4. 直して公開し直すときは、もとの HTML を直し、2 からやり直す。同じ会話の中なら、同じファイルをもう一度公開すると、同じ URL のまま新しくなる。別の会話なら、前の URL を `url` に渡す。
@@ -160,7 +172,21 @@ node scripts/check.mjs <出力した HTML>
 | Artifact ツール | ツールの一覧にない | Artifact にはしない。出力したファイルのパスだけを伝える |
 | ネット（書体の取り寄せ） | to-artifact.mjs が「書体のファイルを取り寄せられず」と出す | 公開しない（ネットがなければ公開もできない）。つながってからやり直す |
 
-ネットにつながっていないと、書体（Inter・LINE Seed JP・Fira Mono）を Web から読めない。手元に入っている書体か、ヒラギノなどで表示される。崩れではないので、報告に一言添えるだけでよい。
+ネットにつながっていないと、書体（Inter・LINE Seed JP・Fira Mono・Gen Interface JP）を Web から読めない。手元に入っている書体か、ヒラギノなどで表示される。崩れではないので、報告に一言添えるだけでよい。
+
+## 書体を選ぶ
+
+書体は3つから選ぶ。色・余白・部品はどちらでも同じ。一覧は `node scripts/apply-fonts.mjs --list` で出る。
+
+| 書体 | 中身 | 使うとき |
+|---|---|---|
+| 標準（`default`） | 日本語は LINE Seed JP、英数字は Zoho Puvi（なければ Inter） | 指定がないとき |
+| `gen` | Gen Interface JP。Inter（英数字）と Noto Sans JP（日本語）を1つに合わせた書体。題名（h1）だけ、大きな文字用の Gen Interface JP Display | 「Gen Interface JP で」「Noto Sans JP で」「デジタル庁の書体で」と頼まれたとき。デジタル庁デザインシステムの書体は Noto Sans JP なので、見た目をそちらに寄せたいときに使う |
+| `gen-puvi` | 英数字は Zoho Puvi（なければ Inter）、日本語は Gen Interface JP。Puvi は Gen の英字の大きさにそろえて `size-adjust: 103%` で登録し直している（標準の 106% は LINE Seed JP に合わせた値） | 「Zoho Puvi と Gen Interface JP で」と頼まれたとき。英数字は標準と同じ Puvi のまま、日本語だけ Gen にしたいとき |
+
+- 入れ方は「5. HTML に流し込む」の 6。標準に戻すときは `gen` の代わりに `default` を渡す。
+- Zoho Puvi は Web から読まない（手元の書体だけ）。手元にない人の画面では、gen-puvi は gen と同じ見た目になる。Artifact にしても Puvi は埋め込まない。
+- gen と gen-puvi は、jsDelivr の CSS を読み、使う字を含むファイルだけを読み込む。Artifact にするときは、使う字を含むファイルだけを埋め込む（「Claude の Artifact にして共有するとき」）。
 
 ## デザインの決まり
 
@@ -169,7 +195,7 @@ node scripts/check.mjs <出力した HTML>
 | 項目 | 決まり |
 |---|---|
 | 文字 | 本文 16px・行間 1.7・字の間 0。見出しは 32 / 22 / 18px・字の間 `-0.025rem`（h1〜h6 のほか、目次の題名・優先度のまとまりの名前・「要点」「補足」「注意」のラベル・表の見出し・拡大表示の題名も見出しとして扱う） |
-| 書体 | 英数字は Zoho Puvi（なければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。数字の幅をそろえる tnum は表だけに付ける（`font-variant-numeric: tabular-nums`） |
+| 書体 | 英数字は Zoho Puvi（なければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。数字の幅をそろえる tnum は表だけに付ける（`font-variant-numeric: tabular-nums`）。書体を gen にしたときは、英数字と日本語の大きさは書体の中でそろっているので size-adjust はせず、日本語の字の幅も書体の中で詰めてある（palt は効かないが、外さなくてよい）。cv02 などの字形の切り替えは gen でも効く |
 | 色 | 主な色は青（`--key-900`）1色。文字と背景のコントラスト比は 4.5:1 以上。色だけで区別せず、必ず文字も添える |
 | コードの色 | `scripts/code-colors.mjs` が、語の種類ごとに付ける。キーワード・タグ・関数は青（`--key-900`）。属性・プロパティ・数は紫（`--purple-800`）。文字列は緑（`--green-900`）。コメントは灰色（`--gray-600`）。演算子などは黒のまま。どれも白の上で 4.5:1 以上ある。文中の `code` には付けない |
 | 背景 | ページは `--page-bg`（#fafafa）。その上に乗る部品（図・コード・補足・P2 のバッジ・拡大表示の枠）は `--surface`（白）にし、白との差が小さいので細い枠線（`--gray-200`）で境目を見せる。図は `<figure>` ごと白い面になる。印刷では背景を白にする |
@@ -209,6 +235,7 @@ node scripts/check.mjs <出力した HTML>
 1. 直す場所を決める。
    - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/seq.mjs`・`scripts/code-colors.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
-2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す。
-3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。見本には h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素が入っているので、直したところ以外が崩れていないかもここでわかる。
+   - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
+2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html` もできる）。
+3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。書体にかかわる所を直したら、`examples/elements-gen.html` も確かめる。見本には h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素が入っているので、直したところ以外が崩れていないかもここでわかる。
 4. 新しい部品や要素を足したら、`examples/elements.body.html` にも使う例を足し、この SKILL.md の「部品の使い分け」にも書く。

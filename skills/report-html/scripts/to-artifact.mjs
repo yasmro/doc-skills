@@ -9,6 +9,7 @@
 //       * 目印の <meta name="doc-skills:host" content="artifact"> を入れる。テンプレートはこれを見て、枠の中でも Orca 用の表示にしない
 //       * <html lang> は外れるので、同じ値をスクリプトで付け直す（日本語の字形の選び方に効く）
 //       * Google Fonts 以外から読む書体のファイル（Inter など）を取り寄せ、data URI で埋め込む。Artifact は Google Fonts の書体しか読ませない
+//       * 書体の CSS ごと jsDelivr から読む Gen Interface JP は、CSS を取り寄せ、文書で使う字を含むファイルだけを埋め込んだ @font-face に置き換える
 //       * 同じフォルダに置いた画像（<img src="相対パス">）を data URI で埋め込む
 //       * スライドのメモ（<aside class="notes">）を外す。Artifact では発表者の画面を使わず、残すと見た人がファイルから読めるため
 //       * 古い template.html で作った HTML なら、先頭の埋め込みの判定と、狭い画面で横にはみ出す所を今のものに差し替える
@@ -18,6 +19,7 @@
 //   - そのあと、Artifact の中と同じ形（Artifact の骨組みで包み、読み込みの制限をかけ、別の画面の枠に入れる）で開き、確かめる
 //       * Orca 用の表示（.is-embedded）になっていないか
 //       * 読み込めなかった書体と画像・止められた読み込み・ファイルに入っていないものの読み込み・スクリプトのエラー・背景色のない body
+//       * Gen Interface JP の、埋め込みから漏れた字がページに出ていないか
 //       * スマートフォンの幅（390px）で横にはみ出していないか
 //       * パソコン（ライト）とスマートフォン（ダーク）の最初の画面を artifact-desktop.png・artifact-phone.png に写す
 //       * 出力先フォルダの既定は /tmp/artifact-shots/<名前>/
@@ -64,6 +66,17 @@ const MAX_BYTES = 16 * 1024 * 1024;
 const KNOWN_FONTS = {
   'https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2': '693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3',
 };
+// 字を細かく分けたファイルを書体の CSS ごと配る書体（Gen Interface JP）。Artifact は Google Fonts 以外の CSS を読ませないので、
+// CSS を取り寄せ、文書で使う字を含むファイルだけを data URI にした @font-face に置き換える（3.）
+const SUBSET_STYLE = /https:\/\/cdn\.jsdelivr\.net\/npm\/gen-interface-jp@[^/'"\s)]+\/cdn\/[^/'"\s)]+\.css/;
+// その CSS の sha256。ここにある URL は、値が合わなければ埋め込まない。CSS の中の書体のファイルは、版を固定した npm のもの（中身は変わらない）
+const KNOWN_STYLES = {
+  'https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/400.css': '59817c05ca62a06f2842fe1513817798e48043f07f1ba3ac354b8f43a220b3da',
+  'https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/700.css': '98b534f3f622d4f23b5d063821ec13554c69b8feb7fd018ac03209492dd5f8e5',
+  'https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/display-700.css': 'b919f1600014b41ef0b041aabe89e73c69028c2f0c3ba975339854f8745e15a1',
+};
+// 文書に書いていなくても、スクリプトが出す文字（数字・記号・かななど）のために、いつも埋め込む字の範囲
+const ALWAYS_CHARS = [[0x20, 0x7e], [0xa0, 0xff], [0x2010, 0x2027], [0x3000, 0x30ff], [0xff01, 0xff5e]];
 const FONT_TYPES = { '.woff2': ['font/woff2', 'woff2'], '.woff': ['font/woff', 'woff'], '.ttf': ['font/ttf', 'truetype'], '.otf': ['font/otf', 'opentype'] };
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.avif': 'image/avif' };
 
@@ -182,7 +195,122 @@ if (replacedFaces.size) out = out.replace(STYLE_BLOCK, (all, open, css, close) =
   return open + css + close;
 });
 
-// ---- 3. 同じフォルダに置いた画像を埋め込む ----
+// ---- 3. 字を分けたファイルで配る書体（Gen Interface JP）を、使う字の分だけ埋め込む ----
+// コードの中の文字列（'…'・"…"・`…`）だけを返す。注釈（CSS は /* */、スクリプトは // も）は飛ばす。\uXXXX は字に戻す
+function literals(code, js) {
+  const found = [];
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i];
+    if (c === '/' && code[i + 1] === '*') { const e = code.indexOf('*/', i + 2); i = e < 0 ? code.length : e + 1; continue; }
+    if (js && c === '/' && code[i + 1] === '/') { const e = code.indexOf('\n', i); i = e < 0 ? code.length : e; continue; }
+    if (c !== '"' && c !== "'" && !(js && c === '`')) continue;
+    let s = '';
+    let j = i + 1;
+    // ` 以外の文字列は行をまたがない。対にならない引用符（正規表現の中など）で、先まで読みすぎないように
+    for (; j < code.length && code[j] !== c && (c === '`' || code[j] !== '\n'); j++) {
+      if (code[j] !== '\\') { s += code[j]; continue; }
+      const hex = code.slice(j + 2, j + 6);
+      if (code[j + 1] === 'u' && /^[0-9a-f]{4}$/i.test(hex)) { s += String.fromCharCode(parseInt(hex, 16)); j += 5; } else s += code[++j] ?? '';
+    }
+    found.push(s);
+    i = j;
+  }
+  return found;
+}
+// 文書が表示しうる字（コードポイントの Set）。本文と属性の字、CSS とスクリプトの中の文字列。注釈は除く
+function usedCodePoints(html) {
+  const parts = [];
+  const rest = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(style|script)\b[^>]*>([\s\S]*?)<\/\1>/gi, (all, tag, code) => {
+    parts.push(...literals(code, tag.toLowerCase() === 'script'));
+    return ' ';
+  });
+  const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', mdash: '—', ndash: '–', rarr: '→', larr: '←', times: '×', middot: '·', copy: '©' };
+  parts.push(rest.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, e) => (e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : NAMED[e] ?? all)));
+  const cps = new Set();
+  for (const p of parts) for (const ch of p) cps.add(ch.codePointAt(0));
+  for (const [a, b] of ALWAYS_CHARS) for (let c = a; c <= b; c++) cps.add(c);
+  return cps;
+}
+const parseRanges = value => value.split(',').map(r => r.trim().replace(/^U\+/i, '').split('-').map(h => parseInt(h, 16))).map(([a, b]) => [a, b ?? a]);
+const hitsRange = (cps, ranges) => ranges.some(([a, b]) => {
+  if (b - a < 512) { for (let c = a; c <= b; c++) if (cps.has(c)) return true; return false; }
+  for (const c of cps) if (c >= a && c <= b) return true;
+  return false;
+});
+
+const IMPORT_RE = new RegExp(String.raw`@import\s+(?:url\(\s*)?(['"]?)(${SUBSET_STYLE.source})\1\s*\)?\s*;`, 'g');
+const LINK_RE = new RegExp(String.raw`<link\b[^>]*\shref="(${SUBSET_STYLE.source})"[^>]*>`, 'gi');
+const subsetUrls = new Set([
+  ...[...out.matchAll(STYLE_BLOCK)].flatMap(m => [...m[2].matchAll(IMPORT_RE)].map(i => i[2])),
+  ...[...out.matchAll(LINK_RE)].map(m => m[1]),
+]);
+// 埋め込んだ字の範囲（ブラウザでの確認で、埋め込みから漏れた字を探すのに使う）
+const subsetCheck = { family: new Set(), all: [], embedded: [] };
+const subsetFaces = new Map(); // CSS の URL → 置き換える @font-face（埋め込めなければ null）
+if (subsetUrls.size) {
+  const cps = usedCodePoints(out);
+  for (const url of subsetUrls) {
+    let css;
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+      if (!res.ok) throw new Error(`${res.status} が返った`);
+      css = await res.text();
+    } catch (e) {
+      problems.push(`書体の CSS を取り寄せられなかった: ${url}（${e.cause?.code ?? e.message}）。ネットにつながっているか確かめる`);
+      subsetFaces.set(url, null);
+      continue;
+    }
+    if (KNOWN_STYLES[url] && createHash('sha256').update(css).digest('hex') !== KNOWN_STYLES[url]) {
+      problems.push(`書体の CSS の中身が、控えた sha256 と違う: ${url}。配信元で書き換わっていないか確かめる`);
+      subsetFaces.set(url, null);
+      continue;
+    }
+    const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => ({
+      body: m[1],
+      family: m[1].match(/font-family:\s*['"]?([^'";]+)/)?.[1],
+      file: m[1].match(/url\(\s*['"]?([^'")]+)/)?.[1],
+      ranges: parseRanges(m[1].match(/unicode-range:\s*([^;]+)/)?.[1] ?? 'U+0-10FFFF'),
+    }));
+    const picked = faces.filter(f => f.file && hitsRange(cps, f.ranges));
+    const errors = [];
+    const embedded = [];
+    // 一度に取り寄せる数を絞る（配信元に一度に何百も頼まない）
+    for (let i = 0; i < picked.length; i += 16) {
+      for (const [k, r] of (await Promise.all(picked.slice(i, i + 16).map(f => fetchFont(f.file)))).entries()) {
+        const f = picked[i + k];
+        if (!r.buf) { errors.push(`${f.file}: ${r.error}`); continue; }
+        embedded.push(`@font-face {${f.body.replace(/src:\s*[^;]+/, () => `src: url(data:font/woff2;base64,${r.buf.toString('base64')}) format('woff2')`)}}`);
+      }
+    }
+    if (errors.length) {
+      problems.push(`書体の CSS（${url}）のファイルを、${errors.length} 個埋め込めなかった。${errors.slice(0, 3).join(' / ')}`);
+      subsetFaces.set(url, null);
+      continue;
+    }
+    for (const f of faces) {
+      subsetCheck.family.add(f.family);
+      subsetCheck.all.push(...f.ranges);
+    }
+    for (const f of picked) subsetCheck.embedded.push(...f.ranges);
+    subsetFaces.set(url, embedded.join('\n'));
+    const kb = embedded.reduce((s, e) => s + e.length, 0) / 1024;
+    done.push(`書体の CSS（${url.split('/npm/')[1]}）のうち、使う字を含むファイルを ${picked.length} / ${faces.length} 個埋め込んだ（${kb.toFixed(0)}KB）`);
+  }
+  // @import は消し、@font-face を同じ <style> の最後に置く（@font-face の後ろの @import は効かなくなるため）。
+  // 埋め込めなかったものは残す（5. で、Artifact では読み込めない CSS として出る）
+  out = out.replace(STYLE_BLOCK, (all, open, css, close) => {
+    const add = [];
+    const next = css.replace(IMPORT_RE, (imp, q, url) => {
+      if (subsetFaces.get(url) == null) return imp;
+      add.push(subsetFaces.get(url));
+      return '';
+    });
+    return add.length ? `${open}${next.trimEnd()}\n${add.join('\n')}\n${close}` : all;
+  });
+  out = out.replace(LINK_RE, (tag, url) => (subsetFaces.get(url) == null ? tag : `<style>\n${subsetFaces.get(url)}\n</style>`));
+}
+
+// ---- 4. 同じフォルダに置いた画像を埋め込む ----
 let imageCount = 0;
 const unembedded = new Set(); // 埋め込めなかった画像。ブラウザでの確認で、同じものを重ねて出さない
 out = out.replace(/(<img\b[^>]*?\ssrc=)(["'])([^"']+)\2/gi, (all, pre, q, ref) => {
@@ -206,7 +334,7 @@ out = out.replace(/(<img\b[^>]*?\ssrc=)(["'])([^"']+)\2/gi, (all, pre, q, ref) =
 });
 if (imageCount) done.push(`同じフォルダの画像を ${imageCount} 枚埋め込んだ`);
 
-// ---- 4. Artifact が読ませないものを探す（注釈の中は除く） ----
+// ---- 5. Artifact が読ませないものを探す（注釈の中は除く） ----
 const scanHtml = out.replace(/<!--[\s\S]*?-->/g, '');
 const cssText = [...scanHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1].replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
 for (const [, tag] of scanHtml.matchAll(/(<link\b[^>]*>)/gi)) {
@@ -250,7 +378,7 @@ process.once('exit', code => {
   } else if (code === 0) console.log('\n機械的に見つかった問題はなし。画像を開いて目でも確かめること。');
 });
 
-// ---- 5. Artifact の中と同じ形で開いて確かめる ----
+// ---- 6. Artifact の中と同じ形で開いて確かめる ----
 // Artifact が公開するときに包む骨組み（Artifact の決まりに書かれた中身を写したもの。実物と細部は違うことがある）
 const SKELETON = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
 const CSP = [
@@ -315,7 +443,12 @@ for (const v of [
       try { await document.fonts.load(`16px "${family}"`, 'Aa あ'); } catch {}
     }
     const faces = [...document.fonts].map(f => ({ family: name(f), status: f.status }));
+    // ページに出ている字（隠れたスライドも含む）。字を分けた書体の、埋め込みから漏れた字を探すのに使う
+    const chars = new Set();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement?.closest('script, style, noscript, template') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    while (walker.nextNode()) for (const ch of walker.currentNode.data) chars.add(ch);
     return {
+      chars: [...chars].join(''),
       artifact: root.classList.contains('is-artifact'),
       embedded: root.classList.contains('is-embedded'),
       overflow: root.scrollWidth - root.clientWidth,
@@ -332,6 +465,10 @@ for (const v of [
   if (r.overflow > 1) problems.push(`${label}: 横に ${r.overflow}px はみ出している`);
   if (/rgba\(0, 0, 0, 0\)|transparent/.test(r.bodyBg)) problems.push('body に背景色がない。開いた人の画面の色が透けて見える');
   for (const f of r.failed) problems.push(`書体「${f}」を読み込めない`);
+  // 字を分けた書体が持っている字なのに、その字のファイルを埋め込んでいない（手元の書体で出てしまう）
+  const inRanges = (c, ranges) => ranges.some(([a, b]) => c >= a && c <= b);
+  const leaked = [...r.chars].filter(ch => /\S/.test(ch) && inRanges(ch.codePointAt(0), subsetCheck.all) && !inRanges(ch.codePointAt(0), subsetCheck.embedded));
+  if (leaked.length) problems.push(`書体「${[...subsetCheck.family].join('・')}」の、埋め込んでいない字がページに出ている: ${leaked.slice(0, 40).join('')}（to-artifact.mjs の、使う字の探し方を確かめる）`);
   for (const i of r.brokenImages) if (!unembedded.has(i)) problems.push(`画像を表示できない: ${i}`);
   problems.push(...r.issues);
   for (const f of r.loaded) fontsLoaded.add(f);

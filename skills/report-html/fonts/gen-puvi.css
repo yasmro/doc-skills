@@ -1,0 +1,18 @@
+/* @fonts gen-puvi
+   英数字は Zoho Puvi（なければ Inter）、日本語は Gen Interface JP。題名の日本語は Gen Interface JP Display
+   - Gen Puvi: 手元の Zoho Puvi を、Gen Interface JP の英字（Inter）の大きさにそろえて登録し直したもの（Web からは読み込まない）。
+     103% は、大文字の高さ（101.8% で一致）と小文字の高さ（104.4% で一致）の間。標準の Report Puvi の 106% は LINE Seed JP に合わせた値なので使わない
+   - Zoho Puvi が手元になければ、英数字は Gen Interface JP の中の Inter で出る
+   - Gen Interface JP の読み方・字の幅・字形の切り替えは gen.css と同じ（gen.css の注釈）
+   - 太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す */
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/400.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/700.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/display-700.css');
+@font-face { font-family: 'Gen Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Puvi'; font-weight: 700; src: local('ZohoPuvi-Bold'), local('Zoho Puvi Bold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+:root {
+  --font-sans: 'Gen Puvi', 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+}
+.page-title { font-family: 'Gen Puvi', 'Gen Interface JP Display', var(--font-sans); }

@@ -1,0 +1,15 @@
+/* @fonts gen
+   Gen Interface JP。Inter（英数字）と Noto Sans JP（日本語。デジタル庁デザインシステムの書体）を1つに合わせたもの。題名は Gen Interface JP Display
+   - jsDelivr の gen-interface-jp 0.8.0 を読む。日本語は、Google Fonts と同じように字を細かく分けたファイルで、使う字の分だけ読み込まれる
+   - 英数字は Inter そのままの大きさで日本語にそろえてあるので、標準の書体のように size-adjust で大きくしない
+   - 日本語の字の幅は、はじめから詰めてある（palt を書体に焼き込んである）。body の palt は効かないが、外さなくてよい
+   - Inter の字形の切り替え（cv02 / cv03 / cv04 / cv08 / cv10）は、この書体でも効く
+   - Display（Inter Display と合わせたもの）は大きな文字用。本文と小さな見出しには使わない
+   - 太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す */
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/400.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/700.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/display-700.css');
+:root {
+  --font-sans: 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+}
+.page-title { font-family: 'Gen Interface JP Display', var(--font-sans); }

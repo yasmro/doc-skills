@@ -50,7 +50,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `SKILL.md` | Claude が読む手順・デザインの決まり・型と部品の使い分け |
 | `template.html` | 見本のスライド（13 枚）。CSS と型と部品とスクリプトが入っている。スライドはこれをコピーして作る |
 | `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
-| `themes/` | テーマ（`dads`・`navy-gold`・`soft-shadow`） |
+| `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`） |
 | `examples/` | テーマごとの見本と、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
@@ -81,4 +81,4 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | shiki | MIT | npm で入れる。組み立てのときだけ使い、スライドには入れない |
 | entities | BSD-2-Clause | npm で入れる。組み立てのときだけ使い、スライドには入れない |
 | @shikijs/magic-move（Copyright (c) 2021 Pine Wu、Copyright (c) 2023 Anthony Fu） | MIT | npm で入れる。描く部分（renderer.mjs・style.css）だけを、追加機能を入れたスライドに埋め込む。そのとき、ライセンスの全文も一緒に埋め込む |
-| Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |
+| Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho・Gen Interface JP | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter と、テーマが dads-gen・dads-gen-puvi なら Gen Interface JP（使う字を含むファイルだけ）を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

@@ -4,8 +4,10 @@
 // 使い方: node scripts/build-examples.mjs
 //   - examples/<名前>.body.html（本文だけ）を読み、template.html の <head> とページの最後のスクリプトで包んで
 //     examples/<名前>.html を書き出す
+//   - 書体（fonts/<書体>.css）ごとに、apply-fonts.mjs でその書体を入れた examples/<名前>-<書体>.html も書き出す
 //   - template.html を直したら、これを実行して見本を作り直し、check.mjs で崩れていないかを確かめる
 //   - 見本の Mermaid の図を描き直すときは、examples/<名前>.mmd を mermaid.mjs にかけ、本文の <div class="figure-scroll"> を差し替える
+import { execFileSync } from 'child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -30,4 +32,11 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
   const out = join(dir, f.replace(/\.body\.html$/, '.html'));
   writeFileSync(out, head.replace(/<title>.*?<\/title>/, `<title>${title}（見本）</title>`) + body.trim() + tail);
   console.log(out);
+  // 書体（fonts/<書体>.css）ごとに、その書体を入れた examples/<名前>-<書体>.html も作る
+  for (const font of readdirSync(join(root, 'fonts')).filter(x => x.endsWith('.css')).map(x => x.replace(/\.css$/, ''))) {
+    const fontOut = out.replace(/\.html$/, `-${font}.html`);
+    writeFileSync(fontOut, readFileSync(out, 'utf8'));
+    execFileSync(process.execPath, [join(root, 'scripts/apply-fonts.mjs'), fontOut, font], { stdio: 'pipe' });
+    console.log(fontOut);
+  }
 }
