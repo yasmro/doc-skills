@@ -7,7 +7,7 @@
 | スキル | 中身 | 状態 |
 |---|---|---|
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす | 使える |
-| [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す | 使える |
+| [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通 | 使える |
 
 形は、場面に合わせて3つから選ぶ。形の決まっていない依頼（「まとめて」「資料にして」）では、writing が最初に形を選び、HTML なら report-html か slide-html に引き継ぐ。
@@ -17,6 +17,47 @@
 | Markdown | エディタ・GitHub・チャット・Wiki で読む（PR の説明、README、手順書、議事録） | writing |
 | HTML のページ | 1人で読む資料。図や表が多い、ほかのチームや社外に渡す | writing → report-html |
 | スライド | 話しながら見せる。会議や発表で映す | writing → slide-html |
+
+## 日本語の文書を書く・推敲する流れ
+
+日本語の文書は writing の手順で書く。本文は natural-japanese で書き、yomiyasu で1回だけ推敲する。推敲のあとは、yomiyasu の検査の結果を読み、意味が変わっていないかを確かめる。
+
+### 場面ごとのスキル
+
+書くものによって、使うスキルを次の表で選ぶ。スキルの名前を指定されたときは、そのスキルだけを使う。
+
+| 書くもの | 使うスキル |
+|---|---|
+| チャットの返事、コミットメッセージ、コードのコメント、README を数行だけ直すとき | スキルは使わない。`~/.claude/CLAUDE.md` の決まりで書く |
+| Markdown の文書（PR の説明文、README、設計書、障害報告、手順書） | writing |
+| 1人で読む資料 | writing で形を選び、report-html で HTML にする |
+| 発表のスライド | writing で形を選び、slide-html で HTML にする。文はスライド用に短くする |
+| 受け取った文書を直すだけ | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する |
+| 本人名義のメール・ES・お知らせ、nihongo を名前で指したとき | nihongo（入れている場合） |
+| AI らしさの判定だけ（書き換えない） | natural-japanese |
+
+### writing の手順
+
+writing では次の順に進める。
+
+| 順 | 段 | 使うスキル | すること |
+|---|---|---|---|
+| 0 | 形を選ぶ | writing | Markdown・HTML のページ・スライドのどれにするかを決める |
+| 1 | 書く前に決める | writing | 読み手・目的・伝えたいこと・制約を決める |
+| 2 | 構成を作る | writing | 見出しだけを先に並べ、組み立てと見出しの決まりに合うかを確かめる |
+| 3 | 本文を書く | natural-japanese | ふだんはクイック。社外向け・経営向けのときだけフルにする |
+| 4 | 推敲する | yomiyasu | 1回だけ推敲する。検査の結果を、否定・条件、数値、義務の強さ、主体、確かさ、識別子の6つの観点で読む |
+| 5 | 見直す | writing | 構成・用語・例の誤りと、本文を見直して見つけた所だけを直す。直したら、yomiyasu の検査と照合をやり直す |
+
+0 で HTML のページかスライドを選んだときは、5 のあとで report-html か slide-html に渡し、HTML にする。HTML にするときも、文は変えない。
+
+### 手順の決まり
+
+- natural-japanese と yomiyasu を、交互に何度もかけない。片方が直した所を、もう片方が打ち消すことがあるため
+- yomiyasu で整えた文は、好みで言い換えない
+- 受け取った文書を直すだけのときに手順 3 を飛ばすのは、yomiyasu の検査が受け取った文書と最終稿を比べるようにするため
+- 道具のスキルがスキルの一覧にないときは、その段を自分で行い、そのことを報告に書く
+- 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある
 
 ## Claude の Artifact で共有する
 
