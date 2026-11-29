@@ -10,13 +10,17 @@
 //   - 次のものを見つけたら一覧にして出す（見つかったら終了コード 1）
 //       * スライドの外や、下の余白（出典とページ番号の場所）にはみ出した要素
 //       * 箱の中に収まらず、切れている文字やコード（pre・.col・.callout など）
-//       * 28px（14pt）より小さい文字。36px（18pt）より小さい本文（出典・ページ番号・図の説明・ラベルは除く）
+//       * 28px（14pt）より小さい文字。36px（18pt）より小さい本文（出典・ページ番号・図の説明・ラベル・図表の題は除く）。
+//         配る資料（<main class="deck is-handout">）では、本文も 28px までを許す
 //       * 4つ以上ある箇条書き（.points）、見出し（h2）のないスライド
 //       * 読み込めなかった画像、スクリプトのエラー、外部への通信（書体の配信元は通す）
 //       * AI が作りがちな形（ground-rules.md の「AI が作りがちな形を避ける」）: 見出しの頭の名札（「論点4：」）・【】・
 //         頭に 0 を付けた番号（01）・左の飾りの縦線・並んだ要素での同じラベルのくり返し・同じ役目の列の幅の違い・
 //         上下に重ねた段の列の端のずれ・幅が 0 か短すぎる横棒グラフ・3 行以上ある出典の欄
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
+//       * データがあるのに描いていないグラフ。データを直したあと、描き直していないグラフ（scripts/chart.mjs）。出典（.source）のないグラフのスライド
+//       * 比べる相手（.kpi-compare）のない数字（.kpi）。値を「TBD」「要確認」だけで空けている所（〈n人〉のように、入る値の形を書く）。
+//         値を〈…〉で空けたのに、グラフを置いたスライド
 //       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
@@ -31,6 +35,7 @@ import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
+import { chartProblems } from './chart.mjs';
 import { CONTRAST_PAIRS, NEUTRAL_CHROMA, THEME_VARS, contrast, hueDiff, hueOf, isPrimaryLike, rgbToHex } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,7 +52,8 @@ if (!input) {
 }
 
 const htmlPath = resolve(input);
-const fileKb = readFileSync(htmlPath).length / 1024;
+const htmlText = readFileSync(htmlPath, 'utf8');
+const fileKb = Buffer.byteLength(htmlText) / 1024;
 const url = pathToFileURL(htmlPath).href;
 const outDir = outArg ? resolve(outArg) : join('/tmp/slide-html-shots', basename(htmlPath, '.html'));
 mkdirSync(outDir, { recursive: true });
@@ -162,6 +168,9 @@ for (let i = 0; i < total; i++) {
   const r = await page.evaluate(() => {
     const out = [];
     const slide = document.querySelector('.slide.is-current');
+    // 配る資料（配布・オンライン）では、本文も 28px（14pt）までを許す（ground-rules.md の「文字」）
+    const handout = !!document.querySelector('.deck.is-handout');
+    const bodyMin = handout ? 28 : 36;
     const sr = slide.getBoundingClientRect();
     const scale = sr.width / 1920;
     const label = el => {
@@ -193,16 +202,18 @@ for (let i = 0; i < total; i++) {
     const small = new Set();
     const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
     let chars = 0;
+    let shownText = ''; // スライドに見えている文字（メモ・グラフのデータ・図の中は除く）。〈…〉を数えるのに使う
     while (walker.nextNode()) {
       const t = walker.currentNode;
       const el = t.parentElement;
       if (!t.textContent.trim() || el.closest('.notes, .browser, svg, script, style')) continue;
       if (el.checkVisibility && !el.checkVisibility()) continue; // 隠してある元の文（Magic Move の材料など）は数えない
+      shownText += t.textContent;
       if (!el.closest('pre, .source, .slide-number')) chars += t.textContent.replace(/\s/g, '').length;
       const fs = parseFloat(getComputedStyle(el).fontSize);
-      const minor = el.closest('.source, .slide-number, figcaption, .label, .kicker');
+      const minor = el.closest('.source, .slide-number, figcaption, .label, .kicker, .caption');
       if (fs < 28) small.add(`28px（14pt）より小さい文字（${fs}px）: ${label(el)}`);
-      else if (fs < 36 && !minor) small.add(`本文が 36px（18pt）より小さい（${fs}px）: ${label(el)}`);
+      else if (fs < bodyMin && !minor) small.add(`本文が 36px（18pt）より小さい（${fs}px）。配る資料なら <main class="deck is-handout"> にする: ${label(el)}`);
     }
     // 図（SVG）の中の文字は、縮めて貼ったあとの、画面での大きさで調べる
     for (const t of slide.querySelectorAll('svg text')) {
@@ -330,6 +341,18 @@ for (let i = 0; i < total; i++) {
       if (ws.some(w => w < 1)) ai.add(`横棒グラフに幅が 0 の棒がある（.bars の --max と、各行の --value を書く）: ${label(bars)}`);
       else if (ws.length && Math.max(...ws) < 400) ai.add(`横棒グラフの置き場所が狭く、いちばん長い棒が ${Math.round(Math.max(...ws))}px しかない（段組みの中に置かず、スライドの幅で使う）: ${label(bars)}`);
     }
+    // 数字（.kpi）は、比べる相手（.kpi-compare）と並べる
+    for (const k of slide.querySelectorAll('.kpi')) {
+      if (!k.querySelector('.kpi-compare')?.textContent.trim()) ai.add(`数字に比べる相手がない（.kpi-compare に前の値・目標などを書く）: ${label(k)}`);
+    }
+    // わからない値は、入る値の形（〈n人〉〈年月〉）で空ける。「TBD」「要確認」だけで空けない（numbers.md）
+    for (const el of items) {
+      const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('');
+      if (/\bTBD\b|要確認|【要|^\s*[?？]{1,3}\s*$/.test(own)) ai.add(`値を「TBD」「要確認」で空けている（〈n人〉のように、入る値の形を書く）: ${label(el)}`);
+    }
+    if (slide.querySelector('svg.chart') && !slide.querySelector('.source')?.textContent.trim()) out.push('グラフがあるのに、出典（.source）がない。数値の出所を書く（見本なら「見本のための仮の値」）');
+    // 値を〈…〉で空けたスライドには、値をにおわせるグラフを置かない。表で枠を作る（appendix.md）
+    if (slide.querySelector('svg.chart') && /〈[^〈〉]{1,16}〉/.test(shownText)) out.push('値を〈…〉で空けたスライドに、グラフがある。値が入るまでは表で枠を作り、グラフにする予定は出典の欄に書く');
     // 出典の欄の行の数。免責のような長い注釈は書かない
     for (const s of slide.querySelectorAll('.source')) {
       const cs = getComputedStyle(s);
@@ -368,7 +391,8 @@ for (let i = 0; i < total; i++) {
         if (ps.content !== '""') addColor(ps.color, el);
       }
     }
-    return { out, chars, colors, codes };
+    const holds = (shownText.match(/〈[^〈〉]{1,16}〉/g) || []).length;
+    return { out, chars, colors, codes, holds };
   });
   for (const c of r.colors) {
     const [, C, H] = hueOf(c.rgb);
@@ -383,7 +407,7 @@ for (let i = 0; i < total; i++) {
     const p = lang && colorProblem({ lang, colored: c.colored, text: c.text });
     if (p) problems.push(`スライド ${i + 1}: ${p}（node scripts/code-colors.mjs <HTML> を実行する）: 「${c.text.trim().replace(/\s+/g, ' ').slice(0, 24)}」`);
   }
-  stats.push({ i: i + 1, chars: r.chars, steps: steps[i] });
+  stats.push({ i: i + 1, chars: r.chars, steps: steps[i], holds: r.holds });
 }
 
 for (const [hex, where] of offColors) problems.push(`色: テーマの2色と違う系統の色 ${hex} が使われている（${where}）。色は黒とテーマの2色だけにする（How to Design Presentation）`);
@@ -433,7 +457,7 @@ if (pdfArg) {
 
 // 追加機能 controls（操作パネル）が入っているとき。ポインターを動かすと出るか、Next で進むかを試す。
 // ポインターを動かすとパネルが3秒出て、あとの画像に写るので、この画面（page）を使う確認の最後に置く
-const hasControls = readFileSync(htmlPath, 'utf8').includes('<!-- @addon controls begin -->');
+const hasControls = htmlText.includes('<!-- @addon controls begin -->');
 if (hasControls) {
   await go(0, 0);
   const shown = () => page.evaluate(() => {
@@ -509,15 +533,18 @@ await browser.close();
 if (maxKbArg && fileKb > Number(maxKbArg)) problems.push(`ファイルの大きさが ${fileKb.toFixed(1)}KB で、上限の ${maxKbArg}KB を超えている。追加機能・画像を減らすこと`);
 for (const u of external) problems.push(`外部へ通信しようとした（止めた）: ${u}`);
 for (const e of pageErrors) problems.push(`スクリプトのエラー: ${e}`);
+for (const p of chartProblems(htmlText)) problems.push(`グラフ: ${p}（node scripts/chart.mjs <HTML> を実行する）`);
 
-const addons = [...readFileSync(htmlPath, 'utf8').matchAll(/<!-- @addon (\S+) begin -->/g)].map(m => m[1]);
+const addons = [...htmlText.matchAll(/<!-- @addon (\S+) begin -->/g)].map(m => m[1]);
 console.log(`テーマ: ${theme.name ?? '（なし）'}`);
 console.log(`追加機能: ${addons.join('、') || 'なし'}`);
 console.log(`ファイルの大きさ: ${fileKb.toFixed(1)}KB（書体は開いたときに Web から読むので含まない）`);
 console.log('使われた書体:');
 for (const [name, fonts] of Object.entries(fontsUsed)) console.log(`  ${name}: ${fonts}`);
 console.log(`\nスライド ${total} 枚（文字数は、コード・出典・ページ番号を除いた数。ステップは押す回数）:`);
-for (const s of stats) console.log(`  ${pad(s.i)}  文字 ${String(s.chars).padStart(3)}  ステップ ${s.steps}`);
+for (const s of stats) console.log(`  ${pad(s.i)}  文字 ${String(s.chars).padStart(3)}  ステップ ${s.steps}${s.holds ? `  〈…〉${s.holds}` : ''}`);
+const holdTotal = stats.reduce((a, s) => a + s.holds, 0);
+if (holdTotal) console.log(`〈…〉で空けた値: ${holdTotal} か所。値が入ったら書き換えるよう、報告に一覧を書く（numbers.md）`);
 console.log(`\n一覧の画像（まずこれを見る）: ${join(outDir, 'sheet.png')}`);
 console.log(`1枚ずつの画像: ${join(outDir, 'slide-01.png')} 〜 slide-${pad(total)}.png`);
 console.log(`操作の画像: overview.png（一覧）・presenter.png（発表者の画面）・embedded.png（埋め込み）${hasControls ? '・controls.png（操作パネル）' : ''}`);

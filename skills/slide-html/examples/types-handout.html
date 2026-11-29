@@ -1,0 +1,1899 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 別の画面に埋め込まれて開かれたか（Orca のチャットなど）を、描く前に判定する。発表者の画面の中の表示（?embed）はこれとは別に扱う
+     Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのスライドとして扱う -->
+<script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
+<title>型の見本（配る資料）</title>
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
+<style>
+/* @shared-begin fonts-ja.css
+   ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   日本語の資料の書体（英数字の大きさを日本語に合わせる・書体の並び・字形の機能）
+   英数字の書体は、同じ文字の大きさでも日本語（LINE Seed JP）より小さく見える。
+   size-adjust は @font-face の中でしか使えないので、英数字の書体を別名で登録し直し、そこで大きくする。
+   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）
+   - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
+     jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
+   - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
+     110% だと大文字はそろうが、小文字が 4% ほど大きくなる
+   - unicode-range で英数字と欧文の記号だけに絞る。日本語の文に入る記号（かっこ・中黒など）は日本語の書体で出す
+   ============================================================ */
+@font-face { font-family: 'Report Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 700; src: local('ZohoPuvi-Bold'), local('Zoho Puvi Bold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 100 900; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+
+:root {
+  /* 書体。英数字 → 日本語の順に並べる。英数字の書体は日本語の字を持たないので、日本語は LINE Seed JP で出る
+     - Report Puvi / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Inter
+     - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
+  --font-sans: 'Report Puvi', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
+  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+}
+
+body {
+  /* 字形の機能。書体は持っていない機能を無視するので、まとめて指定してよい
+     - palt: 日本語の字の幅を詰める（LINE Seed JP）
+     - case: かっこ・ハイフンなどの記号を、大文字の高さに合わせる（Inter・Zoho Puvi）
+     - cv02 / cv03 / cv04 / cv08 / cv10: Inter の字形の切り替え。1・6・9・大文字の I・大文字の G などの形を変える
+       （Zoho Puvi は持っていないので変わらない）。https://rsms.me/inter/lab/ で見比べられる
+     数字の幅をそろえる tnum は、表（table.data）だけに付ける。本文では数字を詰めたほうが読みやすいため */
+  font-feature-settings: "palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10";
+}
+/* @shared-end fonts-ja.css */
+
+/* @shared-begin tokens.css
+   ここから @shared-end までは shared/css/tokens.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   色・面・余白のトークン（言語に依らない）
+   デジタル庁デザインシステム design-tokens 2.1.0（MIT）から、使う分だけ写したもの。
+   全体は reference/dads-tokens-2.1.0.css。ここにない色を使うときは、そこから写して足す。
+   ============================================================ */
+:root {
+  /* いつも明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない） */
+  color-scheme: light;
+
+  /* 主の色（青） */
+  --key-50: #e8f1fe;
+  --key-100: #d9e6ff;
+  --key-200: #c5d7fb;
+  --key-800: #0031d8;
+  --key-900: #0017c1;
+  --key-1000: #00118f;
+
+  /* 灰色 */
+  --gray-50: #f2f2f2;
+  --gray-100: #e6e6e6;
+  --gray-200: #cccccc;
+  --gray-420: #949494;
+  --gray-600: #666666;
+  --gray-700: #4d4d4d;
+  --gray-800: #333333;
+  --gray-900: #1a1a1a;
+
+  /* 意味のある色。文字色は、組み合わせる背景に対してコントラスト比 4.5:1 以上のものを選んである */
+  --red-50: #fdeeee;     /* P0・問題の背景 */
+  --red-1000: #a90000;   /* P0・問題の文字と線（red-50 の上で 6.9:1） */
+  --orange-50: #ffeee2;  /* P1 の背景 */
+  --orange-900: #ac3e00; /* P1 の文字と線（orange-50 の上で 5.4:1） */
+  --yellow-50: #fbf5e0;  /* 注意の背景 */
+  --yellow-100: #fff0b3; /* 蛍光ペン（mark）の背景。本文の文字は 15:1 以上 */
+  --yellow-1100: #6e5600;/* 注意の文字と線（yellow-50 の上で 6.4:1） */
+  --green-50: #e6f5ec;   /* 完了の背景 */
+  --green-900: #115a36;  /* 完了の文字と線（green-50 の上で 7.3:1） */
+  --purple-50: #f1eafa;  /* 2つ目の主体（相手）の背景。図で自社と他社、A 案と B 案などを描き分けるときの B */
+  --purple-800: #5c10be; /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
+
+  /* リンクとフォーカスの色（デジタル庁デザインシステムの指定） */
+  --link-visited: #8b008b; /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
+  --link-active: #c74700;  /* 押している間（orange-800。--page-bg の上で 4.7:1） */
+  --focus-ring: #000000;
+  --focus-glow: #ffd43d;   /* yellow-300 */
+
+  /* 面の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
+     上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
+     --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
+  --page-bg: #fafafa;
+  --surface: #ffffff;
+
+  /* 余白は 8 の倍数だけ使う */
+  --sp-1: 8px;
+  --sp-2: 16px;
+  --sp-3: 24px;
+  --sp-4: 32px;
+  --sp-5: 40px;
+  --sp-6: 48px;
+  --sp-8: 64px;
+}
+/* @shared-end tokens.css */
+
+/* ============================================================
+   1. スライドだけの値
+   スライドは 1920×1080px の決まった大きさで作り、画面に合わせて全体を縮める（JavaScript の「画面に合わせる」）。
+   文字の大きさは、PowerPoint の 16:9（960×540pt）に置き換えると 1pt = 2px になる。
+   How to Design Presentation の「理想は 24pt前後、最低でも 18pt」（会場で映すとき）に合わせ、本文は 48px（24pt）、
+   いちばん小さい本文（吹き出し・表）は 36px（18pt）にする。14pt（28px）は、配る資料やオンラインで許される最小なので、補助の文字だけに使う
+   ============================================================ */
+:root {
+  --slide-w: 1920px;
+  --slide-h: 1080px;
+  --gutter: 128px;        /* 左右の余白 */
+  --slide-top: 96px;      /* 見出しの上の余白 */
+  --slide-bottom: 120px;  /* 下の余白。出典とページ番号を置く */
+
+  --fs-cover: 104px;      /* 表紙の題名 */
+  --fs-section: 120px;    /* 章の区切りの題名 */
+  --fs-statement: 88px;   /* 1つのメッセージだけを大きく出すスライド */
+  --fs-heading: 72px;     /* 各スライドの見出し（36pt） */
+  --fs-lead: 56px;        /* 見出しの下の大きめの文 */
+  --fs-body: 48px;        /* 本文（24pt） */
+  --fs-small: 36px;       /* 吹き出し・表・補足（18pt） */
+  --fs-code: 36px;        /* コード */
+  --fs-caption: 28px;     /* 出典・ページ番号・図の説明・ラベルだけに使う（14pt）。これより小さい文字は使わない */
+
+  --stage-bg: #111111;    /* スライドの外側（発表するときの余白） */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* すっと止まる動き */
+  --dur: 480ms;
+}
+
+/* 配る資料（配布・オンライン）の大きさ。<main class="deck is-handout"> にする。
+   How to Design Presentation は、配る資料とオンラインでは 14pt（28px）までを許す。どの文字も 28px より小さくしない。
+   読む人が手元で読むので、本文を 32px（16pt）にし、表・図・段組みの項目を多く置けるようにする */
+.deck.is-handout {
+  --fs-cover: 88px;
+  --fs-section: 104px;
+  --fs-statement: 72px;
+  --fs-heading: 56px;     /* 28pt */
+  --fs-lead: 40px;        /* 20pt */
+  --fs-body: 32px;        /* 16pt */
+  --fs-small: 28px;       /* 14pt。表・段組みの中・補足 */
+  --fs-code: 28px;
+  --fs-caption: 28px;
+}
+
+/* ============================================================
+   2. 土台（画面に合わせて縮める舞台）
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  overflow: hidden;
+  background: var(--stage-bg);
+  font-family: var(--font-body);
+  color: var(--ink);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 舞台。1920×1080 のまま置き、JavaScript が --scale を決めて画面の中央に縮めて置く */
+.deck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  transform: translate(-50%, -50%) scale(var(--scale, 0.5));
+  transform-origin: center;
+}
+
+/* ============================================================
+   3. スライドの共通の形
+   ============================================================ */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  gap: 48px;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  padding: var(--slide-top) var(--gutter) var(--slide-bottom);
+  overflow: hidden;
+  background: var(--paper);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  /* 日本語を文節で折り返す（単語の途中で改行しない。How to Design Presentation）。対応していないブラウザでは、ふつうに折り返す */
+  word-break: auto-phrase;
+}
+.slide.is-current { display: flex; }
+
+/* 見出し（1枚に1つ）。結論がわかる文を書く */
+.slide h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-heading);
+  font-weight: var(--heading-weight);
+  line-height: 1.3;
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+}
+/* 見出しの上の短いラベル（どの章か・何の話か） */
+.kicker {
+  display: block;
+  margin: 0 0 16px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: var(--primary-text);
+  letter-spacing: 0.04em;
+}
+/* ラベルと見出しがひとまとまりに見えるよう、見出しとの間を 16px にする（.slide の部品どうしの間 48px から、32px 詰める）。
+   表紙のラベルと題名の間は、表紙の決まり（4-1）で別に決めている */
+.slide > .kicker { margin-bottom: -32px; }
+/* 見出しの下に置く、大きめの1〜2文 */
+.lead {
+  margin: 0;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.slide p { margin: 0; text-wrap: pretty; }
+.muted { color: var(--ink-sub); }
+
+/* 本文の中身を置く場所。見出しの下の残りの高さを使う */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.body.is-center { justify-content: center; }
+
+/* 箇条書き。項目は3つまで（決まりは SKILL.md） */
+.slide ul, .slide ol { margin: 0; padding: 0; list-style: none; }
+.points { display: flex; flex-direction: column; gap: 32px; }
+.points > li {
+  position: relative;
+  padding-left: 56px;
+  line-height: 1.45;
+}
+.points > li::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 0.55em;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--primary);
+}
+.points > li > small {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  color: var(--ink-sub);
+}
+
+/* 文の中の強調。色を変えて太くする（色だけでなく太さでも区別する） */
+.slide em { font-style: normal; font-weight: var(--heading-weight); color: var(--primary-text); }
+.slide mark { background: var(--mark); color: inherit; padding: 0 0.1em; }
+.slide code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.05em 0.25em;
+  border-radius: 8px;
+  background: var(--paper-sub);
+}
+.slide kbd {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  padding: 0.05em 0.35em;
+  border: 2px solid var(--rule-strong);
+  border-bottom-width: 4px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+/* 出典（左下）とページ番号（右下）。ページ番号は JavaScript が入れる */
+.source, .slide-number {
+  position: absolute;
+  bottom: 40px;
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.source { left: var(--gutter); right: 320px; }
+.source a { color: inherit; }
+.slide-number {
+  right: var(--gutter);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 話す人のメモ。スライドには出さず、発表者の画面（P キー）に出す */
+.notes { display: none; }
+
+/* ============================================================
+   4. スライドの型
+   ============================================================ */
+
+/* 4-1. 表紙 */
+.slide-cover {
+  justify-content: center;
+  gap: 0;
+  padding-left: 160px;
+  padding-right: 160px;
+  color: var(--cover-ink);
+  background: var(--cover-bg);
+  /* 左の縁の帯（テーマが --cover-band に色を入れたときだけ見える） */
+  box-shadow: inset 24px 0 0 var(--cover-band, transparent);
+}
+.slide-cover .kicker { color: var(--cover-kicker, var(--cover-ink)); margin-bottom: 32px; font-size: var(--fs-small); }
+.slide-cover h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-cover);
+  font-weight: var(--heading-weight);
+  line-height: 1.25;
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+}
+.slide-cover .cover-sub {
+  margin-top: 40px;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  opacity: 0.92;
+}
+.slide-cover .cover-meta {
+  position: absolute;
+  left: 160px;
+  bottom: 120px;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+}
+.slide-cover .cover-meta strong { display: block; font-size: var(--fs-body); }
+.slide-cover .slide-number { display: none; }
+
+/* 4-2. 章の区切り。章の番号は JavaScript が数えて入れる */
+.slide-section {
+  justify-content: center;
+  color: var(--section-ink);
+  background: var(--section-bg);
+}
+.slide-section .section-no {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+.slide-section .section-no b { font-size: 2em; margin-right: 0.15em; }
+.slide-section h2 { font-size: var(--fs-section); line-height: 1.2; }
+.slide-section .slide-number,
+.slide-section .source { color: color-mix(in srgb, var(--section-ink) 85%, transparent); }
+/* 章の番号を、右下に大きく薄く敷く */
+.slide-section::after {
+  content: attr(data-section-no);
+  position: absolute;
+  right: 80px;
+  bottom: -120px;
+  font-size: 640px;
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in srgb, var(--section-ink) 7%, transparent);
+  pointer-events: none;
+}
+
+/* 4-3. 目次。中身が空なら、JavaScript が章の題名から作る。
+   番号は頭に 0 を付けず、項目の間に仕切り線を引かない（ground-rules.md の「AI が作りがちな形を避ける」）。
+   番号は手順の番号と同じ丸（下の .flow）にする。「1 1枚に1つのメッセージ」のように、数字が続いて見えないため */
+.agenda {
+  counter-reset: agenda;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.agenda > li {
+  counter-increment: agenda;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+}
+
+/* 4-4. 1つのメッセージだけを大きく出す */
+.slide-statement { justify-content: center; }
+.slide-statement .statement {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-statement);
+  font-weight: var(--heading-weight);
+  line-height: 1.35;
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+}
+.slide-statement .statement + p { margin-top: 48px; font-size: var(--fs-body); color: var(--ink-sub); }
+
+/* 4-5. 段組み（2つ・3つを並べて比べる） */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: 48px;
+  flex: 1;
+  min-height: 0;
+}
+.cols-3 { --n: 3; }
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 48px;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+.col h3 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.col.is-recommended { border: 4px solid var(--primary); background: var(--primary-light); }
+.col.is-weak { background: var(--paper-sub); }
+
+/* ラベル（丸い小さな札）。.col の頭や、図の中の名前に使う */
+.label {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.label-sub { background: var(--secondary); color: var(--on-secondary); }
+.label-gray { background: var(--ink-sub); color: var(--paper); }
+
+/* 4-6. 数を比べる横棒グラフ。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる
+   （ground-rules.md の「AI が作りがちな形を避ける」）。.bars の --max に目盛りの最大、各行の --value に値を書く。
+   ラベル・棒・値の 3 列に並べる。値の列は、いちばん長い値の幅だけ取るので、狭い場所でも値と棒が重ならない。
+   強める行は .is-key（主の色）。比べる相手は明るい灰色（--rule-strong）にし、白黒でも強める行と見分けやすくする。
+   棒の長さは、値を文字で添えて読み取らせる（棒の色だけに頼らない）。棒はどれも同じ左の端から伸ばす */
+.bars {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: 40px;
+  row-gap: 48px;
+  align-content: center;
+  flex: 1;
+}
+.bars > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+.bars-label { font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
+.bars-bar {
+  justify-self: start;
+  width: calc(100% * var(--value) / var(--max));
+  height: 48px;
+  border-radius: 0 8px 8px 0; /* 値の側だけ少し丸め、始まりは四角にする */
+  background: var(--rule-strong);
+}
+.bars > li.is-key .bars-bar { background: var(--primary); }
+.bars-value {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lead);
+  font-weight: var(--heading-weight);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bars-value small { font-size: var(--fs-small); margin-left: 0.1em; }
+
+/* 4-7. 流れ（手順を左から右へ）。番号は CSS が振る */
+.flow {
+  counter-reset: flow;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 64px;
+  flex: 1;
+  align-items: stretch;
+  max-height: 520px;
+}
+.flow > li {
+  counter-increment: flow;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 40px 32px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+/* 番号の丸。手順（.flow）・目次（.agenda）・.flow の外で手順の番号を出す .step-no を、同じ形にする。
+   番号と言葉が離れて見えるので、「2 1部門で試す」のように数字が続いても読み違えない */
+.flow > li::before,
+.agenda > li::before,
+.step-no {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.flow > li::before { content: counter(flow); }
+.agenda > li::before { content: counter(agenda); flex: none; }
+.step-no { display: inline-grid; margin-right: 24px; vertical-align: middle; }
+/* 番号の丸と言葉を横に並べる入れ物。言葉が折り返しても、2 行目が丸の下に回らない */
+.step { display: flex; align-items: center; gap: 24px; }
+.step > .step-no { flex: none; margin-right: 0; }
+/* 次の手順への矢印 */
+.flow > li + li::after {
+  content: "";
+  position: absolute;
+  left: -48px;
+  top: 50%;
+  width: 32px;
+  height: 40px;
+  translate: 0 -50%;
+  background: var(--primary);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.flow h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
+
+/* 4-8. コード。行を強調し、吹き出しで説明する */
+.code-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  flex: 1;
+  min-height: 0;
+}
+.code-area.is-wide { grid-template-columns: minmax(0, 1fr); }
+pre.code {
+  --code-lh: 1.5;
+  --code-pad: 32px;
+  margin: 0;
+  padding: var(--code-pad) 0;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-sub);
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: var(--code-lh);
+  font-feature-settings: normal;
+  overflow: hidden;
+  white-space: pre;
+}
+pre.code code { font: inherit; }
+pre.code .line {
+  display: block;
+  padding: 0 40px;
+  transition: background-color var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
+}
+pre.code .line.is-hl { background: var(--primary-light); box-shadow: inset 8px 0 0 var(--primary); }
+/* 強調している行があるときは、ほかの行を薄くする（白の上で 4.5:1 を保つ濃さ） */
+pre.code.has-hl .line:not(.is-hl) { opacity: 0.62; }
+/* コードの色。テーマの2色と黒だけを使う（色を増やさない）。テーマの確認で、どれも --paper-sub の上で 4.5:1 以上 */
+.t-tag, .t-key { color: var(--primary-text); font-weight: 700; }
+.t-attr, .t-prop, .t-num { color: var(--secondary-text); }
+.t-str { color: var(--ink-sub); }
+.t-com { color: var(--ink-muted); }
+
+/* 吹き出し。--at に行の番号を書くと、その行の高さに置かれ、つのがコードを指す */
+.callouts { position: relative; height: 100%; }
+.callout {
+  --tail: 24px;
+  position: absolute;
+  left: var(--tail);
+  right: 0;
+  top: calc(var(--code-pad, 32px) + (var(--at, 1) - 0.5) * var(--fs-code) * 1.5 - 48px);
+  padding: 24px 32px;
+  border: 4px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.callout::before, .callout::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  width: var(--tail);
+  height: 40px;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+.callout::before { left: calc(-1 * var(--tail) - 4px); background: var(--primary); }
+.callout::after { left: calc(-1 * var(--tail) + 3px); top: 34px; height: 28px; width: calc(var(--tail) - 2px); background: var(--paper); }
+.callouts.is-static .callout { position: relative; top: auto; left: auto; margin: 0 0 24px var(--tail); }
+
+/* 4-9. 図・画像・画面 */
+.figure {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.figure > img, .figure > svg, .figure > .browser, .figure > .figure-fit, .figure > .figure-scroll {
+  max-width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.figure > img, .figure > svg { max-height: 100%; height: auto; }
+/* Mermaid の図（mermaid.mjs --fit で作る .figure-fit）は、図の面に収まるように縮めて置く。
+   .figure-scroll は --fit を付け忘れた図。スライドでは横に送らず、同じように縮める */
+.figure > .figure-fit, .figure > .figure-scroll { display: flex; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
+.figure > .figure-fit > svg, .figure > .figure-scroll > svg { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.figure figcaption { font-size: var(--fs-caption); color: var(--ink-sub); text-align: center; }
+/* ブラウザの枠。画面の写真や、その場で動かす見本（.demo）を入れる */
+.browser {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.08);
+}
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 24px;
+  border-bottom: 2px solid var(--rule);
+  background: var(--paper-sub);
+}
+.browser-bar::before {
+  content: "";
+  width: 88px;
+  height: 20px;
+  background:
+    radial-gradient(circle 10px at 10px 50%, var(--rule) 98%, transparent),
+    radial-gradient(circle 10px at 44px 50%, var(--rule) 98%, transparent),
+    radial-gradient(circle 10px at 78px 50%, var(--rule) 98%, transparent);
+}
+.browser-url {
+  flex: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4px 24px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: var(--fs-caption);
+  color: var(--ink-muted);
+  text-align: center;
+}
+.browser-body { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.browser-body > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* 4-10. 表 */
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+table.data th, table.data td { padding: 20px 24px; text-align: left; vertical-align: top; }
+table.data thead th { border-bottom: 4px solid var(--ink); font-weight: 700; }
+table.data tbody td, table.data tbody th { border-bottom: 2px solid var(--rule); }
+table.data tbody th { font-weight: 700; }
+table.data .num { text-align: right; }
+table.data .is-recommended { background: var(--primary-light); }
+table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
+
+/* 4-11. 終わり（まとめを言い直し、次にしてほしいことを出す） */
+.slide-closing { justify-content: center; }
+.slide-closing h2 { font-size: var(--fs-statement); }
+.slide-closing .next {
+  margin-top: 24px;
+  padding: 40px 48px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  font-size: var(--fs-small);
+}
+.slide-closing .next .kicker { margin-bottom: 8px; }
+
+/* 4-12. 図表の題（対象・単位・期間）。表とグラフの上に置く。単位は右に寄せる */
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.caption > small { font-size: inherit; font-weight: 400; color: var(--ink-sub); white-space: nowrap; }
+
+/* 4-13. 本論と補足を並べる。左に表・グラフ・図、右の面に読み取り・内訳・注記を置く。
+   補足は面（--paper-sub）に入れて、本論と分ける（仕切り線は引かない）。幅は既定で 2:1、.is-half で 1:1。
+   どちらも中身の高さにする（高さいっぱいに伸ばすと、中が空いた大きな面になる） */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 48px;
+  min-height: 0;
+}
+.split.is-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.split-main, .split-side { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
+.split-side {
+  padding: 40px;
+  border-radius: var(--radius);
+  background: var(--paper-sub);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+.split-side h3 { margin: 0; font-size: var(--fs-small); font-weight: 700; line-height: 1.4; }
+.split-main > .figure, .split-main > .table-wrap { flex: 1; min-height: 0; }
+
+/* 4-14. 締めの一行。題名にない情報（次にすること・判断の基準・合計）を、下に1文で置く。
+   見出しの言い換えになるなら書かない。札（b）は短い名前にする */
+.takeaway {
+  display: flex;
+  gap: 32px;
+  align-items: baseline;
+  margin: 0;
+  padding: 24px 40px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.takeaway > b { flex: none; color: var(--primary-text); }
+
+/* 4-15. 数字と比べる相手。数字だけを大きく並べず、.kpi-compare に比べる相手（前の値・目標）を必ず書く
+   （ground-rules.md の「AI が作りがちな形を避ける」）。強める数字は .is-key。.kpis.is-stack で縦に積む */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 48px;
+}
+.kpis.is-stack { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.kpi { display: flex; flex-direction: column; gap: 8px; }
+.kpi-label { font-size: var(--fs-small); font-weight: 700; color: var(--ink-sub); }
+.kpi-value {
+  font-family: var(--font-heading);
+  font-size: var(--fs-statement);
+  font-weight: var(--heading-weight);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kpi-value small { font-size: var(--fs-small); margin-left: 0.15em; }
+.kpi.is-key .kpi-value { color: var(--primary-text); }
+.kpi-compare { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.45; }
+.split-side .kpi-value { font-size: var(--fs-heading); }
+
+/* 4-16. 番号つきの要点。要旨（サマリ）や、結論を支える根拠を 3〜4 つ並べる。番号は CSS が振る */
+.keylines {
+  counter-reset: keyline;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.keylines > li {
+  counter-increment: keyline;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+}
+.keylines > li::before {
+  content: counter(keyline);
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.keylines h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.4; }
+.keylines p { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.5; }
+
+/* 4-17. 構造の分解（左の大本から、右へ分ける）。線は、どれがどれの中身かを示す。
+   線は 2px にする（3px 以上の左の縦線は、check-slides.mjs が飾りの線として見る） */
+.tree { display: flex; align-items: center; flex: 1; min-height: 0; }
+.tree ul { position: relative; display: flex; flex-direction: column; gap: 16px; padding-left: 64px; }
+.tree li { position: relative; display: flex; align-items: center; }
+/* 親の箱から、枝の縦の線までの横の線 */
+.tree ul::before { content: ""; position: absolute; left: 0; top: 50%; width: 32px; border-top: 2px solid var(--ink-muted); }
+/* 縦の線（上の枝から下の枝まで）と、枝の箱への横の線 */
+.tree li::before { content: ""; position: absolute; left: -32px; top: 50%; width: 32px; border-top: 2px solid var(--ink-muted); }
+.tree li::after { content: ""; position: absolute; left: -32px; top: -8px; bottom: -8px; border-left: 2px solid var(--ink-muted); }
+.tree li:first-child::after { top: 50%; }
+.tree li:last-child::after { bottom: 50%; }
+.tree li:only-child::after { display: none; }
+.tree-node {
+  flex: none;
+  width: var(--node-w, 400px);
+  padding: 20px 28px;
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.tree-node b { display: block; font-size: var(--fs-small); }
+.tree-node.is-root { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.tree-node.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+
+/* 4-18. 枠のない段組み。3つ以上を並べるときは、枠の箱を横に並べず、上の線だけで段の頭を示す */
+.cols.is-plain .col { padding: 32px 0 0; border: 0; border-top: 4px solid var(--ink); border-radius: 0; background: none; }
+.cols.is-plain .col.is-recommended { border-top-color: var(--primary); }
+/* 前と後（Before → After）。2つの段の間に、変わる向きの矢印を置く */
+.cols.is-change { column-gap: 112px; }
+.cols.is-change > .col + .col { position: relative; overflow: visible; }
+.cols.is-change > .col + .col::before {
+  content: "";
+  position: absolute;
+  left: -76px;
+  top: 50%;
+  width: 40px;
+  height: 48px;
+  translate: 0 -50%;
+  background: var(--primary);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーは主の色の文字、列は薄い面、数値は太字）。
+   合計の行は tr.is-total（上に濃い線を引き、太字にする） */
+table.data .is-key { background: var(--primary-light); font-weight: 700; }
+table.data thead th.is-key { color: var(--primary-text); }
+table.data tr.is-total > * { border-top: 4px solid var(--ink); border-bottom: 0; font-weight: 700; }
+table.data td.is-muted { color: var(--ink-sub); }
+table.data .nowrap { white-space: nowrap; }
+.table-wrap { min-height: 0; }
+
+/* 4-20. わからない値。〈n人〉〈年月〉のように、入る値の形を書いて空ける（numbers.md）。主の色の文字にし、埋める所だとわかるようにする */
+.hold { color: var(--primary-text); font-weight: 700; white-space: nowrap; }
+
+/* 4-21. グラフ。scripts/chart.mjs が、データ（<script type="application/json">）の後ろに <svg class="chart"> を入れる */
+.figure.chart { align-items: stretch; justify-content: flex-start; }
+.figure.chart > svg { align-self: center; }
+.figure.chart > script { display: none; }
+
+/* 配る資料では、部品の間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
+   （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
+.deck.is-handout .slide { gap: 32px; }
+.deck.is-handout .slide > .kicker { margin-bottom: -16px; }
+.deck.is-handout .body { gap: 32px; }
+.deck.is-handout .points { gap: 20px; }
+.deck.is-handout .points > li { padding-left: 44px; }
+.deck.is-handout .points > li::before { width: 16px; height: 16px; }
+.deck.is-handout .col { padding: 32px; gap: 16px; }
+.deck.is-handout .cols.is-plain .col { padding: 24px 0 0; }
+.deck.is-handout .cols { gap: 40px; flex: 0 1 auto; }
+.deck.is-handout .cols.is-change { column-gap: 112px; }
+.deck.is-handout table.data th, .deck.is-handout table.data td { padding: 16px 24px; }
+.deck.is-handout .flow { flex: 0 1 auto; }
+.deck.is-handout .flow > li { padding: 32px 24px; }
+.deck.is-handout .flow > li::before, .deck.is-handout .agenda > li::before, .deck.is-handout .step-no { width: 56px; height: 56px; }
+.deck.is-handout .bars { row-gap: 28px; }
+.deck.is-handout .bars-bar { height: 36px; }
+.deck.is-handout .split-side { padding: 32px; }
+.deck.is-handout .kpis { gap: 40px; }
+.deck.is-handout .tree-node { padding: 16px 24px; }
+
+/* ============================================================
+   5. 1枚の中で順に出す（ステップ）
+   data-step="1" を付けた要素は、ステップ 1 から見える。番号は 1 から振る
+   ============================================================ */
+.slide [data-step] {
+  transition: opacity var(--dur) var(--ease-out), translate var(--dur) var(--ease-out);
+}
+.slide [data-step]:not(.is-shown) { opacity: 0; translate: 0 24px; }
+.callout[data-step]:not(.is-shown) { translate: -16px 0; }
+
+/* 強調のステップ。.focus-group の中の data-focus="1" を付けた要素を、1 回目の押しで強め、ほかを薄くする。
+   最初は全部を見せ、最後の1回で全体に戻る。押す回数は「data-focus の最大 + 1」で決まる。
+   PDF と一覧では薄くしないので、全部が読める。PowerPoint では「強調：透過性」で同じことができる */
+.focus-group [data-focus] { transition: opacity var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
+/* 薄くした文字も 3:1 以上を保つ（スライドの文字は 28px＝21pt 以上なので、WCAG では大きな文字の基準 3:1）。
+   80% の濃さなら、themes/ の 3 つのテーマのどの色の組み合わせでも 3:1 を保てる（いちばん低いのは navy-gold の 3.16:1）。
+   70% では、主の色が明るい navy-gold で、主の色の塗りの上の白い文字が 2.69:1 まで下がった。
+   差が小さいので、強調する側に主の色の枠（表は薄い面）を足す */
+.focus-group.is-focusing [data-focus]:not(.is-focus) { opacity: 0.8; }
+.focus-group.is-focusing .col.is-focus,
+.focus-group.is-focusing .tiles > li.is-focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.flow.focus-group.is-focusing > li.is-focus,
+.focus-group.is-focusing .flow > li.is-focus { box-shadow: inset 0 0 0 4px var(--primary); }
+.focus-group.is-focusing :is(td, th).is-focus { background: var(--primary-light); }
+
+/* スライドを替えるときは、ふわっと入れ替える（View Transitions に対応したブラウザだけ） */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide [data-step], pre.code .line, .focus-group [data-focus] { transition: none; }
+  .slide [data-step]:not(.is-shown) { translate: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ============================================================
+   6. 画面の上の部品（進み具合・一覧・発表者の画面・操作の説明）
+   ============================================================ */
+.deck-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 8px;
+  width: calc(var(--progress, 0) * 100%);
+  background: var(--primary);
+  transition: width var(--dur) var(--ease-out);
+  z-index: 2;
+}
+.slide-cover.is-current ~ .deck-progress { background: color-mix(in srgb, var(--cover-ink) 60%, transparent); }
+.slide-section.is-current ~ .deck-progress { background: color-mix(in srgb, var(--section-ink) 60%, transparent); }
+
+/* 一覧（O キー）。全部のスライドを縮めて並べ、押すとそのスライドへ飛ぶ */
+body.is-overview { overflow: auto; }
+body.is-overview .deck {
+  position: static;
+  transform: none;
+  width: auto;
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(384px, 1fr));
+  gap: 24px;
+  padding: 32px;
+}
+body.is-overview .slide { display: flex; position: relative; zoom: 0.2; cursor: pointer; }
+body.is-overview .slide.is-current { outline: 32px solid var(--focus-glow); }
+body.is-overview .slide [data-step] { opacity: 1; translate: none; transition: none; }
+body.is-overview .focus-group [data-focus] { opacity: 1; transition: none; }
+body.is-overview .deck-progress { display: none; }
+
+/* 操作の説明（? キー） */
+.deck-help {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.6);
+  z-index: 10;
+}
+.deck-help[hidden] { display: none; }
+.deck-help > div {
+  padding: 32px 40px;
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.deck-help h2 { margin: 0 0 16px; font-size: 22px; }
+.deck-help dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 0; }
+.deck-help dt { font-family: var(--font-mono); font-weight: 700; }
+.deck-help dd { margin: 0; }
+
+/* 発表者の画面（P キーで開く別の窓）。今のスライド・次・メモ・経過時間を出す */
+body.is-presenter { overflow: hidden; background: var(--gray-900); color: #fff; }
+body.is-presenter .deck { display: none; }
+.presenter {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  grid-template-rows: auto 1fr;
+  gap: 24px;
+  height: 100%;
+  padding: 24px;
+  font-size: 18px;
+}
+.presenter iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #000; }
+.presenter-current { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 16px; }
+.presenter-next { display: flex; flex-direction: column; gap: 8px; }
+.presenter-next span, .presenter-meta { color: var(--gray-200); }
+.presenter-notes {
+  overflow: auto;
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--gray-800);
+  font-size: 24px;
+  line-height: 1.7;
+}
+.presenter-meta { display: flex; gap: 32px; font-size: 28px; font-variant-numeric: tabular-nums; }
+.presenter-meta button { font: inherit; color: inherit; background: none; border: 1px solid var(--gray-600); border-radius: 8px; padding: 0 12px; cursor: pointer; }
+
+/* 発表者の画面の中で使うとき（?embed）。操作の部品は出さない */
+html.is-frame .deck-progress { display: none; }
+
+/* Orca のチャットなどに埋め込まれたとき。幅に合わせた 16:9 の高さにする */
+html.is-embedded, html.is-embedded body { height: auto; }
+html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
+
+/* ============================================================
+   7. 印刷・PDF（1枚を1ページにし、ステップはすべて出す）
+   ============================================================ */
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  .deck { position: static; transform: none; width: auto; height: auto; }
+  .slide {
+    display: flex !important;
+    position: relative;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide [data-step] { opacity: 1 !important; translate: none !important; transition: none !important; }
+  .focus-group [data-focus] { opacity: 1 !important; transition: none !important; }
+  pre.code .line { opacity: 1 !important; }
+  .deck-progress, .deck-help, .presenter { display: none !important; }
+}
+</style>
+<!-- テーマ（色・書体・角の丸み）。資料ごとに差し替える。手で書き換えず、scripts/apply-theme.mjs で入れる（SKILL.md の「テーマ」）
+     @theme-begin -->
+<style id="theme">
+/* @theme dads-gen
+   dads と同じデジタル庁デザインシステムの青と紫で、書体を Gen Interface JP にしたもの。見出しは Gen Interface JP Display
+   Gen Interface JP は、Inter（英数字）と Noto Sans JP（日本語。デジタル庁デザインシステムの書体）を1つに合わせた書体。jsDelivr の gen-interface-jp 0.8.0 を読む。
+   英数字は Inter そのままの大きさで日本語にそろえてあり、日本語の字の幅もはじめから詰めてある。fonts-ja.css の Report Puvi / Report Inter（size-adjust で大きくしたもの）は使わない。
+   太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す。コードは Fira Mono */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/400.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/700.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/display-700.css');
+:root {
+  /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
+  --ink: #333333;
+  --ink-sub: #4d4d4d;
+  --ink-muted: #666666;
+  /* 面と線 */
+  --paper: #ffffff;
+  --paper-sub: #fafafa;
+  --rule: #cccccc;
+  --rule-strong: #949494;
+  /* 主の色（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
+  --primary-light: #e8f1fe;
+  --primary: #0017c1;
+  --primary-dark: #00118f;
+  --primary-text: #0017c1;
+  --on-primary: #ffffff;
+  /* 2つ目の色 */
+  --secondary-light: #f1eafa;
+  --secondary: #5c10be;
+  --secondary-dark: #41048e;
+  --secondary-text: #5c10be;
+  --on-secondary: #ffffff;
+  /* 蛍光ペン（mark） */
+  --mark: #d9e6ff;
+  /* 表紙と章の区切り */
+  --cover-bg: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 40%), linear-gradient(135deg, #00118f, #0017c1 70%, #0031d8);
+  --cover-ink: #ffffff;
+  --cover-kicker: #ffffff;
+  --cover-band: transparent;
+  --section-bg: #0017c1;
+  --section-ink: #ffffff;
+  /* 書体 */
+  --font-body: 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-heading: 'Gen Interface JP Display', var(--font-body);
+  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --heading-weight: 700;
+  --heading-tracking: -0.02em;
+  /* 角の丸み */
+  --radius: 24px;
+}
+</style>
+<!-- @theme-end -->
+</head>
+<body>
+<main class="deck is-handout" aria-roledescription="スライド">
+<!-- ============ 表紙（型 51） ============ -->
+<section class="slide slide-cover">
+  <span class="kicker">経営会議　2026年1月20日</span>
+  <h1>会議室の予約の仕組みを入れ替え、<br>使われない予約をなくす</h1>
+  <p class="cover-sub">A案の採用と、初年度の予算 840万円のお願い</p>
+  <p class="cover-meta"><strong>総務部　施設グループ</strong>提出先: 経営会議</p>
+  <aside class="notes">型 51 表紙。題名は、資料の結論を言い切る文にする。.cover-meta に、作った部署と提出先を書く。</aside>
+</section>
+
+<!-- ============ 目次（型 52） ============ -->
+<section class="slide">
+  <span class="kicker">目次</span>
+  <h2>型を、使う目的のまとまりごとに見せる</h2>
+  <div class="body is-center">
+    <ol class="agenda"></ol>
+  </div>
+  <aside class="notes">型 52 目次。中を空にすると、章の区切りの題名から作られる。章が3つ以上のときだけ置く。</aside>
+</section>
+
+<!-- ============ 章 1 ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>資料の骨格と要約</h2>
+  <aside class="notes">型 53 章扉。章の番号は、スクリプトが数えて入れる。</aside>
+</section>
+
+<!-- ============ エグゼクティブサマリ（型 54） ============ -->
+<section class="slide">
+  <span class="kicker">エグゼクティブサマリ</span>
+  <h2>予約の仕組みを入れ替え、使われない予約を自動で空ける</h2>
+  <div class="split">
+    <div class="split-main">
+      <ol class="keylines">
+        <li><h3>空予約は5年で18%から31%に増えた</h3><p>月に約2,000件の予約が使われず、会議室が足りないという声が増えた。</p></li>
+        <li><h3>空予約の7割は、取り消し忘れと定例の止め忘れ</h3><p>使い始めを確かめ、15分たっても使われない予約を空ければ防げる。</p></li>
+        <li><h3>A案なら、初年度の費用が600万円減る</h3><p>9月末で追加の賃借をやめられ、2年目からは年 720万円になる。</p></li>
+      </ol>
+    </div>
+    <aside class="split-side">
+      <div class="kpis is-stack">
+        <div class="kpi is-key"><span class="kpi-label">空予約の割合（2025年度）</span><span class="kpi-value">31<small>%</small></span><span class="kpi-compare">5年前は 18%</span></div>
+        <div class="kpi"><span class="kpi-label">A案の初年度の費用</span><span class="kpi-value">960<small>万円</small></span><span class="kpi-compare">今は年 1,560万円</span></div>
+      </div>
+    </aside>
+  </div>
+  <p class="takeaway"><b>お願い</b>1月20日の経営会議で、A案と初年度の予算 840万円を承認してほしい。</p>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 54 エグゼクティブサマリ。部品: .split（本論と補足）、.keylines（番号つきの要点）、.kpis.is-stack、.takeaway。要点はピラミッドのキーラインと同じ数（3〜4）にする。数字には必ず比べる相手を添える。</aside>
+</section>
+
+<!-- ============ 前提・スコープ（型 55） ============ -->
+<section class="slide">
+  <span class="kicker">前提・スコープ</span>
+  <h2>見直すのは本社の会議室 48室の予約で、支社は含めない</h2>
+  <div class="split is-half">
+    <div class="split-main">
+      <p class="caption">見直す範囲</p>
+      <table class="data">
+        <thead><tr><th>含める</th><th>含めない</th></tr></thead>
+        <tbody>
+          <tr><td>本社の会議室 48室</td><td>支社の会議室（2027年度に決める）</td></tr>
+          <tr><td>社員がする予約と取り消し</td><td>来客用の応接室</td></tr>
+          <tr><td>予約の仕組みと、使い方の決まり</td><td>会議室の工事・机といすの入れ替え</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="split-side">
+      <h3>この資料の前提</h3>
+      <ul class="points">
+        <li>社員は 1,200人のまま変わらない</li>
+        <li>追加で借りている会議室の契約は、2026年9月末に切れる</li>
+        <li>費用は税抜き</li>
+      </ul>
+    </aside>
+  </div>
+  <p class="takeaway"><b>前提が変わったら</b>社員が 1,300人を超えたら、部屋の数から見直す。</p>
+  <aside class="notes">型 55 前提・スコープ。含める・含めないは、同じ観点で並べるので表にする。○と×の印は使わず、列の見出しで言う。</aside>
+</section>
+
+<!-- ============ 1つのメッセージ（型 13） ============ -->
+<section class="slide slide-statement">
+  <p class="statement">使われない予約を、<br><em>15分</em>で自動で空ける。</p>
+  <p>部屋の入口の端末で使い始めを確かめ、確かめのない予約を空ける。</p>
+  <aside class="notes">型 13 1メッセージ。部品: .slide-statement。見出し（h2）は置かない。</aside>
+</section>
+
+<!-- ============ 結論＋3つの根拠（型 3） ============ -->
+<section class="slide">
+  <span class="kicker">結論＋3つの根拠</span>
+  <h2>予約の仕組みを入れ替える A案が、費用・早さ・効き目で勝る</h2>
+  <div class="cols cols-3 is-plain">
+    <div class="col">
+      <h3>初年度の費用が 600万円減る</h3>
+      <div class="kpi is-key"><span class="kpi-label">A案の初年度の費用</span><span class="kpi-value">960<small>万円</small></span><span class="kpi-compare">今は年 1,560万円</span></div>
+      <p>追加で借りている会議室を、9月末でやめられる。</p>
+    </div>
+    <div class="col">
+      <h3>3か月で使い始められる</h3>
+      <div class="kpi"><span class="kpi-label">契約から使い始めるまで</span><span class="kpi-value">3<small>か月</small></span><span class="kpi-compare">B案は 8か月</span></div>
+      <p>B案では、9月末の解約に間に合わない。</p>
+    </div>
+    <div class="col">
+      <h3>空予約の7割を防げる</h3>
+      <div class="kpi"><span class="kpi-label">15分で空ければ残らない空予約</span><span class="kpi-value">72<small>%</small></span><span class="kpi-compare">取り消し忘れ 41% と定例の止め忘れ 31%</span></div>
+      <p>どちらも、使い始めの確かめがなければ空く。</p>
+    </div>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 3 結論＋3つの根拠。部品: .cols.cols-3.is-plain（枠のない段組み）。3つ以上を並べるときは、枠の箱を横に並べない。結論は見出しで言い、段の題名は根拠そのものの文にする（「根拠1」のような名札にしない）。</aside>
+</section>
+
+<!-- ============ 決裁・依頼事項（型 58） ============ -->
+<section class="slide">
+  <span class="kicker">決裁・依頼事項</span>
+  <h2>1月20日までに、A案の採用と予算を決めてほしい</h2>
+  <div class="split">
+    <div class="split-main">
+      <table class="data">
+        <thead><tr><th>決めてほしいこと</th><th>期限</th><th>決まらないとき</th></tr></thead>
+        <tbody>
+          <tr class="is-recommended"><th>A案の採用</th><td class="nowrap">1月20日</td><td>9月末に追加の賃借をやめられず、年 720万円がかかり続ける</td></tr>
+          <tr><th>初年度の予算 840万円</th><td class="nowrap">1月20日</td><td>2月に契約できず、4月に試せない</td></tr>
+          <tr><th>試す部署（総務部・営業部）</th><td class="nowrap">2月10日</td><td>試す期間が短くなり、6月の判断が遅れる</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="split-side">
+      <div class="kpis is-stack">
+        <div class="kpi is-key"><span class="kpi-label">追加の賃借の解約の期限</span><span class="kpi-value">7月末</span><span class="kpi-compare">2か月前の通知が要る。9月末の契約の終わりに合わせる</span></div>
+      </div>
+    </aside>
+  </div>
+  <aside class="notes">型 58 決裁・依頼事項。部品: table.data（強める行は .is-recommended）、.split、.kpis。決めてほしいことと、決まらないときの影響を並べる。</aside>
+</section>
+
+<!-- ============ まとめ＋次のアクション（型 32） ============ -->
+<section class="slide">
+  <span class="kicker">まとめ＋次のアクション</span>
+  <h2>承認を得たら、2月に契約し、4月に本社で試す</h2>
+  <div class="split is-half">
+    <div class="split-main">
+      <ol class="keylines">
+        <li><h3>空予約は月に約2,000件ある</h3><p>予約の 31%。5年前の 18% から毎年増えた。</p></li>
+        <li><h3>A案は15分で予約を空けられる</h3><p>空予約の7割を占める、取り消し忘れと定例の止め忘れを防ぐ。</p></li>
+        <li><h3>初年度の費用は 600万円減る</h3><p>9月末で追加の賃借をやめ、2年目からは年 720万円になる。</p></li>
+      </ol>
+    </div>
+    <div class="split-main">
+      <table class="data">
+        <thead><tr><th>次にすること</th><th>担当</th><th>期限</th></tr></thead>
+        <tbody>
+          <tr><td>仕組みを選んで契約する</td><td>総務部</td><td>2月末</td></tr>
+          <tr><td>入口の端末を 48台そろえる</td><td>情報システム部</td><td>3月末</td></tr>
+          <tr><td>追加の賃借の解約を伝える</td><td>総務部</td><td>7月末</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">型 32 まとめ＋次のアクション。部品: .split.is-half、.keylines、table.data。まとめは本編の要点の言い直し、右は誰がいつまでに何をするか。</aside>
+</section>
+
+<!-- ============ 章 2 ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>数値とデータ</h2>
+</section>
+
+<!-- ============ データ＋示唆（型 1） ============ -->
+<section class="slide">
+  <span class="kicker">データ＋示唆</span>
+  <h2>空予約は5年で 18% から 31% に増えた</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">予約のうち、使われなかったものの割合（本社、2021〜2025年度）<small>単位: %</small></p>
+      <figure class="figure chart">
+        <script type="application/json">{"type": "col", "alt": "空予約の割合は、2021年度の18%から2025年度の31%まで、毎年増えた", "width": 1060, "height": 520, "categories": ["2021", "2022", "2023", "2024", "2025"], "values": [18, 21, 24, 27, 31], "emph": -1}</script>
+<svg class="chart" data-chart="fdbddfe9" viewBox="0 0 1060 520" width="1060" height="520" role="img" aria-labelledby="chart-fdbddfe9-1"><title id="chart-fdbddfe9-1">空予約の割合は、2021年度の18%から2025年度の31%まで、毎年増えた</title><rect x="47.7" y="223.3" width="129.5" height="239.3" style="fill: var(--rule-strong)"/><text x="112.4" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="212.1">18</text><text x="112.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2021</text><rect x="256.5" y="183.4" width="129.5" height="279.2" style="fill: var(--rule-strong)"/><text x="321.2" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="172.2">21</text><text x="321.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2022</text><rect x="465.3" y="143.5" width="129.5" height="319.1" style="fill: var(--rule-strong)"/><text x="530" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="132.3">24</text><text x="530" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2023</text><rect x="674.1" y="103.6" width="129.5" height="359" style="fill: var(--rule-strong)"/><text x="738.8" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="92.4">27</text><text x="738.8" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2024</text><rect x="882.9" y="50.4" width="129.5" height="412.2" style="fill: var(--primary)"/><text x="947.6" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="39.2">31</text><text x="947.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2025</text><line x1="8" y1="462.6" x2="1052" y2="462.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <h3>読み取れること</h3>
+      <ul class="points">
+        <li>毎年 3〜4pt ずつ増え、減った年はない</li>
+        <li>2025年度は月 6,400件の予約のうち、約2,000件が使われなかった</li>
+      </ul>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 1 データ＋示唆。部品: .split、.caption（対象・単位・期間）、.figure.chart（chart.mjs の col）、.split-side。グラフは主役（最新の年）だけを主の色にし、値は棒の上に書く。</aside>
+</section>
+
+<!-- ============ 重要数値＋推移グラフ（型 6） ============ -->
+<section class="slide">
+  <span class="kicker">重要数値＋推移グラフ</span>
+  <h2>本社の空予約は、3月に 35% まで上がった</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">月ごとの空予約の割合（2025年度）<small>単位: %</small></p>
+      <figure class="figure chart">
+        <script type="application/json">{"type": "line", "alt": "本社の空予約の割合は4月の27%から3月の35%まで上がり、支社は19%から23%だった", "width": 1060, "height": 520, "categories": ["4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月"], "series": [{"name": "本社", "values": [27, 28, 29, 29, 30, 31, 31, 32, 33, 33, 34, 35]}, {"name": "支社", "values": [19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23]}], "emph": "本社", "min": 0, "max": 40}</script>
+<svg class="chart" data-chart="485a5f16" viewBox="0 0 1060 520" width="1060" height="520" role="img" aria-labelledby="chart-485a5f16-2"><title id="chart-485a5f16-2">本社の空予約の割合は4月の27%から3月の35%まで上がり、支社は19%から23%だった</title><line x1="50.4" y1="458.4" x2="936.8" y2="458.4" style="stroke: var(--ink); stroke-width: 3px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="458.4" dominant-baseline="middle">0</text><line x1="50.4" y1="349.4" x2="936.8" y2="349.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="349.4" dominant-baseline="middle">10</text><line x1="50.4" y1="240.4" x2="936.8" y2="240.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="240.4" dominant-baseline="middle">20</text><line x1="50.4" y1="131.4" x2="936.8" y2="131.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="131.4" dominant-baseline="middle">30</text><line x1="50.4" y1="22.4" x2="936.8" y2="22.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="22.4" dominant-baseline="middle">40</text><text x="50.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">4月</text><text x="131" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">5月</text><text x="211.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">6月</text><text x="292.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">7月</text><text x="372.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">8月</text><text x="453.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">9月</text><text x="533.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">10月</text><text x="614.5" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">11月</text><text x="695.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">12月</text><text x="775.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">1月</text><text x="856.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">2月</text><text x="936.8" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">3月</text><path d="M50.4,251.3L131,251.3L211.6,240.4L292.1,240.4L372.7,240.4L453.3,229.5L533.9,229.5L614.5,229.5L695.1,218.6L775.6,218.6L856.2,218.6L936.8,207.7" style="fill: none; stroke: var(--rule-strong); stroke-width: 4px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="936.8" cy="207.7" r="6" style="fill: var(--rule-strong)"/><path d="M50.4,164.1L131,153.2L211.6,142.3L292.1,142.3L372.7,131.4L453.3,120.5L533.9,120.5L614.5,109.6L695.1,98.7L775.6,98.7L856.2,87.8L936.8,76.9" style="fill: none; stroke: var(--primary); stroke-width: 6px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="936.8" cy="76.9" r="9" style="fill: var(--primary)"/><text x="950.8" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="207.7" dominant-baseline="middle">支社</text><text x="950.8" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="76.9" dominant-baseline="middle">本社 35</text></svg>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <div class="kpis is-stack">
+        <div class="kpi is-key"><span class="kpi-label">本社の3月の空予約</span><span class="kpi-value">35<small>%</small></span><span class="kpi-compare">4月の 27% から 8pt 上がった</span></div>
+      </div>
+      <p>支社も上がっているが、幅は 4pt にとどまる。</p>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 6 重要数値＋推移グラフ。部品: .figure.chart（line）、.kpis.is-stack。強める数字は、グラフの中の主役の線と同じものにする。数字だけを大きく出す型（型 14）は作らず、この型を使う。</aside>
+</section>
+
+<!-- ============ 全体数値＋内訳（型 7） ============ -->
+<section class="slide">
+  <span class="kicker">全体数値＋内訳</span>
+  <h2>空予約の4割は、予定の取り消し忘れだった</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">空予約の理由（本社、2025年度の月平均）<small>単位: 件</small></p>
+      <figure class="figure chart">
+        <script type="application/json">{"type": "hbar", "alt": "空予約の理由は、取り消し忘れが820件で最も多く、定例の止め忘れ610件、仮押さえ380件、その他174件の順だった", "width": 1060, "height": 420, "categories": ["仮押さえのまま", "取り消し忘れ", "その他", "定例の止め忘れ"], "values": [380, 820, 174, 610], "emph": "取り消し忘れ"}</script>
+<svg class="chart" data-chart="e4209b6c" viewBox="0 0 1060 420" width="1060" height="420" role="img" aria-labelledby="chart-e4209b6c-3"><title id="chart-e4209b6c-3">空予約の理由は、取り消し忘れが820件で最も多く、定例の止め忘れ610件、仮押さえ380件、その他174件の順だった</title><text x="201.6" text-anchor="end" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="52.5" dominant-baseline="middle">取り消し忘れ</text><rect x="215.6" y="20.5" width="777.2" height="64" style="fill: var(--primary)"/><text x="1002.6" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="52.5" dominant-baseline="middle">820</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="157.5" dominant-baseline="middle">定例の止め忘れ</text><rect x="215.6" y="125.5" width="578.2" height="64" style="fill: var(--rule-strong)"/><text x="803.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="157.5" dominant-baseline="middle">610</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="262.5" dominant-baseline="middle">仮押さえのまま</text><rect x="215.6" y="230.5" width="360.2" height="64" style="fill: var(--rule-strong)"/><text x="585.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="262.5" dominant-baseline="middle">380</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="367.5" dominant-baseline="middle">その他</text><rect x="215.6" y="335.5" width="164.9" height="64" style="fill: var(--rule-strong)"/><text x="390.3" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="367.5" dominant-baseline="middle">174</text><line x1="215.6" y1="0" x2="215.6" y2="420" style="stroke: var(--ink); stroke-width: 3px"/></svg>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <div class="kpis is-stack">
+        <div class="kpi"><span class="kpi-label">空予約（月平均）</span><span class="kpi-value">1,984<small>件</small></span><span class="kpi-compare">予約 6,400件の 31%</span></div>
+        <div class="kpi is-key"><span class="kpi-label">そのうち取り消し忘れ</span><span class="kpi-value">41<small>%</small></span><span class="kpi-compare">820件。定例の止め忘れと合わせて 72%</span></div>
+      </div>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 7 全体数値＋内訳。部品: .figure.chart（hbar。大きい順に並べ替わる）、.kpis.is-stack。全体の数と、内訳の主役の割合を並べる。</aside>
+</section>
+
+<!-- ============ 積み上げ推移（型 61） ============ -->
+<section class="slide">
+  <span class="kicker">積み上げ推移</span>
+  <h2>空予約の理由のうち、取り消し忘れだけが3年で 1.7倍に増えた</h2>
+  <p class="caption">空予約の理由の内訳（本社、月平均）<small>単位: 件</small></p>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "stacked", "alt": "取り消し忘れは2023年度の480件から2025年度の820件に増え、ほかの理由は1.2倍ほどだった", "width": 1664, "height": 500, "categories": ["2023年度", "2024年度", "2025年度"], "series": [{"name": "その他", "values": [150, 160, 174]}, {"name": "仮押さえのまま", "values": [330, 360, 380]}, {"name": "定例の止め忘れ", "values": [520, 580, 610]}, {"name": "取り消し忘れ", "values": [480, 640, 820]}], "emph": "取り消し忘れ"}</script>
+<svg class="chart" data-chart="e4b424c3" viewBox="0 0 1664 500" width="1664" height="500" role="img" aria-labelledby="chart-e4b424c3-4"><title id="chart-e4b424c3-4">取り消し忘れは2023年度の480件から2025年度の820件に増え、ほかの理由は1.2倍ほどだった</title><rect x="156.7" y="412.9" width="180" height="29.7" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="156.7" y="347.7" width="180" height="65.2" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="380.3" dominant-baseline="middle">330</text><rect x="156.7" y="244.9" width="180" height="102.8" style="fill: color-mix(in srgb, var(--ink) 56%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="296.3" dominant-baseline="middle">520</text><rect x="156.7" y="150" width="180" height="94.9" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="197.5" dominant-baseline="middle">480</text><text x="246.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="138.8">1,480</text><text x="246.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2023年度</text><rect x="634" y="411" width="180" height="31.6" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="634" y="339.8" width="180" height="71.2" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="375.4" dominant-baseline="middle">360</text><rect x="634" y="225.2" width="180" height="114.7" style="fill: color-mix(in srgb, var(--ink) 56%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="282.5" dominant-baseline="middle">580</text><rect x="634" y="98.6" width="180" height="126.5" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="161.9" dominant-baseline="middle">640</text><text x="724" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="87.4">1,740</text><text x="724" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2024年度</text><rect x="1111.3" y="408.2" width="180" height="34.4" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="1111.3" y="333.1" width="180" height="75.1" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="370.6" dominant-baseline="middle">380</text><rect x="1111.3" y="212.5" width="180" height="120.6" style="fill: color-mix(in srgb, var(--ink) 56%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="272.8" dominant-baseline="middle">610</text><rect x="1111.3" y="50.4" width="180" height="162.1" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="131.4" dominant-baseline="middle">820</text><text x="1201.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="39.2">1,984</text><text x="1201.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2025年度</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="425.4" dominant-baseline="middle">その他</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="370.6" dominant-baseline="middle">仮押さえのまま</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="272.8" dominant-baseline="middle">定例の止め忘れ</text><text x="1305.3" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="131.4" dominant-baseline="middle">取り消し忘れ</text><line x1="8" y1="442.6" x2="1440" y2="442.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
+  </figure>
+  <p class="takeaway"><b>読み方</b>ほかの理由は 1.2倍ほどで、増えた分の多くは取り消し忘れにあたる。</p>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 61 積み上げ推移。部品: .figure.chart（stacked）、.takeaway。主役の段だけを主の色にし、段の名前は右の棒の横に直接書く（凡例を使わない）。820÷480＝1.71。</aside>
+</section>
+
+<!-- ============ ウォーターフォール（型 46） ============ -->
+<section class="slide">
+  <span class="kicker">ウォーターフォール・増減要因</span>
+  <h2>A案の初年度の費用は、今より 600万円減って 960万円になる</h2>
+  <p class="caption">年間の費用の増減（今と A案の初年度）<small>単位: 万円</small></p>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "waterfall", "alt": "今の費用1,560万円から、ライセンスと作業で840万円増え、保守と手作業と追加の賃借で1,440万円減り、初年度は960万円になる", "width": 1664, "height": 500, "steps": [{"name": "今の費用", "value": 1560, "total": true}, {"name": "ライセンス", "value": 600}, {"name": "入れ替えの\n作業", "value": 240}, {"name": "今の仕組み\nの保守", "value": -480}, {"name": "手作業", "value": -240}, {"name": "追加の賃借", "value": -720}, {"name": "初年度", "total": true}], "emph": "追加の賃借"}</script>
+<svg class="chart" data-chart="6b598473" viewBox="0 0 1664 500" width="1664" height="500" role="img" aria-labelledby="chart-6b598473-5"><title id="chart-6b598473-5">今の費用1,560万円から、ライセンスと作業で840万円増え、保守と手作業と追加の賃借で1,440万円減り、初年度は960万円になる</title><rect x="52.7" y="175.4" width="146" height="232.2" style="fill: var(--ink-sub)"/><text x="125.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="164.2">1,560</text><text x="125.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">今の費用</text><line x1="198.7" y1="175.4" x2="288.2" y2="175.4" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="288.2" y="86.1" width="146" height="89.3" style="fill: var(--rule-strong)"/><text x="361.1" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="74.9">+600</text><text x="361.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">ライセンス</text><line x1="434.1" y1="86.1" x2="523.6" y2="86.1" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="523.6" y="50.4" width="146" height="35.7" style="fill: var(--rule-strong)"/><text x="596.6" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="39.2">+240</text><text x="596.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444"><tspan x="596.6" dy="0">入れ替えの</tspan><tspan x="596.6" dy="35">作業</tspan></text><line x1="669.6" y1="50.4" x2="759" y2="50.4" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="759" y="50.4" width="146" height="71.4" style="fill: var(--rule-strong)"/><text x="832" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="39.2">△480</text><text x="832" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444"><tspan x="832" dy="0">今の仕組み</tspan><tspan x="832" dy="35">の保守</tspan></text><line x1="905" y1="121.8" x2="994.4" y2="121.8" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="994.4" y="121.8" width="146" height="35.7" style="fill: var(--rule-strong)"/><text x="1067.4" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="110.6">△240</text><text x="1067.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">手作業</text><line x1="1140.4" y1="157.6" x2="1229.9" y2="157.6" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="1229.9" y="157.6" width="146" height="107.2" style="fill: var(--primary)"/><text x="1302.9" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="146.4">△720</text><text x="1302.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">追加の賃借</text><line x1="1375.8" y1="264.7" x2="1465.3" y2="264.7" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="1465.3" y="264.7" width="146" height="142.9" style="fill: var(--ink-sub)"/><text x="1538.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="253.5">960</text><text x="1538.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">初年度</text><line x1="8" y1="407.6" x2="1656" y2="407.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
+  </figure>
+  <p class="takeaway"><b>2年目から</b>入れ替えの作業がなくなり、年 720万円になる。</p>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 46 ウォーターフォール・増減要因。部品: .figure.chart（waterfall）。減った値は「△」で書く。いちばん大きく減らす要因（追加の賃借）だけを主の色にする。1,560＋600＋240−480−240−720＝960。</aside>
+</section>
+
+<!-- ============ 表＋示唆（型 29） ============ -->
+<section class="slide">
+  <span class="kicker">表＋示唆</span>
+  <h2>大きい会議室ほど、空予約の割合が高い</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">会議室の大きさごとの空予約（本社、2025年度）<small>単位: 室・%</small></p>
+      <table class="data">
+        <thead><tr><th>大きさ</th><th class="num">部屋の数</th><th class="num is-key">空予約の割合</th><th class="num">5年前</th></tr></thead>
+        <tbody>
+          <tr><th>4人まで</th><td class="num">20</td><td class="num is-key">24</td><td class="num">15</td></tr>
+          <tr><th>8人まで</th><td class="num">16</td><td class="num is-key">33</td><td class="num">19</td></tr>
+          <tr><th>12人まで</th><td class="num">8</td><td class="num is-key">38</td><td class="num">21</td></tr>
+          <tr><th>20人以上</th><td class="num">4</td><td class="num is-key">44</td><td class="num">24</td></tr>
+          <tr class="is-total"><th>全体</th><td class="num">48</td><td class="num is-key">31</td><td class="num">18</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="split-side">
+      <h3>大きい部屋が足りなくなる</h3>
+      <p>20人以上の部屋は 4室しかない。空予約で埋まると、大きな会議を開けない。</p>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 29 表＋示唆。部品: table.data（強める列は .is-key、合計の行は tr.is-total）、.split-side。一覧で読ませる数値は、図にせず表のまま見せる。</aside>
+</section>
+
+<!-- ============ 章 3 ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>比較と構造</h2>
+</section>
+
+<!-- ============ 選択肢比較表（型 17） ============ -->
+<section class="slide">
+  <span class="kicker">選択肢比較表</span>
+  <h2>A案は、費用と使い始めるまでの期間の両方で最もよい</h2>
+  <table class="data">
+    <thead><tr><th>比べる点</th><th class="is-key">A案　仕組みを入れ替える<span class="label recommend-label">推奨</span></th><th>B案　今の仕組みを直す</th><th>C案　今のまま借り続ける</th></tr></thead>
+    <tbody>
+      <tr><th>初年度の費用（万円）</th><td class="is-key">960</td><td>1,620</td><td>1,560</td></tr>
+      <tr><th>2年目からの費用（万円／年）</th><td class="is-key">720</td><td>720</td><td>1,560</td></tr>
+      <tr><th>使い始めるまで</th><td class="is-key">3か月</td><td>8か月</td><td>すぐ</td></tr>
+      <tr><th>使われない予約</th><td class="is-key">15分で自動で空ける</td><td>30分で空ける。確かめは人の手</td><td>空かない</td></tr>
+      <tr><th>総務部の手間</th><td class="is-key">月ごとの報告を見るだけ</td><td>毎日、一覧を見て空ける</td><td>今と同じ</td></tr>
+      <tr><th>9月末の解約</th><td class="is-key">間に合う</td><td>間に合わない</td><td>解約しない</td></tr>
+    </tbody>
+  </table>
+  <p class="takeaway"><b>決め手</b>9月末に追加の賃借をやめられるのは、A案だけ。</p>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 17 選択肢比較表。部品: table.data の列の強調（th・td の .is-key）と「推奨」のラベル。B案の初年度は、改修 420＋保守 480＋手作業 240＋追加の賃借 8か月分 480＝1,620。</aside>
+</section>
+
+<!-- ============ 左右比較（型 2） ============ -->
+<section class="slide">
+  <span class="kicker">左右比較</span>
+  <h2>A案と B案の差は、予約を空けるまでの時間と、使い始めるまでの期間</h2>
+  <div class="cols">
+    <div class="col is-recommended">
+      <span class="label">推奨</span>
+      <h3>A案　仕組みを入れ替える</h3>
+      <p>入口の端末で使い始めを確かめ、15分たっても確かめのない予約を自動で空ける。契約から 3か月で使える。</p>
+    </div>
+    <div class="col">
+      <h3>B案　今の仕組みを直す</h3>
+      <p>30分たった予約を一覧にし、総務部が見て空ける。改修に 8か月かかり、9月末に間に合わない。</p>
+    </div>
+  </div>
+  <p class="takeaway"><b>B案を選ぶなら</b>9月末の解約をあきらめ、追加の賃借を1年延ばす。</p>
+  <aside class="notes">型 2 左右比較。部品: .cols、.col.is-recommended、.label。2つを並べるときは枠の段組みでよい（3つ以上は .is-plain）。</aside>
+</section>
+
+<!-- ============ Before／After（型 15） ============ -->
+<section class="slide">
+  <span class="kicker">Before／After</span>
+  <h2>入れ替えたあとは、使われない予約が 15分で空く</h2>
+  <div class="cols is-change">
+    <div class="col is-weak">
+      <h3>今</h3>
+      <p>予約は、取り消すまで残る。使われなくても、会議の終わりの時刻まで部屋がふさがる。</p>
+      <p class="muted">空予約の割合 31%</p>
+    </div>
+    <div class="col is-recommended">
+      <h3>入れ替えたあと</h3>
+      <p>入口の端末で使い始めを確かめる。15分たっても確かめがなければ、予約が消えて部屋が空く。</p>
+      <p class="muted">空予約の割合の目標 15%</p>
+    </div>
+  </div>
+  <p class="takeaway"><b>変わらないこと</b>予約の取り方は今と同じで、カレンダーから取る。</p>
+  <p class="source">目標は見本のための仮の値</p>
+  <aside class="notes">型 15 Before／After。部品: .cols.is-change（2つの段の間に、変わる向きの矢印が入る）。前と後の差を、同じ観点（予約の残り方・割合）で書く。</aside>
+</section>
+
+<!-- ============ 全体像・構造分解（型 10） ============ -->
+<section class="slide">
+  <span class="kicker">全体像・構造分解</span>
+  <h2>新しい仕組みは、使い始めの確かめで空予約を見つける</h2>
+  <div class="tree">
+    <div class="tree-node is-root" style="--node-w: 360px"><b>会議室の予約の仕組み</b>本社の 48室</div>
+    <ul>
+      <li><div class="tree-node" style="--node-w: 760px"><b>予約する</b>社員のカレンダーから、日時と人数で部屋を選ぶ</div></li>
+      <li><div class="tree-node is-key" style="--node-w: 760px"><b>使い始めを確かめる</b>入口の端末に触れる。15分なければ予約を空ける</div></li>
+      <li><div class="tree-node" style="--node-w: 760px"><b>空いた部屋を知らせる</b>同じ時間に部屋を探していた人に、チャットで知らせる</div></li>
+      <li><div class="tree-node" style="--node-w: 760px"><b>使われ方をまとめる</b>部屋ごとの使い方を、月ごとに総務部へ送る</div></li>
+    </ul>
+  </div>
+  <aside class="notes">型 10 全体像・構造分解。部品: .tree（左の大本から右へ分ける）、.tree-node.is-root・.is-key。箱の幅は style="--node-w: …" でそろえる。</aside>
+</section>
+
+<!-- ============ ロジックツリー（型 35） ============ -->
+<section class="slide">
+  <span class="kicker">ロジックツリー</span>
+  <h2>空予約の7割は、取り消し忘れと定例の止め忘れから起きる</h2>
+  <div class="tree">
+    <div class="tree-node is-root" style="--node-w: 300px"><b>空予約が多い</b>月 1,984件</div>
+    <ul>
+      <li><div class="tree-node is-key" style="--node-w: 420px"><b>取り消し忘れ　41%</b></div>
+        <ul>
+          <li><div class="tree-node" style="--node-w: 640px">予定が変わっても、予約を見返さない</div></li>
+          <li><div class="tree-node" style="--node-w: 640px">取り消しに 3回の操作が要る</div></li>
+        </ul>
+      </li>
+      <li><div class="tree-node is-key" style="--node-w: 420px"><b>定例の止め忘れ　31%</b></div>
+        <ul>
+          <li><div class="tree-node" style="--node-w: 640px">終わった定例の会議の予約が、繰り返しで残る</div></li>
+        </ul>
+      </li>
+      <li><div class="tree-node" style="--node-w: 420px"><b>仮押さえのまま　19%</b></div>
+        <ul>
+          <li><div class="tree-node" style="--node-w: 640px">先に部屋を押さえ、日時が決まっても直さない</div></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="source">数値は見本のための仮の値。その他（9%）は省いた</p>
+  <aside class="notes">型 35 ロジックツリー。部品: .tree の入れ子（li の中に ul）。分けた枝は、もれなく、重ならないようにする。省いた枝は出典の欄に書く。41＋31＝72。</aside>
+</section>
+
+<!-- ============ 章 4 ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>流れと計画</h2>
+</section>
+
+<!-- ============ 課題・原因・解決（型 4） ============ -->
+<section class="slide">
+  <span class="kicker">課題・原因・解決</span>
+  <h2>取り消しの手間をなくせば、空予約の4割を防げる</h2>
+  <div class="cols cols-3 is-plain">
+    <div class="col">
+      <span class="label label-gray">起きていること</span>
+      <h3>取り消し忘れの空予約が、月 820件ある</h3>
+    </div>
+    <div class="col">
+      <span class="label label-gray">原因</span>
+      <h3>予定が変わっても、予約を見返さない</h3>
+      <p>取り消しに 3回の操作が要り、後回しになる。</p>
+    </div>
+    <div class="col is-recommended">
+      <span class="label">打ち手</span>
+      <h3>確かめのない予約を、15分で自動で空ける</h3>
+      <p>取り消す操作そのものを要らなくする。</p>
+    </div>
+  </div>
+  <p class="takeaway"><b>効き目</b>月の空予約は、1,984件から約 1,160件に減る見込み。</p>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 4 課題・原因・解決。部品: .cols.cols-3.is-plain と .label。3つの段の札は、それぞれ違う役目（起きていること・原因・打ち手）なので、くり返しにならない。1,984−820＝1,164。</aside>
+</section>
+
+<!-- ============ プロセス・手順（型 5） ============ -->
+<section class="slide">
+  <span class="kicker">プロセス・手順</span>
+  <h2>2月に契約し、4月に本社で試し、7月に全社で使い始める</h2>
+  <ol class="flow">
+    <li><h3>仕組みを選んで契約する</h3><p>2月・総務部</p></li>
+    <li><h3>部屋と端末を設定する</h3><p>3月・情報システム部</p></li>
+    <li><h3>総務部と営業部で試す</h3><p>4〜6月・2部署</p></li>
+    <li><h3>本社の全部の部屋で使う</h3><p>7月から・全社</p></li>
+  </ol>
+  <p class="takeaway"><b>急ぐ理由</b>7月末までに解約を伝えないと、9月末で追加の賃借をやめられない。</p>
+  <aside class="notes">型 5 プロセス・手順。部品: ol.flow（番号と矢印は CSS が付ける）。手順の題名は、それだけで何をするかがわかる句にし、時期と担当は下の文に書く。</aside>
+</section>
+
+<!-- ============ ロードマップ（型 22） ============ -->
+<section class="slide">
+  <span class="kicker">ロードマップ</span>
+  <h2>7月に全社で使い始め、9月末で追加の賃借をやめる</h2>
+  <table class="data">
+    <thead><tr><th></th><th><span class="step"><span class="step-no">1</span>準備　2〜3月</span></th><th><span class="step"><span class="step-no">2</span>試す　4〜6月</span></th><th><span class="step"><span class="step-no">3</span>広げる　7〜9月</span></th></tr></thead>
+    <tbody>
+      <tr><th>仕組み</th><td>契約し、48室を登録する</td><td>2部署の予約だけで動かす</td><td>全社の予約を移す</td></tr>
+      <tr><th>決まり</th><td>15分で空ける決まりを作る</td><td>空ける前の知らせ方を直す</td><td>使い方の手引きを配る</td></tr>
+      <tr><th>部屋</th><td>入口に端末を付ける</td><td>使われ方を週ごとに見る</td><td>9月末で追加の賃借をやめる</td></tr>
+      <tr><th>判断</th><td>試す2部署を決める</td><td>6月末に、試した結果を経営会議に出す</td><td>支社に広げるかを決める準備をする</td></tr>
+    </tbody>
+  </table>
+  <aside class="notes">型 22 ロードマップ。部品: table.data と、列の見出しの .step（番号の丸）。段階を列、進める対象を行にする。</aside>
+</section>
+
+<!-- ============ アクションプラン表（型 76） ============ -->
+<section class="slide">
+  <span class="kicker">アクションプラン表</span>
+  <h2>契約と端末の手配を、2月中に終える</h2>
+  <table class="data">
+    <thead><tr><th>すること</th><th>担当</th><th>期限</th><th>状況</th></tr></thead>
+    <tbody>
+      <tr><td>仕組みの3社から見積もりを取る</td><td>総務部</td><td>1月末</td><td>済み</td></tr>
+      <tr class="is-recommended"><td>仕組みを選んで契約する</td><td>総務部</td><td>2月末</td><td>進めている</td></tr>
+      <tr class="is-recommended"><td>入口の端末を 48台発注する</td><td>情報システム部</td><td>2月末</td><td>進めている</td></tr>
+      <tr><td>試す2部署に説明する</td><td>総務部</td><td>3月末</td><td>まだ</td></tr>
+    </tbody>
+  </table>
+  <p class="takeaway"><b>次の報告</b>2月末の部長会で、契約と端末の手配の結果を伝える。</p>
+  <aside class="notes">型 76 アクションプラン表。部品: table.data。状況は文字で書き、色の札にしない（言葉で言えることを色で言い直さない）。いま見てほしい行だけを .is-recommended で強める。</aside>
+</section>
+
+<!-- ============ リスク＋対策（型 30） ============ -->
+<section class="slide">
+  <span class="kicker">リスク＋対策</span>
+  <h2>いちばん大きなリスクは、確かめを忘れて予約が消えることだ</h2>
+  <table class="data">
+    <thead><tr><th>リスク</th><th>起きやすさ</th><th>起きたときの影響</th><th>対策</th></tr></thead>
+    <tbody>
+      <tr class="is-recommended"><td>使い始めの確かめを忘れ、使う予約が消える</td><td>高い</td><td>中</td><td>はじめの1か月は、空ける5分前にチャットで知らせる</td></tr>
+      <tr><td>予約のデータの移し替えに失敗する</td><td>低い</td><td>大</td><td>3月に2回、試しに移す</td></tr>
+      <tr><td>端末が届くのが遅れる</td><td>中</td><td>中</td><td>届かない部屋は、紙の札で使い始める</td></tr>
+    </tbody>
+  </table>
+  <p class="takeaway"><b>見張る数</b>はじめの1か月に、消えた予約を取り直した件数。週ごとに数える。</p>
+  <aside class="notes">型 30 リスク＋対策。部品: table.data。起きやすさと影響を同じ言葉の段階（低い・中・高い）でそろえる。</aside>
+</section>
+
+<!-- ============ 章 5 ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>補足資料</h2>
+</section>
+
+<!-- ============ 想定質問（型 80） ============ -->
+<section class="slide">
+  <span class="kicker">想定質問（FAQ）</span>
+  <h2>支社への広げ方と、予約が消えたときの扱いを聞かれそうだ</h2>
+  <table class="data">
+    <thead><tr><th>聞かれそうなこと</th><th>答え</th><th>詳しくは</th></tr></thead>
+    <tbody>
+      <tr><td>支社はいつ入れるのか</td><td>本社の結果を見て、2027年度に決める</td><td>前提・スコープ</td></tr>
+      <tr><td>消えた予約は戻せるのか</td><td>空いたままなら、取り直せる。はじめの1か月は消える前に知らせる</td><td>リスク＋対策</td></tr>
+      <tr><td>端末の費用は入っているのか</td><td>入っている。ライセンスの年 600万円に含む</td><td>増減の要因</td></tr>
+      <tr><td>B案の費用はなぜ高いのか</td><td>8か月は追加の賃借が続くため。その分が 480万円</td><td>選択肢の比較</td></tr>
+    </tbody>
+  </table>
+  <aside class="notes">型 80 想定質問（FAQ）。部品: table.data。Q と A の札を行ごとにくり返さず、列の見出しで1回だけ言う。想定質問の洗い出し方は appendix.md。</aside>
+</section>
+
+<!-- ============ 参考データ・出典一覧（型 81） ============ -->
+<section class="slide">
+  <span class="kicker">参考データ・出典一覧</span>
+  <h2>数値は、予約の記録と経理の記録から取った</h2>
+  <table class="data">
+    <thead><tr><th>資料</th><th>出した部署</th><th>時期</th><th>使ったスライド</th></tr></thead>
+    <tbody>
+      <tr><td>会議室の予約の記録</td><td>総務部</td><td>2021〜2025年度</td><td>空予約の割合・理由・大きさ</td></tr>
+      <tr><td>会議室の費用の記録</td><td>経理部</td><td>2025年度</td><td>増減の要因・選択肢の比較</td></tr>
+      <tr><td>3社の見積もり</td><td>総務部</td><td>2026年1月</td><td>増減の要因・選択肢の比較</td></tr>
+    </tbody>
+  </table>
+  <p class="source">この見本の数値は、どれも見本のための仮の値</p>
+  <aside class="notes">型 81 参考データ・出典一覧。部品: table.data。本編の出典の欄に書ききれない出所を、1枚にまとめる。</aside>
+</section>
+
+<div class="deck-progress" aria-hidden="true"></div>
+</main>
+
+<!-- ============================================================
+     スライドを動かすスクリプト。消さない・書き換えない
+     - 画面に合わせて縮める / キー・スワイプで送る / ステップ / コードの行の強調
+     - ページ番号・章の番号・目次を入れる / URL の #番号 で開くスライドを決める（#5 や #5.2）
+     - 一覧（O）・全画面（F）・発表者の画面（P）・操作の説明（?）
+     ============================================================ -->
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const isFrame = params.has('embed');       // 発表者の画面の中の表示
+  const isPresenter = params.has('presenter'); // 発表者の画面
+  const isArtifact = document.documentElement.classList.contains('is-artifact'); // Claude の Artifact。別の窓を開けないので、発表者の画面は使わない
+  if (isFrame) document.documentElement.classList.add('is-frame');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...deck.querySelectorAll(':scope > .slide')];
+  const total = slides.length;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- 準備: コードを行に分ける・番号を入れる ----
+  document.querySelectorAll('pre.code > code').forEach(code => {
+    if (code.querySelector('.line')) return;
+    code.innerHTML = code.innerHTML.replace(/\n$/, '').split('\n')
+      .map(l => `<span class="line">${l || ' '}</span>`).join('');
+  });
+  // data-hl="2|4-6" を、ステップごとの行の番号の並びにする
+  const parseHl = s => s.split('|').map(g => g.trim().split(/[\s,]+/).filter(Boolean).flatMap(r => {
+    const [a, b] = r.split('-').map(Number);
+    return Array.from({ length: (b || a) - a + 1 }, (_, k) => a + k);
+  }));
+
+  const sections = slides.filter(s => s.classList.contains('slide-section'));
+  sections.forEach((s, i) => {
+    const no = String(i + 1);
+    s.dataset.sectionNo = no;
+    const label = s.querySelector('.section-no');
+    if (label && !label.textContent.trim()) label.innerHTML = `<b>${no}</b>/ ${sections.length}`;
+  });
+  document.querySelectorAll('.agenda').forEach(ol => {
+    if (ol.children.length) return;
+    sections.forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s.querySelector('h2')?.textContent.trim() ?? '';
+      ol.append(li);
+    });
+  });
+
+  // .focus-group の中の data-focus の最大
+  const maxFocus = g => Math.max(0, ...[...g.querySelectorAll('[data-focus]')].map(el => Number(el.dataset.focus) || 0));
+
+  const stepsOf = slides.map(s => {
+    let n = 0;
+    s.querySelectorAll('[data-step]').forEach(el => { n = Math.max(n, Number(el.dataset.step) || 0); });
+    s.querySelectorAll('pre.code[data-hl]').forEach(p => { n = Math.max(n, parseHl(p.dataset.hl).length); });
+    // 強調のステップは、data-focus の最大の次の1回で全体に戻す
+    s.querySelectorAll('.focus-group').forEach(g => { const m = maxFocus(g); if (m) n = Math.max(n, m + 1); });
+    // 追加機能（addons/）の部品は、data-steps に押す回数を書いておく
+    s.querySelectorAll('[data-steps]').forEach(el => { n = Math.max(n, Number(el.dataset.steps) || 0); });
+    return n;
+  });
+
+  slides.forEach((s, i) => {
+    s.setAttribute('role', 'group');
+    s.setAttribute('aria-roledescription', 'スライド');
+    s.setAttribute('aria-label', `${i + 1} / ${total}`);
+    const num = document.createElement('span');
+    num.className = 'slide-number';
+    num.textContent = `${i + 1} / ${total}`;
+    s.append(num);
+  });
+
+  // ---- 状態と描画 ----
+  let idx = 0, step = 0;
+
+  function readHash() {
+    const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/);
+    if (!m) return [0, 0];
+    const i = Math.min(Math.max(Number(m[1]) - 1, 0), total - 1);
+    return [i, Math.min(Number(m[2] || 0), stepsOf[i])];
+  }
+
+  function apply() {
+    slides.forEach((s, i) => s.classList.toggle('is-current', i === idx));
+    const cur = slides[idx];
+    cur.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('is-shown', Number(el.dataset.step) <= step));
+    cur.querySelectorAll('pre.code[data-hl]').forEach(p => {
+      const lines = step > 0 ? (parseHl(p.dataset.hl)[step - 1] ?? []) : [];
+      p.querySelectorAll('.line').forEach((l, k) => l.classList.toggle('is-hl', lines.includes(k + 1)));
+      p.classList.toggle('has-hl', lines.length > 0);
+    });
+    cur.querySelectorAll('.focus-group').forEach(g => {
+      const on = step > 0 && step <= maxFocus(g);
+      g.classList.toggle('is-focusing', on);
+      g.querySelectorAll('[data-focus]').forEach(el => el.classList.toggle('is-focus', on && Number(el.dataset.focus) === step));
+    });
+    deck.style.setProperty('--progress', total > 1 ? idx / (total - 1) : 1);
+    // 追加機能に、今のスライドとステップを知らせる
+    document.dispatchEvent(new CustomEvent('slide-html:change', { detail: { slide: cur, index: idx, step, animate: !reduced } }));
+    const hash = `#${idx + 1}${step ? '.' + step : ''}`;
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }
+
+  function go(i, s, { fromRemote = false } = {}) {
+    i = Math.min(Math.max(i, 0), total - 1);
+    s = Math.min(Math.max(s, 0), stepsOf[i]);
+    if (i === idx && s === step && slides[i].classList.contains('is-current')) return;
+    const slideChanged = i !== idx;
+    idx = i; step = s;
+    if (slideChanged && document.startViewTransition && !reduced && !document.body.classList.contains('is-overview')) {
+      document.startViewTransition(apply);
+    } else apply();
+    if (!fromRemote) sync();
+    if (isPresenter) updatePresenter();
+  }
+  const next = () => step < stepsOf[idx] ? go(idx, step + 1) : go(idx + 1, 0);
+  const prev = () => step > 0 ? go(idx, step - 1) : (idx > 0 && go(idx - 1, stepsOf[idx - 1]));
+
+  // ---- 画面に合わせて縮める ----
+  function fit() {
+    const w = document.body.clientWidth || innerWidth;
+    const h = document.documentElement.classList.contains('is-embedded') ? w * 9 / 16 : innerHeight;
+    deck.style.setProperty('--scale', Math.min(w / 1920, h / 1080));
+  }
+  addEventListener('resize', fit);
+
+  // ---- 一覧・操作の説明・全画面 ----
+  function toggleOverview(on = !document.body.classList.contains('is-overview')) {
+    document.body.classList.toggle('is-overview', on);
+    if (on) slides[idx].scrollIntoView({ block: 'center' });
+    fit();
+  }
+  deck.addEventListener('click', e => {
+    if (!document.body.classList.contains('is-overview')) return;
+    const s = e.target.closest('.slide');
+    if (!s) return;
+    toggleOverview(false);
+    go(slides.indexOf(s), 0);
+  });
+
+  const help = document.createElement('div');
+  help.className = 'deck-help';
+  help.hidden = true;
+  help.innerHTML = `<div role="dialog" aria-label="操作の説明"><h2>操作</h2><dl>
+    <dt>→ ↓ Space PageDown</dt><dd>次へ（ステップがあれば、先にステップを進める）</dd>
+    <dt>← ↑ PageUp</dt><dd>前へ</dd>
+    <dt>Home / End</dt><dd>最初 / 最後のスライド</dd>
+    <dt>数字 + Enter</dt><dd>その番号のスライドへ</dd>
+    <dt>O</dt><dd>一覧（押したスライドへ飛ぶ）</dd>
+    <dt>F</dt><dd>全画面</dd>
+    ${isArtifact ? '' : '<dt>P</dt><dd>発表者の画面（メモ・次のスライド・経過時間）を別の窓で開く</dd>'}
+    <dt>?</dt><dd>この説明を出す・閉じる</dd></dl></div>`;
+  document.body.append(help);
+  help.addEventListener('click', () => { help.hidden = true; });
+
+  let typed = '';
+  addEventListener('keydown', e => {
+    if (isFrame || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const k = e.key;
+    if (/^\d$/.test(k)) { typed += k; return; }
+    if (k === 'Enter' && typed) { go(Number(typed) - 1, 0); typed = ''; return; }
+    typed = '';
+    if ((k === ' ' || k === 'Enter') && e.target.closest('button, a, summary')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(k) && !e.shiftKey) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k) || (k === ' ' && e.shiftKey)) { e.preventDefault(); prev(); }
+    else if (k === 'Home') go(0, 0);
+    else if (k === 'End') go(total - 1, stepsOf[total - 1]);
+    else if (k === 'o' || k === 'O') toggleOverview();
+    else if (k === 'Escape') { help.hidden = true; toggleOverview(false); }
+    // 全画面は、スマートフォンや Artifact の一部の画面では断られる。断られても何もしない
+    else if (k === 'f' || k === 'F') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
+    else if ((k === 'p' || k === 'P') && !isPresenter && !isArtifact) openPresenter();
+    else if (k === '?') help.hidden = !help.hidden;
+  });
+
+  // スワイプで送る（タブレット・スマートフォン）
+  let touchX = null;
+  addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+  });
+
+  addEventListener('hashchange', () => { const [i, s] = readHash(); go(i, s, { fromRemote: isFrame }); });
+
+  // ---- 発表者の画面と、もとの窓を同じスライドにそろえる ----
+  let peer = null; // 相手の窓（もとの窓なら発表者の画面、発表者の画面ならもとの窓）
+  const base = location.href.split(/[?#]/)[0];
+  function sync() { try { peer?.postMessage({ type: 'slide-html', idx, step }, '*'); } catch {} }
+  addEventListener('message', e => {
+    if (e.data?.type !== 'slide-html') return;
+    peer ??= e.source;
+    go(e.data.idx, e.data.step, { fromRemote: true });
+  });
+  function openPresenter() {
+    peer = window.open(`${base}?presenter#${idx + 1}.${step}`, 'slide-html-presenter', 'width=1400,height=860');
+  }
+
+  let presenter;
+  function buildPresenter() {
+    peer = window.opener;
+    document.body.classList.add('is-presenter');
+    presenter = document.createElement('div');
+    presenter.className = 'presenter';
+    presenter.innerHTML = `
+      <div class="presenter-current"><iframe title="今のスライド"></iframe>
+        <div class="presenter-meta"><span data-count></span><span data-timer>00:00</span><button type="button" data-reset>時間を戻す</button><span data-clock></span></div></div>
+      <div class="presenter-next"><span>次</span><iframe title="次のスライド"></iframe></div>
+      <div class="presenter-notes" aria-live="polite"></div>`;
+    document.body.append(presenter);
+    let start = Date.now();
+    presenter.querySelector('[data-reset]').addEventListener('click', () => { start = Date.now(); });
+    const pad = n => String(n).padStart(2, '0');
+    setInterval(() => {
+      const t = Math.floor((Date.now() - start) / 1000);
+      presenter.querySelector('[data-timer]').textContent = `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
+      const d = new Date();
+      presenter.querySelector('[data-clock]').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }, 500);
+  }
+  function updatePresenter() {
+    if (!presenter) return;
+    const [cur, nxt] = presenter.querySelectorAll('iframe');
+    const ni = step < stepsOf[idx] ? idx : idx + 1;
+    const ns = step < stepsOf[idx] ? step + 1 : 0;
+    const set = (f, hash) => { const url = `${base}?embed${hash}`; if (!f.src) f.src = url; else f.contentWindow.location.replace(url); };
+    set(cur, `#${idx + 1}.${step}`);
+    if (ni < total) { nxt.style.visibility = ''; set(nxt, `#${ni + 1}.${ns}`); } else nxt.style.visibility = 'hidden';
+    presenter.querySelector('[data-count]').textContent = `${idx + 1} / ${total}（ステップ ${step} / ${stepsOf[idx]}）`;
+    presenter.querySelector('.presenter-notes').innerHTML = slides[idx].querySelector('.notes')?.innerHTML ?? '<span style="color:#949494">メモなし</span>';
+  }
+
+  // ---- はじめに ----
+  if (isPresenter) buildPresenter();
+  [idx, step] = readHash();
+  slides[idx].classList.remove('is-current'); // go() が必ず描くように
+  idx = -1;
+  const [i0, s0] = readHash();
+  go(i0, s0, { fromRemote: true });
+  fit();
+  // 外から操作する入り口（check-slides.mjs が使う）
+  window.slideDeck = {
+    go: (i, s) => go(i, s, { fromRemote: true }),
+    get index() { return idx; }, get step() { return step; },
+    get scale() { return Number(deck.style.getPropertyValue('--scale')) || 1; },
+    steps: stepsOf, total,
+  };
+  document.dispatchEvent(new CustomEvent('slide-html:ready'));
+})();
+</script>
+</body>
+</html>
