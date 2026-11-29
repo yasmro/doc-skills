@@ -125,7 +125,7 @@ body {
   --slide-w: 1920px;
   --slide-h: 1080px;
   --gutter: 128px;        /* 左右の余白 */
-  --slide-top: 96px;      /* 見出しの上の余白 */
+  --slide-top: 64px;      /* 見出しの上の余白。96px では見出しの上が空いて見えたので詰めた（利用者の指示） */
   --slide-bottom: 120px;  /* 下の余白。出典とページ番号を置く */
 
   --fs-cover: 104px;      /* 表紙の題名 */
@@ -141,6 +141,21 @@ body {
   --stage-bg: #111111;    /* スライドの外側（発表するときの余白） */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* すっと止まる動き */
   --dur: 480ms;
+}
+
+/* 配る資料（配布・オンライン）の大きさ。<main class="deck is-handout"> にする。
+   How to Design Presentation は、配る資料とオンラインでは 14pt（28px）までを許す。どの文字も 28px より小さくしない。
+   読む人が手元で読むので、本文を 32px（16pt）にし、表・図・段組みの項目を多く置けるようにする */
+.deck.is-handout {
+  --fs-cover: 88px;
+  --fs-section: 104px;
+  --fs-statement: 72px;
+  --fs-heading: 56px;     /* 28pt */
+  --fs-lead: 40px;        /* 20pt */
+  --fs-body: 32px;        /* 16pt */
+  --fs-small: 28px;       /* 14pt。表・段組みの中・補足 */
+  --fs-code: 28px;
+  --fs-caption: 28px;
 }
 
 /* ============================================================
@@ -263,16 +278,18 @@ body {
 /* 文の中の強調。色を変えて太くする（色だけでなく太さでも区別する） */
 .slide em { font-style: normal; font-weight: var(--heading-weight); color: var(--primary-text); }
 .slide mark { background: var(--mark); color: inherit; padding: 0 0.1em; }
+/* 文の中のコードとキーは、まわりの文より少し小さくする。ただし 28px（14pt）より小さくしない
+   （配る資料の大きさの本文 32px・表 28px の中でも、28px を下回らないようにする） */
 .slide code:not(pre code) {
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: max(0.85em, 28px);
   padding: 0.05em 0.25em;
   border-radius: 8px;
   background: var(--paper-sub);
 }
 .slide kbd {
   font-family: var(--font-mono);
-  font-size: 0.8em;
+  font-size: max(0.8em, 28px);
   padding: 0.05em 0.35em;
   border: 2px solid var(--rule-strong);
   border-bottom-width: 4px;
@@ -701,6 +718,194 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
   font-size: var(--fs-small);
 }
 .slide-closing .next .kicker { margin-bottom: 8px; }
+
+/* 4-12. 図表の題（対象・単位・期間）。表とグラフの上に置く。単位は右に寄せる。
+   大きさは表と同じ --fs-small（映す資料 36px・配る資料 28px）。28px はグランドルールで出典やラベルだけに使うため */
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.caption > small { font-size: inherit; font-weight: 400; color: var(--ink-sub); white-space: nowrap; }
+
+/* 4-13. 本論と補足を並べる。左に表・グラフ・図、右の面に読み取り・内訳・注記を置く。
+   補足は面（--paper-sub）に入れて、本論と分ける（仕切り線は引かない）。幅は既定で 2:1、.is-half で 1:1。
+   どちらも中身の高さにする（高さいっぱいに伸ばすと、中が空いた大きな面になる） */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 48px;
+  min-height: 0;
+}
+.split.is-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.split-main, .split-side { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
+.split-side {
+  padding: 40px;
+  border-radius: var(--radius);
+  background: var(--paper-sub);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+.split-side h3 { margin: 0; font-size: var(--fs-small); font-weight: 700; line-height: 1.4; }
+.split-main > .figure, .split-main > .table-wrap { flex: 1; min-height: 0; }
+
+/* 4-14. 締めの一行。題名にない情報（次にすること・判断の基準・合計）を、下に1文で置く。
+   見出しの言い換えになるなら書かない。札（b）は短い名前にする */
+.takeaway {
+  display: flex;
+  gap: 32px;
+  align-items: baseline;
+  margin: 0;
+  padding: 24px 40px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.takeaway > b { flex: none; color: var(--primary-text); }
+
+/* 4-15. 数字と比べる相手。数字だけを大きく並べず、.kpi-compare に比べる相手（前の値・目標）を必ず書く
+   （ground-rules.md の「AI が作りがちな形を避ける」）。強める数字は .is-key。.kpis.is-stack で縦に積む */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 48px;
+}
+.kpis.is-stack { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.kpi { display: flex; flex-direction: column; gap: 8px; }
+.kpi-label { font-size: var(--fs-small); font-weight: 700; color: var(--ink-sub); }
+.kpi-value {
+  font-family: var(--font-heading);
+  font-size: var(--fs-statement);
+  font-weight: var(--heading-weight);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kpi-value small { font-size: var(--fs-small); margin-left: 0.15em; }
+.kpi.is-key .kpi-value { color: var(--primary-text); }
+.kpi-compare { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.45; }
+.split-side .kpi-value { font-size: var(--fs-heading); }
+
+/* 4-16. 番号つきの要点。要旨（サマリ）や、結論を支える根拠を 3〜4 つ並べる。番号は CSS が振る */
+.keylines {
+  counter-reset: keyline;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.keylines > li {
+  counter-increment: keyline;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+}
+.keylines > li::before {
+  content: counter(keyline);
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.keylines h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.4; }
+.keylines p { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.5; }
+
+/* 4-17. 構造の分解（左の大本から、右へ分ける）。線は、どれがどれの中身かを示す。
+   線は 2px にする（3px 以上の左の縦線は、check-slides.mjs が飾りの線として見る） */
+.tree { display: flex; align-items: center; flex: 1; min-height: 0; }
+.tree ul { position: relative; display: flex; flex-direction: column; gap: 16px; padding-left: 64px; }
+.tree li { position: relative; display: flex; align-items: center; }
+/* 親の箱から、枝の縦の線までの横の線 */
+.tree ul::before { content: ""; position: absolute; left: 0; top: 50%; width: 32px; border-top: 2px solid var(--ink-muted); }
+/* 縦の線（上の枝から下の枝まで）と、枝の箱への横の線 */
+.tree li::before { content: ""; position: absolute; left: -32px; top: 50%; width: 32px; border-top: 2px solid var(--ink-muted); }
+.tree li::after { content: ""; position: absolute; left: -32px; top: -8px; bottom: -8px; border-left: 2px solid var(--ink-muted); }
+.tree li:first-child::after { top: 50%; }
+.tree li:last-child::after { bottom: 50%; }
+.tree li:only-child::after { display: none; }
+.tree-node {
+  flex: none;
+  width: var(--node-w, 400px);
+  padding: 20px 28px;
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.tree-node b { display: block; font-size: var(--fs-small); }
+.tree-node.is-root { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.tree-node.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+
+/* 4-18. 枠のない段組み。3つ以上を並べるときは、枠の箱を横に並べず、上の線だけで段の頭を示す */
+.cols.is-plain .col { padding: 32px 0 0; border: 0; border-top: 4px solid var(--ink); border-radius: 0; background: none; }
+.cols.is-plain .col.is-recommended { border-top-color: var(--primary); }
+/* 前と後（Before → After）。2つの段の間に、変わる向きの矢印を置く */
+.cols.is-change { column-gap: 112px; }
+.cols.is-change > .col + .col { position: relative; overflow: visible; }
+.cols.is-change > .col + .col::before {
+  content: "";
+  position: absolute;
+  left: -76px;
+  top: 50%;
+  width: 40px;
+  height: 48px;
+  translate: 0 -50%;
+  background: var(--primary);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーは主の色の文字、列は薄い面、数値は太字）。
+   合計の行は tr.is-total（上に濃い線を引き、太字にする） */
+table.data .is-key { background: var(--primary-light); font-weight: 700; }
+table.data thead th.is-key { color: var(--primary-text); }
+table.data tr.is-total > * { border-top: 4px solid var(--ink); border-bottom: 0; font-weight: 700; }
+table.data td.is-muted { color: var(--ink-sub); }
+table.data .nowrap { white-space: nowrap; }
+.table-wrap { min-height: 0; }
+
+/* 4-20. わからない値。〈n人〉〈年月〉のように、入る値の形を書いて空ける（numbers.md）。主の色の文字にし、埋める所だとわかるようにする */
+.hold { color: var(--primary-text); font-weight: 700; white-space: nowrap; }
+
+/* 4-21. グラフ。scripts/chart.mjs が、データ（<script type="application/json">）の後ろに <svg class="chart"> を入れる */
+.figure.chart { align-items: stretch; justify-content: flex-start; }
+.figure.chart > svg { align-self: center; }
+.figure.chart > script { display: none; }
+
+/* 配る資料では、部品の間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
+   （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
+.deck.is-handout .slide { gap: 32px; }
+.deck.is-handout .slide > .kicker { margin-bottom: -16px; }
+.deck.is-handout .body { gap: 32px; }
+.deck.is-handout .points { gap: 20px; }
+.deck.is-handout .points > li { padding-left: 44px; }
+.deck.is-handout .points > li::before { width: 16px; height: 16px; }
+.deck.is-handout .col { padding: 32px; gap: 16px; }
+.deck.is-handout .cols.is-plain .col { padding: 24px 0 0; }
+.deck.is-handout .cols { gap: 40px; flex: 0 1 auto; }
+.deck.is-handout .cols.is-change { column-gap: 112px; }
+.deck.is-handout table.data th, .deck.is-handout table.data td { padding: 16px 24px; }
+.deck.is-handout .flow { flex: 0 1 auto; }
+.deck.is-handout .flow > li { padding: 32px 24px; }
+.deck.is-handout .flow > li::before, .deck.is-handout .agenda > li::before, .deck.is-handout .step-no { width: 56px; height: 56px; }
+.deck.is-handout .bars { row-gap: 28px; }
+.deck.is-handout .bars-bar { height: 36px; }
+.deck.is-handout .split-side { padding: 32px; }
+.deck.is-handout .kpis { gap: 40px; }
+.deck.is-handout .tree-node { padding: 16px 24px; }
 
 /* ============================================================
    5. 1枚の中で順に出す（ステップ）

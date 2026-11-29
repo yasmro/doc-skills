@@ -9,6 +9,10 @@
 - キーで送る・1枚の中で順に出す（ステップ）・並んだ要素を1つずつ強調する・コードの行を順に強調する・一覧・全画面・発表者の画面（メモと次のスライド）
 - コードには、言語の文法どおりの色をテーマの2色と黒で付ける（`scripts/code-colors.mjs`）。色付けは作るときに済ませ、スライドにスクリプトは足さない
 - 印刷すると 1 枚 1 ページの PDF になる
+- 配る資料（事前に配る・オンラインで各自が読む）は、文字を小さくした「配る資料の大きさ」で作れる。それでも、どの文字も 28px（14pt）より小さくしない
+- 構成はピラミッドで組み、ストーリーボード（1 枚ずつの見出し・型・数値の表）にして見せてから作る（`structure.md`）。判断してもらう資料には、想定質問への答えを補足資料として付ける（`appendix.md`）
+- 1 枚の中身の組み立て方（型）を、ワイヤーフレームの 83 型から目的で選べる（`types.md`）。見本は `examples/types-handout.html`
+- グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール）は、スライドに書いたデータから、テーマの色の SVG で描く（`scripts/chart.mjs`）。主役だけを主の色にし、凡例を使わず名前を直接書く
 - 最後に、全部のスライドを画像にして、崩れとグランドルールに反する所（小さい文字・テーマにない色・足りないコントラスト比・AI が作りがちな形など）を確かめる（`scripts/check-slides.mjs`）
 - 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）。Artifact の中では、発表者の画面と印刷は使えない
 
@@ -42,6 +46,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す
 3. `examples/` の見本と手本を `node scripts/check-slides.mjs examples/<名前>.html --steps` で確かめ、出てきた画像（まず `sheet.png`）を見る
 4. 新しい型や部品を足したら、template.html の見本に使う例を足し、SKILL.md にも書く
+5. ワイヤーフレームの型を足したら、`types/handout.html` に見本のスライドを足し、`types.md` の「見本」の列を直す。`npm run build` で `examples/types-handout.html` が作り直される
 
 ## ファイル
 
@@ -50,14 +55,20 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `SKILL.md` | Claude が読む手順・デザインの決まり・型と部品の使い分け |
 | `template.html` | 見本のスライド（13 枚）。CSS と型と部品とスクリプトが入っている。スライドはこれをコピーして作る |
 | `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
+| `structure.md` | 構成の決め方（ピラミッド・ストーリーボード・構成を確かめる表・既にある資料の組み直し） |
+| `types.md` | 型の索引（ワイヤーフレームの 83 型を、目的から選ぶ表と、部品での組み方） |
+| `numbers.md` | 数値とグラフの決まり（素材にない数値を作らない・〈…〉で空ける・グラフの選び方と見た目・chart.mjs の書き方） |
+| `appendix.md` | 想定質問と補足資料（Appendix）の作り方 |
 | `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`） |
 | `examples/` | テーマごとの見本と、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
+| `types/` | 型の見本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る |
+| `scripts/chart.mjs` | スライドに書いたグラフのデータ（JSON）から、テーマの色の SVG を描いて入れる |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |
 | `scripts/theme-lib.mjs` | 色の計算 |
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
-| `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・AI が作りがちな形・操作・PDF を調べる |
+| `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・AI が作りがちな形・グラフの描き直し忘れ・〈…〉・操作・PDF を調べる |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/code-colors.mjs` | スライドの中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にする（`shared/` の写し） |
@@ -69,6 +80,10 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 |---|---|
 | 利用者が AI の作ったスライドに入れた赤ペンの指摘（2026年11月） | AI が作りがちな形を避ける決まり（見出しの名札・意味のないかぎかっこ・ラベルのくり返し・0 で埋めた番号・飾りの縦線・幅のずれ・長い注釈など）と、その自動の確かめ |
 | 『How to Design Presentation』（利用者のガイド） | 1 枚 1 メッセージ、文字の大きさ（24pt・最低 18pt）、黒と 2 色、要素ごとに動きを付けない、語の途中で改行しない、吹き出しと矢印の使い方 |
+| ir-onetone-deck（pptx を作るスキル） | ピラミッドとストーリーボードで構成を決める手順、想定質問と補足資料の手順、素材にない数値を作らない決まりと〈…〉、グラフの作法（主役だけ主の色・凡例なし・0 から伸ばす棒）、主の色の使いどころ |
+| デジタル庁の色で作ったスライドのワイヤーフレーム（83 型） | 型の索引（`types.md`）と、目的から型を選ぶ表。部品の形は、グランドルールに合わせて作り直した |
+| バーバラ・ミント『考える技術・書く技術』、山﨑康司『入門 考える技術・書く技術【スライド編】』 | ピラミッドの原則（ir-onetone-deck を通して。本の文は引用していない） |
+| Financial Times のグラフの選び方（Visual Vocabulary） | データの関係からグラフの型を選ぶ表（ir-onetone-deck を通して） |
 | [池田泰延「JSがこんなに減る！ HTML・CSS最新技術2026」（Vue Fes Japan 2026）](https://ics-ikeda.github.io/261024_vuefes_2026/) | 決まった大きさの画面を縮めて置く作り、1 枚の中のステップ、コードの行の強調と吹き出し、ブラウザの枠、章の区切りのスライド、画面の下の操作パネル（追加機能 controls） |
 
 ## 使っているもの

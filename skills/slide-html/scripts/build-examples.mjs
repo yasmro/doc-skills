@@ -4,6 +4,7 @@
 //   - themes/ のテーマごとに、template.html にそのテーマを入れた examples/<テーマ>.html を作る
 //   - 追加機能（addons/<名前>/）ごとに、見本のスライド（example-slide.html）を差し込んだ examples/addon-<名前>.html を作る
 //   - 手本（exemplars/<名前>.html）ごとに、そのスライドを template.html で包んだ examples/exemplar-<名前>.html を作る
+//   - 型の見本（types/<名前>.html）ごとに、同じように包んでテーマを入れ、グラフを描いた examples/types-<名前>.html を作る
 // テーマを足したり直したりしたら、npm run build を実行し、examples/ の見本を check-slides.mjs で画像にして見る
 import { execFileSync } from 'child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
@@ -73,5 +74,29 @@ if (existsSync(exemplarDir)) {
       .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`);
     writeFileSync(join(outDir, `exemplar-${f}`), html);
     console.log(`手本: skills/slide-html/examples/exemplar-${f}`);
+  }
+}
+
+// 型の見本。types/<名前>.html にはスライドだけを書く。頭の注釈に「<!-- title: 題名 -->」と「<!-- theme: テーマ -->」、
+// 配る資料の大きさで見せるなら「<!-- handout -->」を書く（<main class="deck is-handout"> になる）。
+// 手本と同じく template.html で包み、テーマを入れ、scripts/chart.mjs でグラフを描く
+const typesDir = join(root, 'types');
+if (existsSync(typesDir)) {
+  for (const f of readdirSync(typesDir).filter(f => f.endsWith('.html'))) {
+    const src = readFileSync(join(typesDir, f), 'utf8');
+    const head = src.match(/^\s*(?:<!--(?!\s*=)[\s\S]*?-->\s*)+/)?.[0] ?? '';
+    const title = head.match(/<!--\s*title:\s*(.+?)\s*-->/)?.[1] ?? f;
+    const theme = head.match(/<!--\s*theme:\s*(\S+)\s*-->/)?.[1] ?? 'dads';
+    const handout = /<!--\s*handout\s*-->/.test(head);
+    const slides = src.slice(head.length).trim();
+    const html = template
+      .replace(DECK_RE, (_, open, close) => `${handout ? open.replace('class="deck"', 'class="deck is-handout"') : open}${slides}\n\n${close}`)
+      .replace(DEMO_RE, '')
+      .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`);
+    const out = join(outDir, `types-${f}`);
+    writeFileSync(out, html);
+    if (theme !== 'dads') apply(out, theme);
+    execFileSync(process.execPath, [join(root, 'scripts/chart.mjs'), out], { stdio: 'pipe' });
+    console.log(`型の見本: skills/slide-html/examples/types-${f}（テーマ ${theme}${handout ? '・配る資料の大きさ' : ''}）`);
   }
 }
