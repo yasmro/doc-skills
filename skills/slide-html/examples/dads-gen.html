@@ -886,12 +886,15 @@ table.data .nowrap { white-space: nowrap; }
 .figure.chart > script { display: none; }
 
 /* 4-22. ヒートマップ（表の濃淡）。table.data.heatmap の数のセルに、scripts/chart.mjs が濃さ（data-heat="0"〜"4"）を付ける。
-   濃さは主の色の 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。濃い 2 段は、塗りの上の文字の色にする */
-table.data.heatmap td[data-heat], table.data.heatmap thead th:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
+   濃さは主の色の 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。
+   薄い 2 段は黒の文字、濃い 2 段は主の色とそのダークの塗りに、塗りの上の文字（--on-primary）を置く。
+   主の色の 72% のような中ほどの塗りは、主の色が明るいテーマ（navy-gold）で、白い文字が 4.5:1 に届かないので使わない */
+table.data.heatmap td, table.data.heatmap thead th:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
 table.data.heatmap td[data-heat="1"] { background: color-mix(in srgb, var(--primary) 12%, var(--paper)); }
 table.data.heatmap td[data-heat="2"] { background: color-mix(in srgb, var(--primary) 28%, var(--paper)); }
-table.data.heatmap td[data-heat="3"] { background: color-mix(in srgb, var(--primary) 72%, var(--paper)); color: var(--on-primary); }
-table.data.heatmap td[data-heat="4"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+table.data.heatmap td[data-heat="3"] { background: var(--primary); color: var(--on-primary); }
+table.data.heatmap td[data-heat="4"] { background: var(--primary-dark); color: var(--on-primary); font-weight: 700; }
+table.data td.is-total { font-weight: 700; }
 
 /* 4-23. 2つの軸の図（マトリクス）。4つの区画を、上・左、上・右、下・左、下・右の順に書く。
    縦の軸は左に、横の軸は下に、名前と両端（低い・高い）を書く。見てほしい区画は .is-key */

@@ -428,17 +428,20 @@ function scatter(spec, W, H, F) {
   const fy = formatter({ ...spec, decimals: Math.max(spec.decimals ?? 0, decimalsOf([ay.step])) }, []);
   const sx = formatter(spec, [spec.split?.x]), sy = formatter(spec, [spec.split?.y]);
   const tickW = Math.max(...ay.ticks.map(t => textWidth(fy.value(t), F)));
-  const left = tickW + F * 0.6, right = 16, top = spec.yTitle ? F * 1.8 : F * 0.8;
+  // 横軸の最後の目盛りの数字は中央そろえなので、その半分の幅を右の余白に取る
+  const left = tickW + F * 0.6, right = Math.max(16, textWidth(fx.value(ax.ticks.at(-1)), F) / 2 + 4), top = spec.yTitle ? F * 1.8 : F * 0.8;
   const bottom = F * 1.6 + (spec.xTitle ? F * 1.4 : 0);
   const plotW = W - left - right, plotH = H - top - bottom;
   need(plotW > 0 && plotH > 0, 'グラフの幅か高さが足りない');
   const x = v => left + plotW * (v - ax.min) / (ax.max - ax.min);
   const y = v => top + plotH * (1 - (v - ay.min) / (ay.max - ay.min));
   const out = [];
+  // 目盛り線は横だけ。太い軸の線は、目盛りの値に関わらず、描く範囲の下端（yMin の高さ）に引く
   for (const t of ay.ticks) {
-    out.push(line(left, y(t), left + plotW, y(t), t === ay.ticks[0] ? C.axis : C.grid, t === ay.ticks[0] ? 3 : 2));
+    if (t !== ay.min) out.push(line(left, y(t), left + plotW, y(t), C.grid, 2));
     out.push(textEl(left - F * 0.4, y(t), fy.value(t), { size: F, anchor: 'end', fill: C.muted, baseline: 'middle' }));
   }
+  out.push(line(left, top + plotH, left + plotW, top + plotH, C.axis, 3));
   for (const t of ax.ticks) out.push(textEl(x(t), top + plotH + F * 1.2, fx.value(t), { size: F, anchor: 'middle', fill: C.muted }));
   if (spec.yTitle) out.push(textEl(left, F * 1.0, spec.yTitle, { size: F, fill: C.sub, weight: 700 }));
   if (spec.xTitle) out.push(textEl(left + plotW, H - F * 0.3, spec.xTitle, { size: F, anchor: 'end', fill: C.sub, weight: 700 }));
@@ -566,7 +569,9 @@ function venn(spec, W, H, F) {
     });
     if (ov) { fits('重なりの名前', measure(ov.name, ov.desc, F).w, R * 0.75); out.push(nodeText(W / 2, cy, ov.name, ov.desc, F, { fill: C.keyText, sub: C.keyText })); }
   } else {
-    const R = Math.min(H / 2.95, W / 3.4), s = R * 1.1, cx = W / 2, cy = H / 2 + R * 0.03;
+    // 3つの円の外形は、中心から上に R＋s/√3、下に R＋s/(2√3) 広がる。外形の中央を図の中央に置くよう、中心を s/(4√3) 下げる
+    // 外形の高さは 2R＋s·√3/2（s＝1.1R）。上下に 4px ずつの余白（線の太さの分）を取って収める
+    const R = Math.min((H - 8) / (2 + (1.1 * Math.sqrt(3)) / 2), W / 3.4), s = R * 1.1, cx = W / 2, cy = H / 2 + s / (4 * Math.sqrt(3));
     const c = [[cx, cy - s / Math.sqrt(3)], [cx - s / 2, cy + s / (2 * Math.sqrt(3))], [cx + s / 2, cy + s / (2 * Math.sqrt(3))]];
     c.forEach(([x, y]) => out.push(circle(x, y, R)));
     const at = [[cx, c[0][1] - R * 0.5], [c[1][0] - R * 0.42, c[1][1] + R * 0.3], [c[2][0] + R * 0.42, c[2][1] + R * 0.3]];
@@ -629,11 +634,16 @@ function swimlane(spec, W, H, F) {
   need(Array.isArray(lanes) && lanes.length >= 2 && Array.isArray(tasks) && tasks.length > 0, 'swimlane には、2つ以上の lanes と、1つ以上の tasks が要る');
   const laneOf = t => (typeof t.lane === 'number' ? t.lane : lanes.indexOf(t.lane));
   need(tasks.every(t => t?.name != null && laneOf(t) >= 0 && laneOf(t) < lanes.length && Number.isInteger(t.step) && t.step >= 0), 'tasks には、name と、lanes にある lane と、0 からの step（列の番号）が要る');
+  need(spec.steps == null || (Array.isArray(spec.steps) && spec.steps.every(x => typeof x === 'string')), 'steps は、列の名前（文字）の配列にする');
+  need(spec.links == null || (Array.isArray(spec.links) && spec.links.every(l => Array.isArray(l) && l.length === 2)), 'links は、[つなぐ元, つなぐ先] の配列にする（例: [[0, 1], [1, 2]]）');
   const cols = Math.max(spec.steps?.length ?? 0, ...tasks.map(t => t.step + 1));
   const ids = tasks.map((t, i) => t.id ?? i);
   const links = spec.links ?? tasks.slice(1).map((t, i) => [ids[i], ids[i + 1]]);
   const find = id => ids.indexOf(id);
   need(links.every(([a, b]) => find(a) >= 0 && find(b) >= 0), 'links の id が tasks にない');
+  const cell = t => `${laneOf(t)}:${t.step}`;
+  const dup = tasks.find((t, i) => tasks.findIndex(u => cell(u) === cell(t)) !== i);
+  need(!dup, `同じ担当・同じ列に、箱が2つある（「${dup?.name}」）。列を分ける`);
   const key = new Set(emphIndex(spec.emph, tasks.map(t => t.name), []));
   const laneW = Math.max(...lanes.map(l => widestLine(l, F))) + F;
   const headH = spec.steps ? F * 1.8 : 0;
@@ -658,13 +668,17 @@ function swimlane(spec, W, H, F) {
     const p = box[find(a)], q = box[find(b)];
     const ta = tasks[p.i], tb = tasks[q.i];
     need(tb.step >= ta.step, `「${tb.name}」へ戻る線は描けない（列の番号が前の箱より小さい）`);
+    // 横の線は、つなぐ先の担当の行を通る。その行の、間の列に箱があると重なるので止める
+    const between = tasks.find(t => laneOf(t) === laneOf(tb) && t.step > ta.step && t.step < tb.step);
+    need(!between, `「${ta.name}」から「${tb.name}」への線が、間の「${between?.name}」と重なる（links を直すか、箱の列を変える）`);
     if (tb.step === ta.step) {
       const down = q.cy > p.cy;
       out.push(arrowPath([[p.cx, down ? p.y + p.h : p.y], [q.cx, down ? q.y : q.y + q.h]], C.muted, 3));
     } else if (laneOf(ta) === laneOf(tb)) {
       out.push(arrowPath([[p.x + p.w, p.cy], [q.x, q.cy]], C.muted, 3));
     } else {
-      const mx = (p.x + p.w + q.x) / 2;
+      // 曲げる所は、元の箱の列と次の列の境め（箱のない所）にする
+      const mx = laneW + colW * (ta.step + 1);
       out.push(arrowPath([[p.x + p.w, p.cy], [mx, p.cy], [mx, q.cy], [q.x, q.cy]], C.muted, 3));
     }
   }
@@ -683,6 +697,10 @@ function gantt(spec, W, H, F) {
   need(Array.isArray(periods) && periods.length >= 2 && Array.isArray(tasks) && tasks.length > 0 && tasks.every(t => t?.name != null), 'gantt には、2つ以上の periods と、name を持つ tasks が要る');
   need(tasks.every(t => (t.start == null && t.end == null) || (isNum(t.start) && isNum(t.end) && t.end > t.start)), 'tasks の start と end は数にし、end を start より大きくする');
   need(tasks.every(t => t.milestone == null || isNum(t.milestone)) && (spec.today == null || isNum(spec.today)), 'milestone と today は数（期間の番号）にする');
+  const inRange = v => v == null || (v >= 0 && v <= periods.length);
+  const outside = tasks.find(t => ![t.start, t.end, t.milestone].every(inRange));
+  need(!outside, `「${outside?.name}」の start・end・milestone が、期間（0〜${periods.length}）の外にある`);
+  need(inRange(spec.today), `today が、期間（0〜${periods.length}）の外にある`);
   const key = new Set(emphIndex(spec.emph, tasks.map(t => t.name), []));
   const nameW = Math.max(...tasks.map(t => textWidth(t.name, F) + (t.group ? 0 : F * 0.8))) + F * 0.8;
   const topPad = spec.today != null ? F * 1.4 : 0, headH = topPad + F * 1.8;
@@ -730,7 +748,10 @@ function bizmodel(spec, W, H, F) {
   need(own?.name != null && Array.isArray(L) && Array.isArray(R) && L.length <= 2 && R.length <= 2 && [...L, ...R, ...(T ? [T] : [])].every(p => p?.name != null) && L.length + R.length + (T ? 1 : 0) > 0,
     'bizmodel には、name を持つ own と、left・right（各 2 つまで）・top（1 つまで）の相手が要る');
   const flows = spec.flows ?? [];
-  const party = w => (w === 'T' ? T : w?.[0] === 'L' ? L[Number(w.slice(1))] : w?.[0] === 'R' ? R[Number(w.slice(1))] : null);
+  need(Array.isArray(flows) && flows.every(f => f && typeof f === 'object'), 'flows は、流れ（オブジェクト）の配列にする');
+  need(own.functions == null || (Array.isArray(own.functions) && own.functions.every(fn => typeof fn === 'string')), 'own.functions は、文字の配列にする');
+  // with は L0・L1・R0・R1・T のどれかと、文字がそのまま一致するものだけを受け付ける（描く側も同じ文字で線を探すため）
+  const party = w => (typeof w !== 'string' || !/^(L[01]|R[01]|T)$/.test(w) ? null : w === 'T' ? T : (w[0] === 'L' ? L : R)[Number(w[1])]);
   need(flows.every(f => party(f.with) && FLOW[f.kind] && (f.dir === 'in' || f.dir === 'out') && f.label != null),
     'flows には、with（L0・L1・R0・R1・T）・dir（in＝自社へ・out＝自社から）・kind（money・info・thing）・label が要る');
   const emph = spec.emph;
@@ -740,6 +761,7 @@ function bizmodel(spec, W, H, F) {
   // 上の相手と、縦の線の長さ
   const tm = T ? nodeSize(T.name, T.desc, F) : null;
   const tFlows = flows.filter(f => f.with === 'T');
+  need(tFlows.length <= 2, `「${T?.name}」との線は 2 本までにする（ラベルが重なるため）`);
   const vGap = T ? Math.max(F * 3, F * LH * Math.max(1, ...tFlows.map(f => linesOf(f.label))) + F) : 0;
   const topH = T ? tm.h + vGap : 0;
   const mainH = H - topH - keyH;
@@ -802,7 +824,7 @@ function bizmodel(spec, W, H, F) {
       const pts = f.dir === 'in' ? [[xx, tm.h], [xx, oy]] : [[xx, oy], [xx, tm.h]];
       out.push(arrowPath(pts, st.color, isKey ? st.width + 3 : st.width));
       const right = dx >= 0;
-      out.push(textEl(xx + (right ? 14 : -14), tm.h + vGap / 2 - ((linesOf(f.label) - 1) * F * LH) / 2, f.label, { size: F, anchor: right ? 'start' : 'end', fill: isKey ? C.keyText : st.text, weight: isKey ? 700 : st.weight, baseline: 'middle' }));
+      out.push(textEl(xx + (right ? 14 : -14), tm.h + vGap / 2, f.label, { size: F, anchor: right ? 'start' : 'end', fill: isKey ? C.keyText : st.text, weight: isKey ? 700 : st.weight, baseline: 'middle' }));
     });
     out.push(boxEl(tx, 0, tm.w, tm.h, T.name === emph ? 'key' : 'plain'));
     out.push(nodeText(tx + tm.w / 2, tm.h / 2, T.name, T.desc, F));
@@ -820,18 +842,29 @@ function bizmodel(spec, W, H, F) {
 }
 
 const KINDS = { col, hbar, line: lineChart, stacked, waterfall, scatter, hub, cycle, venn, rings, swimlane, gantt, bizmodel };
+// 数を書いた図。数を描くグラフと、線のラベルに数（金額など）を書いたビジネスモデル。
+// SVG に data-numeric を付け、check-slides.mjs が出典（.source）と〈…〉を確かめる
+const NUMERIC = new Set(['col', 'hbar', 'line', 'stacked', 'waterfall', 'scatter']);
+const isNumeric = spec => NUMERIC.has(spec.type) || (spec.type === 'bizmodel' && (spec.flows ?? []).some(f => /[0-9０-９]/.test(String(f?.label ?? ''))));
 
 class SpecError extends Error {}
 function need(ok, msg) { if (!ok) throw new SpecError(msg); }
 
 export function renderChart(spec) {
   need(spec && typeof spec === 'object', 'データが JSON のオブジェクトではない');
-  need(KINDS[spec.type], `type は ${Object.keys(KINDS).join('・')} のどれか（"${spec.type}" だった）`);
+  need(typeof spec.type === 'string' && Object.hasOwn(KINDS, spec.type), `type は ${Object.keys(KINDS).join('・')} のどれか（"${spec.type}" だった）`);
   need(typeof spec.alt === 'string' && spec.alt.trim(), 'alt（グラフが言っていることを1文で）が要る');
   const W = spec.width ?? 1664, H = spec.height ?? 560, F = spec.font ?? 28;
   need(isNum(W) && isNum(H) && W > 0 && H > 0, 'width と height は、0 より大きい数にする');
   need(isNum(F) && F >= 28, 'font は 28 以上にする（グランドルールの「図の中の文字も 28px 以上」）');
-  const body = KINDS[spec.type](spec, W, H, F).join('');
+  let body;
+  try {
+    body = KINDS[spec.type](spec, W, H, F).join('');
+  } catch (e) {
+    // 入れ子のデータの形の誤り（配列のはずの所が文字など）は、直し方の手がかりを添えて知らせる
+    if (e instanceof SpecError || !(e instanceof TypeError)) throw e;
+    throw new SpecError(`データの形が違う（${e.message}）。numbers.md か diagrams.md の書き方と見比べる`);
+  }
   need(!body.includes('NaN'), 'グラフの位置を計算できなかった（値か width・height を見直す）');
   return { svg: body, W, H };
 }
@@ -848,19 +881,27 @@ const digest = json => createHash('sha256').update(JSON.stringify(JSON.parse(jso
 // 段は、表の中の最小から最大までを 5 等分して決める。表には、濃さを付けた値の要約（data-heat-of）を書き、付け直し忘れを確かめる
 const HEAT_RE = /<table\b[^>]*?\bclass\s*=\s*(["'])(?:(?!\1)[^>])*?\bheatmap\b(?:(?!\1)[^>])*\1[^>]*>[\s\S]*?<\/table>/g;
 const TD_RE = /<td\b([^>]*)>([\s\S]*?)<\/td>/g;
+// セルの数。「1,234」「12%」「+5」「−5」（U+2212）「△5」「&nbsp;」を読む
 const cellNumber = inner => {
-  const t = inner.replace(/<[^>]+>/g, '').replace(/[,\s%]/g, '').replace(/^△/, '-');
+  const t = inner.replace(/<[^>]+>/g, '').replace(/&nbsp;|&#160;/g, '').replace(/[,\s\u00a0%]/g, '').replace(/^\+/, '').replace(/^[−△▲]/, '-');
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 };
-const heatValues = table => [...table.matchAll(TD_RE)].map(m => cellNumber(m[2])).filter(v => v != null);
+// 合計の行（<tr class="is-total">）と合計のセル（<td class="is-total">）は、濃さを付けず、最小と最大の計算にも入れない
+const TR_TOTAL_RE = /<tr\b[^>]*\bclass\s*=\s*(["'])(?:(?!\1)[^>])*?\bis-total\b(?:(?!\1)[^>])*\1[^>]*>[\s\S]*?<\/tr>/g;
+const isTotalCell = attrs => /\bclass\s*=\s*(["'])(?:(?!\1).)*?\bis-total\b/.test(attrs);
+const withoutTotals = table => table.replace(TR_TOTAL_RE, '');
+const heatValues = table => [...withoutTotals(table).matchAll(TD_RE)].filter(m => !isTotalCell(m[1])).map(m => cellNumber(m[2])).filter(v => v != null);
 const heatSig = vals => createHash('sha256').update(vals.join(',')).digest('hex').slice(0, 8);
 function heatTable(table) {
   const vals = heatValues(table);
   if (!vals.length) return { table, error: 'ヒートマップの表に、数のセルがない' };
   const min = Math.min(...vals), max = Math.max(...vals);
   const level = v => (max === min ? 2 : Math.min(4, Math.floor(((v - min) / (max - min)) * 5)));
-  const body = table.replace(TD_RE, (all, attrs, inner) => {
-    const v = cellNumber(inner), a = attrs.replace(/\s*data-heat="[^"]*"/, '');
+  const ranges = [...table.matchAll(TR_TOTAL_RE)].map(m => [m.index, m.index + m[0].length]);
+  const inTotalRow = at => ranges.some(([a, b]) => at >= a && at < b);
+  const body = table.replace(TD_RE, (all, attrs, inner, at) => {
+    const a = attrs.replace(/\s*data-heat="[^"]*"/, '');
+    const v = inTotalRow(at) || isTotalCell(attrs) ? null : cellNumber(inner);
     return v == null ? `<td${a}>${inner}</td>` : `<td${a} data-heat="${level(v)}">${inner}</td>`;
   });
   return { table: body.replace(/^<table\b[^>]*>/, open => open.replace(/\s*data-heat-of="[^"]*"/, '').replace(/>$/, ` data-heat-of="${heatSig(vals)}">`)) };
@@ -873,9 +914,12 @@ export function chartProblems(html) {
     if (!data) { out.push('グラフの figure（class に chart）に、データ（<script type="application/json">）がない'); continue; }
     let want;
     try { want = digest(data[2]); } catch { out.push('グラフのデータが JSON として読めない'); continue; }
-    const have = fig.match(/<svg\b[^>]*\bdata-chart="([^"]+)"/)?.[1];
+    const svg = fig.match(/<svg\b[^>]*\bdata-chart="([^"]+)"[^>]*>/);
+    const have = svg?.[1];
     if (!have) out.push('グラフのデータはあるが、図が描かれていない');
     else if (have !== want) out.push('グラフのデータを直したあと、図を描き直していない');
+    // 図の種類の印（data-kind）がないのは、この印より前の chart.mjs で描いた図。出典などの確かめに要るので描き直す
+    else if (!/\bdata-kind="/.test(svg[0])) out.push('前の chart.mjs で描いた図で、図の種類の印（data-kind）がない。描き直す');
   }
   for (const [table] of html.matchAll(HEAT_RE)) {
     const vals = heatValues(table);
@@ -914,7 +958,7 @@ function main() {
     try {
       const { svg, W, H } = renderChart(spec);
       const id = `chart-${digest(json)}-${n}`;
-      const drawn = `\n<svg class="chart" data-chart="${digest(json)}" data-kind="${spec.type}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="${id}"><title id="${id}">${esc(spec.alt)}</title>${svg}</svg>`;
+      const drawn = `\n<svg class="chart" data-chart="${digest(json)}" data-kind="${spec.type}"${isNumeric(spec) ? ' data-numeric' : ''} viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="${id}"><title id="${id}">${esc(spec.alt)}</title>${svg}</svg>`;
       // 前に描いた図を消し、データの script のすぐ後ろに描き直す
       const cleared = fig.replace(SVG_RE, '');
       const at = cleared.indexOf(data[0]) + data[0].length;
