@@ -78,9 +78,15 @@ const expect = (cond, what) => {
 };
 
 // 外部フォントの読み込みと書体の指定を消す（ページの書体を受け継ぐ）
-svg = svg.replace(/^\s*@import url\([^)]*\);?\s*$/m, '');
+// クラス図と ER 図は、等幅の書体（型や属性の名前に使う .mono）も読み込むので、読み込みは全部消し、
+// .mono はページの等幅の書体（--font-mono）にする
+svg = svg.replace(/^\s*@import url\([^)]*\);?\s*$/gm, '');
 svg = svg.replace(/^\s*text\s*\{\s*font-family:[^}]*\}\s*$/m, '');
-expect(!/font-family/.test(svg.match(/<style>[\s\S]*?<\/style>/)?.[0] ?? ''), '書体の指定を消せなかった');
+svg = svg.replace(/^(\s*)\.mono\s*\{\s*font-family:[^}]*\}\s*$/m, `$1#${prefix} .mono { font-family: var(--font-mono, monospace); }`);
+expect(!/font-family:(?! var\(--font-mono)/.test(svg.match(/<style>[\s\S]*?<\/style>/)?.[0] ?? ''), '書体の指定を消せなかった');
+
+// ER 図で属性のない実体に出る英語の「(no attributes)」を消す。日本語の資料に英語が混ざらないようにするため
+svg = svg.replace(/^\s*<text\b[^>]*>\(no attributes\)<\/text>\s*$/gm, '');
 
 // CSS を、この図の中だけに効くようにする
 svg = svg.replace(/(<style>[\s\S]*?)(^\s*)svg(\s*\{)/m, `$1$2#${prefix}$3`);
