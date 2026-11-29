@@ -131,7 +131,7 @@ node scripts/chart.mjs <出力した HTML>
 | `type` | `col`（縦棒）・`hbar`（横棒）・`line`（折れ線）・`stacked`（積み上げ）・`waterfall`（ウォーターフォール） |
 | `alt` | グラフが言っていることを1文で（読み上げに使う） |
 | `width`・`height` | 置く場所の大きさ（スライドの px）。下の表の目安から始める |
-| `emph` | 主役。番号（負の数は後ろから）・名前・その配列。省くと、縦棒は最後、横棒はいちばん大きいもの、折れ線は最初の系列、積み上げは最後の系列が主役になる |
+| `emph` | 主役。番号（負の数は後ろから）・名前・その配列。省くと、縦棒は最後、横棒はいちばん大きいもの（`"sort": false` でも同じ）、折れ線は最初の系列、積み上げは最後の系列が主役になる |
 | `decimals` | 小数の桁（省くと、データの桁に合わせる） |
 | `suffix` | 値のあとに付ける文字（`"%"` など）。単位は `.caption` に書くので、ふつうは付けない |
 | `font` | 文字の大きさ。28 より小さくできない（既定 28） |
@@ -140,7 +140,7 @@ node scripts/chart.mjs <出力した HTML>
 
 | type | 項目 |
 |---|---|
-| `col` | `categories`（区分の名前。`\n` で改行）、`values`、`target`（`{"value": 1300, "label": "中計目標"}`。省いてよい） |
+| `col` | `categories`（区分の名前。`\n` で改行）、`values`、`target`（`{"value": 1300, "label": "中計目標"}`。省いてよい。名前と値は、棒の右の外に2行で書く） |
 | `hbar` | `categories`、`values`、`sort`（既定は大きい順。`false` で元の順） |
 | `line` | `categories`、`series`（`[{"name": "本社", "values": [...]}, …]`）、`min`・`max`（縦軸の範囲。省いてよい） |
 | `stacked` | `categories`、`series`（下の段から順に書く）、`percent`（`true` で 100% にそろえる） |

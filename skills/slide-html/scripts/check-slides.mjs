@@ -10,7 +10,7 @@
 //   - 次のものを見つけたら一覧にして出す（見つかったら終了コード 1）
 //       * スライドの外や、下の余白（出典とページ番号の場所）にはみ出した要素
 //       * 箱の中に収まらず、切れている文字やコード（pre・.col・.callout など）
-//       * 28px（14pt）より小さい文字。36px（18pt）より小さい本文（出典・ページ番号・図の説明・ラベル・図表の題は除く）。
+//       * 28px（14pt）より小さい文字。36px（18pt）より小さい本文（出典・ページ番号・図の説明・ラベルは除く）。
 //         配る資料（<main class="deck is-handout">）では、本文も 28px までを許す
 //       * 4つ以上ある箇条書き（.points）、見出し（h2）のないスライド
 //       * 読み込めなかった画像、スクリプトのエラー、外部への通信（書体の配信元は通す）
@@ -168,6 +168,8 @@ for (let i = 0; i < total; i++) {
   const r = await page.evaluate(() => {
     const out = [];
     const slide = document.querySelector('.slide.is-current');
+    // 〈n人〉のように、値の形を書いて空けた所。中が空の「〈　〉」（C の補足資料の注記の「〈　〉の値は…」）は数えない
+    const HOLD_RE = /〈[^〈〉\s　][^〈〉]{0,15}〉/;
     // 配る資料（配布・オンライン）では、本文も 28px（14pt）までを許す（ground-rules.md の「文字」）
     const handout = !!document.querySelector('.deck.is-handout');
     const bodyMin = handout ? 28 : 36;
@@ -211,7 +213,7 @@ for (let i = 0; i < total; i++) {
       shownText += t.textContent;
       if (!el.closest('pre, .source, .slide-number')) chars += t.textContent.replace(/\s/g, '').length;
       const fs = parseFloat(getComputedStyle(el).fontSize);
-      const minor = el.closest('.source, .slide-number, figcaption, .label, .kicker, .caption');
+      const minor = el.closest('.source, .slide-number, figcaption, .label, .kicker');
       if (fs < 28) small.add(`28px（14pt）より小さい文字（${fs}px）: ${label(el)}`);
       else if (fs < bodyMin && !minor) small.add(`本文が 36px（18pt）より小さい（${fs}px）。配る資料なら <main class="deck is-handout"> にする: ${label(el)}`);
     }
@@ -352,7 +354,7 @@ for (let i = 0; i < total; i++) {
     }
     if (slide.querySelector('svg.chart') && !slide.querySelector('.source')?.textContent.trim()) out.push('グラフがあるのに、出典（.source）がない。数値の出所を書く（見本なら「見本のための仮の値」）');
     // 値を〈…〉で空けたスライドには、値をにおわせるグラフを置かない。表で枠を作る（appendix.md）
-    if (slide.querySelector('svg.chart') && /〈[^〈〉]{1,16}〉/.test(shownText)) out.push('値を〈…〉で空けたスライドに、グラフがある。値が入るまでは表で枠を作り、グラフにする予定は出典の欄に書く');
+    if (slide.querySelector('svg.chart') && HOLD_RE.test(shownText)) out.push('値を〈…〉で空けたスライドに、グラフがある。値が入るまでは表で枠を作り、グラフにする予定は出典の欄に書く');
     // 出典の欄の行の数。免責のような長い注釈は書かない
     for (const s of slide.querySelectorAll('.source')) {
       const cs = getComputedStyle(s);
@@ -391,7 +393,7 @@ for (let i = 0; i < total; i++) {
         if (ps.content !== '""') addColor(ps.color, el);
       }
     }
-    const holds = (shownText.match(/〈[^〈〉]{1,16}〉/g) || []).length;
+    const holds = (shownText.match(new RegExp(HOLD_RE.source, 'g')) || []).length;
     return { out, chars, colors, codes, holds };
   });
   for (const c of r.colors) {

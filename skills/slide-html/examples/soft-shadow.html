@@ -278,16 +278,18 @@ body {
 /* 文の中の強調。色を変えて太くする（色だけでなく太さでも区別する） */
 .slide em { font-style: normal; font-weight: var(--heading-weight); color: var(--primary-text); }
 .slide mark { background: var(--mark); color: inherit; padding: 0 0.1em; }
+/* 文の中のコードとキーは、まわりの文より少し小さくする。ただし 28px（14pt）より小さくしない
+   （配る資料の大きさの本文 32px・表 28px の中でも、28px を下回らないようにする） */
 .slide code:not(pre code) {
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: max(0.85em, 28px);
   padding: 0.05em 0.25em;
   border-radius: 8px;
   background: var(--paper-sub);
 }
 .slide kbd {
   font-family: var(--font-mono);
-  font-size: 0.8em;
+  font-size: max(0.8em, 28px);
   padding: 0.05em 0.35em;
   border: 2px solid var(--rule-strong);
   border-bottom-width: 4px;
@@ -717,14 +719,15 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
 }
 .slide-closing .next .kicker { margin-bottom: 8px; }
 
-/* 4-12. 図表の題（対象・単位・期間）。表とグラフの上に置く。単位は右に寄せる */
+/* 4-12. 図表の題（対象・単位・期間）。表とグラフの上に置く。単位は右に寄せる。
+   大きさは表と同じ --fs-small（映す資料 36px・配る資料 28px）。28px はグランドルールで出典やラベルだけに使うため */
 .caption {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 24px;
   margin: 0;
-  font-size: var(--fs-caption);
+  font-size: var(--fs-small);
   font-weight: 700;
   line-height: 1.4;
 }
