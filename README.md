@@ -9,6 +9,7 @@
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす | 使える |
 | [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通 | 使える |
+| [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
 
 形は、場面に合わせて3つから選ぶ。形の決まっていない依頼（「まとめて」「資料にして」）では、writing が最初に形を選び、HTML なら report-html か slide-html に引き継ぐ。
 
@@ -29,7 +30,8 @@
 | 書くもの | 使うスキル |
 |---|---|
 | チャットの返事、コミットメッセージ、コードのコメント、README を数行だけ直すとき | スキルは使わない。`~/.claude/CLAUDE.md` の決まりで書く |
-| Markdown の文書（PR の説明文、README、設計書、障害報告、手順書） | writing |
+| Markdown の文書（PR の説明文、README、ADR、障害報告、手順書） | writing |
+| 要求仕様書・設計書を書く、レビューする | design-doc で章構成と書く順を決め、本文は writing で書く |
 | 1人で読む資料 | writing で形を選び、report-html で HTML にする |
 | 発表のスライド | writing で形を選び、slide-html で HTML にする。文はスライド用に短くする |
 | 受け取った文書を直すだけ | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する |
@@ -94,6 +96,7 @@ doc-skills/
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
+│   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
 │   └── writing/
 └── scripts/build.mjs    … shared/ を各スキルに写す
 ```
@@ -107,6 +110,7 @@ git clone git@github.com:yasmro/doc-skills.git ~/src/doc-skills
 ln -s ~/src/doc-skills/skills/report-html ~/.claude/skills/report-html
 ln -s ~/src/doc-skills/skills/slide-html ~/.claude/skills/slide-html
 ln -s ~/src/doc-skills/skills/writing ~/.claude/skills/writing
+ln -s ~/src/doc-skills/skills/design-doc ~/.claude/skills/design-doc
 cd ~/src/doc-skills/skills/report-html && npm install
 cd ~/src/doc-skills/skills/slide-html && npm install
 ```
