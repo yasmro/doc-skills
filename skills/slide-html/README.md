@@ -12,7 +12,7 @@
 - 配る資料（事前に配る・オンラインで各自が読む）は、文字を小さくした「配る資料の大きさ」で作れる。それでも、どの文字も 28px（14pt）より小さくしない
 - 構成はピラミッドで組み、ストーリーボード（1 枚ずつの見出し・型・数値の表）にして見せてから作る（`structure.md`）。判断してもらう資料には、想定質問への答えを補足資料として付ける（`appendix.md`）
 - 1 枚の中身の組み立て方（型）を、ワイヤーフレームの 83 型から目的で選べる（`types.md`）。見本は `examples/types-handout.html`
-- グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール）は、スライドに書いたデータから、テーマの色の SVG で描く（`scripts/chart.mjs`）。主役だけを主の色にし、凡例を使わず名前を直接書く
+- グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）と、関係や流れの図（関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）は、スライドに書いたデータから、テーマの色の SVG で描く（`scripts/chart.mjs`）。主役だけを主の色にし、凡例を使わず名前を直接書く
 - 最後に、全部のスライドを画像にして、崩れとグランドルールに反する所（小さい文字・テーマにない色・足りないコントラスト比・AI が作りがちな形など）を確かめる（`scripts/check-slides.mjs`）
 - 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）。Artifact の中では、発表者の画面と印刷は使えない
 
@@ -58,12 +58,13 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `structure.md` | 構成の決め方（ピラミッド・ストーリーボード・構成を確かめる表・既にある資料の組み直し） |
 | `types.md` | 型の索引（ワイヤーフレームの 83 型を、目的から選ぶ表と、部品での組み方） |
 | `numbers.md` | 数値とグラフの決まり（素材にない数値を作らない・〈…〉で空ける・グラフの選び方と見た目・chart.mjs の書き方） |
+| `diagrams.md` | 図の部品（chart.mjs で描く関係や流れの図、ヒートマップ、CSS で組む図）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方 |
 | `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`） |
 | `examples/` | テーマごとの見本と、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `types/` | 型の見本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る |
-| `scripts/chart.mjs` | スライドに書いたグラフのデータ（JSON）から、テーマの色の SVG を描いて入れる |
+| `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる。ヒートマップの表に濃さを付ける |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |
 | `scripts/theme-lib.mjs` | 色の計算 |

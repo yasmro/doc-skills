@@ -885,6 +885,158 @@ table.data .nowrap { white-space: nowrap; }
 .figure.chart > svg { align-self: center; }
 .figure.chart > script { display: none; }
 
+/* 4-22. ヒートマップ（表の濃淡）。table.data.heatmap の数のセルに、scripts/chart.mjs が濃さ（data-heat="0"〜"4"）を付ける。
+   濃さは主の色の 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。濃い 2 段は、塗りの上の文字の色にする */
+table.data.heatmap td[data-heat], table.data.heatmap thead th:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
+table.data.heatmap td[data-heat="1"] { background: color-mix(in srgb, var(--primary) 12%, var(--paper)); }
+table.data.heatmap td[data-heat="2"] { background: color-mix(in srgb, var(--primary) 28%, var(--paper)); }
+table.data.heatmap td[data-heat="3"] { background: color-mix(in srgb, var(--primary) 72%, var(--paper)); color: var(--on-primary); }
+table.data.heatmap td[data-heat="4"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+
+/* 4-23. 2つの軸の図（マトリクス）。4つの区画を、上・左、上・右、下・左、下・右の順に書く。
+   縦の軸は左に、横の軸は下に、名前と両端（低い・高い）を書く。見てほしい区画は .is-key */
+.matrix {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 16px 24px;
+  flex: 1;
+  min-height: 0;
+}
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  border: 2px solid var(--rule-strong);
+}
+.matrix-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 32px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.matrix-cell:nth-child(odd) { border-right: 2px solid var(--rule-strong); }
+.matrix-cell:nth-child(-n + 2) { border-bottom: 2px solid var(--rule-strong); }
+.matrix-cell.is-key { background: var(--primary-light); box-shadow: inset 0 0 0 4px var(--primary); }
+.matrix-cell h3 { margin: 0; font-size: var(--fs-small); font-weight: 700; }
+.matrix-cell.is-key h3 { color: var(--primary-text); }
+.matrix-cell ul { display: flex; flex-direction: column; gap: 8px; }
+.matrix-y, .matrix-x { margin: 0; display: flex; font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.3; }
+.matrix-y { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: space-between; align-items: flex-end; text-align: right; }
+.matrix-x { grid-column: 2; grid-row: 2; justify-content: space-between; }
+.matrix-y b, .matrix-x b { color: var(--ink); }
+.matrix-y b { order: 1; }
+.matrix-y span:last-child { order: 2; }
+.matrix-x b { order: 1; }
+.matrix-x span:last-child { order: 2; }
+
+/* 4-24. ピラミッド・階層。上ほど重く、下ほど広い土台。各段の右に、その段の意味を書く。いちばん上の段を主の色で塗る */
+.pyramid { display: flex; flex-direction: column; gap: 12px; }
+.pyramid > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.pyramid-level {
+  justify-self: center;
+  width: var(--w, 100%);
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: center;
+}
+.pyramid-level b { display: block; }
+.pyramid > li:nth-child(1) .pyramid-level { --w: 40%; border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.pyramid > li:nth-child(2) .pyramid-level { --w: 55%; border-color: var(--primary); background: var(--primary-light); }
+.pyramid > li:nth-child(3) .pyramid-level { --w: 70%; }
+.pyramid > li:nth-child(4) .pyramid-level { --w: 85%; }
+.pyramid > li:nth-child(5) .pyramid-level { --w: 100%; }
+.pyramid > li > p { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.45; }
+
+/* 4-25. 組織図・体制図（上から下へ分ける）。責任者の下に部門を横に並べ、部門の下に担当を積む。
+   横に付く事務局は .org-side ＞ .org-node.is-side（点線でつなぐ）。線は 2px（3px 以上の左の縦線は、check-slides.mjs が飾りの線として見る） */
+.org { display: flex; flex-direction: column; align-items: stretch; }
+.org-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.org-top > .org-node.is-root { grid-column: 2; }
+.org-top > .org-side { grid-column: 3; justify-self: start; position: relative; margin-left: 64px; }
+.org-top > .org-side::before { content: ""; position: absolute; left: -64px; top: 50%; width: 64px; border-top: 2px dashed var(--ink-muted); }
+/* .slide ul の margin: 0 より強くするため、.org を付けて書く */
+.org > .org-children { display: flex; margin-top: 48px; position: relative; }
+.org-children::before { content: ""; position: absolute; left: 50%; top: -48px; height: 24px; border-left: 2px solid var(--ink-muted); }
+.org-children > li { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 12px; }
+.org-children > li::before { content: ""; position: absolute; top: -24px; left: 0; right: 0; border-top: 2px solid var(--ink-muted); }
+.org-children > li:first-child::before { left: 50%; }
+.org-children > li:last-child::before { right: 50%; }
+.org-children > li:only-child::before { display: none; }
+.org-children > li::after { content: ""; position: absolute; top: -24px; left: 50%; height: 24px; border-left: 2px solid var(--ink-muted); }
+.org-node {
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: center;
+}
+.org-node b { display: block; }
+.org-children > li > .org-node { align-self: stretch; }
+.org-node.is-root { border-color: var(--primary); background: var(--primary); color: var(--on-primary); min-width: 360px; }
+.org-node.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+.org-node.is-side { border-style: dashed; }
+.org-members { display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+.org-members > li { padding: 8px 16px; border-radius: 8px; background: var(--paper-sub); font-size: var(--fs-small); line-height: 1.4; text-align: center; }
+
+/* 4-26. レイヤー・基盤構造。上の層から順に積み、下の層が上を支える。番号は CSS が上から振る。土台など見てほしい層は .is-key */
+/* 番号・名前・説明の3列は、どの層でもそろえる（名前の列は、いちばん長い名前の幅） */
+.layers { counter-reset: layer; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); row-gap: 12px; }
+.layers > li {
+  counter-increment: layer;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: 24px;
+  align-items: center;
+  padding: 20px 32px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.layers > li::before { content: counter(layer); font-weight: 700; color: var(--primary-text); }
+.layers > li > b { font-size: var(--fs-small); }
+.layers > li > span { color: var(--ink-sub); }
+.layers > li.is-key { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.layers > li.is-key::before, .layers > li.is-key > span { color: var(--on-primary); }
+
+/* 4-27. 数式分解。結果の数を左に置き、「＝」「×」「＋」でつないで、どの数を動かすかを見せる。
+   項は .kpi（比べる相手の .kpi-compare も書く）。結果は .kpi.is-key */
+.formula { display: flex; align-items: stretch; gap: 24px; }
+.formula > .kpi { flex: 1 1 0; padding: 24px 28px; border: 2px solid var(--rule-strong); border-radius: 8px; }
+.formula > .kpi.is-key { border-color: var(--primary); background: var(--primary-light); }
+.formula > .kpi .kpi-value { font-size: var(--fs-heading); }
+.formula-op { align-self: center; font-family: var(--font-heading); font-size: var(--fs-heading); font-weight: 700; color: var(--ink-sub); }
+
+/* 4-28. 積んだ箱（3列の流れの中身）。.cols.cols-3.is-change の各段に置き、入力→処理→出力、声→論点→施策のように並べる。
+   段どうしで同じ順の箱が対応するように、どの段も同じ数の箱を積む。見てほしい箱は .is-key */
+.stack { display: grid; grid-auto-rows: 1fr; gap: 16px; flex: 1; }
+.stack > li {
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.stack > li b { display: block; }
+.stack > li small { display: block; font-size: inherit; color: var(--ink-sub); }
+.stack > li.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+
 /* 配る資料では、部品の間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
    （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
 .deck.is-handout .slide { gap: 32px; }
@@ -1284,7 +1436,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
       <p class="caption">予約のうち、使われなかったものの割合（本社、2021〜2025年度）<small>単位: %</small></p>
       <figure class="figure chart">
         <script type="application/json">{"type": "col", "alt": "空予約の割合は、2021年度の18%から2025年度の31%まで、毎年増えた", "width": 1060, "height": 520, "categories": ["2021", "2022", "2023", "2024", "2025"], "values": [18, 21, 24, 27, 31], "emph": -1}</script>
-<svg class="chart" data-chart="fdbddfe9" viewBox="0 0 1060 520" width="1060" height="520" role="img" aria-labelledby="chart-fdbddfe9-1"><title id="chart-fdbddfe9-1">空予約の割合は、2021年度の18%から2025年度の31%まで、毎年増えた</title><rect x="47.7" y="223.3" width="129.5" height="239.3" style="fill: var(--rule-strong)"/><text x="112.4" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="212.1">18</text><text x="112.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2021</text><rect x="256.5" y="183.4" width="129.5" height="279.2" style="fill: var(--rule-strong)"/><text x="321.2" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="172.2">21</text><text x="321.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2022</text><rect x="465.3" y="143.5" width="129.5" height="319.1" style="fill: var(--rule-strong)"/><text x="530" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="132.3">24</text><text x="530" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2023</text><rect x="674.1" y="103.6" width="129.5" height="359" style="fill: var(--rule-strong)"/><text x="738.8" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="92.4">27</text><text x="738.8" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2024</text><rect x="882.9" y="50.4" width="129.5" height="412.2" style="fill: var(--primary)"/><text x="947.6" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="39.2">31</text><text x="947.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2025</text><line x1="8" y1="462.6" x2="1052" y2="462.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
+<svg class="chart" data-chart="fdbddfe9" data-kind="col" viewBox="0 0 1060 520" width="1060" height="520" role="img" aria-labelledby="chart-fdbddfe9-1"><title id="chart-fdbddfe9-1">空予約の割合は、2021年度の18%から2025年度の31%まで、毎年増えた</title><rect x="47.7" y="223.3" width="129.5" height="239.3" style="fill: var(--rule-strong)"/><text x="112.4" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="212.1">18</text><text x="112.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2021</text><rect x="256.5" y="183.4" width="129.5" height="279.2" style="fill: var(--rule-strong)"/><text x="321.2" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="172.2">21</text><text x="321.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2022</text><rect x="465.3" y="143.5" width="129.5" height="319.1" style="fill: var(--rule-strong)"/><text x="530" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="132.3">24</text><text x="530" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2023</text><rect x="674.1" y="103.6" width="129.5" height="359" style="fill: var(--rule-strong)"/><text x="738.8" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="92.4">27</text><text x="738.8" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2024</text><rect x="882.9" y="50.4" width="129.5" height="412.2" style="fill: var(--primary)"/><text x="947.6" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="39.2">31</text><text x="947.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="499">2025</text><line x1="8" y1="462.6" x2="1052" y2="462.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
       </figure>
     </div>
     <aside class="split-side">
@@ -1308,7 +1460,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
       <p class="caption">月ごとの空予約の割合（2025年度）<small>単位: %</small></p>
       <figure class="figure chart">
         <script type="application/json">{"type": "line", "alt": "本社の空予約の割合は4月の27%から3月の35%まで上がり、支社は19%から23%だった", "width": 1060, "height": 520, "categories": ["4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月"], "series": [{"name": "本社", "values": [27, 28, 29, 29, 30, 31, 31, 32, 33, 33, 34, 35]}, {"name": "支社", "values": [19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23]}], "emph": "本社", "min": 0, "max": 40}</script>
-<svg class="chart" data-chart="485a5f16" viewBox="0 0 1060 520" width="1060" height="520" role="img" aria-labelledby="chart-485a5f16-2"><title id="chart-485a5f16-2">本社の空予約の割合は4月の27%から3月の35%まで上がり、支社は19%から23%だった</title><line x1="50.4" y1="458.4" x2="936.8" y2="458.4" style="stroke: var(--ink); stroke-width: 3px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="458.4" dominant-baseline="middle">0</text><line x1="50.4" y1="349.4" x2="936.8" y2="349.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="349.4" dominant-baseline="middle">10</text><line x1="50.4" y1="240.4" x2="936.8" y2="240.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="240.4" dominant-baseline="middle">20</text><line x1="50.4" y1="131.4" x2="936.8" y2="131.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="131.4" dominant-baseline="middle">30</text><line x1="50.4" y1="22.4" x2="936.8" y2="22.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="22.4" dominant-baseline="middle">40</text><text x="50.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">4月</text><text x="131" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">5月</text><text x="211.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">6月</text><text x="292.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">7月</text><text x="372.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">8月</text><text x="453.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">9月</text><text x="533.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">10月</text><text x="614.5" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">11月</text><text x="695.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">12月</text><text x="775.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">1月</text><text x="856.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">2月</text><text x="936.8" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">3月</text><path d="M50.4,251.3L131,251.3L211.6,240.4L292.1,240.4L372.7,240.4L453.3,229.5L533.9,229.5L614.5,229.5L695.1,218.6L775.6,218.6L856.2,218.6L936.8,207.7" style="fill: none; stroke: var(--rule-strong); stroke-width: 4px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="936.8" cy="207.7" r="6" style="fill: var(--rule-strong)"/><path d="M50.4,164.1L131,153.2L211.6,142.3L292.1,142.3L372.7,131.4L453.3,120.5L533.9,120.5L614.5,109.6L695.1,98.7L775.6,98.7L856.2,87.8L936.8,76.9" style="fill: none; stroke: var(--primary); stroke-width: 6px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="936.8" cy="76.9" r="9" style="fill: var(--primary)"/><text x="950.8" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="207.7" dominant-baseline="middle">支社</text><text x="950.8" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="76.9" dominant-baseline="middle">本社 35</text></svg>
+<svg class="chart" data-chart="485a5f16" data-kind="line" viewBox="0 0 1060 520" width="1060" height="520" role="img" aria-labelledby="chart-485a5f16-2"><title id="chart-485a5f16-2">本社の空予約の割合は4月の27%から3月の35%まで上がり、支社は19%から23%だった</title><line x1="50.4" y1="458.4" x2="936.8" y2="458.4" style="stroke: var(--ink); stroke-width: 3px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="458.4" dominant-baseline="middle">0</text><line x1="50.4" y1="349.4" x2="936.8" y2="349.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="349.4" dominant-baseline="middle">10</text><line x1="50.4" y1="240.4" x2="936.8" y2="240.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="240.4" dominant-baseline="middle">20</text><line x1="50.4" y1="131.4" x2="936.8" y2="131.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="131.4" dominant-baseline="middle">30</text><line x1="50.4" y1="22.4" x2="936.8" y2="22.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="22.4" dominant-baseline="middle">40</text><text x="50.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">4月</text><text x="131" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">5月</text><text x="211.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">6月</text><text x="292.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">7月</text><text x="372.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">8月</text><text x="453.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">9月</text><text x="533.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">10月</text><text x="614.5" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">11月</text><text x="695.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">12月</text><text x="775.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">1月</text><text x="856.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">2月</text><text x="936.8" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">3月</text><path d="M50.4,251.3L131,251.3L211.6,240.4L292.1,240.4L372.7,240.4L453.3,229.5L533.9,229.5L614.5,229.5L695.1,218.6L775.6,218.6L856.2,218.6L936.8,207.7" style="fill: none; stroke: var(--rule-strong); stroke-width: 4px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="936.8" cy="207.7" r="6" style="fill: var(--rule-strong)"/><path d="M50.4,164.1L131,153.2L211.6,142.3L292.1,142.3L372.7,131.4L453.3,120.5L533.9,120.5L614.5,109.6L695.1,98.7L775.6,98.7L856.2,87.8L936.8,76.9" style="fill: none; stroke: var(--primary); stroke-width: 6px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="936.8" cy="76.9" r="9" style="fill: var(--primary)"/><text x="950.8" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="207.7" dominant-baseline="middle">支社</text><text x="950.8" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="76.9" dominant-baseline="middle">本社 35</text></svg>
       </figure>
     </div>
     <aside class="split-side">
@@ -1331,7 +1483,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
       <p class="caption">空予約の理由（本社、2025年度の月平均）<small>単位: 件</small></p>
       <figure class="figure chart">
         <script type="application/json">{"type": "hbar", "alt": "空予約の理由は、取り消し忘れが820件で最も多く、定例の止め忘れ610件、仮押さえ380件、その他174件の順だった", "width": 1060, "height": 420, "categories": ["仮押さえのまま", "取り消し忘れ", "その他", "定例の止め忘れ"], "values": [380, 820, 174, 610], "emph": "取り消し忘れ"}</script>
-<svg class="chart" data-chart="e4209b6c" viewBox="0 0 1060 420" width="1060" height="420" role="img" aria-labelledby="chart-e4209b6c-3"><title id="chart-e4209b6c-3">空予約の理由は、取り消し忘れが820件で最も多く、定例の止め忘れ610件、仮押さえ380件、その他174件の順だった</title><text x="201.6" text-anchor="end" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="52.5" dominant-baseline="middle">取り消し忘れ</text><rect x="215.6" y="20.5" width="777.2" height="64" style="fill: var(--primary)"/><text x="1002.6" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="52.5" dominant-baseline="middle">820</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="157.5" dominant-baseline="middle">定例の止め忘れ</text><rect x="215.6" y="125.5" width="578.2" height="64" style="fill: var(--rule-strong)"/><text x="803.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="157.5" dominant-baseline="middle">610</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="262.5" dominant-baseline="middle">仮押さえのまま</text><rect x="215.6" y="230.5" width="360.2" height="64" style="fill: var(--rule-strong)"/><text x="585.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="262.5" dominant-baseline="middle">380</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="367.5" dominant-baseline="middle">その他</text><rect x="215.6" y="335.5" width="164.9" height="64" style="fill: var(--rule-strong)"/><text x="390.3" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="367.5" dominant-baseline="middle">174</text><line x1="215.6" y1="0" x2="215.6" y2="420" style="stroke: var(--ink); stroke-width: 3px"/></svg>
+<svg class="chart" data-chart="e4209b6c" data-kind="hbar" viewBox="0 0 1060 420" width="1060" height="420" role="img" aria-labelledby="chart-e4209b6c-3"><title id="chart-e4209b6c-3">空予約の理由は、取り消し忘れが820件で最も多く、定例の止め忘れ610件、仮押さえ380件、その他174件の順だった</title><text x="201.6" text-anchor="end" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="52.5" dominant-baseline="middle">取り消し忘れ</text><rect x="215.6" y="20.5" width="777.2" height="64" style="fill: var(--primary)"/><text x="1002.6" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="52.5" dominant-baseline="middle">820</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="157.5" dominant-baseline="middle">定例の止め忘れ</text><rect x="215.6" y="125.5" width="578.2" height="64" style="fill: var(--rule-strong)"/><text x="803.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="157.5" dominant-baseline="middle">610</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="262.5" dominant-baseline="middle">仮押さえのまま</text><rect x="215.6" y="230.5" width="360.2" height="64" style="fill: var(--rule-strong)"/><text x="585.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="262.5" dominant-baseline="middle">380</text><text x="201.6" text-anchor="end" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="367.5" dominant-baseline="middle">その他</text><rect x="215.6" y="335.5" width="164.9" height="64" style="fill: var(--rule-strong)"/><text x="390.3" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="367.5" dominant-baseline="middle">174</text><line x1="215.6" y1="0" x2="215.6" y2="420" style="stroke: var(--ink); stroke-width: 3px"/></svg>
       </figure>
     </div>
     <aside class="split-side">
@@ -1352,7 +1504,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <p class="caption">空予約の理由の内訳（本社、月平均）<small>単位: 件</small></p>
   <figure class="figure chart">
     <script type="application/json">{"type": "stacked", "alt": "取り消し忘れは2023年度の480件から2025年度の820件に増え、ほかの理由は1.2倍ほどだった", "width": 1664, "height": 500, "categories": ["2023年度", "2024年度", "2025年度"], "series": [{"name": "その他", "values": [150, 160, 174]}, {"name": "仮押さえのまま", "values": [330, 360, 380]}, {"name": "定例の止め忘れ", "values": [520, 580, 610]}, {"name": "取り消し忘れ", "values": [480, 640, 820]}], "emph": "取り消し忘れ"}</script>
-<svg class="chart" data-chart="e4b424c3" viewBox="0 0 1664 500" width="1664" height="500" role="img" aria-labelledby="chart-e4b424c3-4"><title id="chart-e4b424c3-4">取り消し忘れは2023年度の480件から2025年度の820件に増え、ほかの理由は1.2倍ほどだった</title><rect x="156.7" y="412.9" width="180" height="29.7" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="156.7" y="347.7" width="180" height="65.2" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="380.3" dominant-baseline="middle">330</text><rect x="156.7" y="244.9" width="180" height="102.8" style="fill: color-mix(in srgb, var(--ink) 70%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="296.3" dominant-baseline="middle">520</text><rect x="156.7" y="150" width="180" height="94.9" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="197.5" dominant-baseline="middle">480</text><text x="246.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="138.8">1,480</text><text x="246.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2023年度</text><rect x="634" y="411" width="180" height="31.6" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="634" y="339.8" width="180" height="71.2" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="375.4" dominant-baseline="middle">360</text><rect x="634" y="225.2" width="180" height="114.7" style="fill: color-mix(in srgb, var(--ink) 70%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="282.5" dominant-baseline="middle">580</text><rect x="634" y="98.6" width="180" height="126.5" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="161.9" dominant-baseline="middle">640</text><text x="724" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="87.4">1,740</text><text x="724" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2024年度</text><rect x="1111.3" y="408.2" width="180" height="34.4" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="1111.3" y="333.1" width="180" height="75.1" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="370.6" dominant-baseline="middle">380</text><rect x="1111.3" y="212.5" width="180" height="120.6" style="fill: color-mix(in srgb, var(--ink) 70%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="272.8" dominant-baseline="middle">610</text><rect x="1111.3" y="50.4" width="180" height="162.1" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="131.4" dominant-baseline="middle">820</text><text x="1201.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="39.2">1,984</text><text x="1201.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2025年度</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="425.4" dominant-baseline="middle">その他</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="370.6" dominant-baseline="middle">仮押さえのまま</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="272.8" dominant-baseline="middle">定例の止め忘れ</text><text x="1305.3" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="131.4" dominant-baseline="middle">取り消し忘れ</text><line x1="8" y1="442.6" x2="1440" y2="442.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
+<svg class="chart" data-chart="e4b424c3" data-kind="stacked" viewBox="0 0 1664 500" width="1664" height="500" role="img" aria-labelledby="chart-e4b424c3-4"><title id="chart-e4b424c3-4">取り消し忘れは2023年度の480件から2025年度の820件に増え、ほかの理由は1.2倍ほどだった</title><rect x="156.7" y="412.9" width="180" height="29.7" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="156.7" y="347.7" width="180" height="65.2" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="380.3" dominant-baseline="middle">330</text><rect x="156.7" y="244.9" width="180" height="102.8" style="fill: color-mix(in srgb, var(--ink) 70%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="296.3" dominant-baseline="middle">520</text><rect x="156.7" y="150" width="180" height="94.9" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="246.7" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="197.5" dominant-baseline="middle">480</text><text x="246.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="138.8">1,480</text><text x="246.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2023年度</text><rect x="634" y="411" width="180" height="31.6" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="634" y="339.8" width="180" height="71.2" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="375.4" dominant-baseline="middle">360</text><rect x="634" y="225.2" width="180" height="114.7" style="fill: color-mix(in srgb, var(--ink) 70%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="282.5" dominant-baseline="middle">580</text><rect x="634" y="98.6" width="180" height="126.5" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="724" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="161.9" dominant-baseline="middle">640</text><text x="724" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="87.4">1,740</text><text x="724" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2024年度</text><rect x="1111.3" y="408.2" width="180" height="34.4" style="fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><rect x="1111.3" y="333.1" width="180" height="75.1" style="fill: color-mix(in srgb, var(--ink) 40%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="370.6" dominant-baseline="middle">380</text><rect x="1111.3" y="212.5" width="180" height="120.6" style="fill: color-mix(in srgb, var(--ink) 70%, var(--paper)); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--paper); font-size: 28px; font-weight: 400" y="272.8" dominant-baseline="middle">610</text><rect x="1111.3" y="50.4" width="180" height="162.1" style="fill: var(--primary); stroke: var(--paper); stroke-width: 2px"/><text x="1201.3" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="131.4" dominant-baseline="middle">820</text><text x="1201.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="39.2">1,984</text><text x="1201.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="479">2025年度</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="425.4" dominant-baseline="middle">その他</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="370.6" dominant-baseline="middle">仮押さえのまま</text><text x="1305.3" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="272.8" dominant-baseline="middle">定例の止め忘れ</text><text x="1305.3" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="131.4" dominant-baseline="middle">取り消し忘れ</text><line x1="8" y1="442.6" x2="1440" y2="442.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
   </figure>
   <p class="takeaway"><b>読み方</b>ほかの理由は 1.2倍ほどで、増えた分の多くは取り消し忘れにあたる。</p>
   <p class="source">数値は見本のための仮の値</p>
@@ -1366,7 +1518,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <p class="caption">年間の費用の増減（今と A案の初年度）<small>単位: 万円</small></p>
   <figure class="figure chart">
     <script type="application/json">{"type": "waterfall", "alt": "今の費用1,560万円から、ライセンスと作業で840万円増え、保守と手作業と追加の賃借で1,440万円減り、初年度は960万円になる", "width": 1664, "height": 500, "steps": [{"name": "今の費用", "value": 1560, "total": true}, {"name": "ライセンス", "value": 600}, {"name": "入れ替えの\n作業", "value": 240}, {"name": "今の仕組み\nの保守", "value": -480}, {"name": "手作業", "value": -240}, {"name": "追加の賃借", "value": -720}, {"name": "初年度", "total": true}], "emph": "追加の賃借"}</script>
-<svg class="chart" data-chart="6b598473" viewBox="0 0 1664 500" width="1664" height="500" role="img" aria-labelledby="chart-6b598473-5"><title id="chart-6b598473-5">今の費用1,560万円から、ライセンスと作業で840万円増え、保守と手作業と追加の賃借で1,440万円減り、初年度は960万円になる</title><rect x="52.7" y="175.4" width="146" height="232.2" style="fill: var(--ink-sub)"/><text x="125.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="164.2">1,560</text><text x="125.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">今の費用</text><line x1="198.7" y1="175.4" x2="288.2" y2="175.4" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="288.2" y="86.1" width="146" height="89.3" style="fill: var(--rule-strong)"/><text x="361.1" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="74.9">+600</text><text x="361.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">ライセンス</text><line x1="434.1" y1="86.1" x2="523.6" y2="86.1" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="523.6" y="50.4" width="146" height="35.7" style="fill: var(--rule-strong)"/><text x="596.6" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="39.2">+240</text><text x="596.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444"><tspan x="596.6" dy="0">入れ替えの</tspan><tspan x="596.6" dy="35">作業</tspan></text><line x1="669.6" y1="50.4" x2="759" y2="50.4" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="759" y="50.4" width="146" height="71.4" style="fill: var(--rule-strong)"/><text x="832" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="39.2">△480</text><text x="832" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444"><tspan x="832" dy="0">今の仕組み</tspan><tspan x="832" dy="35">の保守</tspan></text><line x1="905" y1="121.8" x2="994.4" y2="121.8" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="994.4" y="121.8" width="146" height="35.7" style="fill: var(--rule-strong)"/><text x="1067.4" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="110.6">△240</text><text x="1067.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">手作業</text><line x1="1140.4" y1="157.6" x2="1229.9" y2="157.6" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="1229.9" y="157.6" width="146" height="107.2" style="fill: var(--primary)"/><text x="1302.9" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="146.4">△720</text><text x="1302.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">追加の賃借</text><line x1="1375.8" y1="264.7" x2="1465.3" y2="264.7" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="1465.3" y="264.7" width="146" height="142.9" style="fill: var(--ink-sub)"/><text x="1538.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="253.5">960</text><text x="1538.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">初年度</text><line x1="8" y1="407.6" x2="1656" y2="407.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
+<svg class="chart" data-chart="6b598473" data-kind="waterfall" viewBox="0 0 1664 500" width="1664" height="500" role="img" aria-labelledby="chart-6b598473-5"><title id="chart-6b598473-5">今の費用1,560万円から、ライセンスと作業で840万円増え、保守と手作業と追加の賃借で1,440万円減り、初年度は960万円になる</title><rect x="52.7" y="175.4" width="146" height="232.2" style="fill: var(--ink-sub)"/><text x="125.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="164.2">1,560</text><text x="125.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">今の費用</text><line x1="198.7" y1="175.4" x2="288.2" y2="175.4" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="288.2" y="86.1" width="146" height="89.3" style="fill: var(--rule-strong)"/><text x="361.1" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="74.9">+600</text><text x="361.1" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">ライセンス</text><line x1="434.1" y1="86.1" x2="523.6" y2="86.1" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="523.6" y="50.4" width="146" height="35.7" style="fill: var(--rule-strong)"/><text x="596.6" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="39.2">+240</text><text x="596.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444"><tspan x="596.6" dy="0">入れ替えの</tspan><tspan x="596.6" dy="35">作業</tspan></text><line x1="669.6" y1="50.4" x2="759" y2="50.4" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="759" y="50.4" width="146" height="71.4" style="fill: var(--rule-strong)"/><text x="832" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="39.2">△480</text><text x="832" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444"><tspan x="832" dy="0">今の仕組み</tspan><tspan x="832" dy="35">の保守</tspan></text><line x1="905" y1="121.8" x2="994.4" y2="121.8" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="994.4" y="121.8" width="146" height="35.7" style="fill: var(--rule-strong)"/><text x="1067.4" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="110.6">△240</text><text x="1067.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">手作業</text><line x1="1140.4" y1="157.6" x2="1229.9" y2="157.6" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="1229.9" y="157.6" width="146" height="107.2" style="fill: var(--primary)"/><text x="1302.9" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="146.4">△720</text><text x="1302.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">追加の賃借</text><line x1="1375.8" y1="264.7" x2="1465.3" y2="264.7" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 6 6"/><rect x="1465.3" y="264.7" width="146" height="142.9" style="fill: var(--ink-sub)"/><text x="1538.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="253.5">960</text><text x="1538.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="444">初年度</text><line x1="8" y1="407.6" x2="1656" y2="407.6" style="stroke: var(--ink); stroke-width: 3px"/></svg>
   </figure>
   <p class="takeaway"><b>2年目から</b>入れ替えの作業がなくなり、年 720万円になる。</p>
   <p class="source">数値は見本のための仮の値</p>
@@ -1398,6 +1550,54 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   </div>
   <p class="source">数値は見本のための仮の値</p>
   <aside class="notes">型 29 表＋示唆。部品: table.data（強める列は .is-key、合計の行は tr.is-total）、.split-side。一覧で読ませる数値は、図にせず表のまま見せる。</aside>
+</section>
+
+<!-- ============ ヒートマップ（型 48） ============ -->
+<section class="slide">
+  <span class="kicker">ヒートマップ</span>
+  <h2>空予約は、月曜と金曜の昼過ぎに多い</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">曜日と時間帯ごとの空予約の割合（本社、2025年度）<small>単位: %</small></p>
+      <table class="data heatmap" data-heat-of="ea6ac9e6">
+        <thead><tr><th>曜日</th><th>9〜11時</th><th>11〜13時</th><th>13〜15時</th><th>15〜17時</th><th>17〜19時</th></tr></thead>
+        <tbody>
+          <tr><th>月曜</th><td data-heat="1">29</td><td data-heat="2">37</td><td data-heat="4">48</td><td data-heat="4">45</td><td data-heat="1">32</td></tr>
+          <tr><th>火曜</th><td data-heat="0">22</td><td data-heat="0">25</td><td data-heat="1">31</td><td data-heat="1">29</td><td data-heat="0">24</td></tr>
+          <tr><th>水曜</th><td data-heat="0">21</td><td data-heat="0">24</td><td data-heat="1">29</td><td data-heat="1">28</td><td data-heat="0">23</td></tr>
+          <tr><th>木曜</th><td data-heat="0">23</td><td data-heat="0">26</td><td data-heat="1">32</td><td data-heat="1">31</td><td data-heat="0">25</td></tr>
+          <tr><th>金曜</th><td data-heat="1">27</td><td data-heat="2">35</td><td data-heat="4">51</td><td data-heat="4">47</td><td data-heat="2">37</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="split-side">
+      <h3>金曜の 13〜15時がいちばん高い</h3>
+      <p>51% で、水曜の同じ時間帯（29%）の 1.8倍。月曜と金曜は、どの時間帯も火曜〜木曜より高い。</p>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 48 ヒートマップ。部品: table.data.heatmap（chart.mjs が、数のセルに 5 段の濃さを付ける）。数はセルに残し、色だけで読ませない。51÷29＝1.76。</aside>
+</section>
+
+<!-- ============ 散布図＋象限示唆（型 60） ============ -->
+<section class="slide">
+  <span class="kicker">散布図＋象限示唆</span>
+  <h2>予約の多い営業部と企画部は、空予約の割合も高い</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">部署ごとの、1人あたりの予約と空予約の割合（本社、2025年度）</p>
+      <figure class="figure chart">
+        <script type="application/json">{"type": "scatter", "alt": "1人あたりの予約が多い営業部と企画部は、空予約の割合も平均より高い", "width": 1060, "height": 500, "points": [{"name": "営業部", "x": 6.2, "y": 42}, {"name": "総務部", "x": 3.1, "y": 22}, {"name": "開発部", "x": 4.0, "y": 25}, {"name": "人事部", "x": 2.4, "y": 21}, {"name": "経理部", "x": 2.0, "y": 17}, {"name": "企画部", "x": 5.4, "y": 38}, {"name": "法務部", "x": 1.4, "y": 14}, {"name": "広報部", "x": 3.6, "y": 30}], "emph": ["営業部", "企画部"], "split": {"x": 3.5, "y": 26, "label": "平均"}, "xTitle": "1人あたりの予約（件／月）", "yTitle": "空予約の割合（%）"}</script>
+<svg class="chart" data-chart="d9a98078" data-kind="scatter" viewBox="0 0 1060 500" width="1060" height="500" role="img" aria-labelledby="chart-d9a98078-6"><title id="chart-d9a98078-6">1人あたりの予約が多い営業部と企画部は、空予約の割合も平均より高い</title><line x1="50.4" y1="416" x2="1044" y2="416" style="stroke: var(--ink); stroke-width: 3px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="416" dominant-baseline="middle">10</text><line x1="50.4" y1="324.6" x2="1044" y2="324.6" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="324.6" dominant-baseline="middle">20</text><line x1="50.4" y1="233.2" x2="1044" y2="233.2" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="233.2" dominant-baseline="middle">30</text><line x1="50.4" y1="141.8" x2="1044" y2="141.8" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="141.8" dominant-baseline="middle">40</text><line x1="50.4" y1="50.4" x2="1044" y2="50.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="50.4" dominant-baseline="middle">50</text><text x="50.4" text-anchor="middle" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="449.6">0</text><text x="298.8" text-anchor="middle" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="449.6">2</text><text x="547.2" text-anchor="middle" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="449.6">4</text><text x="795.6" text-anchor="middle" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="449.6">6</text><text x="1044" text-anchor="middle" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="449.6">8</text><text x="50.4" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="28">空予約の割合（%）</text><text x="1044" text-anchor="end" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="491.6">1人あたりの予約（件／月）</text><line x1="485.1" y1="50.4" x2="485.1" y2="416" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 8 8"/><text x="495.1" text-anchor="start" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="75.6">平均 3.5</text><line x1="50.4" y1="269.8" x2="1044" y2="269.8" style="stroke: var(--ink-muted); stroke-width: 2px; stroke-dasharray: 8 8"/><text x="1044" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="259.8">平均 26</text><circle cx="435.4" cy="306.3" r="9" style="fill: var(--rule-strong)"/><circle cx="547.2" cy="278.9" r="9" style="fill: var(--rule-strong)"/><circle cx="348.5" cy="315.5" r="9" style="fill: var(--rule-strong)"/><circle cx="298.8" cy="352" r="9" style="fill: var(--rule-strong)"/><circle cx="224.3" cy="379.4" r="9" style="fill: var(--rule-strong)"/><circle cx="497.5" cy="233.2" r="9" style="fill: var(--rule-strong)"/><circle cx="820.4" cy="123.5" r="12" style="fill: var(--primary)"/><circle cx="721.1" cy="160.1" r="12" style="fill: var(--primary)"/><text x="741.1" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="160.1" dominant-baseline="middle">企画部</text><text x="840.4" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="123.5" dominant-baseline="middle">営業部</text><text x="517.5" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="233.2" dominant-baseline="middle">広報部</text><text x="204.3" text-anchor="end" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="379.4" dominant-baseline="middle">法務部</text><text x="318.8" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="352" dominant-baseline="middle">経理部</text><text x="328.5" text-anchor="end" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="315.5" dominant-baseline="middle">人事部</text><text x="567.2" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.9" dominant-baseline="middle">開発部</text><text x="455.4" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="337.1" dominant-baseline="middle">総務部</text></svg>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <h3>2部署は、どちらの値も平均を上回る</h3>
+      <p>予約の多い部署ほど空予約の割合も高い、という関係が見える。予約が多いことが原因だとまでは言えない。</p>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 60 散布図＋象限示唆。部品: .figure.chart（chart.mjs の scatter。split で平均の点線）。散布図から言えるのは関係まで。平均は x 3.51・y 26.1。</aside>
 </section>
 
 <!-- ============ 章 3 ============ -->
@@ -1466,6 +1666,23 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <aside class="notes">型 15 Before／After。部品: .cols.is-change（2つの段の間に、変わる向きの矢印が入る）。前と後の差を、同じ観点（予約の残り方・割合）で書く。</aside>
 </section>
 
+<!-- ============ マトリクス（型 8） ============ -->
+<section class="slide">
+  <span class="kicker">マトリクス</span>
+  <h2>打ち手のうち、すぐに取り組むのは自動で空けることだ</h2>
+  <div class="matrix">
+    <div class="matrix-grid">
+      <div class="matrix-cell is-key"><h3>すぐに取り組む</h3><ul><li>確かめのない予約を、15分で自動で空ける</li></ul></div>
+      <div class="matrix-cell"><h3>計画して取り組む</h3><ul><li>会議室を増やす</li></ul></div>
+      <div class="matrix-cell"><h3>合間にする</h3><ul><li>取り消しを呼びかける</li></ul></div>
+      <div class="matrix-cell"><h3>しない</h3><ul><li>予約に上司の承認を入れる</li></ul></div>
+    </div>
+    <p class="matrix-y"><span>大きい</span><b>効き目</b><span>小さい</span></p>
+    <p class="matrix-x"><span>少ない</span><b>手間</b><span>多い</span></p>
+  </div>
+  <aside class="notes">型 8 マトリクス。部品: .matrix（4つの区画を、上・左、上・右、下・左、下・右の順に書く）。区画の名前は軸の言い換えにせず、すること（取り組む・しない）にする。</aside>
+</section>
+
 <!-- ============ 全体像・構造分解（型 10） ============ -->
 <section class="slide">
   <span class="kicker">全体像・構造分解</span>
@@ -1511,6 +1728,140 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <aside class="notes">型 35 ロジックツリー。部品: .tree の入れ子（li の中に ul）。分けた枝は、もれなく、重ならないようにする。省いた枝は出典の欄に書く。41＋31＝72。</aside>
 </section>
 
+<!-- ============ ピラミッド・階層（型 20） ============ -->
+<section class="slide">
+  <span class="kicker">ピラミッド・階層</span>
+  <h2>使い方の決まりを土台に、会議したいときに部屋がある状態を目指す</h2>
+  <ol class="pyramid">
+    <li><div class="pyramid-level"><b>目指す状態</b>会議したいときに部屋がある</div><p>空予約の割合と、社員の声で確かめる</p></li>
+    <li><div class="pyramid-level"><b>方針</b>使わない予約は残さない</div><p>15分たっても確かめのない予約を空ける</p></li>
+    <li><div class="pyramid-level"><b>仕組み</b>予約の仕組みと入口の端末</div><p>確かめることと空けることを、人の手を使わずにする</p></li>
+    <li><div class="pyramid-level"><b>土台</b>使い方の決まりと手引き</div><p>全社に配り、試す2部署から始める</p></li>
+  </ol>
+  <aside class="notes">型 20 ピラミッド・階層。部品: ol.pyramid（上の段ほど狭く、いちばん上を主の色で塗る）。各段の右に、その段で何をするかを書く。</aside>
+</section>
+
+<!-- ============ 相関・関係図（型 25） ============ -->
+<section class="slide">
+  <span class="kicker">相関・関係図</span>
+  <h2>予約の仕組みが、社員・部署・端末・チャットをつなぐ</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "hub", "alt": "予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる", "width": 1664, "height": 520, "center": {"name": "予約の仕組み"}, "nodes": [{"name": "社員", "desc": "予約と取り消し"}, {"name": "入口の端末", "desc": "使い始めを知らせる"}, {"name": "チャット", "desc": "空いた部屋を知らせる"}, {"name": "総務部", "desc": "使われ方の報告を受ける"}, {"name": "情報システム部", "desc": "設定と保守"}, {"name": "経理部", "desc": "費用を払う"}], "emph": "入口の端末"}</script>
+<svg class="chart" data-chart="196cf0f2" data-kind="hub" viewBox="0 0 1664 520" width="1664" height="520" role="img" aria-labelledby="chart-196cf0f2-7"><title id="chart-196cf0f2-7">予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる</title><line x1="730.8" y1="181.7" x2="608" y2="86.7" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="704" y1="260" x2="608" y2="260" style="stroke: var(--primary); stroke-width: 4px"/><line x1="730.8" y1="338.3" x2="608" y2="433.3" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="933.2" y1="181.7" x2="1056" y2="86.7" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="960" y1="260" x2="1056" y2="260" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="933.2" y1="338.3" x2="1056" y2="433.3" style="stroke: var(--ink-muted); stroke-width: 2px"/><circle cx="832" cy="260" r="128" style="fill: var(--primary)"/><text x="832" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="260" dominant-baseline="middle">予約の仕組み</text><rect x="0" y="36.3" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="304" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="68.5" dominant-baseline="middle">社員</text><text x="304" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="104.9" dominant-baseline="middle">予約と取り消し</text><rect x="0" y="209.6" width="608" height="100.8" rx="8" style="fill: var(--primary-light); stroke: var(--primary); stroke-width: 4px"/><text x="304" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="241.8" dominant-baseline="middle">入口の端末</text><text x="304" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.2" dominant-baseline="middle">使い始めを知らせる</text><rect x="0" y="382.9" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="304" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="415.1" dominant-baseline="middle">チャット</text><text x="304" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="451.5" dominant-baseline="middle">空いた部屋を知らせる</text><rect x="1056" y="36.3" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1360" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="68.5" dominant-baseline="middle">総務部</text><text x="1360" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="104.9" dominant-baseline="middle">使われ方の報告を受ける</text><rect x="1056" y="209.6" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1360" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="241.8" dominant-baseline="middle">情報システム部</text><text x="1360" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.2" dominant-baseline="middle">設定と保守</text><rect x="1056" y="382.9" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1360" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="415.1" dominant-baseline="middle">経理部</text><text x="1360" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="451.5" dominant-baseline="middle">費用を払う</text></svg>
+  </figure>
+  <p class="takeaway"><b>要の所</b>入口の端末の確かめがないと、予約は15分で空く。</p>
+  <aside class="notes">型 25 相関・関係図。部品: .figure.chart（chart.mjs の hub。中央とまわり 2〜6 つを線でつなぐ）。見てほしい相手だけを emph にする。</aside>
+</section>
+
+<!-- ============ 同心円・対象範囲（型 38） ============ -->
+<section class="slide">
+  <span class="kicker">同心円・対象範囲</span>
+  <h2>まず2部署で試し、7月に本社へ広げ、支社は2027年度に決める</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "rings", "alt": "内側から、試す2部署、本社の48室、支社の順に広げる", "width": 1664, "height": 560, "rings": [{"name": "試す2部署", "desc": "総務部と営業部。4〜6月"}, {"name": "本社の48室", "desc": "7月から全社で使う"}, {"name": "支社", "desc": "本社の結果を見て、2027年度に決める"}], "emph": 0}</script>
+<svg class="chart" data-chart="24279241" data-kind="rings" viewBox="0 0 1664 560" width="1664" height="560" role="img" aria-labelledby="chart-24279241-8"><title id="chart-24279241-8">内側から、試す2部署、本社の48室、支社の順に広げる</title><circle cx="280" cy="280" r="276" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><circle cx="280" cy="280" r="184" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><circle cx="280" cy="280" r="92" style="fill: var(--primary); stroke: var(--primary); stroke-width: 3px"/><text x="280" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="280" dominant-baseline="middle">試す2部署</text><text x="280" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="142" dominant-baseline="middle">本社の48室</text><text x="280" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="50" dominant-baseline="middle">支社</text><line x1="372" y1="280" x2="592" y2="280" style="stroke: var(--ink-muted); stroke-width: 2px"/><circle cx="372" cy="280" r="6" style="fill: var(--ink-muted)"/><text x="604" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="280" dominant-baseline="middle">試す2部署</text><text x="760.8" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="280" dominant-baseline="middle">総務部と営業部。4〜6月</text><line x1="408.2" y1="331" x2="592" y2="331" style="stroke: var(--ink-muted); stroke-width: 2px"/><circle cx="408.2" cy="331" r="6" style="fill: var(--ink-muted)"/><text x="604" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="331" dominant-baseline="middle">本社の48室</text><text x="777.6" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="331" dominant-baseline="middle">7月から全社で使う</text><line x1="486.2" y1="381.9" x2="592" y2="381.9" style="stroke: var(--ink-muted); stroke-width: 2px"/><circle cx="486.2" cy="381.9" r="6" style="fill: var(--ink-muted)"/><text x="604" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="381.9" dominant-baseline="middle">支社</text><text x="688" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="381.9" dominant-baseline="middle">本社の結果を見て、2027年度に決める</text></svg>
+  </figure>
+  <aside class="notes">型 38 同心円・対象範囲。部品: .figure.chart（chart.mjs の rings。内側から書く。desc があれば右に説明を並べる）。</aside>
+</section>
+
+<!-- ============ ベン図・重なり（型 39） ============ -->
+<section class="slide">
+  <span class="kicker">ベン図・重なり</span>
+  <h2>費用・早さ・空予約の防ぎ方のどれも満たすのは、A案だけだ</h2>
+  <div class="split">
+    <div class="split-main">
+      <figure class="figure chart">
+        <script type="application/json">{"type": "venn", "alt": "費用が低い・早く使える・空予約を防げるの3つが重なる所に、A案がある", "width": 1060, "height": 600, "sets": [{"name": "費用が\n低い"}, {"name": "早く\n使える"}, {"name": "空予約を\n防げる"}], "overlap": {"name": "A案"}}</script>
+<svg class="chart" data-chart="0aa2c6eb" data-kind="venn" viewBox="0 0 1060 600" width="1060" height="600" role="img" aria-labelledby="chart-0aa2c6eb-9"><title id="chart-0aa2c6eb-9">費用が低い・早く使える・空予約を防げるの3つが重なる所に、A案がある</title><circle cx="530" cy="176.9" r="203.4" style="fill: var(--primary); fill-opacity: 0.1; stroke: var(--primary); stroke-width: 3px"/><circle cx="418.1" cy="370.7" r="203.4" style="fill: var(--primary); fill-opacity: 0.1; stroke: var(--primary); stroke-width: 3px"/><circle cx="641.9" cy="370.7" r="203.4" style="fill: var(--primary); fill-opacity: 0.1; stroke: var(--primary); stroke-width: 3px"/><text x="530" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="57" dominant-baseline="middle">費用が</text><text x="530" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="93.4" dominant-baseline="middle">低い</text><text x="332.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="413.5" dominant-baseline="middle">早く</text><text x="332.7" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="449.9" dominant-baseline="middle">使える</text><text x="727.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="413.5" dominant-baseline="middle">空予約を</text><text x="727.3" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="449.9" dominant-baseline="middle">防げる</text><text x="530" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="306.1" dominant-baseline="middle">A案</text></svg>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <h3>ほかの案に欠けているもの</h3>
+      <ul class="points">
+        <li>B案は 8か月かかり、早く使えない</li>
+        <li>C案は予約が空かず、空予約を防げない</li>
+      </ul>
+    </aside>
+  </div>
+  <aside class="notes">型 39 ベン図・重なり。部品: .figure.chart（chart.mjs の venn。2つか3つの円。重なりの名前は overlap）。円の中の名前は短くし、\n で折る。</aside>
+</section>
+
+<!-- ============ レイヤー・基盤構造（型 40） ============ -->
+<section class="slide">
+  <span class="kicker">レイヤー・基盤構造</span>
+  <h2>新しい仕組みは、予約のデータを土台にして動く</h2>
+  <div class="split">
+    <div class="split-main">
+      <ol class="layers">
+        <li><b>使う人の画面</b><span>カレンダーとチャットから予約し、知らせを受ける</span></li>
+        <li><b>予約の決まり</b><span>15分たっても確かめがなければ空ける</span></li>
+        <li><b>つなぐ部分</b><span>入口の端末と社員の名簿をつなぐ</span></li>
+        <li class="is-key"><b>予約のデータ</b><span>48室の予約と、使い始めの記録</span></li>
+      </ol>
+    </div>
+    <aside class="split-side">
+      <h3>どの層にも共通すること</h3>
+      <ul class="points">
+        <li>使える人を、部署ごとに分ける</li>
+        <li>記録は総務部が月ごとに見る</li>
+      </ul>
+    </aside>
+  </div>
+  <aside class="notes">型 40 レイヤー・基盤構造。部品: ol.layers（上の層から書き、番号は CSS が振る。土台は .is-key）。層をまたぐことは .split-side に書く。</aside>
+</section>
+
+<!-- ============ 数式分解（型 67） ============ -->
+<section class="slide">
+  <span class="kicker">数式分解</span>
+  <h2>空予約を減らすには、予約の件数ではなく空予約の割合を下げる</h2>
+  <div class="formula">
+    <div class="kpi is-key"><span class="kpi-label">空予約（月平均）</span><span class="kpi-value">1,984<small>件</small></span><span class="kpi-compare">前年度は 1,740件</span></div>
+    <span class="formula-op">＝</span>
+    <div class="kpi"><span class="kpi-label">予約（月平均）</span><span class="kpi-value">6,400<small>件</small></span><span class="kpi-compare">前年度は約 6,440件</span></div>
+    <span class="formula-op">×</span>
+    <div class="kpi"><span class="kpi-label">空予約の割合</span><span class="kpi-value">31<small>%</small></span><span class="kpi-compare">前年度は 27%</span></div>
+  </div>
+  <table class="data">
+    <thead><tr><th>動かす数</th><th>打ち手</th><th>動かすか</th></tr></thead>
+    <tbody>
+      <tr><th>予約の件数</th><td>会議を減らす</td><td>動かさない。会議そのものは要る</td></tr>
+      <tr class="is-recommended"><th>空予約の割合</th><td>15分で自動で空ける・取り消しを1回の操作にする</td><td>動かす</td></tr>
+    </tbody>
+  </table>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 67 数式分解。部品: .formula（.kpi を「＝」「×」でつなぐ。結果は .kpi.is-key）と table.data。6,400×0.31＝1,984。前年度の予約は 1,740÷0.27＝6,444。</aside>
+</section>
+
+<!-- ============ ビジネスモデル（型 68） ============ -->
+<section class="slide">
+  <span class="kicker">ビジネスモデル</span>
+  <h2>月 50万円で仕組みを借り、9月末で月 60万円の賃借をやめる</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "bizmodel", "alt": "当社は予約の仕組みの会社に月50万円を払って仕組みと端末を借り、社員に空いた部屋を知らせる。ビルの会社への月60万円は9月末でなくなる", "width": 1664, "height": 620, "own": {"name": "当社（総務部）", "desc": "会議室の予約を受け持つ", "functions": ["予約の決まりを決める", "使われ方を毎月見る"]}, "left": [{"name": "予約の仕組みの会社", "desc": "仕組みと端末を貸す"}], "right": [{"name": "社員", "desc": "1,200人"}], "top": {"name": "ビルの会社", "desc": "追加の会議室を貸す"}, "flows": [{"with": "L0", "dir": "in", "kind": "thing", "label": "仕組みと端末"}, {"with": "L0", "dir": "out", "kind": "money", "label": "月 50万円"}, {"with": "R0", "dir": "out", "kind": "info", "label": "空いた部屋の知らせ"}, {"with": "R0", "dir": "in", "kind": "info", "label": "予約と使い始め"}, {"with": "T", "dir": "out", "kind": "money", "label": "月 60万円\n（9月末まで）"}], "emph": "月 60万円\n（9月末まで）"}</script>
+<svg class="chart" data-chart="72e36d91" data-kind="bizmodel" viewBox="0 0 1664 620" width="1664" height="620" role="img" aria-labelledby="chart-72e36d91-10"><title id="chart-72e36d91-10">当社は予約の仕組みの会社に月50万円を払って仕組みと端末を借り、社員に空いた部屋を知らせる。ビルの会社への月60万円は9月末でなくなる</title><rect x="591.2" y="201.6" width="629.4" height="368" rx="8" style="fill: var(--primary-light); stroke: var(--primary); stroke-width: 2px"/><text x="905.9" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="303" dominant-baseline="middle">当社（総務部）</text><text x="905.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="339.4" dominant-baseline="middle">会議室の予約を受け持つ</text><rect x="615.2" y="377.6" width="581.4" height="52.4" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="905.9" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="403.8" dominant-baseline="middle">予約の決まりを決める</text><rect x="615.2" y="442" width="581.4" height="52.4" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="905.9" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="468.2" dominant-baseline="middle">使われ方を毎月見る</text><polyline points="300,359 575.2,359" style="fill: none; stroke: var(--rule-strong); stroke-width: 4px; stroke-linejoin: round"/><polygon points="591.2,359 575.2,368.6 575.2,349.4" style="fill: var(--rule-strong)"/><text x="445.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="345">仕組みと端末</text><polyline points="591.2,412.2 320,412.2" style="fill: none; stroke: var(--primary); stroke-width: 5px; stroke-linejoin: round"/><polygon points="300,412.2 320,400.2 320,424.2" style="fill: var(--primary)"/><text x="445.6" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="443">月 50万円</text><rect x="0" y="335.2" width="300" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="150" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="367.4" dominant-baseline="middle">予約の仕組みの会社</text><text x="150" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="403.8" dominant-baseline="middle">仕組みと端末を貸す</text><polyline points="1220.6,359 1495.8,359" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="1511.8,359 1495.8,368.6 1495.8,349.4" style="fill: var(--ink-muted)"/><text x="1366.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="345">空いた部屋の知らせ</text><polyline points="1511.8,412.2 1236.6,412.2" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="1220.6,412.2 1236.6,402.6 1236.6,421.8" style="fill: var(--ink-muted)"/><text x="1366.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="443">予約と使い始め</text><rect x="1511.8" y="335.2" width="152.2" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1587.9" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="367.4" dominant-baseline="middle">社員</text><text x="1587.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="403.8" dominant-baseline="middle">1,200人</text><polyline points="905.9,201.6 905.9,132.8" style="fill: none; stroke: var(--primary); stroke-width: 8px; stroke-linejoin: round"/><polygon points="905.9,100.8 925.1,132.8 886.7,132.8" style="fill: var(--primary)"/><text x="919.9" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="115.5" dominant-baseline="middle"><tspan x="919.9" dy="0">月 60万円</tspan><tspan x="919.9" dy="35">（9月末まで）</tspan></text><rect x="755.9" y="0" width="300" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="905.9" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="32.2" dominant-baseline="middle">ビルの会社</text><text x="905.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="68.6" dominant-baseline="middle">追加の会議室を貸す</text><text x="1524" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="604.6" dominant-baseline="middle">情報・依頼</text><line x1="1452" y1="604.6" x2="1512" y2="604.6" style="stroke: var(--ink-muted); stroke-width: 3px"/><text x="1368" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="604.6" dominant-baseline="middle">お金</text><line x1="1296" y1="604.6" x2="1356" y2="604.6" style="stroke: var(--primary); stroke-width: 5px"/><text x="1072" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="604.6" dominant-baseline="middle">モノ・サービス</text><line x1="1000" y1="604.6" x2="1060" y2="604.6" style="stroke: var(--rule-strong); stroke-width: 4px"/></svg>
+  </figure>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 68 ビジネスモデル。部品: .figure.chart（chart.mjs の bizmodel。ir-onetone-deck の仲介の形）。自社は薄い主の色の面、相手は白い箱。お金は主の色の太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線。600÷12＝50、720÷12＝60。</aside>
+</section>
+
+<!-- ============ 組織図・体制図（型 69） ============ -->
+<section class="slide">
+  <span class="kicker">組織図・体制図</span>
+  <h2>総務部長を責任者に、総務・情報システム・各部の窓口で進める</h2>
+  <div class="org">
+    <div class="org-top">
+      <div class="org-node is-root"><b>責任者</b>総務部長</div>
+      <div class="org-side"><div class="org-node is-side"><b>事務局</b>施設グループ</div></div>
+    </div>
+    <ul class="org-children">
+      <li><div class="org-node is-key"><b>総務部</b>選定・契約・決まり</div><ul class="org-members"><li>施設グループ 3人</li><li>人事グループ 1人</li></ul></li>
+      <li><div class="org-node"><b>情報システム部</b>設定・端末・保守</div><ul class="org-members"><li>基盤チーム 2人</li></ul></li>
+      <li><div class="org-node"><b>各部の窓口</b>説明と問い合わせ</div><ul class="org-members"><li>営業部 1人</li><li>ほかの部 1人ずつ</li></ul></li>
+    </ul>
+  </div>
+  <aside class="notes">型 69 組織図・体制図。部品: .org（.org-top に責任者と横の事務局、.org-children に部門、.org-members に担当）。横に付く事務局は点線でつながる。</aside>
+</section>
+
 <!-- ============ 章 4 ============ -->
 <section class="slide slide-section">
   <span class="section-no"></span>
@@ -1542,6 +1893,19 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <aside class="notes">型 4 課題・原因・解決。部品: .cols.cols-3.is-plain と .label。3つの段の札は、それぞれ違う役目（起きていること・原因・打ち手）なので、くり返しにならない。1,984−820＝1,164。</aside>
 </section>
 
+<!-- ============ 顧客の声→論点→施策（型 49） ============ -->
+<section class="slide">
+  <span class="kicker">顧客の声→論点→施策</span>
+  <h2>社員の声は、消し忘れ・取り消しの手間・定例の残りにまとまる</h2>
+  <div class="cols cols-3 is-change is-plain">
+    <div class="col"><h3>社員の声</h3><ul class="stack"><li>「予定が変わっても、予約を消し忘れる」</li><li>「取り消しに3回も押すのが面倒」</li><li>「終わった定例の予約が残っていた」</li></ul></div>
+    <div class="col"><h3>論点</h3><ul class="stack"><li><b>消し忘れ</b></li><li><b>取り消しの手間</b></li><li><b>定例の残り</b></li></ul></div>
+    <div class="col is-recommended"><h3>施策</h3><ul class="stack"><li class="is-key">確かめのない予約を、15分で空ける</li><li>取り消しを1回の操作にする</li><li>定例の予約を、月1回知らせて見直す</li></ul></div>
+  </div>
+  <p class="source">社員の声は見本のための仮のもの</p>
+  <aside class="notes">型 49 顧客の声→論点→施策。部品: .cols.cols-3.is-change.is-plain と ul.stack。どの段も同じ数の箱を積み、同じ順の箱が対応するようにする（高さもそろう）。</aside>
+</section>
+
 <!-- ============ プロセス・手順（型 5） ============ -->
 <section class="slide">
   <span class="kicker">プロセス・手順</span>
@@ -1570,6 +1934,62 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
     </tbody>
   </table>
   <aside class="notes">型 22 ロードマップ。部品: table.data と、列の見出しの .step（番号の丸）。段階を列、進める対象を行にする。</aside>
+</section>
+
+<!-- ============ 循環・サイクル（型 21） ============ -->
+<section class="slide">
+  <span class="kicker">循環・サイクル</span>
+  <h2>毎月の使われ方を見て、空けるまでの時間を直していく</h2>
+  <div class="split">
+    <div class="split-main">
+      <figure class="figure chart">
+        <script type="application/json">{"type": "cycle", "alt": "決まりを決め、予約を空け、使われ方を見て、決まりを直すことをくり返す", "width": 1060, "height": 600, "steps": [{"name": "決まりを決める", "desc": "空けるまでの時間"}, {"name": "予約を空ける", "desc": "15分たったら"}, {"name": "使われ方を見る", "desc": "月ごとの報告"}, {"name": "決まりを直す", "desc": "時間と知らせ方"}], "emph": "使われ方を見る"}</script>
+<svg class="chart" data-chart="b85515a7" data-kind="cycle" viewBox="0 0 1060 600" width="1060" height="600" role="img" aria-labelledby="chart-b85515a7-11"><title id="chart-b85515a7-11">決まりを決め、予約を空け、使われ方を見て、決まりを直すことをくり返す</title><polyline points="653.2,164 782.8,235.2" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="796.8,242.9 778.1,243.6 787.4,226.7" style="fill: var(--ink-muted)"/><polyline points="796.8,378.1 667.2,449.3" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="653.2,457 662.6,440.8 671.9,457.7" style="fill: var(--ink-muted)"/><polyline points="406.8,457 277.2,385.8" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="263.2,378.1 281.9,377.4 272.6,394.3" style="fill: var(--ink-muted)"/><polyline points="263.2,242.9 392.8,171.7" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="406.8,164 397.4,180.2 388.1,163.3" style="fill: var(--ink-muted)"/><rect x="394" y="35.5" width="272" height="121.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="530" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="88.7" dominant-baseline="middle">決まりを決める</text><text x="530" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="125.1" dominant-baseline="middle">空けるまでの時間</text><circle cx="530" cy="35.5" r="21" style="fill: var(--primary)"/><text x="530" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="35.5" dominant-baseline="middle">1</text><rect x="784" y="249.6" width="272" height="121.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="920" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="302.8" dominant-baseline="middle">予約を空ける</text><text x="920" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="339.2" dominant-baseline="middle">15分たったら</text><circle cx="920" cy="249.6" r="21" style="fill: var(--primary)"/><text x="920" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="249.6" dominant-baseline="middle">2</text><rect x="394" y="463.7" width="272" height="121.8" rx="8" style="fill: var(--primary-light); stroke: var(--primary); stroke-width: 4px"/><text x="530" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="516.9" dominant-baseline="middle">使われ方を見る</text><text x="530" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="553.3" dominant-baseline="middle">月ごとの報告</text><circle cx="530" cy="463.7" r="21" style="fill: var(--primary)"/><text x="530" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="463.7" dominant-baseline="middle">3</text><rect x="4" y="249.6" width="272" height="121.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="140" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="302.8" dominant-baseline="middle">決まりを直す</text><text x="140" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="339.2" dominant-baseline="middle">時間と知らせ方</text><circle cx="140" cy="249.6" r="21" style="fill: var(--primary)"/><text x="140" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="249.6" dominant-baseline="middle">4</text></svg>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <h3>見直す間隔</h3>
+      <ul class="points">
+        <li>はじめの3か月は、毎月見直す</li>
+        <li>そのあとは、3か月ごとに見直す</li>
+      </ul>
+    </aside>
+  </div>
+  <aside class="notes">型 21 循環・サイクル。部品: .figure.chart（chart.mjs の cycle。3〜6 の手順を時計回りにつなぎ、番号を箱の上の丸に書く）。</aside>
+</section>
+
+<!-- ============ スイムレーン（型 41） ============ -->
+<section class="slide">
+  <span class="kicker">スイムレーン</span>
+  <h2>確かめのない予約は 15分で空き、部屋を探す社員に知らされる</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "swimlane", "alt": "社員が予約し、仕組みが確かめを待ち、15分たつと予約を空けて、部屋を探す社員に知らせる", "width": 1664, "height": 560, "lanes": ["予約した社員", "予約の仕組み", "部屋を探す社員"], "steps": ["予約", "開始の時刻", "15分たつ", "知らせ", "取り直し"], "tasks": [{"lane": 0, "step": 0, "name": "部屋を予約する"}, {"lane": 1, "step": 1, "name": "確かめを待つ"}, {"lane": 1, "step": 2, "name": "予約を空ける"}, {"lane": 1, "step": 3, "name": "空きを知らせる"}, {"lane": 2, "step": 4, "name": "部屋を取る"}], "emph": "予約を空ける"}</script>
+<svg class="chart" data-chart="18a2cd44" data-kind="swimlane" viewBox="0 0 1664 560" width="1664" height="560" role="img" aria-labelledby="chart-18a2cd44-12"><title id="chart-18a2cd44-12">社員が予約し、仕組みが確かめを待ち、15分たつと予約を空けて、部屋を探す社員に知らせる</title><rect x="0" y="50.4" width="1664" height="169.9" style="fill: var(--paper-sub)"/><text x="11.2" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="135.3" dominant-baseline="middle">予約した社員</text><line x1="0" y1="50.4" x2="1664" y2="50.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="11.2" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="305.2" dominant-baseline="middle">予約の仕組み</text><line x1="0" y1="220.3" x2="1664" y2="220.3" style="stroke: var(--rule); stroke-width: 2px"/><rect x="0" y="390.1" width="1664" height="169.9" style="fill: var(--paper-sub)"/><text x="11.2" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="475.1" dominant-baseline="middle">部屋を探す社員</text><line x1="0" y1="390.1" x2="1664" y2="390.1" style="stroke: var(--rule); stroke-width: 2px"/><line x1="0" y1="559" x2="1664" y2="559" style="stroke: var(--rule); stroke-width: 2px"/><text x="368" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="30.8">予約</text><text x="656" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="30.8">開始の時刻</text><text x="944" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="30.8">15分たつ</text><text x="1232" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="30.8">知らせ</text><text x="1520" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="30.8">取り直し</text><polyline points="486,135.3 519,135.3 519,305.2 536,305.2" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="552,305.2 536,314.8 536,295.6" style="fill: var(--ink-muted)"/><polyline points="760,305.2 824,305.2" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="840,305.2 824,314.8 824,295.6" style="fill: var(--ink-muted)"/><polyline points="1048,305.2 1098,305.2" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="1114,305.2 1098,314.8 1098,295.6" style="fill: var(--ink-muted)"/><polyline points="1350,305.2 1390,305.2 1390,475.1 1414,475.1" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="1430,475.1 1414,484.7 1414,465.5" style="fill: var(--ink-muted)"/><rect x="250" y="105.1" width="236" height="60.4" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="368" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="135.3" dominant-baseline="middle">部屋を予約する</text><rect x="552" y="275" width="208" height="60.4" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="656" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="305.2" dominant-baseline="middle">確かめを待つ</text><rect x="840" y="275" width="208" height="60.4" rx="8" style="fill: var(--primary-light); stroke: var(--primary); stroke-width: 4px"/><text x="944" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="305.2" dominant-baseline="middle">予約を空ける</text><rect x="1114" y="275" width="236" height="60.4" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1232" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="305.2" dominant-baseline="middle">空きを知らせる</text><rect x="1430" y="444.9" width="180" height="60.4" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1520" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="475.1" dominant-baseline="middle">部屋を取る</text></svg>
+  </figure>
+  <aside class="notes">型 41 スイムレーン。部品: .figure.chart（chart.mjs の swimlane。行が担当、列が手順。links を省くと、tasks を書いた順につなぐ）。</aside>
+</section>
+
+<!-- ============ ガントチャート（型 71） ============ -->
+<section class="slide">
+  <span class="kicker">ガントチャート</span>
+  <h2>6月末に試した結果で判断し、9月末に追加の賃借をやめる</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "gantt", "alt": "2〜3月に準備し、4〜6月に2部署で試し、7月に全社の予約を移して、9月末に追加の賃借をやめる", "width": 1664, "height": 600, "periods": ["2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月"], "tasks": [{"name": "準備", "group": true, "start": 0, "end": 2}, {"name": "選んで契約する", "start": 0, "end": 1}, {"name": "部屋と端末を設定する", "start": 1, "end": 2}, {"name": "試す", "group": true, "start": 2, "end": 5}, {"name": "2部署で試す", "start": 2, "end": 5, "milestone": 5}, {"name": "広げる", "group": true, "start": 5, "end": 8}, {"name": "全社の予約を移す", "start": 5, "end": 6}, {"name": "解約を伝える", "milestone": 6}, {"name": "追加の賃借をやめる", "milestone": 8}], "emph": "全社の予約を移す"}</script>
+<svg class="chart" data-chart="c34e1b2c" data-kind="gantt" viewBox="0 0 1664 600" width="1664" height="600" role="img" aria-labelledby="chart-c34e1b2c-13"><title id="chart-c34e1b2c-13">2〜3月に準備し、4〜6月に2部署で試し、7月に全社の予約を移して、9月末に追加の賃借をやめる</title><rect x="0" y="50.4" width="1664" height="61.1" style="fill: var(--paper-sub)"/><rect x="0" y="233.6" width="1664" height="61.1" style="fill: var(--paper-sub)"/><rect x="0" y="355.7" width="1664" height="61.1" style="fill: var(--paper-sub)"/><text x="407.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="32.2">2月</text><text x="573.3" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="32.2">3月</text><line x1="490.4" y1="50.4" x2="490.4" y2="600" style="stroke: var(--rule); stroke-width: 2px"/><text x="738.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="32.2">4月</text><line x1="656.1" y1="50.4" x2="656.1" y2="600" style="stroke: var(--rule); stroke-width: 2px"/><text x="904.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="32.2">5月</text><line x1="821.8" y1="50.4" x2="821.8" y2="600" style="stroke: var(--rule); stroke-width: 2px"/><text x="1070.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="32.2">6月</text><line x1="987.4" y1="50.4" x2="987.4" y2="600" style="stroke: var(--rule); stroke-width: 2px"/><text x="1235.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="32.2">7月</text><line x1="1153.1" y1="50.4" x2="1153.1" y2="600" style="stroke: var(--rule); stroke-width: 2px"/><text x="1401.5" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="32.2">8月</text><line x1="1318.7" y1="50.4" x2="1318.7" y2="600" style="stroke: var(--rule); stroke-width: 2px"/><text x="1567.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 700" y="32.2">9月</text><line x1="1484.4" y1="50.4" x2="1484.4" y2="600" style="stroke: var(--rule); stroke-width: 2px"/><line x1="0" y1="50.4" x2="1664" y2="50.4" style="stroke: var(--ink); stroke-width: 3px"/><text x="5.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="80.9" dominant-baseline="middle">準備</text><rect x="324.8" y="74.9" width="331.3" height="12" style="fill: var(--ink-sub)"/><text x="28" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="142" dominant-baseline="middle">選んで契約する</text><rect x="324.8" y="126.7" width="165.6" height="30.5" style="fill: var(--rule-strong)"/><text x="28" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="203.1" dominant-baseline="middle">部屋と端末を設定する</text><rect x="490.4" y="187.8" width="165.6" height="30.5" style="fill: var(--rule-strong)"/><text x="5.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="264.1" dominant-baseline="middle">試す</text><rect x="656.1" y="258.1" width="497" height="12" style="fill: var(--ink-sub)"/><line x1="0" y1="233.6" x2="1664" y2="233.6" style="stroke: var(--rule); stroke-width: 2px"/><text x="28" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="325.2" dominant-baseline="middle">2部署で試す</text><rect x="656.1" y="309.9" width="497" height="30.5" style="fill: var(--rule-strong)"/><polygon points="1153.1,312.6 1165.6,325.2 1153.1,337.8 1140.5,325.2" style="fill: var(--ink)"/><text x="5.6" text-anchor="start" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="386.3" dominant-baseline="middle">広げる</text><rect x="1153.1" y="380.3" width="497" height="12" style="fill: var(--ink-sub)"/><line x1="0" y1="355.7" x2="1664" y2="355.7" style="stroke: var(--rule); stroke-width: 2px"/><text x="28" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="447.3" dominant-baseline="middle">全社の予約を移す</text><rect x="1153.1" y="432.1" width="165.7" height="30.5" style="fill: var(--primary)"/><text x="28" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="508.4" dominant-baseline="middle">解約を伝える</text><polygon points="1318.7,495.8 1331.3,508.4 1318.7,521 1306.1,508.4" style="fill: var(--ink)"/><text x="28" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="569.5" dominant-baseline="middle">追加の賃借をやめる</text><polygon points="1650,556.9 1662.6,569.5 1650,582.1 1637.4,569.5" style="fill: var(--ink)"/></svg>
+  </figure>
+  <aside class="notes">型 71 ガントチャート。部品: .figure.chart（chart.mjs の gantt。start と end は期間の番号で、end は含まない。ひし形は節目）。</aside>
+</section>
+
+<!-- ============ システム構成・データフロー（型 73） ============ -->
+<section class="slide">
+  <span class="kicker">システム構成・データフロー</span>
+  <h2>入口の端末の記録を、予約の仕組みが空ける判断に使う</h2>
+  <div class="cols cols-3 is-change is-plain">
+    <div class="col"><h3>入力</h3><ul class="stack"><li><b>社員のカレンダー</b><small>予約と取り消し</small></li><li class="is-key"><b>入口の端末</b><small>使い始めの記録</small></li><li><b>社員の名簿</b><small>部署と権限</small></li></ul></div>
+    <div class="col is-recommended"><h3>処理（予約の仕組み）</h3><ul class="stack"><li><b>予約を受ける</b><small>空いている部屋を返す</small></li><li class="is-key"><b>15分で空ける</b><small>記録のない予約を消す</small></li><li><b>使われ方をまとめる</b><small>部屋と部署ごと</small></li></ul></div>
+    <div class="col"><h3>出力</h3><ul class="stack"><li><b>チャットの知らせ</b><small>空いた部屋</small></li><li><b>月ごとの報告</b><small>総務部へ</small></li><li><b>費用のデータ</b><small>経理部へ</small></li></ul></div>
+  </div>
+  <aside class="notes">型 73 システム構成・データフロー。部品: .cols.cols-3.is-change.is-plain と ul.stack。入力・処理・出力を左から並べ、段の間に矢印が入る。</aside>
 </section>
 
 <!-- ============ アクションプラン表（型 76） ============ -->
@@ -1603,6 +2023,34 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   </table>
   <p class="takeaway"><b>見張る数</b>はじめの1か月に、消えた予約を取り直した件数。週ごとに数える。</p>
   <aside class="notes">型 30 リスク＋対策。部品: table.data。起きやすさと影響を同じ言葉の段階（低い・中・高い）でそろえる。</aside>
+</section>
+
+<!-- ============ 優先順位（型 31） ============ -->
+<section class="slide">
+  <span class="kicker">優先順位</span>
+  <h2>打ち手は、効き目が大きく手間の少ないものから進める</h2>
+  <div class="split">
+    <div class="split-main">
+      <div class="matrix">
+        <div class="matrix-grid">
+          <div class="matrix-cell is-key"><h3>先にする</h3><ul><li><span class="step"><span class="step-no">1</span>15分で自動で空ける</span></li><li><span class="step"><span class="step-no">2</span>取り消しを1回の操作にする</span></li></ul></div>
+          <div class="matrix-cell"><h3>計画してする</h3><ul><li><span class="step"><span class="step-no">3</span>大きい部屋の予約に上限を設ける</span></li></ul></div>
+          <div class="matrix-cell"><h3>合間にする</h3><ul><li><span class="step"><span class="step-no">4</span>定例の見直しを月1回知らせる</span></li></ul></div>
+          <div class="matrix-cell"><h3>しない</h3><ul><li>予約に上司の承認を入れる</li></ul></div>
+        </div>
+        <p class="matrix-y"><span>大きい</span><b>効き目</b><span>小さい</span></p>
+        <p class="matrix-x"><span>少ない</span><b>手間</b><span>多い</span></p>
+      </div>
+    </div>
+    <aside class="split-side">
+      <h3>進める時期</h3>
+      <ul class="points">
+        <li>1 と 2 は、4月に2部署で試す</li>
+        <li>3 は 7月、4 は 9月から</li>
+      </ul>
+    </aside>
+  </div>
+  <aside class="notes">型 31 優先順位。部品: .matrix と .step（番号の丸）。番号は取り組む順。区画の名前は、すること（先にする・しない）にする。</aside>
 </section>
 
 <!-- ============ 章 5 ============ -->

@@ -885,6 +885,158 @@ table.data .nowrap { white-space: nowrap; }
 .figure.chart > svg { align-self: center; }
 .figure.chart > script { display: none; }
 
+/* 4-22. ヒートマップ（表の濃淡）。table.data.heatmap の数のセルに、scripts/chart.mjs が濃さ（data-heat="0"〜"4"）を付ける。
+   濃さは主の色の 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。濃い 2 段は、塗りの上の文字の色にする */
+table.data.heatmap td[data-heat], table.data.heatmap thead th:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
+table.data.heatmap td[data-heat="1"] { background: color-mix(in srgb, var(--primary) 12%, var(--paper)); }
+table.data.heatmap td[data-heat="2"] { background: color-mix(in srgb, var(--primary) 28%, var(--paper)); }
+table.data.heatmap td[data-heat="3"] { background: color-mix(in srgb, var(--primary) 72%, var(--paper)); color: var(--on-primary); }
+table.data.heatmap td[data-heat="4"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+
+/* 4-23. 2つの軸の図（マトリクス）。4つの区画を、上・左、上・右、下・左、下・右の順に書く。
+   縦の軸は左に、横の軸は下に、名前と両端（低い・高い）を書く。見てほしい区画は .is-key */
+.matrix {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 16px 24px;
+  flex: 1;
+  min-height: 0;
+}
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  border: 2px solid var(--rule-strong);
+}
+.matrix-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 32px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.matrix-cell:nth-child(odd) { border-right: 2px solid var(--rule-strong); }
+.matrix-cell:nth-child(-n + 2) { border-bottom: 2px solid var(--rule-strong); }
+.matrix-cell.is-key { background: var(--primary-light); box-shadow: inset 0 0 0 4px var(--primary); }
+.matrix-cell h3 { margin: 0; font-size: var(--fs-small); font-weight: 700; }
+.matrix-cell.is-key h3 { color: var(--primary-text); }
+.matrix-cell ul { display: flex; flex-direction: column; gap: 8px; }
+.matrix-y, .matrix-x { margin: 0; display: flex; font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.3; }
+.matrix-y { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: space-between; align-items: flex-end; text-align: right; }
+.matrix-x { grid-column: 2; grid-row: 2; justify-content: space-between; }
+.matrix-y b, .matrix-x b { color: var(--ink); }
+.matrix-y b { order: 1; }
+.matrix-y span:last-child { order: 2; }
+.matrix-x b { order: 1; }
+.matrix-x span:last-child { order: 2; }
+
+/* 4-24. ピラミッド・階層。上ほど重く、下ほど広い土台。各段の右に、その段の意味を書く。いちばん上の段を主の色で塗る */
+.pyramid { display: flex; flex-direction: column; gap: 12px; }
+.pyramid > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.pyramid-level {
+  justify-self: center;
+  width: var(--w, 100%);
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: center;
+}
+.pyramid-level b { display: block; }
+.pyramid > li:nth-child(1) .pyramid-level { --w: 40%; border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.pyramid > li:nth-child(2) .pyramid-level { --w: 55%; border-color: var(--primary); background: var(--primary-light); }
+.pyramid > li:nth-child(3) .pyramid-level { --w: 70%; }
+.pyramid > li:nth-child(4) .pyramid-level { --w: 85%; }
+.pyramid > li:nth-child(5) .pyramid-level { --w: 100%; }
+.pyramid > li > p { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.45; }
+
+/* 4-25. 組織図・体制図（上から下へ分ける）。責任者の下に部門を横に並べ、部門の下に担当を積む。
+   横に付く事務局は .org-side ＞ .org-node.is-side（点線でつなぐ）。線は 2px（3px 以上の左の縦線は、check-slides.mjs が飾りの線として見る） */
+.org { display: flex; flex-direction: column; align-items: stretch; }
+.org-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.org-top > .org-node.is-root { grid-column: 2; }
+.org-top > .org-side { grid-column: 3; justify-self: start; position: relative; margin-left: 64px; }
+.org-top > .org-side::before { content: ""; position: absolute; left: -64px; top: 50%; width: 64px; border-top: 2px dashed var(--ink-muted); }
+/* .slide ul の margin: 0 より強くするため、.org を付けて書く */
+.org > .org-children { display: flex; margin-top: 48px; position: relative; }
+.org-children::before { content: ""; position: absolute; left: 50%; top: -48px; height: 24px; border-left: 2px solid var(--ink-muted); }
+.org-children > li { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 12px; }
+.org-children > li::before { content: ""; position: absolute; top: -24px; left: 0; right: 0; border-top: 2px solid var(--ink-muted); }
+.org-children > li:first-child::before { left: 50%; }
+.org-children > li:last-child::before { right: 50%; }
+.org-children > li:only-child::before { display: none; }
+.org-children > li::after { content: ""; position: absolute; top: -24px; left: 50%; height: 24px; border-left: 2px solid var(--ink-muted); }
+.org-node {
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: center;
+}
+.org-node b { display: block; }
+.org-children > li > .org-node { align-self: stretch; }
+.org-node.is-root { border-color: var(--primary); background: var(--primary); color: var(--on-primary); min-width: 360px; }
+.org-node.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+.org-node.is-side { border-style: dashed; }
+.org-members { display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+.org-members > li { padding: 8px 16px; border-radius: 8px; background: var(--paper-sub); font-size: var(--fs-small); line-height: 1.4; text-align: center; }
+
+/* 4-26. レイヤー・基盤構造。上の層から順に積み、下の層が上を支える。番号は CSS が上から振る。土台など見てほしい層は .is-key */
+/* 番号・名前・説明の3列は、どの層でもそろえる（名前の列は、いちばん長い名前の幅） */
+.layers { counter-reset: layer; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); row-gap: 12px; }
+.layers > li {
+  counter-increment: layer;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: 24px;
+  align-items: center;
+  padding: 20px 32px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.layers > li::before { content: counter(layer); font-weight: 700; color: var(--primary-text); }
+.layers > li > b { font-size: var(--fs-small); }
+.layers > li > span { color: var(--ink-sub); }
+.layers > li.is-key { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.layers > li.is-key::before, .layers > li.is-key > span { color: var(--on-primary); }
+
+/* 4-27. 数式分解。結果の数を左に置き、「＝」「×」「＋」でつないで、どの数を動かすかを見せる。
+   項は .kpi（比べる相手の .kpi-compare も書く）。結果は .kpi.is-key */
+.formula { display: flex; align-items: stretch; gap: 24px; }
+.formula > .kpi { flex: 1 1 0; padding: 24px 28px; border: 2px solid var(--rule-strong); border-radius: 8px; }
+.formula > .kpi.is-key { border-color: var(--primary); background: var(--primary-light); }
+.formula > .kpi .kpi-value { font-size: var(--fs-heading); }
+.formula-op { align-self: center; font-family: var(--font-heading); font-size: var(--fs-heading); font-weight: 700; color: var(--ink-sub); }
+
+/* 4-28. 積んだ箱（3列の流れの中身）。.cols.cols-3.is-change の各段に置き、入力→処理→出力、声→論点→施策のように並べる。
+   段どうしで同じ順の箱が対応するように、どの段も同じ数の箱を積む。見てほしい箱は .is-key */
+.stack { display: grid; grid-auto-rows: 1fr; gap: 16px; flex: 1; }
+.stack > li {
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.stack > li b { display: block; }
+.stack > li small { display: block; font-size: inherit; color: var(--ink-sub); }
+.stack > li.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+
 /* 配る資料では、部品の間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
    （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
 .deck.is-handout .slide { gap: 32px; }
