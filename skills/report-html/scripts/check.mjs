@@ -13,11 +13,12 @@
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
 //       * 目次の決まり（SKILL.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
-//       * 決まった値（#e8f1fe など）で色を書いた図。ダークモードで色が変わらない（svg-guidelines.md のトークンで書く）
+//       * 決まった値（#e8f1fe など）で色を書いた図。ダークモードで色が変わらない（svg-guidelines.md のトークンで書く）。
+//         AWS の構成図（aws.mjs）の中の、AWS 公式のアイコンは除く（AWS の決まりで色を変えない）
 //       * 文字と背景のコントラスト比が 4.5:1（大きい文字は 3:1）に届かない所。明るい配色とダークモードの両方で調べる
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
-//   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
+//   - 横に送って見る図（Mermaid の図と AWS の構成図の .figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
 //   - Orca のチャットのように別の画面に埋め込んだとき（rsms.me は止める）に、高さが 860px に収まるか・
 //     スクロールしても目次が上に留まるか・Inter を jsDelivr から読めるかを試し、embedded-01.png / embedded-02.png を作る
@@ -110,13 +111,14 @@ function findLowContrast() {
   return [...found].map(([key, v]) => `文字と背景 ${key} が ${v.ratio}:1（「${v.text}」）`);
 }
 
-// 決まった値（#e8f1fe など）で色を書いた図の色を集める（ページの中で動かす）。やり取りの図（.seq）は CSS で色を付けるので除く
+// 決まった値（#e8f1fe など）で色を書いた図の色を集める（ページの中で動かす）。やり取りの図（.seq）は CSS で色を付けるので除く。
+// AWS の構成図（aws.mjs）に埋め込んだ AWS 公式のアイコン（.aws-icon）も、AWS の決まりで色を変えないので除く
 function findFixedFigureColors() {
   const COLOR = /^(#[0-9a-f]{3,8}|rgba?\(.*\))$/i;
   const IN_STYLE = /(?:^|;)\s*(?:fill|stroke|stop-color|color|--bg|--fg|--line|--accent|--muted|--surface|--border)\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\))/gi;
   const out = new Set();
   for (const el of document.querySelectorAll('.figure svg, .figure svg *')) {
-    if (el.closest('.seq-svg')) continue;
+    if (el.closest('.seq-svg, .aws-icon')) continue;
     for (const name of ['fill', 'stroke', 'stop-color', 'color']) {
       const v = el.getAttribute(name)?.trim();
       if (v && COLOR.test(v)) out.add(v.toLowerCase());
@@ -226,12 +228,14 @@ const { problems, urls } = await page.evaluate(() => {
     if (!img.complete || img.naturalWidth === 0) out.push(`画像を読み込めない: ${label(img)}`);
   }
 
-  // SVG の文字（いま出していない言語の図のように、隠れている図は除く）
+  // SVG の文字（いま出していない言語の図のように、隠れている図は除く）。
+  // 図の中に入れ子にした SVG（AWS の構成図のアイコン）は座標の基準が違うので、その中の箱と文字は数えない
   for (const svg of document.querySelectorAll('svg')) {
-    if (!svg.getClientRects().length) continue;
+    if (svg.ownerSVGElement || !svg.getClientRects().length) continue;
     const vb = svg.viewBox.baseVal;
-    const rects = [...svg.querySelectorAll('rect')].map(r => r.getBBox());
-    for (const t of svg.querySelectorAll('text')) {
+    const own = sel => [...svg.querySelectorAll(sel)].filter(el => el.ownerSVGElement === svg);
+    const rects = own('rect').map(r => r.getBBox());
+    for (const t of own('text')) {
       const b = t.getBBox();
       if (vb && vb.width && (b.x < vb.x || b.y < vb.y || b.x + b.width > vb.x + vb.width || b.y + b.height > vb.y + vb.height)) {
         out.push(`SVG の描画範囲から文字がはみ出している: 「${t.textContent}」`);
@@ -386,12 +390,14 @@ async function shootWide(prefix = '') {
     .filter(d => d.scrollWidth > d.clientWidth + 1)
     .map(d => d.querySelector('svg')?.id)
     .filter(Boolean));
+  // 拡大表示を試したあと、拡大の枠に同じ id の図の写しが残っていることがあるので、本文の中の図（.figure-scroll の中）だけを指す
+  const inBody = i => `.figure-scroll > svg[id="${i}"]`;
   for (const id of wideIds) {
-    const svgWidth = await page.evaluate(i => document.getElementById(i).getBoundingClientRect().width, id);
+    const svgWidth = await page.evaluate(sel => document.querySelector(sel).getBoundingClientRect().width, inBody(id));
     await page.setViewportSize({ width: Math.ceil(svgWidth) + 80, height: chunk });
-    await page.evaluate(i => { document.getElementById(i).parentElement.style.overflow = 'visible'; }, id);
+    await page.evaluate(sel => { document.querySelector(sel).parentElement.style.overflow = 'visible'; }, inBody(id));
     const file = join(outDir, `${prefix}wide-${id}.png`);
-    await page.locator(`#${id}`).screenshot({ path: file });
+    await page.locator(inBody(id)).first().screenshot({ path: file });
     wideShots.push(file);
   }
   await page.setViewportSize({ width, height: chunk });
@@ -515,9 +521,9 @@ for (const lang of langs.filter(l => l !== primaryLang)) {
       if (r.width > 0 && r.right > docWidth + 1) out.push(`横にはみ出している: <${el.tagName.toLowerCase()}> 「${(el.textContent || '').trim().slice(0, 30)}」`);
     }
     for (const svg of document.querySelectorAll('svg')) {
-      if (!svg.getClientRects().length) continue;
+      if (svg.ownerSVGElement || !svg.getClientRects().length) continue;
       const vb = svg.viewBox.baseVal;
-      for (const t of svg.querySelectorAll('text')) {
+      for (const t of [...svg.querySelectorAll('text')].filter(el => el.ownerSVGElement === svg)) {
         const b = t.getBBox();
         if (vb && vb.width && (b.x < vb.x || b.y < vb.y || b.x + b.width > vb.x + vb.width || b.y + b.height > vb.y + vb.height)) {
           out.push(`SVG の描画範囲から文字がはみ出している: 「${t.textContent}」`);

@@ -42,6 +42,9 @@
     --focus-glow: #ffd43d;
     --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
     --edge-shadow: rgba(0, 0, 0, 0.6);
+    --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
+    --light-only: none;
+    --dark-only: inline;
     --page-bg: #141414;
     --surface: #1f1f1f;
   }
@@ -80,6 +83,9 @@
     --focus-glow: #ffd43d;
     --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
     --edge-shadow: rgba(0, 0, 0, 0.6);
+    --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
+    --light-only: none;
+    --dark-only: inline;
     --page-bg: #141414;
     --surface: #1f1f1f;
   }

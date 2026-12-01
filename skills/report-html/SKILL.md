@@ -1,11 +1,11 @@
 ---
 name: report-html
-description: 調査レポート・報告資料・トリアージ表・設計の説明資料などを、決まったデザイン（デジタル庁デザインシステムの読みやすさのルールに沿ったもの）の1ファイルの HTML に起こすときに使う。「HTML に起こして」「レポートを HTML で」「report-html で」と頼まれたとき、またはメモや Markdown を、1人で読む見やすいページにしてほしいと頼まれたときに使う。PR ごとの QA 資料のように、節を1つずつページに分けて切り替えて読む資料（「ページに分けて」「PR ごとにページを分けて」）にも使う。日本語と英語の両方の読み手がいて、1 つの資料の中で日英を切り替えて読ませたいとき（「日英で」「英語でも読めるように」「バイリンガルで」）にも使う。「資料にして」「まとめて」のように形（Markdown・HTML のページ・スライド）が決まっていない依頼は、writing で形を選んでから使う。このスキルで作った資料を、Claude の Artifact にして共有してほしいと頼まれたときも使う。発表用のスライドは slide-html を使う。アプリの画面やコードとしての HTML の実装には使わない。
+description: 調査レポート・報告資料・トリアージ表・設計の説明資料などを、決まったデザイン（デジタル庁デザインシステムの読みやすさのルールに沿ったもの）の1ファイルの HTML に起こすときに使う。「HTML に起こして」「レポートを HTML で」「report-html で」と頼まれたとき、またはメモや Markdown を、1人で読む見やすいページにしてほしいと頼まれたときに使う。PR ごとの QA 資料のように、節を1つずつページに分けて切り替えて読む資料（「ページに分けて」「PR ごとにページを分けて」）にも使う。日本語と英語の両方の読み手がいて、1 つの資料の中で日英を切り替えて読ませたいとき（「日英で」「英語でも読めるように」「バイリンガルで」）にも使う。AWS の構成図（公式のアイコンを使った図）を入れた設計の説明資料にも使う。「資料にして」「まとめて」のように形（Markdown・HTML のページ・スライド）が決まっていない依頼は、writing で形を選んでから使う。このスキルで作った資料を、Claude の Artifact にして共有してほしいと頼まれたときも使う。発表用のスライドは slide-html を使う。アプリの画面やコードとしての HTML の実装には使わない。
 ---
 
 # report-html
 
-資料を、決まったデザインの HTML 1ファイルに起こすスキル。文章は日本語のスキルで整え、図は Mermaid か手描きの SVG で描き、最後に画像にして見た目を確かめる。
+資料を、決まったデザインの HTML 1ファイルに起こすスキル。文章は日本語のスキルで整え、図は Mermaid・AWS の構成図・手描きの SVG で描き、最後に画像にして見た目を確かめる。
 
 このスキルのフォルダ（この SKILL.md があるフォルダ。以下「スキルのフォルダ」）にあるもの。置き場所はマシンごとに違ってよい（README.md の「Claude Code で使う」）:
 
@@ -15,13 +15,15 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `fonts/` | 標準と違う書体（`gen`: Gen Interface JP、`gen-puvi`: Zoho Puvi と Gen Interface JP）。下の「書体を選ぶ」 |
 | `scripts/apply-fonts.mjs` | HTML の書体を、`fonts/` の書体に差し替える（`<style id="fonts">` の中身を入れ替える） |
 | `README.md` | 人が読むセットアップと保守の手順。スクリプトに要る部品（`package.json`）もここに書いてある |
-| `svg-guidelines.md` | 図の描き方の決まり（Mermaid と手描きの SVG） |
+| `svg-guidelines.md` | 図の描き方の決まり（Mermaid・AWS の構成図・手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にし、HTML にそのまま貼れる形にする（リポジトリの `shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図（`.seq`）の HTML にする（リポジトリの `shared/` の写し） |
+| `scripts/aws.mjs` | JSON で書いた配置から、AWS 公式のアイコンを使った構成図の `<svg>` を作り、HTML にそのまま貼れる形にする（リポジトリの `shared/` の写し） |
+| `scripts/aws-icons.mjs` | aws.mjs が使う AWS 公式のアイコン。開いて読まなくてよい（使える名前は `node scripts/aws.mjs --list`。リポジトリの `shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
 | `scripts/check.mjs` | HTML を画像にして、はみ出し・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。日英を切り替える資料では、日本語と英語の数の食い違いと訳し忘れを調べ、もう一方の言語でも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
-| `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd` もある）。デザインを直すときに、崩れていないかをここで見る |
+| `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd` と `bilingual-aws.json` もある）。AWS の構成図の元は `portal.json`。デザインを直すときに、崩れていないかをここで見る |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る |
 | `reference/` | デジタル庁のデザイントークン（色・文字の値）の全体と、そのライセンス（リポジトリの `shared/` の写し） |
 
@@ -64,6 +66,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 - やり取り・流れ・状態・テーブルの関係 → Mermaid（`scripts/mermaid.mjs`）
 - やり取りを順番に 1 手ずつ見せたい（今と目指す形の比べなど）→ やり取りの図（`scripts/seq.mjs`。書き方は Mermaid の sequenceDiagram）
 - 「どこが問題か」を強調する説明の図 → 手描きの SVG
+- AWS の上の構成（どのサービスがどうつながるか、アカウント・VPC の境目）→ AWS の構成図（`scripts/aws.mjs`。配置を JSON で書く）
 
 ### 5. HTML に流し込む
 
@@ -154,7 +157,7 @@ node scripts/check.mjs <出力した HTML>
 報告は短く、次のものだけ書く。
 
 - 出力したファイルのパス
-- 図の作り方（Mermaid か手描きか）と、その数
+- 図の作り方（Mermaid・AWS の構成図・手描き）と、その数
 - 6 で見つけて直したこと（なければ「なし」）
 - Artifact にしたなら、その URL と公開先の組織（`orgName`）。見せる範囲は、ページの共有（Share）メニューで決めること
 - 足りなかった道具と、そのために飛ばしたこと（「道具がそろっていないとき」。なければ書かない）
@@ -198,7 +201,7 @@ node scripts/check.mjs <出力した HTML>
 
 | 項目 | 決まり |
 |---|---|
-| 文字 | 本文 16px・行間 1.7・字の間 0。見出しは 32 / 22 / 18px・字の間 `-0.05rem`（h1〜h6 のほか、目次の題名・目次のまとまりの名前・「要点」「補足」「注意」のラベル・表の見出し・拡大表示の題名も見出しとして扱う） |
+| 文字 | 本文 16px・行間 1.7・字の間 0。見出しは 32 / 22 / 18px・字の間 `-0.05rem`（h1〜h6 のほか、目次の題名・目次のまとまりの名前・「要点」「補足」「注意」のラベル・表の見出し・開閉の見出し・拡大表示の題名も見出しとして扱う） |
 | 書体 | 英数字は Zoho Puvi（なければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。数字の幅をそろえる tnum は表だけに付ける（`font-variant-numeric: tabular-nums`）。書体を gen にしたときは、英数字と日本語の大きさは書体の中でそろっているので size-adjust はせず、日本語の字の幅も書体の中で詰めてある（palt は効かないが、外さなくてよい）。cv02 などの字形の切り替えは gen でも効く |
 | 色 | 主な色は青（`--key-900`）1色。文字と背景のコントラスト比は 4.5:1 以上。色だけで区別せず、必ず文字も添える |
 | ダークモード | 読み手の画面が暗い配色のとき、または目次の「暗い配色にする」のボタンを押したとき、色のトークンを暗い配色の値（`shared/css/tokens-dark.css` の写し）に替える。トークンの番号の役目は同じで（900 は文字と主の線、50 は薄い面）、明るさを逆にしてある。暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上。図も同じトークンで色を付けるので、一緒に暗くなる。画像（`<img>`）は替わらない。印刷はいつも明るい配色 |
@@ -206,7 +209,7 @@ node scripts/check.mjs <出力した HTML>
 | 背景 | ページは `--page-bg`（#fafafa）。その上に乗る部品（図・コード・補足・P2 のバッジ・拡大表示の枠）は `--surface`（白）にし、白との差が小さいので細い枠線（`--gray-200`）で境目を見せる。図は `<figure>` ごと白い面になる。印刷では背景を白にする |
 | リンク・フォーカス | デジタル庁デザインシステムの指定に合わせる。リンクは訪問済みで紫がかった色、マウスを乗せると下線が太くなる。キーボードで選んだ場所は黒の枠＋黄色の縁（`:focus-visible`。部品ごとに outline を書かない） |
 | 余白 | 8 の倍数（`--sp-1` 〜 `--sp-8`）だけ使う |
-| 区切り | 枠で囲まず、灰色の線と見出しで区切る。枠で囲むのは補足（`.note`）だけ |
+| 区切り | 枠で囲まず、灰色の線と見出しで区切る。中身を枠で囲むのは、補足（`.note`）と開閉（`.details`）だけ |
 | 表 | 見出しは太字、上下は黒い線。数値は右寄せ（`.num`）。推奨の列・行だけ薄い青（`.is-recommended`）で塗り、「推奨」の文字（`.recommend-label`）も付ける。6 列以上の表は自動ですき間を詰め、列の見出しも折り返す |
 
 ## 部品の使い分け
@@ -218,12 +221,14 @@ node scripts/check.mjs <出力した HTML>
 | 状態 | `.status` / `.status-done` / `.status-doing` | 「未着手」「対応中」「修正済み」などを文字で書く |
 | 題名の下の補足 | `.meta` | 出典・読んだ版・進み具合など |
 | 図 | `.figure` + `figcaption` | 図の下に「図1　〜」と、図が言っていることを書く |
-| 開閉 | `<details class="details">` | 長い根拠・ログ・再現手順をたたんでおく。`<summary>` に中身の名前を書く。印刷するときは自動で開く |
+| 開閉 | `<details class="details">` | 読み飛ばしてよいまとまり（計測の手順と環境・よくある質問・長い根拠・ログ・再現手順）をたたんでおく。デジタル庁デザインシステムのアコーディオンの形（左の丸い印・印の右にそろえた中身）に、枠を付け、見出しを太字の青にしたもの。同じ種類のまとまりは、続けて並べる。`<summary>` に中身をまとめた短い見出しを書き、中身は `<p>`・`<ol>`・`<pre>` などで包む（見出しの文字の左にそろう）。読まないと困ること（結論・注意）はたたまない。中身が長いときは、`<summary>` に `id` を付け、最後に `<a class="details-back" href="#<id>">「見出し」の先頭に戻る</a>` を置く。印刷するときは自動で開き、戻るリンクは刷らない |
 | チェックリスト | `<ul class="checklist">` | `<li><label><input type="checkbox" disabled> 項目</label></li>`。済んだ項目は `checked` を付ける |
 | 文中の要素 | （要素そのもの） | 強調 `em`（傍点になる）・蛍光ペン `mark`・キー `kbd`・略語 `abbr`・削除と追加 `del` `ins`・引用 `q`（かぎかっこ）`blockquote`・定義 `dl`・区切り `hr` などは、template.html に見た目を入れてある |
 | 見出しのリンク | （スクリプトが作る） | 節の題名・h2・h3 の左の余白に「#」が付く。マウスを乗せたときとキーボードで選んだときに出て、マウスのない画面では常に出る。押すとその見出しへ移る。Web に置いたページ（http・https）では、URL もコピーして「リンクをコピーしました」と出す。手元のファイル・Orca などへの埋め込み・Artifact では、移るだけ。節の題名のリンク先は節の `id`（目次と同じ）、h2・h3 は見出しの `id`。`id` のない見出しには番号の `id` が補われ、check.mjs が問題として出す |
-| 図の拡大表示 | （スクリプトが作る） | `.figure` の中の図（手描きの SVG・Mermaid・画像）に「拡大して見る」が付く。このボタンを押したときだけ開き（図のクリックでは開かない）、拡大・縮小・ドラッグで送って見られる |
-| 横に送る図 | `.figure-scroll` | Mermaid の図を包む。本文より広い図は縮めずに横に送る（mermaid.mjs が付ける） |
+| 図の拡大表示 | （スクリプトが作る） | `.figure` の中の図（手描きの SVG・Mermaid・AWS の構成図・画像）に「拡大して見る」が付く。このボタンを押したときだけ開き（図のクリックでは開かない）、拡大・縮小・ドラッグで送って見られる |
+| 横に送る図 | `.figure-scroll` | Mermaid の図と AWS の構成図を包む。本文より広い図は縮めずに横に送る（mermaid.mjs と aws.mjs が付ける） |
+| AWS の構成図 | `svg.aws`（aws.mjs が作る） | AWS 公式のアイコンで、サービスのつながりと、アカウント・VPC などの境目を描く。新しく作るもの・変えるものは、色の面と札（「新規」「変更」）で目立たせる。書き方は `svg-guidelines.md` の「AWS の構成図」 |
+| 丸数字の手順 | `<ol class="circled">` | リストの番号が ①②③ になる。図の中の線の名前に付けた ① などと合わせて読む手順を、図の下に書く。11 からは「11.」になる |
 | やり取りの図 | `.seq`（seq.mjs が作る） | シーケンス図を「次へ」で 1 手ずつ送って見せる。場面が 2 つ以上あればタブで切り替える。図の下に手順のリストが付き、印刷すると全部並ぶ（`svg-guidelines.md`） |
 | コード | `<pre><code class="language-…">` | `language-` のあとに言語の名前（`js`・`ts`・`html`・`css`・`json`・`yaml`・`bash`・`python`・`sql` など）を書き、`scripts/code-colors.mjs` で色を付ける。ログやコマンドの出力のように色の要らないものは、class を付けない。コードの中の `<` `>` `&` は `&lt;` `&gt;` `&amp;` で書く。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる（外したものはスクリプトが知らせる）。check.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す |
 | 補足 | `.note` | 本筋から外れる情報 |
@@ -294,6 +299,7 @@ node scripts/check.mjs <出力した HTML>
 7. 図は、言語ごとに作って並べる。
    - Mermaid: 日本語と英語の `.mmd` を別の名前で書き（`flow.mmd` と `flow-en.mmd`。名前から図の id を作るので重ねない）、英語は `node scripts/mermaid.mjs flow-en.mmd "<英語の代替テキスト>" --lang en` で作る。`<figure>` ごと言語ごとに並べ、2 のとおり `data-i18n` と `lang` を付ける。
    - やり取りの図: `node scripts/seq.mjs <場面.mmd> --lang ja` と `--lang en` で 1 回ずつ作る。外側の `<div class="seq">` に `data-i18n` と `lang` が付く。
+   - AWS の構成図: 名前を `{"ja": "…", "en": "…"}` で書いた 1 つの JSON から、`node scripts/aws.mjs <図.json> "<代替テキスト>"` と `--lang en` で 1 回ずつ作る。凡例と札も英語になる。`<figure>` ごと言語ごとに並べる。
    - 手描きの SVG: 言語ごとに描き、`<figure>` ごと並べる。英語は日本語と文字の幅が違うので、箱の大きさも描き直す。
 
 英語の文の書き方:
@@ -342,7 +348,7 @@ node scripts/check.mjs <出力した HTML>
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/seq.mjs`・`scripts/code-colors.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/seq.mjs`・`scripts/aws.mjs`・`scripts/aws-icons.mjs`・`scripts/code-colors.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す（README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html` もできる）。
