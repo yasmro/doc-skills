@@ -1,4 +1,5 @@
-// テーマの色の計算（make-theme.mjs と check-slides.mjs が使う）
+// このファイルは shared/scripts/theme-lib.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
+// 色の計算。slide-html の make-theme.mjs・check-slides.mjs と、両方のスキルの palette.mjs（主の色の組）が使う
 // - コントラスト比: WCAG 2 の式
 // - 明るさの段階（ライト・ダーク）: OKLCH（人の目の明るさにそろった色の表し方）で、色相を保ったまま明るさだけを変える
 // - 原色に近いか: HSV の彩度と明度がどちらも高い色

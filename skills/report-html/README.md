@@ -89,6 +89,11 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `template.html` | 見本のページ。CSS と部品とスクリプトが入っている。資料はこれをコピーして作る |
 | `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
+| `scripts/apply-colors.mjs` | 資料の主の色を、色の組（デジタル庁のダッシュボードのガイドブックの 7 系統と、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
+| `scripts/make-palette.mjs` | 好きな 1 色から色の組を作り、コントラスト比を確かめる（`shared/` の写し） |
+| `scripts/palette.mjs` | 用意した色の組と、色の組の計算（`shared/` の写し） |
+| `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
+| `palettes/` | make-palette.mjs で作った色の組。作るまではない |
 | `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図にする（`shared/` の写し） |
@@ -102,7 +107,7 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
-| `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）も作る |
+| `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）と、色の組ごとの見本（`elements-colors-green.html` など。`blue` は標準と同じなので作らない）も作る |
 | `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料。図の元（`.mmd` と、AWS の構成図の `.json`）もある |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 

@@ -36,6 +36,8 @@
     --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
     --purple-50: #2a1a47;
     --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
+    --link: #9db7f9;         /* blue-300 */
+    --link-hover: #c5d7fb;   /* blue-200 */
     --link-visited: #ff8eff; /* magenta-300 */
     --link-active: #ff8d44;  /* orange-400 */
     --focus-ring: #ffffff;
@@ -77,6 +79,8 @@
     --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
     --purple-50: #2a1a47;
     --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
+    --link: #9db7f9;         /* blue-300 */
+    --link-hover: #c5d7fb;   /* blue-200 */
     --link-visited: #ff8eff; /* magenta-300 */
     --link-active: #ff8d44;  /* orange-400 */
     --focus-ring: #ffffff;

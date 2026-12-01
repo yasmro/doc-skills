@@ -79,6 +79,20 @@ report-html と slide-html で作った HTML は、Claude の Artifact（claude.
 
 Artifact にするときは、Gen Interface JP のうち、資料で使う字を含むファイルだけを埋め込む。
 
+## 主の色
+
+標準の主の色は、デジタル庁デザインシステムの青（#0017c1）。両方のスキルで、同じコマンドで主の色を替えられる。用意した色の組は、デジタル庁の「ダッシュボードデザインの実践ガイドブック」のカラーパレットの 7 系統（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。
+
+```bash
+node scripts/apply-colors.mjs <HTML> green          # 用意した組を入れる（default で標準に戻す）
+node scripts/make-palette.mjs --name brand --key "#2e6b5e"   # 好きな 1 色から組を作る
+```
+
+- report-html では、明るい配色と暗い配色の両方の主の色（`--key-*`）が替わる。slide-html では、テーマの書体と2つ目の色はそのままで、主の色・表紙・章の区切りが替わる
+- 図とグラフは色をトークンで書いているので、描き直さなくても主の色に替わる
+- リンクの色は、主の色を替えても青のまま
+- 色の組の値と計算は `shared/scripts/palette.mjs` にある
+
 ## 言語
 
 資料は日本語で書く。report-html は、1 つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の SKILL.md の「日英を切り替えるとき」）。英語の文の書き方は、いまはその節の短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
@@ -92,7 +106,7 @@ doc-skills/
 │   │   ├── tokens.css   … 色・面・余白（言語に依らない）
 │   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）
+│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（主の色の組）・theme-lib.mjs（色の計算）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）

@@ -14,6 +14,11 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `template.html` | 見本のページ。CSS と、すべての部品が入っている。毎回これをコピーして使う |
 | `fonts/` | 標準と違う書体（`gen`: Gen Interface JP、`gen-puvi`: Zoho Puvi と Gen Interface JP）。下の「書体を選ぶ」 |
 | `scripts/apply-fonts.mjs` | HTML の書体を、`fonts/` の書体に差し替える（`<style id="fonts">` の中身を入れ替える） |
+| `scripts/apply-colors.mjs` | HTML の主の色を、色の組に差し替える（`<style id="colors">` の中身を入れ替える）。下の「主の色を選ぶ」（リポジトリの `shared/` の写し） |
+| `scripts/make-palette.mjs` | 好きな 1 色から、色の組（`palettes/<名前>.json`）を作り、コントラスト比を確かめる（リポジトリの `shared/` の写し） |
+| `scripts/palette.mjs` | 用意した 7 つの色の組と、色の組の計算。apply-colors.mjs と make-palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/theme-lib.mjs` | 色の計算（コントラスト比・明るさの段階）。palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `palettes/` | make-palette.mjs で作った色の組。作るまではない |
 | `README.md` | 人が読むセットアップと保守の手順。スクリプトに要る部品（`package.json`）もここに書いてある |
 | `svg-guidelines.md` | 図の描き方の決まり（Mermaid・JSON から描く図・手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にし、HTML にそのまま貼れる形にする（リポジトリの `shared/` の写し） |
@@ -29,7 +34,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `scripts/check.mjs` | HTML を画像にして、はみ出し・図の文字どうしの重なり・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。日英を切り替える資料では、日本語と英語の数の食い違いと訳し忘れを調べ、もう一方の言語でも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd`・`bilingual-aws.json`・`bilingual-timeline.json` もある）。要素の見本の図の元は、AWS の構成図が `portal.json`、判断の流れが `flow-alert.json`、時間の流れが `timeline-release.json`、グラフが `graph-load-time.json`。デザインを直すときに、崩れていないかをここで見る |
-| `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る |
+| `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る。書体ごとの見本（`elements-gen.html` など）と、色の組ごとの見本（`elements-colors-green.html` など）も作る |
 | `reference/` | デジタル庁のデザイントークン（色・文字の値）の全体と、そのライセンス（リポジトリの `shared/` の写し） |
 
 ## 手順
@@ -94,6 +99,13 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
    ```bash
    cd <スキルのフォルダ>
    node scripts/apply-fonts.mjs <出力した HTML> gen
+   ```
+
+7. 主の色を標準（青）から変えるときは、`apply-colors.mjs` で入れる（下の「主の色を選ぶ」）。`<style id="colors">` は手で書き換えない。
+
+   ```bash
+   cd <スキルのフォルダ>
+   node scripts/apply-colors.mjs <出力した HTML> green
    ```
 
 決まり:
@@ -203,6 +215,42 @@ node scripts/check.mjs <出力した HTML>
 - Zoho Puvi は Web から読まない（手元の書体だけ）。手元にない人の画面では、gen-puvi は gen と同じ見た目になる。Artifact にしても Puvi は埋め込まない。
 - gen と gen-puvi は、jsDelivr の CSS を読み、使う字を含むファイルだけを読み込む。Artifact にするときは、使う字を含むファイルだけを埋め込む（「Claude の Artifact にして共有するとき」）。
 
+## 主の色を選ぶ
+
+主の色（`--key-*`）は、色の組で替えられる。替わるのは、主の色を使う所（目次の今いる所・要点の線・ボタン・推奨の印・コードのキーワード・図とグラフの主役）だけ。ほかの色・書体・部品は替わらない。一覧は `node scripts/apply-colors.mjs --list` で出る。
+
+| 色の組 | 主の色（900） | 中身 |
+|---|---|---|
+| 標準（`default`） | #0017c1 | template.html の色。`blue` と同じ値 |
+| `solid-gray` | #4d4d4d | 灰色。色みを使わず、濃さだけで主役を見せる |
+| `blue` | #0017c1 | 青 |
+| `light-blue` | #0055ad | 薄い青 |
+| `cyan` | #006f83 | シアン |
+| `green` | #115a36 | 緑。「完了」の色と同じ |
+| `orange` | #ac3e00 | オレンジ。「P1」の色と同じ |
+| `red` | #ce0000 | 赤。「P0・問題」の色と近い |
+
+- 指定がなければ、標準のままにする。色を名前で頼まれたら（「緑で」）、その組を使う。「デジタル庁のダッシュボードの色で」のように組が決まっていなければ、この表を見せて選んでもらう。
+- 7 つの組は、デジタル庁の「ダッシュボードデザインの実践ガイドブック」のカラーパレットの 7 系統。値は、デザイントークン（`reference/`）の同じ系統の色。900 には、ガイドブックで強調したい指標の背景（Highlight）に使う色を当てた（灰色だけは 700）。どの組にも暗い配色の値があり、明るい配色でも暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上ある。
+- 入れ方は「5. HTML に流し込む」の 7。標準に戻すときは `default` を渡す。
+- 色の組ごとの見本は `examples/<見本>-colors-<組>.html`（`elements`・`pages`・`bilingual` の 3 種）。色を選んでもらうときに見せる。`blue` は標準の見本（`examples/<見本>.html`）と同じなので、作っていない。
+- リンクの色は、主の色を替えても青のままにする。ガイドブックも、どの色の組でもリンクは #0017C1 にしている。
+- 主の色と、状態の色（P0・P1・注意・完了）や「相手」の紫の色相が近いと、apply-colors.mjs が知らせる。状態の札には必ず文字が付くので、そのまま使ってよい。ただし、色だけで見分けさせる書き方はしない。
+- グラフは、主役を主の色（900）、ほかを灰色で塗る決まりのまま。ガイドブックの作例は主役を 600 の段階で塗っているが、それには合わせない。600 にすると、シアンなどでは塗りの上の白い文字が 4.5:1 に届かないため。
+
+7 つにない色（会社の色など）を頼まれたら、`make-palette.mjs` で色の組を作ってから入れる。
+
+```bash
+cd <スキルのフォルダ>
+node scripts/make-palette.mjs --name brand --key "#2e6b5e" --about "会社の色（深緑）"
+node scripts/apply-colors.mjs <出力した HTML> brand
+```
+
+- make-palette.mjs は、渡した色から明るい配色と暗い配色の段階（50〜1000）を作り、コントラスト比を確かめる。段階の明るさは、標準の青にそろえる。
+- 文字に薄すぎる色（明るい黄色など）は、4.5:1 に届くまで暗くして使い、「自動で決めたこと」として知らせる。7 の報告に書く。
+- 原色に近い色や、本文の黒に近い灰色は、「気をつけること」として知らせる。利用者に伝え、色を変えるかを聞く。
+- 作った組は `palettes/<名前>.json` に置かれる。slide-html でも同じ色を使うときは、slide-html の apply-colors.mjs にこのファイルのパスを渡す。
+
 ## デザインの決まり
 
 デジタル庁デザインシステムの読みやすさのルールを、資料に当てはめたもの。
@@ -211,14 +259,14 @@ node scripts/check.mjs <出力した HTML>
 |---|---|
 | 文字 | 本文 16px・行間 1.7・字の間 0。見出しは 32 / 22 / 18px・字の間 `-0.05rem`（h1〜h6 のほか、目次の題名・目次のまとまりの名前・「要点」「補足」「注意」のラベル・表の見出し・開閉の見出し・拡大表示の題名も見出しとして扱う） |
 | 書体 | 英数字は Zoho Puvi（なければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。数字の幅をそろえる tnum は表だけに付ける（`font-variant-numeric: tabular-nums`）。書体を gen にしたときは、英数字と日本語の大きさは書体の中でそろっているので size-adjust はせず、日本語の字の幅も書体の中で詰めてある（palt は効かないが、外さなくてよい）。cv02 などの字形の切り替えは gen でも効く |
-| 色 | 主な色は青（`--key-900`）1色。文字と背景のコントラスト比は 4.5:1 以上。色だけで区別せず、必ず文字も添える |
+| 色 | 主な色（`--key-900`）は1色。標準は青で、色の組で替えられる（上の「主の色を選ぶ」）。文字と背景のコントラスト比は 4.5:1 以上。色だけで区別せず、必ず文字も添える |
 | ダークモード | 読み手の画面が暗い配色のとき、または目次の「暗い配色にする」のボタンを押したとき、色のトークンを暗い配色の値（`shared/css/tokens-dark.css` の写し）に替える。トークンの番号の役目は同じで（900 は文字と主の線、50 は薄い面）、明るさを逆にしてある。暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上。図も同じトークンで色を付けるので、一緒に暗くなる。画像（`<img>`）は替わらない。印刷はいつも明るい配色 |
-| コードの色 | `scripts/code-colors.mjs` が、語の種類ごとに付ける。キーワード・タグ・関数は青（`--key-900`）。属性・プロパティ・数は紫（`--purple-800`）。文字列は緑（`--green-900`）。コメントは灰色（`--gray-600`）。演算子などは黒のまま。どれも白の上で 4.5:1 以上ある。文中の `code` には付けない |
+| コードの色 | `scripts/code-colors.mjs` が、語の種類ごとに付ける。キーワード・タグ・関数は主の色（`--key-900`。標準は青）。属性・プロパティ・数は紫（`--purple-800`）。文字列は緑（`--green-900`）。コメントは灰色（`--gray-600`）。演算子などは黒のまま。どれも白の上で 4.5:1 以上ある。文中の `code` には付けない |
 | 背景 | ページは `--page-bg`（#fafafa）。その上に乗る部品（図・コード・補足・P2 のバッジ・拡大表示の枠）は `--surface`（白）にし、白との差が小さいので細い枠線（`--gray-200`）で境目を見せる。図は `<figure>` ごと白い面になる。印刷では背景を白にする |
-| リンク・フォーカス | デジタル庁デザインシステムの指定に合わせる。リンクは訪問済みで紫がかった色、マウスを乗せると下線が太くなる。キーボードで選んだ場所は黒の枠＋黄色の縁（`:focus-visible`。部品ごとに outline を書かない） |
+| リンク・フォーカス | デジタル庁デザインシステムの指定に合わせる。リンクは青（`--link`）で、主の色を替えても青のまま。訪問済みで紫がかった色、マウスを乗せると下線が太くなる。キーボードで選んだ場所は黒の枠＋黄色の縁（`:focus-visible`。部品ごとに outline を書かない） |
 | 余白 | 8 の倍数（`--sp-1` 〜 `--sp-8`）だけ使う |
 | 区切り | 枠で囲まず、灰色の線と見出しで区切る。中身を枠で囲むのは、補足（`.note`）と開閉（`.details`）だけ |
-| 表 | 見出しは太字、上下は黒い線。数値は右寄せ（`.num`）。推奨の列・行だけ薄い青（`.is-recommended`）で塗り、「推奨」の文字（`.recommend-label`）も付ける。6 列以上の表は自動ですき間を詰め、列の見出しも折り返す |
+| 表 | 見出しは太字、上下は黒い線。数値は右寄せ（`.num`）。推奨の列・行だけ主の色の薄い面（`.is-recommended`。標準は薄い青）で塗り、「推奨」の文字（`.recommend-label`）も付ける。6 列以上の表は自動ですき間を詰め、列の見出しも折り返す |
 
 ## 部品の使い分け
 
@@ -359,9 +407,9 @@ node scripts/check.mjs <出力した HTML>
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す（README.md の「直すとき」）。
+   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、色の組（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す（README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
-2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html` もできる）。
+2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html`、`blue` を除く色の組ごとに `examples/elements-colors-<組>.html` もできる）。
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。書体にかかわる所を直したら、`examples/elements-gen.html` も確かめる。目次とページの切り替えにかかわる所を直したら、`examples/pages.html` も確かめる。見本には h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素が入っているので、直したところ以外が崩れていないかもここでわかる。
 4. 新しい部品や要素を足したら、`examples/elements.body.html` にも使う例を足し、この SKILL.md の「部品の使い分け」にも書く。

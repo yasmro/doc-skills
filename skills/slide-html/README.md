@@ -2,7 +2,7 @@
 
 発表用のスライドを、HTML 1 ファイルに起こす Claude Code のスキル。見た目は2つの層に分けている。
 
-- **テーマ**（`themes/`）: 色（黒と2色）・書体・角の丸み。スライドごとに選ぶか、`make-theme.mjs` で作る。標準は report-html と同じデジタル庁デザインシステムの色と書体
+- **テーマ**（`themes/`）: 色（黒と2色）・書体・角の丸み。スライドごとに選ぶか、`make-theme.mjs` で作る。標準は report-html と同じデジタル庁デザインシステムの色と書体。主の色だけは、テーマとは別に色の組（`apply-colors.mjs`。report-html と同じ組）で替えられる
 - **グランドルール**（`ground-rules.md`）: 文字の大きさ・色の数・揃え・ステップの使い方など。利用者のガイド『How to Design Presentation』から。どのテーマでも変えない
 
 - 1枚は 1920×1080px（16:9）。開いた画面に合わせて全体を縮めるので、どの画面でも同じ見た目になる
@@ -61,13 +61,17 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `diagrams.md` | 図の部品（chart.mjs で描く関係や流れの図、ヒートマップ、CSS で組む図）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方 |
 | `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`） |
-| `examples/` | テーマごとの見本と、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
+| `examples/` | テーマごとの見本、色の組ごとの見本（`colors-` で始まるもの。テーマは dads）、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `types/` | 型の見本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る |
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる。ヒートマップの表に濃さを付ける。report-html の graph.mjs もグラフを描くのに使う（`shared/` の写し） |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |
-| `scripts/theme-lib.mjs` | 色の計算 |
+| `scripts/apply-colors.mjs` | テーマはそのままで、主の色だけを色の組（デジタル庁のダッシュボードのガイドブックの 7 系統と、make-palette.mjs で作ったもの）に替える（`shared/` の写し） |
+| `scripts/make-palette.mjs` | 好きな 1 色から色の組を作り、コントラスト比を確かめる（`shared/` の写し） |
+| `scripts/palette.mjs` | 用意した色の組と、色の組の計算（`shared/` の写し） |
+| `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
+| `palettes/` | make-palette.mjs で作った色の組。作るまではない |
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
 | `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・AI が作りがちな形・グラフの描き直し忘れ・〈…〉・操作・PDF を調べる |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
