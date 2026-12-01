@@ -20,6 +20,8 @@
 //   - クラス図の属性・操作の行と ER 図の属性の行の幅を、日本語の字の幅で見積もり直す（下の PATCHES の注釈）
 //   - subgraph と入れ子の状態の見出しが枠に収まるよう、見出しの幅を枠の最小の幅にする（同じ）
 //   - ER 図の関係の名前の箱を、英字の幅に合わせて広げる（同じ）
+//   - ER 図の左に書いた「0 以上」（`}o`）を読めるようにする（同じ）
+//   - ER 図で beautiful-mermaid が読めずに捨てた行があれば、その行を挙げて止まる
 //
 // 図を描くのは npm の beautiful-mermaid（MIT）。このスキルのフォルダで `npm install` しておく（README.md の「セットアップ」）
 import { existsSync, readFileSync, writeFileSync } from 'fs';
@@ -28,7 +30,7 @@ import { fileURLToPath } from 'url';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// beautiful-mermaid を読み込むときに、次の 3 か所の式を書き換える（PATCHES）。
+// beautiful-mermaid を読み込むときに、次の 4 か所の式を書き換える（PATCHES）。
 // beautiful-mermaid の版を上げて式が変わったら、書き換えずに止まる（気づかないまま直らない状態にしないため）
 //   1. 等幅の文字の幅の見積もり（estimateMonoTextWidth）は、どの字も 1 字 0.6em と数える。
 //      この見積もりを使うのは、クラス図の属性・操作の行と、ER 図の属性の行だけ。日本語の字は 1 字 1em ほどで描かれるので、
@@ -43,6 +45,9 @@ const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 //      0.14 は、英語の名前 32 個を 5 つの書体（Zoho Puvi、size-adjust を付けた Inter と付けない Inter、LINE Seed JP、
 //      ヒラギノ角ゴ）で測って決めた。
 //      日本語だけの名前の箱は変わらない
+//   4. ER 図の多重度の記号は、字を並べ替えてから見分ける。ところが、左に書く「0 以上」（`}o`）を並べ替えた "o}" を
+//      見分けず、並べ替えた後には出ない "{o" と比べている。そのため、`}o` を書いた関係は何も知らせずに捨てられ、その関係に
+//      しか出ない実体も図から消える。そこで "{o" を "o}" に替える。いま描ける図の出力は変わらない
 const HEAD_W = '(measureMultilineText(sg.label, FONT_SIZES.groupHeader, FONT_WEIGHTS.groupHeader).width * 1.1 + 24).toFixed(1)';
 const VERTICAL = '(/^(TB|TD|BT)$/.test(graph.direction) && !graph.subgraphs.some(function f(s) { return s.direction !== undefined || s.children.some(f); }))';
 const PATCHES = [
@@ -60,6 +65,11 @@ const PATCHES = [
     what: 'ER 図の関係の名前の箱の幅',
     from: 'const bgW = metrics.width + 8;',
     to: 'const bgW = metrics.width + 8 + [...rel.label].filter((c) => !isFullwidth(c.codePointAt(0))).length * FONT_SIZES.edgeLabel * 0.14;',
+  },
+  {
+    what: 'ER 図の多重度の記号の見分け方',
+    from: 'if (sorted === "{o" || sorted === "o{") return "zero-many";',
+    to: 'if (sorted === "o}" || sorted === "o{") return "zero-many";',
   },
 ];
 const BM = join(skillRoot, 'node_modules/beautiful-mermaid/dist/index.js');
@@ -146,6 +156,38 @@ const expect = (cond, what) => {
     process.exit(1);
   }
 };
+
+// ER 図で、beautiful-mermaid が読めずに捨てた行を探して止まる。beautiful-mermaid は読めない行を知らせずに捨て、
+// その行にしか出ない実体も図から消すため（Mermaid の別名の `zero or more`・`to`、引用符で囲んだ実体名、実体だけの行など）。
+// 属性の { … } の外の行を上から順に、描けた関係の線（er-relationship）の左右の実体と突き合わせる。線は .mmd の行の順に並ぶ。
+// direction・style・classDef・class の行は、beautiful-mermaid が使わないだけで、関係も実体も消さないので、知らせるだけにする
+const srcLines = readFileSync(input, 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('%%'));
+if (/^erdiagram$/i.test(srcLines[0] ?? '')) {
+  const unesc = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const drawn = [...svg.matchAll(/<polyline class="er-relationship" data-entity1="([^"]*)" data-entity2="([^"]*)"/g)].map(m => [unesc(m[1]), unesc(m[2])]);
+  const lost = [], unused = [];
+  let inBlock = false;
+  for (const line of srcLines.slice(1)) {
+    if (inBlock) { if (line === '}') inBlock = false; continue; }
+    if (/^\S+\s*\{$/.test(line)) { inBlock = true; continue; }
+    if (/^(direction|style|classDef|class)\s/.test(line)) { unused.push(line); continue; }
+    const head = line.split(':')[0].trim();
+    const [a, b] = drawn[0] ?? [];
+    if (a !== undefined && head.startsWith(a + ' ') && head.endsWith(' ' + b)) drawn.shift();
+    else lost.push(line);
+  }
+  if (unused.length) {
+    console.error(`ER 図の次の ${unused.length} 行は、beautiful-mermaid が使わないので、図に効かない（向き・色は変わらない）:`);
+    for (const l of unused) console.error(`  ${l}`);
+  }
+  if (lost.length) {
+    console.error(`ER 図の次の ${lost.length} 行を、beautiful-mermaid が読めなかった。この行の関係と、この行にしか出ない実体は図に出ない:`);
+    for (const l of lost) console.error(`  ${l}`);
+    console.error('多重度と線は記号で書く（左は |o・||・}o・}|、右は o|・||・o{・|{、線は -- か ..）。別名（zero or more・to など）は使わない。');
+    console.error('実体の名前は空白を入れず、引用符で囲まない。関係のない実体は、名前だけの行でなく「名前 {」と「}」の 2 行で書く。');
+    process.exit(1);
+  }
+}
 
 // 外部フォントの読み込みと書体の指定を消す（ページの書体を受け継ぐ）
 // クラス図と ER 図は、等幅の書体（型や属性の名前に使う .mono）も読み込むので、読み込みは全部消し、
