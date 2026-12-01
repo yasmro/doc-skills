@@ -84,6 +84,16 @@ function replaceSharedCss(html, file) {
   );
 }
 
+// ダークモードの色（shared/css/tokens-dark.css）は、画面の設定で効く塊と、data-theme="dark" で効く塊に、同じ値を 2 度書いている。
+// 片方だけ直して食い違わないよう、2 つの塊の中身が同じかを調べる
+{
+  const blocks = [...read(join(root, 'shared/css/tokens-dark.css')).matchAll(/:root[^{]*\{([^}]*)\}/g)].map(m => m[1].replace(/\s+/g, ' ').trim());
+  if (blocks.length !== 2 || blocks[0] !== blocks[1]) {
+    console.error('shared/css/tokens-dark.css の 2 つの塊（画面の設定で効くものと、data-theme="dark" で効くもの）の中身が食い違っている。同じにすること');
+    process.exit(1);
+  }
+}
+
 for (const [skill, conf] of Object.entries(SKILLS)) {
   const dir = join(root, 'skills', skill);
   for (const [from, to] of Object.entries(conf.files)) {
