@@ -6,7 +6,7 @@
 
 | スキル | 中身 | 状態 |
 |---|---|---|
-| [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす | 使える |
+| [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形と、1 つの資料の中で日本語と英語を切り替える形も選べる。AWS の構成図（AWS 公式のアイコン）・判断の流れの図・時間の流れの図も、JSON から描ける | 使える |
 | [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83 型の索引、グラフ、想定質問と補足資料も扱う | 使える |
 | [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
@@ -16,7 +16,7 @@
 | 形 | 合う場面 | 使うスキル |
 |---|---|---|
 | Markdown | エディタ・GitHub・チャット・Wiki で読む（PR の説明、README、手順書、議事録） | writing |
-| HTML のページ | 1人で読む資料。図や表が多い、ほかのチームや社外に渡す | writing → report-html |
+| HTML のページ | 1人で読む資料。図や表が多い、ほかのチームや社外に渡す。読む人によって読む所が違う資料（PR ごとの QA など）は、ページに分ける | writing → report-html |
 | スライド | 話しながら見せる。会議や発表で映す。スライドの形で配り、各自が読む資料（経営会議に先に配る資料など）も | writing → slide-html |
 
 ## 日本語の文書を書く・推敲する流れ
@@ -81,7 +81,7 @@ Artifact にするときは、Gen Interface JP のうち、資料で使う字を
 
 ## 言語
 
-言語は、いまは日本語だけ。英語は、書体（`shared/css/fonts-en.css`）と書き方の決まり（writing の中の言語ごとのファイル）を足して対応する予定。
+資料は日本語で書く。report-html は、1 つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の SKILL.md の「日英を切り替えるとき」）。英語の文の書き方は、いまはその節の短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
 
 ## フォルダの形
 
@@ -90,15 +90,18 @@ doc-skills/
 ├── shared/              … スキルどうしで共通のもの。直すのはここ
 │   ├── css/
 │   │   ├── tokens.css   … 色・面・余白（言語に依らない）
+│   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）
+│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
 │   └── writing/
-└── scripts/build.mjs    … shared/ を各スキルに写す
+└── scripts/
+    ├── build.mjs        … shared/ を各スキルに写す
+    └── import-aws-icons.mjs … AWS 公式のアイコンのパッケージから、使うものを shared/scripts/aws-icons.mjs に取り出す
 ```
 
 スキルは 1 つのフォルダで完結している必要がある（Claude Code はスキルのフォルダを 1 つずつ読み、claude.ai には ZIP で 1 フォルダずつ入れる）。そこで、共通のものは `shared/` だけを直し、`npm run build` で各スキルに写す。スキルの中の写しを直しても、次に build したときに上書きされる。

@@ -57,7 +57,8 @@ body {
    全体は reference/dads-tokens-2.1.0.css。ここにない色を使うときは、そこから写して足す。
    ============================================================ */
 :root {
-  /* いつも明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない） */
+  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない）。
+     report-html は、tokens-dark.css で暗い配色にも切り替える */
   color-scheme: light;
 
   /* 主の色（青） */
@@ -96,6 +97,26 @@ body {
   --link-active: #c74700;  /* 押している間（orange-800。--page-bg の上で 4.7:1） */
   --focus-ring: #000000;
   --focus-glow: #ffd43d;   /* yellow-300 */
+
+  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」の札・選んだ文字など */
+  --on-fill: #ffffff;
+  /* 横に送れる所の端に付ける影 */
+  --edge-shadow: rgba(0, 0, 0, 0.2);
+
+  /* AWS の構成図（report-html の scripts/aws.mjs）の、まとまりの枠の色。AWS のアイコンの決まり（AWS Architecture Icons）の色。
+     どれも、明るい配色と暗い配色の図の地の上で 3:1 以上ある。AWS Cloud の濃紺だけは暗い配色で見えないので、tokens-dark.css で替える */
+  --aws-cloud: #242f3e;
+  --aws-account: #e7157b;
+  --aws-region: #00a4a6;
+  --aws-vpc: #8c4fff;
+  --aws-public: #7aa116;
+  --aws-private: #00a4a6;
+  --aws-asg: #ed7100;
+  --aws-datacenter: #7d8998;
+  /* 図の中で、明るい配色のときだけ出すものと、暗い配色のときだけ出すものの display。
+     AWS の公式のアイコンは色を変えられないので、明るい背景用と暗い背景用を重ねて置き、片方だけを出す（aws.mjs） */
+  --light-only: inline;
+  --dark-only: none;
 
   /* 面の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
      上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。

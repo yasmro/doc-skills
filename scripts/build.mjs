@@ -27,6 +27,11 @@ const SKILLS = {
     files: {
       'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
       'scripts/seq.mjs': 'scripts/seq.mjs',
+      'scripts/diagram.mjs': 'scripts/diagram.mjs',
+      'scripts/aws.mjs': 'scripts/aws.mjs',
+      'scripts/aws-icons.mjs': 'scripts/aws-icons.mjs',
+      'scripts/flow.mjs': 'scripts/flow.mjs',
+      'scripts/timeline.mjs': 'scripts/timeline.mjs',
       'scripts/check.mjs': 'scripts/check.mjs',
       'scripts/browser.mjs': 'scripts/browser.mjs',
       'scripts/to-artifact.mjs': 'scripts/to-artifact.mjs',
@@ -37,7 +42,7 @@ const SKILLS = {
     // 目印で囲んだ CSS を差し替えるファイル
     html: ['template.html'],
     // コードに色を付け直すファイル
-    colored: ['template.html', 'examples/elements.body.html'],
+    colored: ['template.html', 'examples/elements.body.html', 'examples/pages.body.html', 'examples/bilingual.body.html'],
   },
   'slide-html': {
     files: {
@@ -82,6 +87,16 @@ function replaceSharedCss(html, file) {
       return begin + read(src) + end;
     },
   );
+}
+
+// ダークモードの色（shared/css/tokens-dark.css）は、画面の設定で効く塊と、data-theme="dark" で効く塊に、同じ値を 2 度書いている。
+// 片方だけ直して食い違わないよう、2 つの塊の中身が同じかを調べる
+{
+  const blocks = [...read(join(root, 'shared/css/tokens-dark.css')).matchAll(/:root[^{]*\{([^}]*)\}/g)].map(m => m[1].replace(/\s+/g, ' ').trim());
+  if (blocks.length !== 2 || blocks[0] !== blocks[1]) {
+    console.error('shared/css/tokens-dark.css の 2 つの塊（画面の設定で効くものと、data-theme="dark" で効くもの）の中身が食い違っている。同じにすること');
+    process.exit(1);
+  }
 }
 
 for (const [skill, conf] of Object.entries(SKILLS)) {

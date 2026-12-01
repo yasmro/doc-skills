@@ -1,0 +1,14 @@
+{
+  "axis": {"min": "00:00", "max": "24:00", "step": 120},
+  "lanes": [
+    {"label": {"ja": "直す前", "en": "Before"}, "items": [
+      {"at": "02:00", "label": {"ja": "索引を作り直す", "en": "Rebuild the index"}, "mark": "diamond", "tone": "info"},
+      {"at": "09:00", "label": {"ja": "お知らせを出す", "en": "Post a notice"}},
+      {"start": "09:00", "end": "24:00", "label": {"ja": "次の日の 2 時まで検索に出ない", "en": "Not in search until 2 a.m. the next day"}, "tone": "bad"}
+    ]},
+    {"label": {"ja": "直したあと", "en": "After"}, "items": [
+      {"start": "09:00", "end": "10:00", "label": {"ja": "最大 1 時間", "en": "Up to 1 hour"}, "tone": "warn"},
+      {"at": "10:00", "label": {"ja": "毎時 0 分に作り直す", "en": "Rebuilt every hour on the hour"}, "mark": "diamond", "tone": "ok"}
+    ]}
+  ]
+}

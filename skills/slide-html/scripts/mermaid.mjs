@@ -2,11 +2,13 @@
 // このファイルは shared/scripts/mermaid.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
 // Mermaid の .mmd を、デジタル庁の色で SVG にして、HTML にそのまま貼れる形で出す。
 //
-// 使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit]
+// 使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit] [--lang ja|en]
 //   - 標準出力に <div class="figure-scroll"><svg ...>...</svg></div> を出す。これを <figure> の中に貼る
 //   - --palette theme: 色を、ページのテーマの CSS 変数（--paper・--ink・--primary など。slide-html のテーマ）で付ける。
 //     省くと dads（デジタル庁の色を直接書く。report-html）
 //   - --fit: 横に送らず、図の面の幅に合わせて縮めて見せる（slide-html）。<div class="figure-fit"> で包み、幅の注意は出さない
+//   - --lang en: 英語の図にする（日英を切り替える資料の英語の図）。読み上げの名前に足す「（横に送って見られます）」を英語にし、
+//     ER 図の「(no attributes)」も消さない。省くと日本語の図
 //   - 同じフォルダに <入力>.svg も書き出す（確認用。HTML には埋め込むので後で消してよい）
 //   - 拡大率の既定は 1.3。そのままだと文字が 11px 前後で、本文（16px）より小さすぎるため
 //   - 本文の幅（800px）より広い図は縮めず、横に送って見る（.figure-scroll）
@@ -37,19 +39,25 @@ const fitAt = argv.indexOf('--fit');
 const fit = fitAt >= 0;
 if (fit) argv.splice(fitAt, 1);
 const palette = flag('--palette') ?? 'dads';
+const lang = flag('--lang') ?? 'ja';
 const [input, alt, scaleArg] = argv;
-if (!input || !alt || !['dads', 'theme'].includes(palette)) {
-  console.error('使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit]');
+if (!input || !alt || !['dads', 'theme'].includes(palette) || !['ja', 'en'].includes(lang)) {
+  console.error('使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit] [--lang ja|en]');
   process.exit(2);
 }
 const scale = Number(scaleArg ?? 1.3);
 const svgPath = input.replace(/\.mmd$/i, '') + '.svg';
 const prefix = 'mmd-' + basename(input).replace(/\.mmd$/i, '').replace(/[^A-Za-z0-9_-]/g, '-');
 
-// 図の色。dads はデジタル庁の色（report-html の svg-guidelines.md の「通常」と文字・線の色）。
+// 図の色。dads はデジタル庁の色（report-html の svg-guidelines.md の「通常」と文字・線の色）を、ページの色のトークン（tokens.css）で指す。
+// report-html のダークモードではトークンが暗い配色の値に替わるので、図の色も付いてくる。トークンのないページでも同じ色になるよう、
+// 明るい配色の値を代わりの値として添える。図の地の色（--bg）は、図の中の --surface（箱の色）と名前が重なるので、--figure-bg で指す。
 // theme はページのテーマの CSS 変数を指すだけなので、テーマを替えると図の色も付いてくる
 const PALETTES = {
-  dads: { bg: '#ffffff', fg: '#1a1a1a', line: '#666666', accent: '#333333', muted: '#4d4d4d', surface: '#e8f1fe', border: '#0017c1' },
+  dads: {
+    bg: 'var(--figure-bg, #ffffff)', fg: 'var(--gray-900, #1a1a1a)', line: 'var(--gray-600, #666666)', accent: 'var(--gray-800, #333333)',
+    muted: 'var(--gray-700, #4d4d4d)', surface: 'var(--key-50, #e8f1fe)', border: 'var(--key-900, #0017c1)',
+  },
   theme: { bg: 'var(--paper)', fg: 'var(--ink)', line: 'var(--ink-muted)', accent: 'var(--ink)', muted: 'var(--ink-sub)', surface: 'var(--primary-light)', border: 'var(--primary)' },
 };
 
@@ -86,8 +94,30 @@ svg = svg.replace(/^\s*text\s*\{\s*font-family:[^}]*\}\s*$/m, '');
 svg = svg.replace(/^(\s*)\.mono\s*\{\s*font-family:[^}]*\}\s*$/m, `$1#${prefix} .mono { font-family: var(--font-mono, monospace); }`);
 expect(!/font-family:(?! var\(--font-mono)/.test(svg.match(/<style>[\s\S]*?<\/style>/)?.[0] ?? ''), '書体の指定を消せなかった');
 
-// ER 図で属性のない実体に出る英語の「(no attributes)」を消す。日本語の資料に英語が混ざらないようにするため
-svg = svg.replace(/^\s*<text\b[^>]*>\(no attributes\)<\/text>\s*$/gm, '');
+// classDef・linkStyle・style で書いた色（svg-guidelines.md の色の表の値）を、トークンで指す。ダークモードで暗い配色に替わるようにするため。
+// 表にない色はそのまま残して知らせる（ダークモードでも色が変わらない）。theme の図は、色をテーマの変数で書くので対象にしない
+const TOKENS = {
+  '#0017c1': 'key-900', '#e8f1fe': 'key-50', '#a90000': 'red-1000', '#fdeeee': 'red-50', '#6e5600': 'yellow-1100', '#fbf5e0': 'yellow-50',
+  '#115a36': 'green-900', '#e6f5ec': 'green-50', '#949494': 'gray-420', '#f2f2f2': 'gray-50', '#5c10be': 'purple-800', '#f1eafa': 'purple-50',
+  '#1a1a1a': 'gray-900', '#4d4d4d': 'gray-700', '#333333': 'gray-800', '#666666': 'gray-600',
+};
+if (palette === 'dads') {
+  const unknown = new Set();
+  svg = svg.replace(/\b((?:fill|stroke|color|stop-color)\s*(?:=\s*"|:\s*))(#[0-9a-fA-F]{3,8})\b/g, (m, head, hex) => {
+    const token = TOKENS[hex.toLowerCase()];
+    if (!token) {
+      unknown.add(hex);
+      return m;
+    }
+    return `${head}var(--${token}, ${hex.toLowerCase()})`;
+  });
+  if (unknown.size) {
+    console.error(`svg-guidelines.md の色の表にない色がある: ${[...unknown].join('・')}。ダークモードでも色が変わらないので、表の色に替えること。`);
+  }
+}
+
+// ER 図で属性のない実体に出る英語の「(no attributes)」を消す。日本語の資料に英語が混ざらないようにするため（英語の図では残す）
+if (lang === 'ja') svg = svg.replace(/^\s*<text\b[^>]*>\(no attributes\)<\/text>\s*$/gm, '');
 
 // CSS を、この図の中だけに効くようにする
 svg = svg.replace(/(<style>[\s\S]*?)(^\s*)svg(\s*\{)/m, `$1$2#${prefix}$3`);
@@ -125,9 +155,9 @@ if (fit) {
 if (w > FIGURE_INNER_WIDTH) {
   console.error(`この図は幅 ${w}px で、図の面の内側の幅（${FIGURE_INNER_WIDTH}px）より広い。縮めずに横に送って見る図になる。`);
   console.error('縦向き（flowchart TB）にする・問いを菱形でなく角の丸い箱にする・倍率を下げる（3つ目の引数）で収まらないかを先に試すこと。');
-  console.error('figcaption に「（横に送って見られます）」と書くこと。');
+  console.error(lang === 'en' ? 'figcaption に「(scroll sideways to see all)」と書くこと。' : 'figcaption に「（横に送って見られます）」と書くこと。');
 }
 
 process.stdout.write(
-  `<div class="figure-scroll" tabindex="0" role="region" aria-label="${escAttr(alt)}（横に送って見られます）">\n${svg.trim()}\n</div>\n`,
+  `<div class="figure-scroll" tabindex="0" role="region" aria-label="${escAttr(alt)}${lang === 'en' ? ' (scroll sideways to see all)' : '（横に送って見られます）'}">\n${svg.trim()}\n</div>\n`,
 );

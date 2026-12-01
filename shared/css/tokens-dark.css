@@ -1,0 +1,92 @@
+/* ============================================================
+   ダークモードの色。tokens.css の色を、暗い配色の値で置き換える（いまは report-html だけが使う）
+   - 読み手の画面が暗い配色（prefers-color-scheme: dark）のとき、または html に data-theme="dark" があるときに効く。
+     html に data-theme="light" があるときは、画面が暗い配色でも明るいままにする（配色の切り替えのボタンと、Claude の Artifact が付ける）
+   - 印刷はいつも明るい配色にするので、画面（screen）のときだけ効かせる
+   - 番号は、明るい配色と同じ役目で読む（900 は本文の文字・主の線、50 は薄い面）。暗い配色では、900 を明るく、50 を暗くする
+   - 文字の色は、組み合わせる背景に対してコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 と --gray-50 で 5.9:1）。
+     文字と線の色はデジタル庁デザインシステムの色（reference/dads-tokens-2.1.0.css）から選び、面の色（50 と灰色の面）は暗い色を作った
+   - 下の 2 つの塊は、同じ値にする（npm run build:check が食い違いを調べる）
+   ============================================================ */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --key-50: #17244f;
+    --key-100: #1e2f66;
+    --key-200: #2d4594;
+    --key-800: #7096f8;   /* blue-400 */
+    --key-900: #9db7f9;   /* blue-300。--page-bg の上で 9.3:1、--key-50 の上で 7.5:1 */
+    --key-1000: #c5d7fb;  /* blue-200 */
+    --gray-50: #2a2a2a;
+    --gray-100: #303030;
+    --gray-200: #474747;
+    --gray-420: #7f7f7f;  /* solid-gray-500 */
+    --gray-600: #a6a6a6;  /* --surface の上で 6.8:1 */
+    --gray-700: #c4c4c4;
+    --gray-800: #e0e0e0;
+    --gray-900: #f2f2f2;  /* solid-gray-50。--page-bg の上で 16.5:1 */
+    --red-50: #3b1616;
+    --red-1000: #ff9696;  /* red-300。--red-50 の上で 7.7:1 */
+    --orange-50: #3b2312;
+    --orange-900: #ffa66d;/* orange-300。--orange-50 の上で 7.6:1 */
+    --yellow-50: #332a0b;
+    --yellow-100: #5c4800;/* 蛍光ペン。本文の文字は 7.9:1 */
+    --yellow-1100: #ffd43d;/* yellow-300。--yellow-50 の上で 10.0:1 */
+    --green-50: #10301f;
+    --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
+    --purple-50: #2a1a47;
+    --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
+    --link-visited: #ff8eff; /* magenta-300 */
+    --link-active: #ff8d44;  /* orange-400 */
+    --focus-ring: #ffffff;
+    --focus-glow: #ffd43d;
+    --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
+    --edge-shadow: rgba(0, 0, 0, 0.6);
+    --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
+    --light-only: none;
+    --dark-only: inline;
+    --page-bg: #141414;
+    --surface: #1f1f1f;
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --key-50: #17244f;
+    --key-100: #1e2f66;
+    --key-200: #2d4594;
+    --key-800: #7096f8;   /* blue-400 */
+    --key-900: #9db7f9;   /* blue-300。--page-bg の上で 9.3:1、--key-50 の上で 7.5:1 */
+    --key-1000: #c5d7fb;  /* blue-200 */
+    --gray-50: #2a2a2a;
+    --gray-100: #303030;
+    --gray-200: #474747;
+    --gray-420: #7f7f7f;  /* solid-gray-500 */
+    --gray-600: #a6a6a6;  /* --surface の上で 6.8:1 */
+    --gray-700: #c4c4c4;
+    --gray-800: #e0e0e0;
+    --gray-900: #f2f2f2;  /* solid-gray-50。--page-bg の上で 16.5:1 */
+    --red-50: #3b1616;
+    --red-1000: #ff9696;  /* red-300。--red-50 の上で 7.7:1 */
+    --orange-50: #3b2312;
+    --orange-900: #ffa66d;/* orange-300。--orange-50 の上で 7.6:1 */
+    --yellow-50: #332a0b;
+    --yellow-100: #5c4800;/* 蛍光ペン。本文の文字は 7.9:1 */
+    --yellow-1100: #ffd43d;/* yellow-300。--yellow-50 の上で 10.0:1 */
+    --green-50: #10301f;
+    --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
+    --purple-50: #2a1a47;
+    --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
+    --link-visited: #ff8eff; /* magenta-300 */
+    --link-active: #ff8d44;  /* orange-400 */
+    --focus-ring: #ffffff;
+    --focus-glow: #ffd43d;
+    --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
+    --edge-shadow: rgba(0, 0, 0, 0.6);
+    --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
+    --light-only: none;
+    --dark-only: inline;
+    --page-bg: #141414;
+    --surface: #1f1f1f;
+  }
+}

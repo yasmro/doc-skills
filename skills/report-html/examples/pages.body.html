@@ -1,0 +1,542 @@
+<!-- ページに分けた資料（<main class="main" data-pages>）の見本の本文。CSS とスクリプトは scripts/build-examples.mjs が template.html から取って組み立てる -->
+<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title">社内ポータル v2.4 の QA 資料</p>
+    <p class="sidebar-meta">2026-12-01 時点</p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
+
+    <div class="nav-group">
+      <p class="nav-group-label">はじめに</p>
+      <ul class="nav-list">
+        <li><a href="#top"><span class="nav-name">全体</span><span class="nav-status">積み順・確認の進め方・共通の前提</span></a></li>
+        <li><a href="#guide"><span class="nav-name">この資料の読み方</span><span class="nav-status">区分と印の意味</span></a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-label">PR</p>
+      <ul class="nav-list">
+        <li><a href="#pr-101"><span class="badge badge-p0">P0</span><span class="nav-name">#101 検索の索引を毎時作り直す</span><span class="nav-status">ベースは main・観点 4 件</span></a></li>
+        <li><a href="#pr-102"><span class="badge badge-p1">P1</span><span class="nav-name">#102 一覧の問い合わせを 1 回に</span><span class="nav-status">ベースは #101・観点 5 件</span></a></li>
+        <li><a href="#pr-103"><span class="badge badge-p2">P2</span><span class="nav-name">#103 表を横に送れるようにする</span><span class="nav-status">ベースは #102・観点 3 件</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main" data-pages>
+
+    <!-- ===== 1 ページ目: 全体。# のないリンクで開いたときは、このページが出る ===== -->
+    <section class="section" id="top" aria-labelledby="top-title">
+      <h1 class="page-title" id="top-title">社内ポータル v2.4 の QA 資料</h1>
+      <ul class="meta">
+        <li><span class="meta-label">対象:</span> 社内ポータル <code>v2.4.0</code></li>
+        <li><span class="meta-label">作成日:</span> <time datetime="2026-12-01">2026-12-01</time></li>
+        <li><span class="meta-label">作成者:</span> 情報システム部</li>
+      </ul>
+
+      <div class="summary">
+        <span class="summary-label">要点</span>
+        <p>v2.4 には PR が 3 本入る。#101 の上に #102、その上に #103 が積み重なっているので、確認も #101 から始める。テスト環境には 3 本すべてが入っている。</p>
+      </div>
+
+      <h2 id="top-order">1. 積み順</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col" class="num">順</th>
+              <th scope="col">優先度</th>
+              <th scope="col">PR</th>
+              <th scope="col">何の PR か</th>
+              <th scope="col">ベース</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1</td>
+              <td><span class="badge badge-p0">P0</span></td>
+              <td><a href="#pr-101">#101</a></td>
+              <td>検索の索引を、1 時間ごとに作り直す</td>
+              <td>main</td>
+            </tr>
+            <tr>
+              <td class="num">2</td>
+              <td><span class="badge badge-p1">P1</span></td>
+              <td><a href="#pr-102">#102</a></td>
+              <td>一覧ページの、データベースへの問い合わせを 1 回にまとめる</td>
+              <td>#101</td>
+            </tr>
+            <tr>
+              <td class="num">3</td>
+              <td><span class="badge badge-p2">P2</span></td>
+              <td><a href="#pr-103">#103</a></td>
+              <td>幅の広い表を、スマートフォンで横に送れるようにする</td>
+              <td>#102</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="top-steps">2. 確認の進め方</h2>
+      <ol>
+        <li>#101 のスモーク（ログインする・検索する・一覧ページを開く）を先に済ませる。ここが通らないと、ほかの確認に進めない。</li>
+        <li>#102 の速さを測る。10 回測るのに 10 分ほどかかるので、ほかの確認と並べて進めてよい。</li>
+        <li>#103 を、スマートフォンの実機で確かめる。</li>
+      </ol>
+
+      <h2 id="top-env">3. 共通の前提</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">必要なもの</th>
+              <th scope="col">使う PR</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>一般の社員のアカウント</td>
+              <td>すべて</td>
+            </tr>
+            <tr>
+              <td>管理者のアカウント</td>
+              <td>#101（索引の作り直しを手で動かす）</td>
+            </tr>
+            <tr>
+              <td>お知らせが 100 件以上入ったテストデータ</td>
+              <td>#102</td>
+            </tr>
+            <tr>
+              <td>iPhone と Android の実機</td>
+              <td>#103</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note note-warning">
+        <span class="note-label">注意</span>
+        <p>テスト環境は、ほかのチームと共用している。ほかの人が確認に使っているお知らせを、消したり書き換えたりしない。</p>
+      </div>
+    </section>
+
+    <!-- ===== 2 ページ目: 資料の読み方 ===== -->
+    <section class="section" id="guide" aria-labelledby="guide-title">
+      <h1 class="page-title" id="guide-title">この資料の読み方</h1>
+
+      <div class="summary">
+        <span class="summary-label">要点</span>
+        <p>PR ごとのページに、環境と前提・テスト観点・変わること・既知の制限・未確認のことを、同じ順で載せている。左の一覧で、確かめる PR を選ぶ。</p>
+      </div>
+
+      <h2 id="guide-pages">1. ページ</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">ページ</th>
+              <th scope="col">載っているもの</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>全体</td>
+              <td>積み順・確認の進め方・共通の前提</td>
+            </tr>
+            <tr>
+              <td>この資料の読み方</td>
+              <td>このページ</td>
+            </tr>
+            <tr>
+              <td>#101〜#103</td>
+              <td>PR ごとの観点。どのページも同じ章立て</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="guide-kinds">2. 区分</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">区分</th>
+              <th scope="col">意味</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>画面</td>
+              <td>画面を操作して確かめる</td>
+            </tr>
+            <tr>
+              <td>回帰</td>
+              <td>v2.3 と同じに動くかを確かめる</td>
+            </tr>
+            <tr>
+              <td>運用</td>
+              <td>開発と一緒に確かめる。QA だけでは確かめられない</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="guide-marks">3. 印</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">印</th>
+              <th scope="col">意味</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-p0">P0</span> <span class="badge badge-p1">P1</span> <span class="badge badge-p2">P2</span></td>
+              <td>確かめる順の目安。P0 から確かめる</td>
+            </tr>
+            <tr>
+              <td><span class="status">要確認</span></td>
+              <td>期待する結果が、PR の説明だけでは決まらない。開発に聞いてから、合否を決める</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="guide-links">4. リンク</h2>
+      <p>URL の最後の # で、開くページが決まる。たとえば <code>#pr-102</code> なら #102 のページが、<code>#pr-102-cases</code> なら #102 のテスト観点が開く。見出しの左の「#」は、その見出しへのリンクになっている。</p>
+    </section>
+
+    <!-- ===== PR ごとのページ。どのページも同じ章立てにする（環境と前提・テスト観点・変わること・既知の制限・未確認のこと） ===== -->
+    <section class="section" id="pr-101" aria-labelledby="pr-101-title">
+      <h1 class="page-title" id="pr-101-title">
+        #101 検索の索引を 1 時間ごとに作り直す
+        <span class="badge badge-p0">P0</span>
+      </h1>
+      <ul class="meta">
+        <li><span class="meta-label">ベース:</span> main</li>
+        <li><span class="meta-label">ブランチ:</span> <code>fix/search-index-hourly</code></li>
+        <li><span class="meta-label">確認:</span> <span class="status status-doing">確認中</span></li>
+      </ul>
+
+      <div class="summary">
+        <span class="summary-label">要点</span>
+        <p>検索の索引を、毎晩 1 回ではなく 1 時間ごとに作り直すようにした。お知らせを出してから検索に出るまでが、最大 1 日から最大 1 時間に縮む。</p>
+      </div>
+
+      <h2 id="pr-101-env">1. 環境と前提</h2>
+      <ul>
+        <li>一般の社員のアカウントで確かめる。索引の作り直しを手で動かすときだけ、管理者のアカウントを使う。</li>
+        <li>1 時間を待たずに確かめるときは、管理者の画面で「索引を作り直す」を押す。コマンドで動かすときは、次のとおり。</li>
+      </ul>
+<pre><code class="language-bash" data-colored="bash 7a42210b"><span class="t-key">curl </span><span class="t-attr">-X </span>POST https://portal.example.com/admin/search/reindex \
+  <span class="t-attr">-H </span><span class="t-str">"Authorization: Bearer $ADMIN_TOKEN"</span></code></pre>
+
+      <h2 id="pr-101-cases">2. テスト観点</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">番号</th>
+              <th scope="col">区分</th>
+              <th scope="col">確かめること</th>
+              <th scope="col">期待する結果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">101-1</th>
+              <td class="nowrap">画面</td>
+              <td>お知らせを新しく出し、索引を作り直してから、題名で検索する</td>
+              <td>出したお知らせが、検索結果に出る</td>
+            </tr>
+            <tr>
+              <th scope="row">101-2</th>
+              <td class="nowrap">画面</td>
+              <td>お知らせを消し、索引を作り直してから、題名で検索する</td>
+              <td>消したお知らせは、検索結果に出ない</td>
+            </tr>
+            <tr>
+              <th scope="row">101-3</th>
+              <td class="nowrap">回帰</td>
+              <td>前からあるお知らせを、題名・本文・担当部署で検索する</td>
+              <td>v2.3 と同じ結果が出る</td>
+            </tr>
+            <tr>
+              <th scope="row">101-4</th>
+              <td class="nowrap">運用</td>
+              <td>索引を作り直している途中で検索する</td>
+              <td><span class="status">要確認</span> 作り直す前の索引で結果が出て、エラーにならない</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="pr-101-changes">3. 変わること</h2>
+      <ul>
+        <li>お知らせが検索に出るまでの時間が、最大 1 日から最大 1 時間になる。</li>
+        <li>索引を作り直している間（5 分ほど）は、検索の結果が出るのが少し遅くなる。</li>
+      </ul>
+
+      <h2 id="pr-101-limits">4. 既知の制限</h2>
+      <ul>
+        <li>添付ファイル（PDF）の中身は、これまでどおり毎晩 1 回だけ索引に入る。PDF の中の語では、出した日のうちは見つからない。</li>
+      </ul>
+
+      <h2 id="pr-101-unverified">5. 未確認のこと</h2>
+      <div class="note note-warning">
+        <span class="note-label">注意</span>
+        <p>本番と同じ件数（約 12 万件）で作り直したときに、何分かかるかは測っていない。1 時間に収まらないと、次の作り直しと重なる。</p>
+      </div>
+    </section>
+
+    <section class="section" id="pr-102" aria-labelledby="pr-102-title">
+      <h1 class="page-title" id="pr-102-title">
+        #102 一覧ページの問い合わせを 1 回にまとめる
+        <span class="badge badge-p1">P1</span>
+      </h1>
+      <ul class="meta">
+        <li><span class="meta-label">ベース:</span> #101</li>
+        <li><span class="meta-label">ブランチ:</span> <code>perf/list-single-query</code></li>
+        <li><span class="meta-label">確認:</span> <span class="status">未着手</span></li>
+      </ul>
+
+      <div class="summary">
+        <span class="summary-label">要点</span>
+        <p>一覧ページで、表の行の数だけくり返していたデータベースへの問い合わせを、1 回にまとめた。表示は平均 4.8 秒から 1 秒以内になる見込み。同じ日付の行は並び順が変わることがあるので、画面で確かめる。</p>
+      </div>
+
+      <h2 id="pr-102-env">1. 環境と前提</h2>
+      <ul>
+        <li>お知らせが 100 件以上入ったテストデータで確かめる。件数が少ないと、速さの差が出ない。</li>
+        <li>速さは、ブラウザのキャッシュを消してから測る。測り方は「3. 変わること」の「計測の手順」にある。</li>
+      </ul>
+
+      <h2 id="pr-102-cases">2. テスト観点</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">番号</th>
+              <th scope="col">区分</th>
+              <th scope="col">確かめること</th>
+              <th scope="col">期待する結果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">102-1</th>
+              <td class="nowrap">画面</td>
+              <td>一覧ページを開き、表示されるまでの時間を 10 回測る</td>
+              <td>10 回の平均が 1 秒以内</td>
+            </tr>
+            <tr>
+              <th scope="row">102-2</th>
+              <td class="nowrap">画面</td>
+              <td>同じ日付のお知らせが並ぶページを開く</td>
+              <td><span class="status">要確認</span> 並び順が v2.3 と同じ</td>
+            </tr>
+            <tr>
+              <th scope="row">102-3</th>
+              <td class="nowrap">画面</td>
+              <td>2 ページ目と最後のページを開く</td>
+              <td>件数と並び順が正しい</td>
+            </tr>
+            <tr>
+              <th scope="row">102-4</th>
+              <td class="nowrap">回帰</td>
+              <td>一覧から詳細を開き、ブラウザの「戻る」で戻る</td>
+              <td>一覧の同じ位置に戻る</td>
+            </tr>
+            <tr>
+              <th scope="row">102-5</th>
+              <td class="nowrap">回帰</td>
+              <td>検索ページを開いて検索する</td>
+              <td>v2.3 と同じに動く（検索ページは今回の直しの対象外）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="pr-102-changes">3. 変わること</h2>
+      <p>これまでは、一覧を 1 回取ったあと、各行の詳細を 1 行ずつ取りにいっていた（図1）。100 行なら、問い合わせは 101 回になる。直したあとは、一覧と詳細を 1 回で取る。</p>
+      <!-- Mermaid の図。template.html の図をそのまま使う -->
+      <figure class="figure">
+        <div class="figure-scroll" tabindex="0" role="region" aria-label="一覧ページを開いたときの流れ。サーバーは一覧を1回取得したあと、行の数だけ詳細を取得しにいくので、表示に平均 4.8 秒かかる（横に送って見られます）">
+<svg id="mmd-flow" class="mermaid" width="728" height="469" role="img" aria-label="一覧ページを開いたときの流れ。サーバーは一覧を1回取得したあと、行の数だけ詳細を取得しにいくので、表示に平均 4.8 秒かかる" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 582.7099999999999 375" style="--bg:var(--figure-bg, #ffffff);--fg:var(--gray-900, #1a1a1a);--line:var(--gray-600, #666666);--accent:var(--gray-800, #333333);--muted:var(--gray-700, #4d4d4d);--surface:var(--key-50, #e8f1fe);--border:var(--key-900, #0017c1)">
+<style>
+
+  #mmd-flow {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="mmd-flow-seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="mmd-flow-seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="B" x1="106.255" y1="70" x2="106.255" y2="345" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="S" x1="306.17499999999995" y1="70" x2="306.17499999999995" y2="345" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="D" x1="491.275" y1="70" x2="491.275" y2="345" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="B" data-to="S" data-label="一覧ページを開く" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="106.255" y1="90" x2="306.17499999999995" y2="90" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-flow-seq-arrow)" />
+  <text x="206.21499999999997" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">一覧ページを開く</text>
+</g>
+<g class="message" data-from="S" data-to="D" data-label="一覧を取得（1 回）" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="306.17499999999995" y1="130" x2="491.275" y2="130" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-flow-seq-arrow)" />
+  <text x="398.72499999999997" y="120" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">一覧を取得（1 回）</text>
+</g>
+<g class="message" data-from="D" data-to="S" data-label="100 件" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="491.275" y1="170" x2="306.17499999999995" y2="170" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#mmd-flow-seq-arrow)" />
+  <text x="398.72499999999997" y="160" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">100 件</text>
+</g>
+<g class="message" data-from="S" data-to="D" data-label="各行の詳細を取得（100 回）" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="306.17499999999995" y1="225" x2="491.275" y2="225" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-flow-seq-arrow)" />
+  <text x="398.72499999999997" y="215" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">各行の詳細を取得（100 回）</text>
+</g>
+<g class="message" data-from="D" data-to="S" data-label="詳細" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="491.275" y1="265" x2="306.17499999999995" y2="265" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#mmd-flow-seq-arrow)" />
+  <text x="398.72499999999997" y="255" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">詳細</text>
+</g>
+<g class="message" data-from="S" data-to="B" data-label="一覧ページ（平均 4.8 秒）" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="306.17499999999995" y1="305" x2="106.255" y2="305" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#mmd-flow-seq-arrow)" />
+  <text x="206.21499999999997" y="295" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">一覧ページ（平均 4.8 秒）</text>
+</g>
+<g class="note" data-position="over" data-actors="S,D">
+  <polygon points="332.43999999999994,178 459.00999999999993,178 465.00999999999993,184 465.00999999999993,201 332.43999999999994,201" fill="var(--bg)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <polygon points="459.00999999999993,178 465.00999999999993,184 459.00999999999993,184" fill="var(--_inner-stroke)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="398.7249999999999" y="189.5" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">行の数だけくり返す</text>
+</g>
+<g class="actor" data-id="B" data-label="利用者のブラウザ" data-type="participant">
+  <rect x="30" y="30" width="152.51" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="106.255" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">利用者のブラウザ</text>
+</g>
+<g class="actor" data-id="S" data-label="ポータルのサーバー" data-type="participant">
+  <rect x="222.50999999999996" y="30" width="167.32999999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="306.17499999999995" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">ポータルのサーバー</text>
+</g>
+<g class="actor" data-id="D" data-label="データベース" data-type="participant">
+  <rect x="429.84" y="30" width="122.86999999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="491.275" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">データベース</text>
+</g>
+</svg>
+</div>
+        <figcaption>図1　直す前の、一覧ページを開いたときの流れ（Mermaid で作成）</figcaption>
+      </figure>
+      <ul>
+        <li>一覧ページの表示が速くなる。</li>
+        <li>同じ日付の行の並び順が、v2.3 と変わることがある。</li>
+      </ul>
+
+      <details class="details">
+        <summary>計測の手順</summary>
+        <ol>
+          <li>ブラウザで一覧ページを開き、キャッシュを消して読み直す。</li>
+          <li>次のコマンドで、ページを返すまでの時間を 10 回測る。</li>
+          <li>10 回の平均を記録する。</li>
+        </ol>
+<pre><code class="language-bash" data-colored="bash 95a46ecb"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
+  <span class="t-key">curl </span><span class="t-attr">-s -o </span>/dev/null <span class="t-attr">-w </span><span class="t-str">"%{time_total}\n" </span>https://portal.example.com/items
+<span class="t-key">done</span></code></pre>
+      </details>
+
+      <h2 id="pr-102-limits">4. 既知の制限</h2>
+      <ul>
+        <li>部署名と担当者名は、まだ毎回データベースから取っている。キャッシュに入れるのは次の版（v2.5）。</li>
+      </ul>
+
+      <h2 id="pr-102-unverified">5. 未確認のこと</h2>
+      <div class="note note-warning">
+        <span class="note-label">注意</span>
+        <p>並び順が変わるのは、同じ日付の行があるときだとわかっている。ほかに変わる条件があるかは、まだ洗い出せていない。</p>
+      </div>
+    </section>
+
+    <section class="section" id="pr-103" aria-labelledby="pr-103-title">
+      <h1 class="page-title" id="pr-103-title">
+        #103 表をスマートフォンで横に送れるようにする
+        <span class="badge badge-p2">P2</span>
+      </h1>
+      <ul class="meta">
+        <li><span class="meta-label">ベース:</span> #102</li>
+        <li><span class="meta-label">ブランチ:</span> <code>fix/table-scroll-mobile</code></li>
+        <li><span class="meta-label">確認:</span> <span class="status status-done">確認済み</span></li>
+      </ul>
+
+      <div class="summary">
+        <span class="summary-label">要点</span>
+        <p>幅の広い表を、スマートフォンで横に送って見られるようにした。これまでは右の列が画面の外にはみ出し、読めなかった。</p>
+      </div>
+
+      <h2 id="pr-103-env">1. 環境と前提</h2>
+      <p>iPhone（Safari）と Android（Chrome）の実機で確かめる。パソコンのブラウザで画面の幅を狭めても、指で送る動きは確かめられない。</p>
+
+      <h2 id="pr-103-cases">2. テスト観点</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">番号</th>
+              <th scope="col">区分</th>
+              <th scope="col">確かめること</th>
+              <th scope="col">期待する結果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">103-1</th>
+              <td class="nowrap">画面</td>
+              <td>列の多い表（勤怠の一覧など）を開き、指で横に送る</td>
+              <td>右の端の列まで送って読める</td>
+            </tr>
+            <tr>
+              <th scope="row">103-2</th>
+              <td class="nowrap">画面</td>
+              <td>表の上と下にある文を読む</td>
+              <td>文は、横に送らなくても全部読める</td>
+            </tr>
+            <tr>
+              <th scope="row">103-3</th>
+              <td class="nowrap">回帰</td>
+              <td>パソコンで同じ表を開く</td>
+              <td>v2.3 と同じに見える</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="pr-103-changes">3. 変わること</h2>
+      <ul>
+        <li>列の多い表は、画面の幅に収まらないとき、表だけを横に送れるようになる。ページ全体は横に動かない。</li>
+      </ul>
+
+      <h2 id="pr-103-limits">4. 既知の制限</h2>
+      <ul>
+        <li>印刷すると、右の列が切れることがある。これは v2.3 と同じ。</li>
+      </ul>
+
+      <h2 id="pr-103-unverified">5. 未確認のこと</h2>
+      <div class="note note-warning">
+        <span class="note-label">注意</span>
+        <p>Android 12 より古い版では試していない。</p>
+      </div>
+    </section>
+
+  </main>
+</div>

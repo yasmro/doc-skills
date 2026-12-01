@@ -1,0 +1,21 @@
+{
+  "groups": [
+    {"label": "AWS Cloud（東京リージョン）", "kind": "cloud", "area": [1, 2, 2, 4]},
+    {"label": "VPC", "kind": "vpc", "area": [1, 2, 2, 3]}
+  ],
+  "nodes": [
+    {"id": "user", "icon": "users", "label": "社員", "sub": "ブラウザ", "at": [1, 1]},
+    {"id": "alb", "icon": "alb", "label": "ALB", "at": [1, 2]},
+    {"id": "app", "icon": "fargate", "label": "ポータルのサーバー", "sub": "ECS on Fargate", "at": [1, 3], "tone": "change"},
+    {"id": "metrics", "icon": "cloudwatch", "label": "計測", "sub": "表示までの時間", "at": [1, 4], "tone": "new"},
+    {"id": "db", "icon": "aurora", "label": "データベース", "sub": "Aurora PostgreSQL", "at": [2, 3]},
+    {"id": "alert", "icon": "sns", "label": "知らせ", "sub": "担当者へ", "at": [2, 4], "tone": "new"}
+  ],
+  "links": [
+    ["user", "alb", {"label": "HTTPS"}],
+    ["alb", "app"],
+    ["app", "db", {"kind": "store", "label": "① 1 回で取る"}],
+    ["app", "metrics", {"label": "② 時間"}],
+    ["metrics", "alert", {"label": "③ 遅いとき"}]
+  ]
+}

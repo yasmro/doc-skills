@@ -12,12 +12,27 @@
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
+//       * 目次の決まり（SKILL.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
+//       * 決まった値（#e8f1fe など）で色を書いた図。ダークモードで色が変わらない（svg-guidelines.md のトークンで書く）。
+//         AWS の構成図（aws.mjs）の中の、AWS 公式のアイコンは除く（AWS の決まりで色を変えない）
+//       * 文字と背景のコントラスト比が 4.5:1（大きい文字は 3:1）に届かない所。明るい配色とダークモードの両方で調べる
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
-//   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
+//   - 横に送って見る図（Mermaid の図と、aws.mjs・flow.mjs・timeline.mjs の図の .figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
 //   - Orca のチャットのように別の画面に埋め込んだとき（rsms.me は止める）に、高さが 860px に収まるか・
 //     スクロールしても目次が上に留まるか・Inter を jsDelivr から読めるかを試し、embedded-01.png / embedded-02.png を作る
+//   - ページに分けた資料（<main class="main" data-pages>）では:
+//       * 上の調べものは、全ページを出してから資料全体に行う
+//       * # なしで開くと最初のページが出るか・# を変えると切り替わるか・「戻る」で戻るか・見出しの # でそのページの見出しへ移るか・
+//         印刷で全ページが出るかを試す。ページの中のリンク先（# の後ろの id）がすべてあるかも調べる
+//       * shot-01.png … の代わりに、ページごとに開いて page-<順>-<節の id>-01.png … を作る
+//   - ダークモード（読み手の画面が暗い配色のとき）でも開き直し、色が切り替わるかを調べ、dark-01.png …（ページに分けた資料では
+//     dark-page-01-<節の id>-01.png …）を作る
+//   - 日英を切り替える資料（data-i18n のある資料）では:
+//       * 日本語と英語の数が合わない所・日英の両方で出る所（data-i18n の外）の日本語・英語の所に残った日本語を、問題として出す
+//       * 上の調べものは html の lang の言語で行い、もう一方の言語でも開き直して、はみ出し・コントラスト・拡大表示・やり取りの図を調べ、
+//         en-shot-01.png …（ページに分けた資料では en-page-01-<節の id>-01.png …。言語は ja か en）を作る
 //   - 出力先フォルダの既定は /tmp/report-html-shots/<HTML の名前>/
 //
 // 動かすには、このスキルのフォルダで `npm install`（playwright-core が入る）と、Chrome か Edge が要る（README.md の「セットアップ」）。
@@ -42,7 +57,114 @@ const width = Number(widthArg ?? 1280);
 const chunk = 1000;
 
 mkdirSync(outDir, { recursive: true });
-for (const f of readdirSync(outDir)) if (/^(shot-\d+|wide-.+|embedded-\d+)\.png$/.test(f)) rmSync(join(outDir, f));
+for (const f of readdirSync(outDir)) if (/^(shot-\d+|page-\d+-.+|dark-.+|(?:ja|en)-.+|wide-.+|seq-.+|embedded-\d+)\.png$/.test(f)) rmSync(join(outDir, f));
+
+// 文字と背景のコントラスト比が足りない所を探す（ページの中で動かす）。
+// 文字を直に持つ要素ごとに、文字の色と、後ろに重なる背景の色（透けている背景は重ねて計算する）を比べる。
+// 図（SVG）の中、透明度を下げた所（まだの手順・マウスを乗せると出る「#」など）、背景が画像やグラデーションの所は調べない
+function findLowContrast() {
+  const parse = c => {
+    const m = /^rgba?\(([^)]+)\)$/.exec(c);
+    if (!m) return null;
+    const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    return { r, g, b, a };
+  };
+  const lum = ({ r, g, b }) => {
+    const f = v => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const over = (top, under) => ({
+    r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1,
+  });
+  const hex = ({ r, g, b }) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const found = new Map();
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('svg, script, style, template')) continue;
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    if (!el.getClientRects().length) continue;
+    let fg = parse(getComputedStyle(el).color);
+    if (!fg) continue;
+    const layers = [];
+    let skip = false;
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (Number(cs.opacity) < 1 || cs.visibility === 'hidden' || cs.backgroundImage !== 'none') { skip = true; break; }
+      const c = parse(cs.backgroundColor);
+      if (c && c.a > 0) {
+        layers.push(c);
+        if (c.a >= 1) break;
+      }
+    }
+    if (skip || !layers.length) continue;
+    let bg = { r: 255, g: 255, b: 255, a: 1 };
+    for (const l of layers.reverse()) bg = over(l, bg);
+    if (fg.a < 1) fg = over(fg, bg);
+    const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+    const ratio = (hi + 0.05) / (lo + 0.05);
+    const cs = getComputedStyle(el);
+    const size = parseFloat(cs.fontSize);
+    const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
+    if (ratio >= (large ? 3 : 4.5)) continue;
+    const key = `${hex(fg)} / ${hex(bg)}`;
+    if (!found.has(key)) found.set(key, { ratio: ratio.toFixed(1), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 20) });
+  }
+  return [...found].map(([key, v]) => `文字と背景 ${key} が ${v.ratio}:1（「${v.text}」）`);
+}
+
+// 決まった値（#e8f1fe など）で色を書いた図の色を集める（ページの中で動かす）。やり取りの図（.seq）は CSS で色を付けるので除く。
+// AWS の構成図（aws.mjs）に埋め込んだ AWS 公式のアイコン（.aws-icon）も、AWS の決まりで色を変えないので除く
+function findFixedFigureColors() {
+  const COLOR = /^(#[0-9a-f]{3,8}|rgba?\(.*\))$/i;
+  const IN_STYLE = /(?:^|;)\s*(?:fill|stroke|stop-color|color|--bg|--fg|--line|--accent|--muted|--surface|--border)\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\))/gi;
+  const out = new Set();
+  for (const el of document.querySelectorAll('.figure svg, .figure svg *')) {
+    if (el.closest('.seq-svg, .aws-icon')) continue;
+    for (const name of ['fill', 'stroke', 'stop-color', 'color']) {
+      const v = el.getAttribute(name)?.trim();
+      if (v && COLOR.test(v)) out.add(v.toLowerCase());
+    }
+    for (const m of (el.getAttribute('style') ?? '').matchAll(IN_STYLE)) out.add(m[1].toLowerCase());
+  }
+  return [...out];
+}
+
+// 日英を切り替える資料の書き方を調べる（ページの中で動かす）。日英の資料でなければ null
+// - 同じ親の中で、日本語と英語の data-i18n の数が合うか（片方の言語だけの段落・表などを見つける）
+// - 日英の両方で出る所（data-i18n の外）に、日本語の文字がないか（英語に切り替えても日本語のまま出る）
+// - 英語の所（data-i18n lang="en"）に、日本語の文字が残っていないか
+// コード・キー・図（SVG）の中と、lang="ja" を付けた要素の中は調べない（日本語を残すと決めた所）
+function findI18nProblems() {
+  const norm = l => (String(l).toLowerCase().startsWith('en') ? 'en' : 'ja');
+  const items = [...document.querySelectorAll('[data-i18n]')];
+  if (new Set(items.map(el => norm(el.lang))).size < 2) return null;
+  const JA = /[\u3040-\u30ff\u3400-\u9fff]/;
+  const short = t => t.trim().replace(/\s+/g, ' ').slice(0, 24);
+  const out = [];
+  const groups = new Map();
+  for (const el of items) {
+    const g = groups.get(el.parentElement) ?? { ja: 0, en: 0, sample: el };
+    g[norm(el.lang)]++;
+    groups.set(el.parentElement, g);
+  }
+  for (const g of groups.values()) {
+    if (g.ja !== g.en) out.push(`日本語と英語の数が合わない（日本語 ${g.ja}・英語 ${g.en}）: 「${short(g.sample.textContent)}」`);
+  }
+  const IGNORE = 'script, style, template, code, pre, kbd, samp, svg, dialog';
+  const shared = new Set();
+  const leftover = new Set();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!JA.test(n.textContent) || !el || el.closest(IGNORE)) continue;
+    const block = el.closest('[data-i18n]');
+    const keptJa = el.closest('[lang]:not(html)');
+    if (!block && !(keptJa && norm(keptJa.lang) === 'ja')) shared.add(short(n.textContent));
+    if (block && norm(block.lang) === 'en' && !(keptJa && keptJa !== block && norm(keptJa.lang) === 'ja')) leftover.add(short(n.textContent));
+  }
+  for (const t of shared) out.push(`日英の両方で出る所（data-i18n の外）に日本語がある（英語でも日本語のまま出る）: 「${t}」`);
+  for (const t of leftover) out.push(`英語の所に日本語がある（訳し忘れ。残すなら lang="ja" の要素で包む）: 「${t}」`);
+  return out;
+}
 
 // 手元の Chrome → Edge → Playwright が入れた Chromium の順に試す
 const browser = await launchBrowser(skillRoot);
@@ -63,6 +185,10 @@ page.on('pageerror', e => pageErrors.push(e.message));
 
 await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
+
+// ページに分けた資料なら、全ページを出してから資料全体を調べる。ページごとの見た目は、最後にページごとに開いて写す
+const pageIds = await page.evaluate(() => [...document.querySelectorAll('.main.is-paged > .section[id]')].map(s => s.id));
+if (pageIds.length) await page.evaluate(() => document.querySelectorAll('.main.is-paged > .section[hidden]').forEach(s => s.removeAttribute('hidden')));
 
 // 実際に使われた書体を調べる（Chrome の開発者向けの機能で、文字ごとの書体を取る）
 const cdp = await page.context().newCDPSession(page);
@@ -102,11 +228,14 @@ const { problems, urls } = await page.evaluate(() => {
     if (!img.complete || img.naturalWidth === 0) out.push(`画像を読み込めない: ${label(img)}`);
   }
 
-  // SVG の文字
+  // SVG の文字（いま出していない言語の図のように、隠れている図は除く）。
+  // 図の中に入れ子にした SVG（AWS の構成図のアイコン）は座標の基準が違うので、その中の箱と文字は数えない
   for (const svg of document.querySelectorAll('svg')) {
+    if (svg.ownerSVGElement || !svg.getClientRects().length) continue;
     const vb = svg.viewBox.baseVal;
-    const rects = [...svg.querySelectorAll('rect')].map(r => r.getBBox());
-    for (const t of svg.querySelectorAll('text')) {
+    const own = sel => [...svg.querySelectorAll(sel)].filter(el => el.ownerSVGElement === svg);
+    const rects = own('rect').map(r => r.getBBox());
+    for (const t of own('text')) {
       const b = t.getBBox();
       if (vb && vb.width && (b.x < vb.x || b.y < vb.y || b.x + b.width > vb.x + vb.width || b.y + b.height > vb.y + vb.height)) {
         out.push(`SVG の描画範囲から文字がはみ出している: 「${t.textContent}」`);
@@ -167,62 +296,123 @@ if (anchors.noLink) problems.push(`「#」のリンクが付いていない見�
 for (const t of anchors.autoId) problems.push(`見出しに id がない（URL が番号になる。英語の短い id を付ける）: 「${t}」`);
 for (const id of anchors.duplicated) problems.push(`同じ id が 2 つ以上ある（リンクの移り先がずれる）: ${id}`);
 
-// 拡大表示を試す
-const figureCount = await page.locator('.figure').count();
-const zoomButtons = page.locator('.zoom-open');
-const zoomCount = await zoomButtons.count();
-if (zoomCount < figureCount) problems.push(`「拡大して見る」が付いていない図がある（図 ${figureCount} 個、ボタン ${zoomCount} 個）`);
-for (let i = 0; i < zoomCount; i++) {
-  await zoomButtons.nth(i).click();
-  const ok = await page.evaluate(() => {
-    const d = document.querySelector('dialog.zoom');
-    const el = d?.querySelector('.zoom-stage > svg, .zoom-stage > img');
-    return Boolean(d?.open && el && el.getBoundingClientRect().width > 0);
-  });
-  const caption = await page.evaluate(() => document.querySelector('.zoom-title')?.textContent);
-  if (!ok) problems.push(`拡大表示が開かない: ${i + 1} 個目の図（${caption}）`);
-  await page.keyboard.press('Escape');
-  if (await page.evaluate(() => document.querySelector('dialog.zoom')?.open)) {
-    problems.push(`拡大表示が閉じない: ${i + 1} 個目の図`);
-    await page.evaluate(() => document.querySelector('dialog.zoom').close());
+// 目次の決まり（SKILL.md の「目次の決まり」）。目次があるときだけ調べる
+const toc = await page.evaluate(() => {
+  const sidebar = document.querySelector('.sidebar');
+  if (!sidebar) return null;
+  const sections = [...document.querySelectorAll('.main > .section[id]')];
+  const idOf = h => { try { return decodeURIComponent(h.slice(1)); } catch (e) { return h.slice(1); } };
+  // 項目が指す節の、本文の中での順番（見出しを指すリンクは除く）
+  const order = [...sidebar.querySelectorAll('.nav-list a[href^="#"]')]
+    .map(a => sections.findIndex(s => s.id === idOf(a.getAttribute('href'))))
+    .filter(i => i >= 0);
+  return {
+    missing: sections.filter((s, i) => !order.includes(i)).map(s => s.id),
+    outOfOrder: order.some((v, i) => i > 0 && v < order[i - 1]),
+    badBadges: [...sidebar.querySelectorAll('.nav-list .badge')].map(b => b.textContent.trim()).filter(t => !/^P[0-9]$/.test(t)),
+    labelLinks: [...sidebar.querySelectorAll('.nav-group-label a')].map(a => a.textContent.trim()),
+  };
+});
+if (toc) {
+  for (const id of toc.missing) problems.push(`目次にない節がある（本文の節は、目次にすべて並べる）: #${id}`);
+  if (toc.outOfOrder) problems.push('目次の並びが、本文の節の並びと違う');
+  for (const t of toc.badBadges) problems.push(`目次の印に、優先度（P0・P1・P2）でないものがある: 「${t}」`);
+  for (const t of toc.labelLinks) problems.push(`目次のまとまりの名前がリンクになっている（節は項目にする）: 「${t}」`);
+}
+
+// 日英を切り替える資料の書き方
+const i18nProblems = await page.evaluate(findI18nProblems);
+const langs = i18nProblems ? ['ja', 'en'] : [];
+const primaryLang = await page.evaluate(() => document.documentElement.dataset.lang || 'ja');
+if (i18nProblems) problems.push(...i18nProblems);
+
+// 図の色と、文字と背景のコントラスト（明るい配色）
+const fixedColors = await page.evaluate(findFixedFigureColors);
+if (fixedColors.length) {
+  problems.push(`決まった値で色を書いた図がある（ダークモードで色が変わらない。svg-guidelines.md の表のトークン var(--…) で書く。Mermaid の図は mermaid.mjs で描き直す）: ${fixedColors.slice(0, 8).join('・')}`);
+}
+for (const c of await page.evaluate(findLowContrast)) problems.push(`コントラストが足りない: ${c}`);
+
+// ページに分けた資料では、リンク先の id がないと、押してもページが切り替わらない
+if (pageIds.length) {
+  const broken = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href')))]
+    .filter(h => {
+      if (h.length < 2) return false;
+      try { return !document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) { return true; }
+    }));
+  for (const h of broken) problems.push(`リンク先が見つからない（押してもページが切り替わらない）: ${h}`);
+}
+
+// 拡大表示を試す。見えている図だけ（日英の資料では、もう一方の言語でも開き直して試す）。tag は問題の頭に付ける言語の名前
+async function testZoom(tag = '') {
+  const figureCount = await page.locator('.figure:visible').count();
+  const zoomButtons = page.locator('.zoom-open:visible');
+  const zoomCount = await zoomButtons.count();
+  if (zoomCount < figureCount) problems.push(`${tag}「拡大して見る」が付いていない図がある（図 ${figureCount} 個、ボタン ${zoomCount} 個）`);
+  for (let i = 0; i < zoomCount; i++) {
+    await zoomButtons.nth(i).click();
+    const ok = await page.evaluate(() => {
+      const d = document.querySelector('dialog.zoom');
+      const el = d?.querySelector('.zoom-stage > svg, .zoom-stage > img');
+      return Boolean(d?.open && el && el.getBoundingClientRect().width > 0);
+    });
+    const caption = await page.evaluate(() => document.querySelector('.zoom-title')?.textContent);
+    if (!ok) problems.push(`${tag}拡大表示が開かない: ${i + 1} 個目の図（${caption}）`);
+    await page.keyboard.press('Escape');
+    if (await page.evaluate(() => document.querySelector('dialog.zoom')?.open)) {
+      problems.push(`${tag}拡大表示が閉じない: ${i + 1} 個目の図`);
+      await page.evaluate(() => document.querySelector('dialog.zoom').close());
+    }
   }
 }
+await testZoom();
 for (const e of pageErrors) problems.push(`スクリプトのエラー: ${e}`);
 
-// 拡大表示を試したときにページが送られ、ボタンも選ばれたままなので、選択を外して先頭に戻してから写す
+// ページを先頭から 1000px ずつ写す。拡大表示を試したときにページが送られ、ボタンも選ばれたままなので、選択を外して先頭に戻してから写す
 // ページは scroll-behavior: smooth なので、instant を指定しないと戻る途中で写してしまう
-await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); });
-const height = await page.evaluate(() => document.documentElement.scrollHeight);
 const shots = [];
-for (let y = 0, i = 1; y < height; y += chunk, i++) {
-  const file = join(outDir, `shot-${String(i).padStart(2, '0')}.png`);
-  await page.screenshot({ path: file, fullPage: true, clip: { x: 0, y, width, height: Math.min(chunk, height - y) } });
-  shots.push(file);
+async function shoot(name) {
+  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); });
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0, i = 1; y < height; y += chunk, i++) {
+    const file = join(outDir, `${name}${String(i).padStart(2, '0')}.png`);
+    await page.screenshot({ path: file, fullPage: true, clip: { x: 0, y, width, height: Math.min(chunk, height - y) } });
+    shots.push(file);
+  }
 }
+// ページに分けた資料は、下の「ページに分けた資料を試す」でページごとに写す
+if (!pageIds.length) await shoot('shot-');
 
-// 横に送って見る図は、送らないと見えない部分があるので、全体を別に写す
-const wideIds = await page.evaluate(() => [...document.querySelectorAll('.figure-scroll')]
-  .filter(d => d.scrollWidth > d.clientWidth + 1)
-  .map(d => d.querySelector('svg')?.id)
-  .filter(Boolean));
+// 横に送って見る図は、送らないと見えない部分があるので、全体を別に写す（見えている図だけ）。写したあとは幅を戻す
 const wideShots = [];
-for (const id of wideIds) {
-  const svgWidth = await page.evaluate(i => document.getElementById(i).getBoundingClientRect().width, id);
-  await page.setViewportSize({ width: Math.ceil(svgWidth) + 80, height: chunk });
-  await page.evaluate(i => { document.getElementById(i).parentElement.style.overflow = 'visible'; }, id);
-  const file = join(outDir, `wide-${id}.png`);
-  await page.locator(`#${id}`).screenshot({ path: file });
-  wideShots.push(file);
+async function shootWide(prefix = '') {
+  const wideIds = await page.evaluate(() => [...document.querySelectorAll('.figure-scroll')]
+    .filter(d => d.scrollWidth > d.clientWidth + 1)
+    .map(d => d.querySelector('svg')?.id)
+    .filter(Boolean));
+  // 拡大表示を試したあと、拡大の枠に同じ id の図の写しが残っていることがあるので、本文の中の図（.figure-scroll の中）だけを指す
+  const inBody = i => `.figure-scroll > svg[id="${i}"]`;
+  for (const id of wideIds) {
+    const svgWidth = await page.evaluate(sel => document.querySelector(sel).getBoundingClientRect().width, inBody(id));
+    await page.setViewportSize({ width: Math.ceil(svgWidth) + 80, height: chunk });
+    await page.evaluate(sel => { document.querySelector(sel).parentElement.style.overflow = 'visible'; }, inBody(id));
+    const file = join(outDir, `${prefix}wide-${id}.png`);
+    await page.locator(inBody(id)).first().screenshot({ path: file });
+    wideShots.push(file);
+  }
+  await page.setViewportSize({ width, height: chunk });
 }
+await shootWide();
 
-// やり取りの図（.seq）は、はじめは 1 手目しか見えないので、場面ごとに「すべて表示」にして写す。
+// やり取りの図（.seq）は、はじめは 1 手目しか見えないので、場面ごとに「すべて表示」にして写す（見えている図だけ）。
 // 図の文字が図の外にはみ出していないか・箱の名前が箱に収まっているかも確かめる
 const seqShots = [];
-const seqCount = await page.locator('.seq').count();
+async function testSeq(prefix = '', tag = '') {
+const seqCount = await page.locator('.seq:visible').count();
 for (let i = 0; i < seqCount; i++) {
-  const seq = page.locator('.seq').nth(i);
+  const seq = page.locator('.seq:visible').nth(i);
   if (!(await seq.evaluate(el => el.classList.contains('js-on')))) {
-    problems.push(`やり取りの図が動かない: ${i + 1} 個目（ページの最後のスクリプトが無いか、止まっている）`);
+    problems.push(`${tag}やり取りの図が動かない: ${i + 1} 個目（ページの最後のスクリプトが無いか、止まっている）`);
     continue;
   }
   const tabCount = Math.max(1, await seq.locator('.seq-tab').count());
@@ -244,12 +434,152 @@ for (let i = 0; i < seqCount; i++) {
       }
       return out;
     });
-    for (const o of over) problems.push(`やり取りの図 ${i + 1} 個目・場面 ${t + 1}: ${o}`);
+    for (const o of over) problems.push(`${tag}やり取りの図 ${i + 1} 個目・場面 ${t + 1}: ${o}`);
     await page.waitForTimeout(700);
-    const file = join(outDir, `seq-${String(i + 1).padStart(2, '0')}-${t + 1}.png`);
+    const file = join(outDir, `${prefix}seq-${String(i + 1).padStart(2, '0')}-${t + 1}.png`);
     await seq.screenshot({ path: file });
     seqShots.push(file);
   }
+}
+}
+await testSeq();
+
+// ページに分けた資料を試す。開き直してから、# での切り替え・「戻る」・見出しの #・印刷を試し、最後にページごとに開いて写す
+const pageShots = [];
+if (pageIds.length) {
+  const url = pathToFileURL(htmlPath).href;
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('.main.is-paged > .section[id]')]
+    .filter(s => !s.hasAttribute('hidden')).map(s => `#${s.id}`).join('・') || 'なし');
+  const waitShown = id => page.waitForFunction(i => !document.getElementById(i)?.hasAttribute('hidden'), id, { timeout: 2000 }).catch(() => {});
+  await page.setViewportSize({ width, height: chunk });
+  await page.goto('about:blank');
+  await page.goto(url, { waitUntil: 'networkidle' });
+  let now = await shown();
+  if (now !== `#${pageIds[0]}`) problems.push(`ページに分けたとき: # なしで開いても、最初のページ（#${pageIds[0]}）だけにならない（出ているページ: ${now}）`);
+
+  await page.emulateMedia({ media: 'print' });
+  const unprinted = await page.evaluate(() => [...document.querySelectorAll('.main.is-paged > .section[id]')]
+    .filter(s => s.getBoundingClientRect().height === 0).map(s => `#${s.id}`));
+  await page.emulateMedia({ media: 'screen' });
+  if (unprinted.length) problems.push(`ページに分けたとき: 印刷すると出ないページがある: ${unprinted.join('・')}`);
+
+  await page.evaluate(id => { location.hash = id; }, pageIds[1]);
+  await waitShown(pageIds[1]);
+  now = await shown();
+  if (now !== `#${pageIds[1]}`) problems.push(`ページに分けたとき: # を #${pageIds[1]} にしても、そのページに切り替わらない（出ているページ: ${now}）`);
+  await page.goBack();
+  await waitShown(pageIds[0]);
+  now = await shown();
+  if (now !== `#${pageIds[0]}`) problems.push(`ページに分けたとき: 「戻る」で前のページに戻らない（出ているページ: ${now}）`);
+
+  // 見出しの #。最後のページの最後の h2 で試す（ページが短いと見出しは画面の上端まで来ないので、画面に出ていればよい）
+  const h2 = await page.evaluate(last => [...document.getElementById(last).querySelectorAll('h2[id]')].pop()?.id, pageIds.at(-1));
+  if (h2) {
+    await page.evaluate(id => { location.hash = id; }, h2);
+    await waitShown(pageIds.at(-1));
+    await page.waitForTimeout(800);
+    const r = await page.evaluate(id => {
+      const el = document.getElementById(id);
+      return { shown: !el.closest('.section').hasAttribute('hidden'), top: Math.round(el.getBoundingClientRect().top) };
+    }, h2);
+    if (!r.shown || r.top < 0 || r.top >= chunk) problems.push(`ページに分けたとき: #${h2} で開いても、その見出しが画面に出ない（見出しの上端 ${r.top}px）`);
+  }
+
+  // ページごとに開いて写す（開き直すのは、# で開いたときの見た目を写すため）
+  for (const [i, id] of pageIds.entries()) {
+    await page.goto('about:blank');
+    await page.goto(`${url}#${encodeURIComponent(id)}`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    now = await shown();
+    if (now !== `#${id}`) problems.push(`ページに分けたとき: #${id} で開いても、そのページだけにならない（出ているページ: ${now}）`);
+    const before = shots.length;
+    await shoot(`page-${String(i + 1).padStart(2, '0')}-${id}-`);
+    pageShots.push([id, shots.slice(before)]);
+  }
+}
+
+// 日英を切り替える資料は、もう一方の言語でも開き直して、はみ出し・コントラスト・拡大表示・やり取りの図を調べ、画像も写す。
+// 言語は URL の ?lang= で選ぶ（テンプレートの <head> のスクリプトが読む）
+const langShots = [];
+for (const lang of langs.filter(l => l !== primaryLang)) {
+  const url = pathToFileURL(htmlPath).href;
+  const tag = `${lang === 'en' ? '英語' : '日本語'}: `;
+  const before = shots.length;
+  await page.setViewportSize({ width, height: chunk });
+  await page.goto('about:blank');
+  await page.goto(`${url}?lang=${lang}`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  const shown = await page.evaluate(() => document.documentElement.dataset.lang);
+  if (shown !== lang) problems.push(`${tag}?lang=${lang} で開いても、その言語にならない（出ている言語: ${shown}）`);
+  if (pageIds.length) await page.evaluate(() => document.querySelectorAll('.main.is-paged > .section[hidden]').forEach(s => s.removeAttribute('hidden')));
+  const layout = await page.evaluate(() => {
+    const out = [];
+    const docWidth = document.documentElement.clientWidth;
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.closest('.table-wrap, .figure-scroll, pre, svg')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > docWidth + 1) out.push(`横にはみ出している: <${el.tagName.toLowerCase()}> 「${(el.textContent || '').trim().slice(0, 30)}」`);
+    }
+    for (const svg of document.querySelectorAll('svg')) {
+      if (svg.ownerSVGElement || !svg.getClientRects().length) continue;
+      const vb = svg.viewBox.baseVal;
+      for (const t of [...svg.querySelectorAll('text')].filter(el => el.ownerSVGElement === svg)) {
+        const b = t.getBBox();
+        if (vb && vb.width && (b.x < vb.x || b.y < vb.y || b.x + b.width > vb.x + vb.width || b.y + b.height > vb.y + vb.height)) {
+          out.push(`SVG の描画範囲から文字がはみ出している: 「${t.textContent}」`);
+        }
+      }
+    }
+    return out;
+  });
+  for (const l of layout) problems.push(`${tag}${l}`);
+  for (const c of await page.evaluate(findLowContrast)) problems.push(`${tag}コントラストが足りない: ${c}`);
+  await testZoom(tag);
+  await testSeq(`${lang}-`, tag);
+  if (pageIds.length) {
+    for (const [i, id] of pageIds.entries()) {
+      await page.goto('about:blank');
+      await page.goto(`${url}?lang=${lang}#${encodeURIComponent(id)}`, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      await shoot(`${lang}-page-${String(i + 1).padStart(2, '0')}-${id}-`);
+    }
+  } else {
+    await page.goto('about:blank');
+    await page.goto(`${url}?lang=${lang}`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await shoot(`${lang}-shot-`);
+    await shootWide(`${lang}-`);
+  }
+  langShots.push(...shots.splice(before));
+}
+
+// ダークモード（読み手の画面が暗い配色のとき）を試す。開き直してから、色が切り替わるか・コントラストを調べ、画像も写す。
+// ページに分けた資料は、全ページを出して調べたあと、ページごとに開き直して写す
+const darkShots = [];
+{
+  const url = pathToFileURL(htmlPath).href;
+  const before = shots.length;
+  await page.setViewportSize({ width, height: chunk });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('about:blank');
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  if (bg === 'rgb(250, 250, 250)' || bg === 'rgb(255, 255, 255)') problems.push(`ダークモード: 画面が暗い配色でも、ページの背景が明るいまま（${bg}）。tokens-dark.css の写しがないか、古い template.html で作った資料`);
+  if (pageIds.length) await page.evaluate(() => document.querySelectorAll('.main.is-paged > .section[hidden]').forEach(s => s.removeAttribute('hidden')));
+  for (const c of await page.evaluate(findLowContrast)) problems.push(`ダークモード: コントラストが足りない: ${c}`);
+  if (pageIds.length) {
+    for (const [i, id] of pageIds.entries()) {
+      await page.goto('about:blank');
+      await page.goto(`${url}#${encodeURIComponent(id)}`, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      await shoot(`dark-page-${String(i + 1).padStart(2, '0')}-${id}-`);
+    }
+  } else {
+    await shoot('dark-');
+  }
+  darkShots.push(...shots.splice(before));
+  await page.emulateMedia({ colorScheme: 'light' });
 }
 
 // 別の画面に埋め込んだとき（Orca のチャットなど）を試す
@@ -297,8 +627,22 @@ await browser.close();
 
 console.log('使われた書体:');
 for (const [name, fonts] of Object.entries(fontsUsed)) console.log(`  ${name}: ${fonts}`);
-console.log(`\n画像（${shots.length} 枚）:`);
-for (const s of shots) console.log(`  ${s}`);
+if (pageShots.length) {
+  console.log(`\nページごとの画像（${pageShots.length} ページ、${shots.length} 枚）:`);
+  for (const [id, files] of pageShots) {
+    console.log(`  #${id}`);
+    for (const s of files) console.log(`    ${s}`);
+  }
+} else {
+  console.log(`\n画像（${shots.length} 枚）:`);
+  for (const s of shots) console.log(`  ${s}`);
+}
+if (langShots.length) {
+  console.log(`\nもう一方の言語の画像（${langShots.length} 枚）:`);
+  for (const s of langShots) console.log(`  ${s}`);
+}
+console.log(`\nダークモードの画像（${darkShots.length} 枚）:`);
+for (const s of darkShots) console.log(`  ${s}`);
 console.log(`\n埋め込んだとき（Orca など）の画像（${embedShots.length} 枚。2 枚目はスクロールしたあと）:`);
 for (const s of embedShots) console.log(`  ${s}`);
 if (seqShots.length) {
