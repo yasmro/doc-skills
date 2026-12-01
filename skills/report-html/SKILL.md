@@ -1,11 +1,11 @@
 ---
 name: report-html
-description: 調査レポート・報告資料・トリアージ表・設計の説明資料などを、決まったデザイン（デジタル庁デザインシステムの読みやすさのルールに沿ったもの）の1ファイルの HTML に起こすときに使う。「HTML に起こして」「レポートを HTML で」「report-html で」と頼まれたとき、またはメモや Markdown を、1人で読む見やすいページにしてほしいと頼まれたときに使う。PR ごとの QA 資料のように、節を1つずつページに分けて切り替えて読む資料（「ページに分けて」「PR ごとにページを分けて」）にも使う。日本語と英語の両方の読み手がいて、1 つの資料の中で日英を切り替えて読ませたいとき（「日英で」「英語でも読めるように」「バイリンガルで」）にも使う。AWS の構成図（公式のアイコンを使った図）・判断の流れの図・時間の流れの図を入れた設計の説明資料にも使う。「資料にして」「まとめて」のように形（Markdown・HTML のページ・スライド）が決まっていない依頼は、writing で形を選んでから使う。このスキルで作った資料を、Claude の Artifact にして共有してほしいと頼まれたときも使う。発表用のスライドは slide-html を使う。アプリの画面やコードとしての HTML の実装には使わない。
+description: 調査レポート・報告資料・トリアージ表・設計の説明資料などを、決まったデザイン（デジタル庁デザインシステムの読みやすさのルールに沿ったもの）の1ファイルの HTML に起こすときに使う。「HTML に起こして」「レポートを HTML で」「report-html で」と頼まれたとき、またはメモや Markdown を、1人で読む見やすいページにしてほしいと頼まれたときに使う。PR ごとの QA 資料のように、節を1つずつページに分けて切り替えて読む資料（「ページに分けて」「PR ごとにページを分けて」）にも使う。日本語と英語の両方の読み手がいて、1 つの資料の中で日英を切り替えて読ませたいとき（「日英で」「英語でも読めるように」「バイリンガルで」）にも使う。AWS の構成図（公式のアイコンを使った図）・判断の流れの図・時間の流れの図・グラフ（棒・折れ線など）を入れた資料にも使う。「資料にして」「まとめて」のように形（Markdown・HTML のページ・スライド）が決まっていない依頼は、writing で形を選んでから使う。このスキルで作った資料を、Claude の Artifact にして共有してほしいと頼まれたときも使う。発表用のスライドは slide-html を使う。アプリの画面やコードとしての HTML の実装には使わない。
 ---
 
 # report-html
 
-資料を、決まったデザインの HTML 1ファイルに起こすスキル。文章は日本語のスキルで整え、図は Mermaid・JSON から描く図（AWS の構成図・判断の流れ・時間の流れ）・手描きの SVG で描き、最後に画像にして見た目を確かめる。
+資料を、決まったデザインの HTML 1ファイルに起こすスキル。文章は日本語のスキルで整え、図は Mermaid・JSON から描く図（AWS の構成図・判断の流れ・時間の流れ・グラフ）・手描きの SVG で描き、最後に画像にして見た目を確かめる。
 
 このスキルのフォルダ（この SKILL.md があるフォルダ。以下「スキルのフォルダ」）にあるもの。置き場所はマシンごとに違ってよい（README.md の「Claude Code で使う」）:
 
@@ -22,11 +22,13 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `scripts/aws-icons.mjs` | aws.mjs が使う AWS 公式のアイコン。開いて読まなくてよい（使える名前は `node scripts/aws.mjs --list`。リポジトリの `shared/` の写し） |
 | `scripts/flow.mjs` | JSON で書いたノードと線から、判断の流れの図（問いへの答えで行き先が分かれるフローチャート）の `<svg>` を作る（リポジトリの `shared/` の写し） |
 | `scripts/timeline.mjs` | JSON で書いた行と出来事から、時間の流れの図（タイムライン）の `<svg>` を作る（リポジトリの `shared/` の写し） |
-| `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs が共通に使う部品（文字の幅・線の道筋・出力の形）。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/graph.mjs` | JSON で書いたデータから、グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）の `<svg>` を作る。描くのは `chart.mjs`（リポジトリの `shared/` の写し） |
+| `scripts/chart.mjs` | graph.mjs が使う、グラフを描く本体。slide-html と同じもの。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs が共通に使う部品（文字の幅・線の道筋・出力の形）。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
 | `scripts/check.mjs` | HTML を画像にして、はみ出し・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。日英を切り替える資料では、日本語と英語の数の食い違いと訳し忘れを調べ、もう一方の言語でも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
-| `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd`・`bilingual-aws.json`・`bilingual-timeline.json` もある）。要素の見本の図の元は、AWS の構成図が `portal.json`、判断の流れが `flow-alert.json`、時間の流れが `timeline-release.json`。デザインを直すときに、崩れていないかをここで見る |
+| `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd`・`bilingual-aws.json`・`bilingual-timeline.json` もある）。要素の見本の図の元は、AWS の構成図が `portal.json`、判断の流れが `flow-alert.json`、時間の流れが `timeline-release.json`、グラフが `graph-load-time.json`。デザインを直すときに、崩れていないかをここで見る |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る |
 | `reference/` | デジタル庁のデザイントークン（色・文字の値）の全体と、そのライセンス（リポジトリの `shared/` の写し） |
 
@@ -72,6 +74,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 - AWS の上の構成（どのサービスがどうつながるか、アカウント・VPC の境目）→ AWS の構成図（`scripts/aws.mjs`。配置を JSON で書く）
 - 問いに「はい」「いいえ」で答えると行き先が決まる判断 → 判断の流れの図（`scripts/flow.mjs`。ノードと線を JSON で書く）
 - いつ何が起きるか（待ち時間・障害の経過・予定）→ 時間の流れの図（`scripts/timeline.mjs`。行と出来事を JSON で書く）
+- 数の大きさ・推移・構成・増減の内訳・2つの値の関係 → グラフ（`scripts/graph.mjs`。データを JSON で書く。主役だけを主の色にし、凡例を使わず名前と値を直接書く）
 
 ### 5. HTML に流し込む
 
@@ -162,7 +165,7 @@ node scripts/check.mjs <出力した HTML>
 報告は短く、次のものだけ書く。
 
 - 出力したファイルのパス
-- 図の作り方（Mermaid・AWS の構成図・判断の流れ・時間の流れ・手描き）と、その数
+- 図の作り方（Mermaid・AWS の構成図・判断の流れ・時間の流れ・グラフ・手描き）と、その数
 - 6 で見つけて直したこと（なければ「なし」）
 - Artifact にしたなら、その URL と公開先の組織（`orgName`）。見せる範囲は、ページの共有（Share）メニューで決めること
 - 足りなかった道具と、そのために飛ばしたこと（「道具がそろっていないとき」。なければ書かない）
@@ -231,10 +234,11 @@ node scripts/check.mjs <出力した HTML>
 | 文中の要素 | （要素そのもの） | 強調 `em`（傍点になる）・蛍光ペン `mark`・キー `kbd`・略語 `abbr`・削除と追加 `del` `ins`・引用 `q`（かぎかっこ）`blockquote`・定義 `dl`・区切り `hr` などは、template.html に見た目を入れてある |
 | 見出しのリンク | （スクリプトが作る） | 節の題名・h2・h3 の左の余白に「#」が付く。マウスを乗せたときとキーボードで選んだときに出て、マウスのない画面では常に出る。押すとその見出しへ移る。Web に置いたページ（http・https）では、URL もコピーして「リンクをコピーしました」と出す。手元のファイル・Orca などへの埋め込み・Artifact では、移るだけ。節の題名のリンク先は節の `id`（目次と同じ）、h2・h3 は見出しの `id`。`id` のない見出しには番号の `id` が補われ、check.mjs が問題として出す |
 | 図の拡大表示 | （スクリプトが作る） | `.figure` の中の図（手描きの SVG・Mermaid・JSON から描く図・画像）に「拡大して見る」が付く。このボタンを押したときだけ開き（図のクリックでは開かない）、拡大・縮小・ドラッグで送って見られる |
-| 横に送る図 | `.figure-scroll` | Mermaid の図と JSON から描く図を包む。本文より広い図は縮めずに横に送る（mermaid.mjs・aws.mjs・flow.mjs・timeline.mjs が付ける） |
+| 横に送る図 | `.figure-scroll` | Mermaid の図と JSON から描く図を包む。本文より広い図は縮めずに横に送る（mermaid.mjs・aws.mjs・flow.mjs・timeline.mjs・graph.mjs が付ける） |
 | AWS の構成図 | `svg.aws`（aws.mjs が作る） | AWS 公式のアイコンで、サービスのつながりと、アカウント・VPC などの境目を描く。新しく作るもの・変えるものは、色の面と札（「新規」「変更」）で目立たせる。書き方は `svg-guidelines.md` の「AWS の構成図」 |
 | 判断の流れの図 | `svg.flow`（flow.mjs が作る） | 問いを左の列に縦に並べ、ほかの答えを右へ出し、行き着く先をいちばん下の行にまとめる。同じ行き着く先へ向かう線は 1 本にまとまる。書き方は `svg-guidelines.md` の「判断の流れの図」 |
 | 時間の流れの図 | `svg.timeline`（timeline.mjs が作る） | 上に時間の軸を置き、行ごとに期間の帯と時点の印を並べる。軸は時刻・日付・数のどれでもよい。書き方は `svg-guidelines.md` の「時間の流れの図」 |
+| グラフ | `svg.graph`（graph.mjs が作る） | 縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図。主役だけを主の色にし、凡例を使わず名前と値を直接書き、棒は 0 から伸ばす。言いたいことと単位は figcaption に書く。書き方は `svg-guidelines.md` の「グラフ」 |
 | 丸数字の手順 | `<ol class="circled">` | リストの番号が ①②③ になる。図の中の線の名前に付けた ① などと合わせて読む手順を、図の下に書く。11 からは「11.」になる |
 | やり取りの図 | `.seq`（seq.mjs が作る） | シーケンス図を「次へ」で 1 手ずつ送って見せる。場面が 2 つ以上あればタブで切り替える。図の下に手順のリストが付き、印刷すると全部並ぶ（`svg-guidelines.md`） |
 | コード | `<pre><code class="language-…">` | `language-` のあとに言語の名前（`js`・`ts`・`html`・`css`・`json`・`yaml`・`bash`・`python`・`sql` など）を書き、`scripts/code-colors.mjs` で色を付ける。ログやコマンドの出力のように色の要らないものは、class を付けない。コードの中の `<` `>` `&` は `&lt;` `&gt;` `&amp;` で書く。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる（外したものはスクリプトが知らせる）。check.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す |
@@ -306,7 +310,7 @@ node scripts/check.mjs <出力した HTML>
 7. 図は、言語ごとに作って並べる。
    - Mermaid: 日本語と英語の `.mmd` を別の名前で書き（`flow.mmd` と `flow-en.mmd`。名前から図の id を作るので重ねない）、英語は `node scripts/mermaid.mjs flow-en.mmd "<英語の代替テキスト>" --lang en` で作る。`<figure>` ごと言語ごとに並べ、2 のとおり `data-i18n` と `lang` を付ける。
    - やり取りの図: `node scripts/seq.mjs <場面.mmd> --lang ja` と `--lang en` で 1 回ずつ作る。外側の `<div class="seq">` に `data-i18n` と `lang` が付く。
-   - JSON から描く図（AWS の構成図・判断の流れ・時間の流れ）: 名前を `{"ja": "…", "en": "…"}` で書いた 1 つの JSON から、`node scripts/aws.mjs <図.json> "<代替テキスト>"`（`flow.mjs`・`timeline.mjs` も同じ）と `--lang en` で 1 回ずつ作る。構成図の凡例と札も英語になる。`<figure>` ごと言語ごとに並べる。
+   - JSON から描く図（AWS の構成図・判断の流れ・時間の流れ・グラフ）: 名前を `{"ja": "…", "en": "…"}` で書いた 1 つの JSON から、`node scripts/aws.mjs <図.json> "<代替テキスト>"`（`flow.mjs`・`timeline.mjs`・`graph.mjs` も同じ）と `--lang en` で 1 回ずつ作る。構成図の凡例と札も英語になる。`<figure>` ごと言語ごとに並べる。
    - 手描きの SVG: 言語ごとに描き、`<figure>` ごと並べる。英語は日本語と文字の幅が違うので、箱の大きさも描き直す。
 
 英語の文の書き方:
@@ -355,7 +359,7 @@ node scripts/check.mjs <出力した HTML>
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`diagram.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す（README.md の「直すとき」）。
+   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す（README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html` もできる）。

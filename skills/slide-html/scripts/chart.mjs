@@ -1,5 +1,8 @@
 #!/usr/bin/env node
+// このファイルは shared/scripts/chart.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
 // スライドの中のグラフのデータ（JSON）から、テーマの色の <svg> を作って入れる。
+// slide-html と report-html に写す。report-html では、graph.mjs がこのファイルの renderChart を呼んでグラフを描く
+// （色の変数を report-html のトークンに置き換える）。グラフの描き方を変えると、両方のスキルの図が変わる。
 //
 // 使い方（スキルのフォルダで）:
 //   node scripts/chart.mjs <HTML>          … グラフを描いて入れる。データを直したら、もう一度実行する（前の図は消して描き直す）

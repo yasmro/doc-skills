@@ -32,6 +32,8 @@ const SKILLS = {
       'scripts/aws-icons.mjs': 'scripts/aws-icons.mjs',
       'scripts/flow.mjs': 'scripts/flow.mjs',
       'scripts/timeline.mjs': 'scripts/timeline.mjs',
+      'scripts/chart.mjs': 'scripts/chart.mjs',
+      'scripts/graph.mjs': 'scripts/graph.mjs',
       'scripts/check.mjs': 'scripts/check.mjs',
       'scripts/browser.mjs': 'scripts/browser.mjs',
       'scripts/to-artifact.mjs': 'scripts/to-artifact.mjs',
@@ -47,6 +49,7 @@ const SKILLS = {
   'slide-html': {
     files: {
       'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
+      'scripts/chart.mjs': 'scripts/chart.mjs',
       'scripts/browser.mjs': 'scripts/browser.mjs',
       'scripts/to-artifact.mjs': 'scripts/to-artifact.mjs',
       'scripts/code-colors.mjs': 'scripts/code-colors.mjs',
