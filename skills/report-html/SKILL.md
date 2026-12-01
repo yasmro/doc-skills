@@ -176,7 +176,7 @@ node scripts/check.mjs <出力した HTML>
 
 | 足りないもの | 気づき方 | どうするか |
 |---|---|---|
-| Node.js（20 以上） | `node --version` が動かない・20 より古い | 図は手描きの SVG だけで描く。コードは色を付けずに出す。6 の確認は飛ばし、出力した HTML をブラウザで開いて目で確かめるよう利用者に頼む。Artifact にもしない（作り替えに Node.js が要る）。README.md の「セットアップ」を案内する |
+| Node.js（20.6 以上） | `node --version` が動かない・20.6 より古い | 図は手描きの SVG だけで描く。コードは色を付けずに出す。6 の確認は飛ばし、出力した HTML をブラウザで開いて目で確かめるよう利用者に頼む。Artifact にもしない（作り替えに Node.js が要る）。README.md の「セットアップ」を案内する |
 | スクリプトの部品（`node_modules`） | mermaid.mjs・code-colors.mjs・check.mjs のどれかが「部品が入っていない」と出して終了コード 3 で終わる | 出てきたコマンド（スキルのフォルダで `npm install`）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ上の行と同じにする |
 | Chrome（または Edge） | check.mjs が「どれも見つからない」と出して終了コード 3 で終わる | 出てきた案内（Chrome を入れる、または `npx playwright-core install chromium`）を利用者に伝える。できなければ 6 の確認は飛ばし、目で確かめるよう頼む |
 | writing | スキルの一覧にない | 2 は natural-japanese で書き、yomiyasu で1回だけ推敲する（この順番を固定し、交互に何度もかけない）。報告に「writing を使わずに書いた」と書く |
