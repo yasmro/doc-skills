@@ -102,18 +102,23 @@ function emphIndex(emph, names, fallback) {
   return list.map(e => (typeof e === 'number' ? (e < 0 ? names.length + e : e) : names.indexOf(e))).filter(i => i >= 0 && i < names.length);
 }
 
-// 縦に並べたラベルが重ならないよう、間を空ける
-function spread(items, gap, top, bottom) {
+// 縦に並べたラベルが重ならないよう、間を空ける。y はラベルの中心。lh（1 行の高さ）を渡すと、2 行以上のラベル（lines）は
+// 1 行目と最後の行の中心で、隣のラベルとの間と、上下の限りを比べる。上の限りを越えたら、越えたラベルと、それに重なるラベルだけを下げる
+function spread(items, gap, top, bottom, lh = 0) {
+  const half = s => (((s.lines ?? 1) - 1) * lh) / 2;
+  const need = (a, b) => gap + half(a) + half(b);
   const sorted = [...items].sort((a, b) => a.y - b.y);
-  for (let i = 1; i < sorted.length; i++) if (sorted[i].y - sorted[i - 1].y < gap) sorted[i].y = sorted[i - 1].y + gap;
-  const over = sorted.length ? sorted[sorted.length - 1].y - bottom : 0;
+  const pushDown = () => { for (let i = 1; i < sorted.length; i++) if (sorted[i].y - sorted[i - 1].y < need(sorted[i - 1], sorted[i])) sorted[i].y = sorted[i - 1].y + need(sorted[i - 1], sorted[i]); };
+  pushDown();
+  const last = sorted.at(-1);
+  const over = last ? last.y + half(last) - bottom : 0;
   if (over > 0) {
-    sorted[sorted.length - 1].y -= over;
-    for (let i = sorted.length - 2; i >= 0; i--) if (sorted[i + 1].y - sorted[i].y < gap) sorted[i].y = sorted[i + 1].y - gap;
+    last.y -= over;
+    for (let i = sorted.length - 2; i >= 0; i--) if (sorted[i + 1].y - sorted[i].y < need(sorted[i], sorted[i + 1])) sorted[i].y = sorted[i + 1].y - need(sorted[i], sorted[i + 1]);
   }
-  if (sorted.length && sorted[0].y < top) {
-    const d = top - sorted[0].y;
-    for (const s of sorted) s.y += d;
+  if (sorted.length && sorted[0].y - half(sorted[0]) < top) {
+    sorted[0].y = top + half(sorted[0]);
+    pushDown();
   }
   return items;
 }
@@ -265,9 +270,9 @@ function lineChart(spec, W, H, F) {
     out.push(`<path d="${d}" style="fill: none; stroke: ${k ? C.key : C.bar}; stroke-width: ${k ? 6 : 4}px; stroke-linejoin: round; stroke-linecap: round"/>`);
     const end = pts.findLast(p => p);
     out.push(`<circle cx="${r1(end[0])}" cy="${r1(end[1])}" r="${k ? 9 : 6}" style="fill: ${k ? C.key : C.bar}"/>`);
-    labels.push({ i, k, y: end[1], text: k ? `${s.name} ${fmt.value(lastOf(s))}` : s.name });
+    labels.push({ i, k, y: end[1], text: k ? `${s.name} ${fmt.value(lastOf(s))}` : s.name, lines: linesOf(s.name) });
   }
-  spread(labels, F * 1.25, top + F * 0.5, top + plotH);
+  spread(labels, F * 1.25, top + F * 0.5, top + plotH, F * 1.25);
   for (const l of labels) out.push(textEl(left + plotW + F * 0.5, l.y, l.text, { size: F, fill: l.k ? C.keyText : C.sub, weight: l.k ? 700 : 400, baseline: 'middle' }));
   return out;
 }
@@ -308,13 +313,15 @@ function stacked(spec, W, H, F) {
       out.push(`<rect x="${r1(cx - bw / 2)}" y="${r1(y1)}" width="${r1(bw)}" height="${r1(y0 - y1)}" style="fill: ${fills[i].fill}; stroke: ${C.paper}; stroke-width: 2px"/>`);
       const label = fmt.value(v);
       if (y0 - y1 >= F * 1.3 && textWidth(label, F) <= bw - 12) out.push(textEl(cx, (y0 + y1) / 2, label, { size: F, anchor: 'middle', fill: fills[i].text, weight: key.has(i) ? 700 : 400, baseline: 'middle' }));
-      if (j === cats.length - 1) lastMid.push({ i, y: (y0 + y1) / 2 });
+      if (j === cats.length - 1) lastMid.push({ i, y: (y0 + y1) / 2, lines: linesOf(s.name) });
       acc += v;
     });
     if (!pct) out.push(textEl(cx, top + plotH * (1 - acc / max) - F * 0.4, fmtTotal.value(totals[j]), { size: F, anchor: 'middle', fill: C.ink, weight: 700 }));
     out.push(textEl(cx, H - bottom + F * 1.3, c, { size: F, anchor: 'middle', fill: C.sub }));
   });
-  spread(lastMid, F * 1.2, top, top + plotH);
+  // 100% のときは上の余白が狭いので、名前の 1 行目の中心を、図の上の端から F * 0.8 より下に置く（字の上の端が図に入る）。
+  // 横軸の線は名前の下まで伸びるので、最後の行の中心は軸より F * 0.6 上に置く（字の下の端が軸の線に重ならない）
+  spread(lastMid, F * 1.2, Math.max(top, F * 0.8), top + plotH - F * 0.6, F * 1.25);
   for (const l of lastMid) out.push(textEl(left + plotW - slot / 2 + bw / 2 + F * 0.5, l.y, series[l.i].name, { size: F, fill: key.has(l.i) ? C.keyText : C.sub, weight: key.has(l.i) ? 700 : 400, baseline: 'middle' }));
   out.push(line(left, top + plotH, left + plotW, top + plotH, C.axis, 3));
   return out;
