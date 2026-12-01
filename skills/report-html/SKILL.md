@@ -19,7 +19,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にし、HTML にそのまま貼れる形にする（リポジトリの `shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図（`.seq`）の HTML にする（リポジトリの `shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
-| `scripts/check.mjs` | HTML を画像にして、はみ出し・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・Orca などに埋め込んだときの表示を調べる。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
+| `scripts/check.mjs` | HTML を画像にして、はみ出し・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。デザインを直すときに、崩れていないかをここで見る |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る |
@@ -92,7 +92,8 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 - 見出しの `id` は、英小文字・数字・ハイフンで書く。見出しを足したり並べ替えたりしても URL が変わらないよう、番号ではなく中身を表す名前にする。
 - 節の `id`（`item-2` など）は、資料の URL を人に渡したあとは付け直さない。付け直すと、その節の見出しの URL もすべて変わる。
 - `id` は URL に出るので、資料を見られない人の目にも触れる。限られた人に見せる資料では、話の中身（金額・取引先の名前など）を `id` に入れない。`item-2-causes` のような、種類だけの名前にする。
-- `<style>` は書き換えない。足りない部品があるときだけ、最後に足す。そのときも色・余白はトークン（`var(--...)`）だけを使う。
+- `<style>` は書き換えない。足りない部品があるときだけ、最後に足す。そのときも色・余白はトークン（`var(--...)`）だけを使う。ダークモードで色が替わるようにするため。
+- 手描きの SVG の色も、トークン（`fill="var(--key-50)"` など）で書く（`svg-guidelines.md` の「色の意味」）。
 - 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter の書体ファイル、Google Fonts の LINE Seed JP・Fira Mono・Fira Code、書体を gen にしたときの jsDelivr の Gen Interface JP）。それ以外（CDN のスクリプト・画像の URL など）は読み込まない。
 - API キー・トークン・パスワードなどの秘密の値は書かない。必要なら先頭の数文字だけ残して伏せる（例: `sk-ab…`）。
 
@@ -108,6 +109,7 @@ node scripts/check.mjs <出力した HTML>
 - 出てきた画像（`/tmp/report-html-shots/<名前>/shot-01.png` …、横に送る図があれば `wide-<id>.png` も）を **すべて** Read で開いて、目で確かめる。見るところ: 文字の重なり、図のはみ出し、表の列の幅、色の意味と文字のラベルが合っているか。
 - ページに分けた資料では、`shot-01.png` の代わりに、ページごとに開いて写した画像（`page-01-<節の id>-01.png` …）が出る。全ページの画像を開く。
 - やり取りの図があれば、場面ごとに全部の手順を出して写した画像（`seq-01-1.png` …）も開く。
+- ダークモードの画像（`dark-01.png` …。ページに分けた資料では `dark-page-01-<節の id>-01.png` …）も、すべて開く。見るところ: 図の文字と線が暗い面の上で読めるか、塗った札や押した状態のボタンの文字が読めるか。
 - 埋め込んだとき（Orca など）の画像 `embedded-01.png`・`embedded-02.png` も開く。2 枚目はスクロールしたあとで、目次が左上に残っていればよい。
 - 画像で見て直したら、もう一度実行して画像を見直す。
 
@@ -198,6 +200,7 @@ node scripts/check.mjs <出力した HTML>
 | 文字 | 本文 16px・行間 1.7・字の間 0。見出しは 32 / 22 / 18px・字の間 `-0.05rem`（h1〜h6 のほか、目次の題名・目次のまとまりの名前・「要点」「補足」「注意」のラベル・表の見出し・拡大表示の題名も見出しとして扱う） |
 | 書体 | 英数字は Zoho Puvi（なければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。数字の幅をそろえる tnum は表だけに付ける（`font-variant-numeric: tabular-nums`）。書体を gen にしたときは、英数字と日本語の大きさは書体の中でそろっているので size-adjust はせず、日本語の字の幅も書体の中で詰めてある（palt は効かないが、外さなくてよい）。cv02 などの字形の切り替えは gen でも効く |
 | 色 | 主な色は青（`--key-900`）1色。文字と背景のコントラスト比は 4.5:1 以上。色だけで区別せず、必ず文字も添える |
+| ダークモード | 読み手の画面が暗い配色のとき、または目次の「暗い配色にする」のボタンを押したとき、色のトークンを暗い配色の値（`shared/css/tokens-dark.css` の写し）に替える。トークンの番号の役目は同じで（900 は文字と主の線、50 は薄い面）、明るさを逆にしてある。暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上。図も同じトークンで色を付けるので、一緒に暗くなる。画像（`<img>`）は替わらない。印刷はいつも明るい配色 |
 | コードの色 | `scripts/code-colors.mjs` が、語の種類ごとに付ける。キーワード・タグ・関数は青（`--key-900`）。属性・プロパティ・数は紫（`--purple-800`）。文字列は緑（`--green-900`）。コメントは灰色（`--gray-600`）。演算子などは黒のまま。どれも白の上で 4.5:1 以上ある。文中の `code` には付けない |
 | 背景 | ページは `--page-bg`（#fafafa）。その上に乗る部品（図・コード・補足・P2 のバッジ・拡大表示の枠）は `--surface`（白）にし、白との差が小さいので細い枠線（`--gray-200`）で境目を見せる。図は `<figure>` ごと白い面になる。印刷では背景を白にする |
 | リンク・フォーカス | デジタル庁デザインシステムの指定に合わせる。リンクは訪問済みで紫がかった色、マウスを乗せると下線が太くなる。キーボードで選んだ場所は黒の枠＋黄色の縁（`:focus-visible`。部品ごとに outline を書かない） |
@@ -226,6 +229,7 @@ node scripts/check.mjs <出力した HTML>
 | 注意 | `.note.note-warning` | 読み手がやる前に知っておくべきこと |
 | 表 | `.table-wrap` > `table.data` | 横に長い表は `.table-wrap` の中で横に送れる。「画面」「回帰」のような短い区分の列は、セルに `.nowrap` を付けて字の途中で折り返さないようにする |
 | 戻るリンク | `.backlink` | 1件分の節の先頭に置き、一覧へ戻す |
+| 配色の切り替え | `.theme-toggle`（スクリプトが作る） | 目次の題名の下に、本文の幅の切り替えと並べて置く（`.sidebar-tools`）。押すと明るい配色と暗い配色が替わり、選んだ配色はブラウザに覚える。ボタンの文字は、押したときの動き（「暗い配色にする」「明るい配色にする」）に替わる。読み手の画面の設定と同じ配色に戻すと、設定に任せる。目次のない資料には出ない（画面の設定に合わせる） |
 | 本文の幅の切り替え | `.width-toggle` | 目次の題名のすぐ下に置く（template.html にある）。押すと本文が右の列いっぱいまで広がり、もう一度押すと戻る。幅は 0.35 秒かけて変わり、動きを減らす設定ではすぐ切り替わる。選んだ幅はブラウザに覚える。画面が狭いときと印刷では出ない |
 | 目次 | `.sidebar` | 件数が 3 件以上のときに置く。2 件以下なら `<nav class="sidebar">` ごと消す（本文が1列になる）。書き方は下の「目次の決まり」 |
 | 目次の題名の下の補足 | `.sidebar-meta` | 目次の題名のすぐ下に、「2026-12-01 時点」のような短い補足を 1 行だけ書く。なければ書かない |
@@ -294,7 +298,7 @@ node scripts/check.mjs <出力した HTML>
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/seq.mjs`・`scripts/code-colors.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/mermaid.mjs`・`scripts/seq.mjs`・`scripts/code-colors.mjs`・`scripts/check.mjs`・`reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html` もできる）。

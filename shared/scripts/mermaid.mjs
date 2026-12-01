@@ -45,10 +45,15 @@ const scale = Number(scaleArg ?? 1.3);
 const svgPath = input.replace(/\.mmd$/i, '') + '.svg';
 const prefix = 'mmd-' + basename(input).replace(/\.mmd$/i, '').replace(/[^A-Za-z0-9_-]/g, '-');
 
-// 図の色。dads はデジタル庁の色（report-html の svg-guidelines.md の「通常」と文字・線の色）。
+// 図の色。dads はデジタル庁の色（report-html の svg-guidelines.md の「通常」と文字・線の色）を、ページの色のトークン（tokens.css）で指す。
+// report-html のダークモードではトークンが暗い配色の値に替わるので、図の色も付いてくる。トークンのないページでも同じ色になるよう、
+// 明るい配色の値を代わりの値として添える。図の地の色（--bg）は、図の中の --surface（箱の色）と名前が重なるので、--figure-bg で指す。
 // theme はページのテーマの CSS 変数を指すだけなので、テーマを替えると図の色も付いてくる
 const PALETTES = {
-  dads: { bg: '#ffffff', fg: '#1a1a1a', line: '#666666', accent: '#333333', muted: '#4d4d4d', surface: '#e8f1fe', border: '#0017c1' },
+  dads: {
+    bg: 'var(--figure-bg, #ffffff)', fg: 'var(--gray-900, #1a1a1a)', line: 'var(--gray-600, #666666)', accent: 'var(--gray-800, #333333)',
+    muted: 'var(--gray-700, #4d4d4d)', surface: 'var(--key-50, #e8f1fe)', border: 'var(--key-900, #0017c1)',
+  },
   theme: { bg: 'var(--paper)', fg: 'var(--ink)', line: 'var(--ink-muted)', accent: 'var(--ink)', muted: 'var(--ink-sub)', surface: 'var(--primary-light)', border: 'var(--primary)' },
 };
 
@@ -84,6 +89,28 @@ svg = svg.replace(/^\s*@import url\([^)]*\);?\s*$/gm, '');
 svg = svg.replace(/^\s*text\s*\{\s*font-family:[^}]*\}\s*$/m, '');
 svg = svg.replace(/^(\s*)\.mono\s*\{\s*font-family:[^}]*\}\s*$/m, `$1#${prefix} .mono { font-family: var(--font-mono, monospace); }`);
 expect(!/font-family:(?! var\(--font-mono)/.test(svg.match(/<style>[\s\S]*?<\/style>/)?.[0] ?? ''), '書体の指定を消せなかった');
+
+// classDef・linkStyle・style で書いた色（svg-guidelines.md の色の表の値）を、トークンで指す。ダークモードで暗い配色に替わるようにするため。
+// 表にない色はそのまま残して知らせる（ダークモードでも色が変わらない）。theme の図は、色をテーマの変数で書くので対象にしない
+const TOKENS = {
+  '#0017c1': 'key-900', '#e8f1fe': 'key-50', '#a90000': 'red-1000', '#fdeeee': 'red-50', '#6e5600': 'yellow-1100', '#fbf5e0': 'yellow-50',
+  '#115a36': 'green-900', '#e6f5ec': 'green-50', '#949494': 'gray-420', '#f2f2f2': 'gray-50', '#5c10be': 'purple-800', '#f1eafa': 'purple-50',
+  '#1a1a1a': 'gray-900', '#4d4d4d': 'gray-700', '#333333': 'gray-800', '#666666': 'gray-600',
+};
+if (palette === 'dads') {
+  const unknown = new Set();
+  svg = svg.replace(/\b((?:fill|stroke|color|stop-color)\s*(?:=\s*"|:\s*))(#[0-9a-fA-F]{3,8})\b/g, (m, head, hex) => {
+    const token = TOKENS[hex.toLowerCase()];
+    if (!token) {
+      unknown.add(hex);
+      return m;
+    }
+    return `${head}var(--${token}, ${hex.toLowerCase()})`;
+  });
+  if (unknown.size) {
+    console.error(`svg-guidelines.md の色の表にない色がある: ${[...unknown].join('・')}。ダークモードでも色が変わらないので、表の色に替えること。`);
+  }
+}
 
 // ER 図で属性のない実体に出る英語の「(no attributes)」を消す。日本語の資料に英語が混ざらないようにするため
 svg = svg.replace(/^\s*<text\b[^>]*>\(no attributes\)<\/text>\s*$/gm, '');

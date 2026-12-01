@@ -90,6 +90,7 @@ doc-skills/
 ├── shared/              … スキルどうしで共通のもの。直すのはここ
 │   ├── css/
 │   │   ├── tokens.css   … 色・面・余白（言語に依らない）
+│   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
 │   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス

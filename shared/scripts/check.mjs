@@ -12,6 +12,8 @@
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
 //       * 目次の決まり（SKILL.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
+//       * 決まった値（#e8f1fe など）で色を書いた図。ダークモードで色が変わらない（svg-guidelines.md のトークンで書く）
+//       * 文字と背景のコントラスト比が 4.5:1（大きい文字は 3:1）に届かない所。明るい配色とダークモードの両方で調べる
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
 //   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
@@ -23,6 +25,8 @@
 //       * # なしで開くと最初のページが出るか・# を変えると切り替わるか・「戻る」で戻るか・見出しの # でそのページの見出しへ移るか・
 //         印刷で全ページが出るかを試す。ページの中のリンク先（# の後ろの id）がすべてあるかも調べる
 //       * shot-01.png … の代わりに、ページごとに開いて page-<順>-<節の id>-01.png … を作る
+//   - ダークモード（読み手の画面が暗い配色のとき）でも開き直し、色が切り替わるかを調べ、dark-01.png …（ページに分けた資料では
+//     dark-page-01-<節の id>-01.png …）を作る
 //   - 出力先フォルダの既定は /tmp/report-html-shots/<HTML の名前>/
 //
 // 動かすには、このスキルのフォルダで `npm install`（playwright-core が入る）と、Chrome か Edge が要る（README.md の「セットアップ」）。
@@ -47,7 +51,75 @@ const width = Number(widthArg ?? 1280);
 const chunk = 1000;
 
 mkdirSync(outDir, { recursive: true });
-for (const f of readdirSync(outDir)) if (/^(shot-\d+|page-\d+-.+|wide-.+|embedded-\d+)\.png$/.test(f)) rmSync(join(outDir, f));
+for (const f of readdirSync(outDir)) if (/^(shot-\d+|page-\d+-.+|dark-.+|wide-.+|embedded-\d+)\.png$/.test(f)) rmSync(join(outDir, f));
+
+// 文字と背景のコントラスト比が足りない所を探す（ページの中で動かす）。
+// 文字を直に持つ要素ごとに、文字の色と、後ろに重なる背景の色（透けている背景は重ねて計算する）を比べる。
+// 図（SVG）の中、透明度を下げた所（まだの手順・マウスを乗せると出る「#」など）、背景が画像やグラデーションの所は調べない
+function findLowContrast() {
+  const parse = c => {
+    const m = /^rgba?\(([^)]+)\)$/.exec(c);
+    if (!m) return null;
+    const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    return { r, g, b, a };
+  };
+  const lum = ({ r, g, b }) => {
+    const f = v => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const over = (top, under) => ({
+    r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1,
+  });
+  const hex = ({ r, g, b }) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const found = new Map();
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('svg, script, style, template')) continue;
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    if (!el.getClientRects().length) continue;
+    let fg = parse(getComputedStyle(el).color);
+    if (!fg) continue;
+    const layers = [];
+    let skip = false;
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (Number(cs.opacity) < 1 || cs.visibility === 'hidden' || cs.backgroundImage !== 'none') { skip = true; break; }
+      const c = parse(cs.backgroundColor);
+      if (c && c.a > 0) {
+        layers.push(c);
+        if (c.a >= 1) break;
+      }
+    }
+    if (skip || !layers.length) continue;
+    let bg = { r: 255, g: 255, b: 255, a: 1 };
+    for (const l of layers.reverse()) bg = over(l, bg);
+    if (fg.a < 1) fg = over(fg, bg);
+    const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+    const ratio = (hi + 0.05) / (lo + 0.05);
+    const cs = getComputedStyle(el);
+    const size = parseFloat(cs.fontSize);
+    const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
+    if (ratio >= (large ? 3 : 4.5)) continue;
+    const key = `${hex(fg)} / ${hex(bg)}`;
+    if (!found.has(key)) found.set(key, { ratio: ratio.toFixed(1), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 20) });
+  }
+  return [...found].map(([key, v]) => `文字と背景 ${key} が ${v.ratio}:1（「${v.text}」）`);
+}
+
+// 決まった値（#e8f1fe など）で色を書いた図の色を集める（ページの中で動かす）。やり取りの図（.seq）は CSS で色を付けるので除く
+function findFixedFigureColors() {
+  const COLOR = /^(#[0-9a-f]{3,8}|rgba?\(.*\))$/i;
+  const IN_STYLE = /(?:^|;)\s*(?:fill|stroke|stop-color|color|--bg|--fg|--line|--accent|--muted|--surface|--border)\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\))/gi;
+  const out = new Set();
+  for (const el of document.querySelectorAll('.figure svg, .figure svg *')) {
+    if (el.closest('.seq-svg')) continue;
+    for (const name of ['fill', 'stroke', 'stop-color', 'color']) {
+      const v = el.getAttribute(name)?.trim();
+      if (v && COLOR.test(v)) out.add(v.toLowerCase());
+    }
+    for (const m of (el.getAttribute('style') ?? '').matchAll(IN_STYLE)) out.add(m[1].toLowerCase());
+  }
+  return [...out];
+}
 
 // 手元の Chrome → Edge → Playwright が入れた Chromium の順に試す
 const browser = await launchBrowser(skillRoot);
@@ -199,6 +271,13 @@ if (toc) {
   for (const t of toc.badBadges) problems.push(`目次の印に、優先度（P0・P1・P2）でないものがある: 「${t}」`);
   for (const t of toc.labelLinks) problems.push(`目次のまとまりの名前がリンクになっている（節は項目にする）: 「${t}」`);
 }
+
+// 図の色と、文字と背景のコントラスト（明るい配色）
+const fixedColors = await page.evaluate(findFixedFigureColors);
+if (fixedColors.length) {
+  problems.push(`決まった値で色を書いた図がある（ダークモードで色が変わらない。svg-guidelines.md の表のトークン var(--…) で書く。Mermaid の図は mermaid.mjs で描き直す）: ${fixedColors.slice(0, 8).join('・')}`);
+}
+for (const c of await page.evaluate(findLowContrast)) problems.push(`コントラストが足りない: ${c}`);
 
 // ページに分けた資料では、リンク先の id がないと、押してもページが切り替わらない
 if (pageIds.length) {
@@ -353,6 +432,35 @@ if (pageIds.length) {
   }
 }
 
+// ダークモード（読み手の画面が暗い配色のとき）を試す。開き直してから、色が切り替わるか・コントラストを調べ、画像も写す。
+// ページに分けた資料は、全ページを出して調べたあと、ページごとに開き直して写す
+const darkShots = [];
+{
+  const url = pathToFileURL(htmlPath).href;
+  const before = shots.length;
+  await page.setViewportSize({ width, height: chunk });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('about:blank');
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  if (bg === 'rgb(250, 250, 250)' || bg === 'rgb(255, 255, 255)') problems.push(`ダークモード: 画面が暗い配色でも、ページの背景が明るいまま（${bg}）。tokens-dark.css の写しがないか、古い template.html で作った資料`);
+  if (pageIds.length) await page.evaluate(() => document.querySelectorAll('.main.is-paged > .section[hidden]').forEach(s => s.removeAttribute('hidden')));
+  for (const c of await page.evaluate(findLowContrast)) problems.push(`ダークモード: コントラストが足りない: ${c}`);
+  if (pageIds.length) {
+    for (const [i, id] of pageIds.entries()) {
+      await page.goto('about:blank');
+      await page.goto(`${url}#${encodeURIComponent(id)}`, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      await shoot(`dark-page-${String(i + 1).padStart(2, '0')}-${id}-`);
+    }
+  } else {
+    await shoot('dark-');
+  }
+  darkShots.push(...shots.splice(before));
+  await page.emulateMedia({ colorScheme: 'light' });
+}
+
 // 別の画面に埋め込んだとき（Orca のチャットなど）を試す
 const embedShots = [];
 {
@@ -408,6 +516,8 @@ if (pageShots.length) {
   console.log(`\n画像（${shots.length} 枚）:`);
   for (const s of shots) console.log(`  ${s}`);
 }
+console.log(`\nダークモードの画像（${darkShots.length} 枚）:`);
+for (const s of darkShots) console.log(`  ${s}`);
 console.log(`\n埋め込んだとき（Orca など）の画像（${embedShots.length} 枚。2 枚目はスクロールしたあと）:`);
 for (const s of embedShots) console.log(`  ${s}`);
 if (seqShots.length) {

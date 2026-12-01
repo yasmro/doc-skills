@@ -6,6 +6,8 @@
 <!-- 別の画面に埋め込まれて開かれたか（Orca のチャットなど）を、描く前に判定する。埋め込まれたときの配置は CSS の「6.」
      Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのページとして扱う -->
 <script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top) document.documentElement.classList.add('is-embedded');</script>
+<!-- 配色（明るい・暗い）の切り替えのボタンで選んだ配色を、描く前に当てる。選んでいなければ、読み手の画面の設定に合わせる（CSS の tokens-dark.css） -->
+<script>try { const t = localStorage.getItem('doc-skills:report-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { /* 保存を読めない環境では画面の設定に合わせる */ }</script>
 <title>社内ポータル v2.4 の QA 資料（見本）</title>
 <!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
@@ -57,7 +59,8 @@ body {
    全体は reference/dads-tokens-2.1.0.css。ここにない色を使うときは、そこから写して足す。
    ============================================================ */
 :root {
-  /* いつも明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない） */
+  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない）。
+     report-html は、tokens-dark.css で暗い配色にも切り替える */
   color-scheme: light;
 
   /* 主の色（青） */
@@ -97,6 +100,11 @@ body {
   --focus-ring: #000000;
   --focus-glow: #ffd43d;   /* yellow-300 */
 
+  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」の札・選んだ文字など */
+  --on-fill: #ffffff;
+  /* 横に送れる所の端に付ける影 */
+  --edge-shadow: rgba(0, 0, 0, 0.2);
+
   /* 面の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
      上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
      --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
@@ -113,6 +121,96 @@ body {
   --sp-8: 64px;
 }
 /* @shared-end tokens.css */
+
+/* @shared-begin tokens-dark.css
+   ここから @shared-end までは shared/css/tokens-dark.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   ダークモードの色。tokens.css の色を、暗い配色の値で置き換える（いまは report-html だけが使う）
+   - 読み手の画面が暗い配色（prefers-color-scheme: dark）のとき、または html に data-theme="dark" があるときに効く。
+     html に data-theme="light" があるときは、画面が暗い配色でも明るいままにする（配色の切り替えのボタンと、Claude の Artifact が付ける）
+   - 印刷はいつも明るい配色にするので、画面（screen）のときだけ効かせる
+   - 番号は、明るい配色と同じ役目で読む（900 は本文の文字・主の線、50 は薄い面）。暗い配色では、900 を明るく、50 を暗くする
+   - 文字の色は、組み合わせる背景に対してコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 と --gray-50 で 5.9:1）。
+     文字と線の色はデジタル庁デザインシステムの色（reference/dads-tokens-2.1.0.css）から選び、面の色（50 と灰色の面）は暗い色を作った
+   - 下の 2 つの塊は、同じ値にする（npm run build:check が食い違いを調べる）
+   ============================================================ */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --key-50: #17244f;
+    --key-100: #1e2f66;
+    --key-200: #2d4594;
+    --key-800: #7096f8;   /* blue-400 */
+    --key-900: #9db7f9;   /* blue-300。--page-bg の上で 9.3:1、--key-50 の上で 7.5:1 */
+    --key-1000: #c5d7fb;  /* blue-200 */
+    --gray-50: #2a2a2a;
+    --gray-100: #303030;
+    --gray-200: #474747;
+    --gray-420: #7f7f7f;  /* solid-gray-500 */
+    --gray-600: #a6a6a6;  /* --surface の上で 6.8:1 */
+    --gray-700: #c4c4c4;
+    --gray-800: #e0e0e0;
+    --gray-900: #f2f2f2;  /* solid-gray-50。--page-bg の上で 16.5:1 */
+    --red-50: #3b1616;
+    --red-1000: #ff9696;  /* red-300。--red-50 の上で 7.7:1 */
+    --orange-50: #3b2312;
+    --orange-900: #ffa66d;/* orange-300。--orange-50 の上で 7.6:1 */
+    --yellow-50: #332a0b;
+    --yellow-100: #5c4800;/* 蛍光ペン。本文の文字は 7.9:1 */
+    --yellow-1100: #ffd43d;/* yellow-300。--yellow-50 の上で 10.0:1 */
+    --green-50: #10301f;
+    --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
+    --purple-50: #2a1a47;
+    --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
+    --link-visited: #ff8eff; /* magenta-300 */
+    --link-active: #ff8d44;  /* orange-400 */
+    --focus-ring: #ffffff;
+    --focus-glow: #ffd43d;
+    --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
+    --edge-shadow: rgba(0, 0, 0, 0.6);
+    --page-bg: #141414;
+    --surface: #1f1f1f;
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --key-50: #17244f;
+    --key-100: #1e2f66;
+    --key-200: #2d4594;
+    --key-800: #7096f8;   /* blue-400 */
+    --key-900: #9db7f9;   /* blue-300。--page-bg の上で 9.3:1、--key-50 の上で 7.5:1 */
+    --key-1000: #c5d7fb;  /* blue-200 */
+    --gray-50: #2a2a2a;
+    --gray-100: #303030;
+    --gray-200: #474747;
+    --gray-420: #7f7f7f;  /* solid-gray-500 */
+    --gray-600: #a6a6a6;  /* --surface の上で 6.8:1 */
+    --gray-700: #c4c4c4;
+    --gray-800: #e0e0e0;
+    --gray-900: #f2f2f2;  /* solid-gray-50。--page-bg の上で 16.5:1 */
+    --red-50: #3b1616;
+    --red-1000: #ff9696;  /* red-300。--red-50 の上で 7.7:1 */
+    --orange-50: #3b2312;
+    --orange-900: #ffa66d;/* orange-300。--orange-50 の上で 7.6:1 */
+    --yellow-50: #332a0b;
+    --yellow-100: #5c4800;/* 蛍光ペン。本文の文字は 7.9:1 */
+    --yellow-1100: #ffd43d;/* yellow-300。--yellow-50 の上で 10.0:1 */
+    --green-50: #10301f;
+    --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
+    --purple-50: #2a1a47;
+    --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
+    --link-visited: #ff8eff; /* magenta-300 */
+    --link-active: #ff8d44;  /* orange-400 */
+    --focus-ring: #ffffff;
+    --focus-glow: #ffd43d;
+    --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
+    --edge-shadow: rgba(0, 0, 0, 0.6);
+    --page-bg: #141414;
+    --surface: #1f1f1f;
+  }
+}
+/* @shared-end tokens-dark.css */
 
 /* ============================================================
    2. 土台
@@ -318,10 +416,15 @@ strong { font-weight: 700; }
   padding: var(--sp-6) var(--sp-8) var(--sp-8);
 }
 
-/* 本文の幅の切り替え（目次の題名の下のボタン）。
+/* 本文の幅の切り替えと、配色（明るい・暗い）の切り替え（目次の題名の下のボタン）。
    none には動きを付けられないので、広げた幅は 100%（右の列いっぱい）で持つ。
-   動きは最初の描画のあとに .width-anim を付けてから効かせる（開いた瞬間に動いて見せない） */
-.width-toggle {
+   動きは最初の描画のあとに .width-anim を付けてから効かせる（開いた瞬間に動いて見せない）。
+   配色の切り替えのボタンは、スクリプトが作り、本文の幅の切り替えと一緒に .sidebar-tools に並べる。
+   どちらも押すと文字が替わるので、押す前と押したあとの文字（.toggle-off・.toggle-on。スクリプトが作る）を同じ所に重ねて置き、
+   いまの状態でない方を見えなくする。ボタンの幅は長い方の文字で決まるので、押しても幅が変わらず、隣のボタンも動かない */
+.width-toggle,
+.theme-toggle {
+  display: inline-grid;
   font: inherit;
   font-size: 13px;
   padding: 4px 12px;
@@ -332,8 +435,24 @@ strong { font-weight: 700; }
   border-radius: 6px;
   cursor: pointer;
 }
-.width-toggle:hover { background: var(--key-50); }
-.width-toggle[aria-pressed="true"] { color: #ffffff; background: var(--key-900); }
+.sidebar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-3);
+}
+.sidebar-tools > button { margin: 0; }
+.width-toggle[hidden] { display: none; }
+.width-toggle > span,
+.theme-toggle > span { grid-area: 1 / 1; }
+.width-toggle[aria-pressed="true"] > .toggle-off,
+.width-toggle:not([aria-pressed="true"]) > .toggle-on,
+.theme-toggle[aria-pressed="true"] > .toggle-off,
+.theme-toggle:not([aria-pressed="true"]) > .toggle-on { visibility: hidden; }
+.width-toggle:hover,
+.theme-toggle:hover { background: var(--key-50); }
+.width-toggle[aria-pressed="true"],
+.theme-toggle[aria-pressed="true"] { color: var(--on-fill); background: var(--key-900); }
 .is-wide .main { max-width: 100%; }
 .width-anim .main { transition: max-width .35s ease; }
 @media (prefers-reduced-motion: reduce) { .width-anim .main { transition: none; } }
@@ -465,8 +584,8 @@ em { font-style: normal; text-emphasis: filled dot; -webkit-text-emphasis: fille
 /* 蛍光ペン（読み手に必ず見てほしい語句だけに使う） */
 mark { padding: 0 2px; background: var(--yellow-100); color: inherit; }
 /* 選んだ文字。主の青の面に白抜きで出す。図（SVG）の文字は color ではなく fill で塗るので、fill も白にする */
-::selection { background: var(--key-900); color: #ffffff; }
-svg text::selection, svg tspan::selection { fill: #ffffff; }
+::selection { background: var(--key-900); color: var(--on-fill); }
+svg text::selection, svg tspan::selection { fill: var(--on-fill); }
 /* キーボードのキー */
 kbd {
   padding: 0 6px;
@@ -604,8 +723,12 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .status-doing { color: var(--key-900); }
 
 /* --- 図 --- */
+/* 図の地の色。Mermaid の図（mermaid.mjs）が、図の中の --surface（箱の色）と名前が重ならないよう、この名前で指す。
+   :root で決めるので、ダークモードの --surface に替わると、これも替わる */
+:root { --figure-bg: var(--surface); }
 .figure { margin: var(--sp-3) 0 var(--sp-4); }
-/* 図は白い面に載せる（ページの背景は灰色）。説明と「拡大して見る」も同じ面に入れる */
+/* 図は白い面に載せる（ページの背景は灰色。ダークモードでは、ページより少し明るい面）。説明と「拡大して見る」も同じ面に入れる。
+   図の色はトークン（var(--…)）で書くので、ダークモードでは図も暗い配色になる（svg-guidelines.md） */
 .figure {
   padding: var(--sp-3);
   border: 1px solid var(--gray-200);
@@ -619,12 +742,12 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .figure-scroll {
   overflow-x: auto;
   border-radius: 8px;
-  /* 続きがある側にだけ影が出る（端まで送ると、背景色の帯が影を隠す）。帯の色は図の面（--surface・白）と同じにする */
+  /* 続きがある側にだけ影が出る（端まで送ると、背景色の帯が影を隠す）。帯の色は図の面（--surface）と同じにする */
   background:
-    linear-gradient(to right, #ffffff 30%, rgba(255, 255, 255, 0)) left / 40px 100% no-repeat local,
-    linear-gradient(to left, #ffffff 30%, rgba(255, 255, 255, 0)) right / 40px 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)) left / 16px 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)) right / 16px 100% no-repeat scroll;
+    linear-gradient(to right, var(--surface) 30%, transparent) left / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--edge-shadow), transparent) left / 16px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--edge-shadow), transparent) right / 16px 100% no-repeat scroll;
 }
 .figure-scroll > svg { display: block; max-width: none; margin: 0 auto; }
 .figure figcaption {
@@ -645,7 +768,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .seq-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
 .seq-tabs[hidden] { display: none; }
 .seq-tab { font: inherit; font-size: 14px; padding: 4px 16px; color: var(--gray-900); background: var(--surface); border: 1px solid var(--gray-420); border-radius: 999px; cursor: pointer; }
-.seq-tab[aria-selected="true"] { color: #ffffff; background: var(--key-900); border-color: var(--key-900); }
+.seq-tab[aria-selected="true"] { color: var(--on-fill); background: var(--key-900); border-color: var(--key-900); }
 .seq-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-2); }
 .seq-controls[hidden] { display: none; }
 .seq-controls button { font: inherit; font-size: 14px; padding: 4px 12px; color: var(--key-900); background: var(--surface); border: 1px solid var(--key-900); border-radius: 6px; cursor: pointer; }
@@ -759,7 +882,7 @@ table.data .is-recommended { background: var(--key-50); }
   padding: 0 6px;
   border-radius: 4px;
   background: var(--key-900);
-  color: #ffffff;
+  color: var(--on-fill);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.7;
@@ -1345,7 +1468,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
       <!-- Mermaid の図。template.html の図をそのまま使う -->
       <figure class="figure">
         <div class="figure-scroll" tabindex="0" role="region" aria-label="一覧ページを開いたときの流れ。サーバーは一覧を1回取得したあと、行の数だけ詳細を取得しにいくので、表示に平均 4.8 秒かかる（横に送って見られます）">
-<svg id="mmd-flow" class="mermaid" width="728" height="469" role="img" aria-label="一覧ページを開いたときの流れ。サーバーは一覧を1回取得したあと、行の数だけ詳細を取得しにいくので、表示に平均 4.8 秒かかる" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 582.7099999999999 375" style="--bg:#ffffff;--fg:#1a1a1a;--line:#666666;--accent:#333333;--muted:#4d4d4d;--surface:#e8f1fe;--border:#0017c1">
+<svg id="mmd-flow" class="mermaid" width="728" height="469" role="img" aria-label="一覧ページを開いたときの流れ。サーバーは一覧を1回取得したあと、行の数だけ詳細を取得しにいくので、表示に平均 4.8 秒かかる" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 582.7099999999999 375" style="--bg:var(--figure-bg, #ffffff);--fg:var(--gray-900, #1a1a1a);--line:var(--gray-600, #666666);--accent:var(--gray-800, #333333);--muted:var(--gray-700, #4d4d4d);--surface:var(--key-50, #e8f1fe);--border:var(--key-900, #0017c1)">
 <style>
 
   #mmd-flow {
@@ -1814,10 +1937,12 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   if (!btn) return;
   const KEY = 'doc-skills:report-wide';
   const root = document.documentElement;
+  // 押す前と押したあとの文字を重ねて置く（見えない方は CSS が隠す。ボタンの幅が変わらないようにするため）
+  const label = (text, cls) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+  btn.replaceChildren(label('本文を画面の幅に広げる', 'toggle-off'), label('本文の幅を戻す', 'toggle-on'));
   const apply = (wide) => {
     root.classList.toggle('is-wide', wide);
     btn.setAttribute('aria-pressed', String(wide));
-    btn.textContent = wide ? '本文の幅を戻す' : '本文を画面の幅に広げる';
   };
   let wide = false;
   try { wide = localStorage.getItem(KEY) === '1'; } catch (e) { /* 保存を読めない環境では標準の幅で開く */ }
@@ -1829,6 +1954,65 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     apply(wide);
     try { localStorage.setItem(KEY, wide ? '1' : '0'); } catch (e) { /* 保存できなくても切り替えは効く */ }
   });
+})();
+</script>
+<script>
+/* 配色（明るい・暗い）の切り替え。目次の題名の下に、本文の幅の切り替えと並べてボタンを置く（目次のない資料には置かない）
+   - ふだんは読み手の画面の設定（prefers-color-scheme）に合わせる。色は CSS の tokens-dark.css
+   - ボタンを押すと、html に data-theme="light" か "dark" を付けて決め、ブラウザに覚える（描く前に当てるのは <head> のスクリプト）。
+     画面の設定と同じ配色に戻したときは、印を外して設定に任せる
+   - ボタンの文字は、押したときの動き（「暗い配色にする」「明るい配色にする」）にする。押した状態（aria-pressed）は、
+     いまが暗い配色かを示す（本文の幅の切り替えと同じ） */
+(() => {
+  const sidebar = document.querySelector('.sidebar');
+  if (!sidebar) return;
+  const KEY = 'doc-skills:report-theme';
+  const root = document.documentElement;
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : media.matches);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'theme-toggle';
+  // 押す前と押したあとの文字を重ねて置く（本文の幅の切り替えと同じ。見えない方は CSS が隠す）
+  const label = (text, cls) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+  btn.append(label('暗い配色にする', 'toggle-off'), label('明るい配色にする', 'toggle-on'));
+  const sync = () => btn.setAttribute('aria-pressed', String(isDark()));
+  btn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    try {
+      if ((next === 'dark') === media.matches) {
+        delete root.dataset.theme;
+        localStorage.removeItem(KEY);
+      } else {
+        root.dataset.theme = next;
+        localStorage.setItem(KEY, next);
+      }
+    } catch (e) {
+      root.dataset.theme = next; /* 保存できなくても、開いている間は切り替わる */
+    }
+    sync();
+  });
+  media.addEventListener('change', sync);
+
+  // 本文の幅の切り替えと一緒に、並べる枠（.sidebar-tools）に入れる
+  let tools = sidebar.querySelector('.sidebar-tools');
+  if (!tools) {
+    tools = document.createElement('div');
+    tools.className = 'sidebar-tools';
+    const width = sidebar.querySelector('.width-toggle');
+    const anchor = sidebar.querySelector('.sidebar-meta') ?? sidebar.querySelector('.sidebar-title');
+    if (width) {
+      width.before(tools);
+      tools.append(width);
+    } else if (anchor) {
+      anchor.after(tools);
+    } else {
+      sidebar.prepend(tools);
+    }
+  }
+  tools.append(btn);
+  sync();
 })();
 </script>
 <script>
