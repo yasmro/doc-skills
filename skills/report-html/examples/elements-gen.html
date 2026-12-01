@@ -8,6 +8,9 @@
 <script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top) document.documentElement.classList.add('is-embedded');</script>
 <!-- 配色（明るい・暗い）の切り替えのボタンで選んだ配色を、描く前に当てる。選んでいなければ、読み手の画面の設定に合わせる（CSS の tokens-dark.css） -->
 <script>try { const t = localStorage.getItem('doc-skills:report-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { /* 保存を読めない環境では画面の設定に合わせる */ }</script>
+<!-- 日英を切り替える資料で出す言語を、描く前に決める。URL の ?lang=ja・?lang=en、ブラウザに覚えた言語の順。
+     どちらもなければ html の lang の言語。日英の資料でないときは、本文の最初のスクリプトが html の lang に戻す -->
+<script>(() => { let l = new URLSearchParams(location.search).get('lang'); if (l !== 'ja' && l !== 'en') { try { l = localStorage.getItem('doc-skills:report-lang'); } catch (e) { l = null; } } if (l === 'ja' || l === 'en') document.documentElement.dataset.lang = l; })();</script>
 <title>サンプル: 社内ポータルの一覧ページを速くする（見本）</title>
 <!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
@@ -580,6 +583,7 @@ ol ol { list-style-type: lower-alpha; }
 
 /* --- 文中の要素 --- */
 /* 強調。日本語に斜体は合わないので、傍点にする */
+/* 英語の文では、強調は傍点ではなく斜体にする（下の em:lang(en)） */
 em { font-style: normal; text-emphasis: filled dot; -webkit-text-emphasis: filled dot; text-emphasis-position: over right; }
 /* 蛍光ペン（読み手に必ず見てほしい語句だけに使う） */
 mark { padding: 0 2px; background: var(--yellow-100); color: inherit; }
@@ -608,6 +612,9 @@ sup { top: -0.5em; }
 sub { bottom: -0.25em; }
 /* かぎかっこで囲む（q 要素） */
 q { quotes: "「" "」" "『" "』"; }
+/* 英語の文では、強調は斜体、引用は英語の引用符にする */
+em:lang(en) { font-style: italic; text-emphasis: none; -webkit-text-emphasis: none; }
+q:lang(en) { quotes: "\201C" "\201D" "\2018" "\2019"; }
 address { font-style: normal; }
 input[type="checkbox"] { accent-color: var(--key-900); }
 
@@ -1081,6 +1088,38 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   .main.is-paged > .section[hidden] { display: block !important; content-visibility: visible !important; }
   .page-nav { display: none; }
 }
+
+/* ============================================================
+   8. 日英を切り替えるとき（本文に data-i18n の要素がある資料。書き方は SKILL.md の「日英を切り替えるとき」）
+   日本語と英語を並べて書き、どちらにも data-i18n と lang を付ける。いま出す言語でない方を隠す。
+   出す言語は html の data-lang（<head> と本文の最初のスクリプトが決める）。スクリプトが動かないときは、html の lang の言語だけを出す。
+   印刷も、いま出している言語だけを刷る
+   ============================================================ */
+html[data-lang="ja"] [data-i18n]:not(:lang(ja)),
+html[data-lang="en"] [data-i18n]:not(:lang(en)),
+html:not([data-lang]):lang(ja) [data-i18n]:not(:lang(ja)),
+html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !important; }
+
+/* 言語の切り替えのボタン（スクリプトが作り、目次の題名の下に並べる）。文字は、切り替えた先の言語の名前（English・日本語）。
+   両方の名前を重ねて置き、いまの言語の名前を見えなくする。押しても幅が変わらない */
+.lang-toggle {
+  display: inline-grid;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 12px;
+  color: var(--key-900);
+  background: var(--surface);
+  border: 1px solid var(--key-900);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lang-toggle:hover { background: var(--key-50); }
+.lang-toggle > span { grid-area: 1 / 1; }
+html[data-lang="en"] .lang-toggle > [lang="en"],
+html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
+/* 目次のない資料では、本文の上の右端に置く */
+.page-tools { display: flex; justify-content: flex-end; gap: var(--sp-1); margin: 0 0 var(--sp-3); }
+@media print { .page-tools { display: none; } }
 </style>
 <!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Inter）で出る。
      手で書き換えず、scripts/apply-fonts.mjs で入れる（SKILL.md の「書体を選ぶ」） -->
@@ -1434,6 +1473,65 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   </main>
 </div>
 <script>
+/* 日英の切り替えの土台（ほかのスクリプトより先に動かす。見た目は CSS の「8.」）
+   - 本文に data-i18n の要素が 2 つの言語ぶんあれば、日英を切り替える資料として扱う。いま出す言語は html の data-lang で、
+     切り替えると html の lang も同じにする（読み上げ・字形の選び方が、出している言語に合うように）
+   - 日英の資料でなければ、html の lang の言語のまま（data-lang も同じにする）
+   - スクリプトが作る文字は、ここの docSkillsI18n で日本語と英語の両方を用意する。
+     text: 見える文字。日英の資料なら両方の言語の要素を置き、CSS が出し分ける（言語を替えても作り直さなくてよい）
+     pick: 知らせなど、出すときの言語で決める文字
+     attr: 読み上げの名前などの属性。言語を替えたときに付け直す */
+(() => {
+  const root = document.documentElement;
+  const norm = l => (String(l).toLowerCase().startsWith('en') ? 'en' : 'ja');
+  const primary = norm(root.lang);
+  const langs = [...new Set([...document.querySelectorAll('[data-i18n]')].map(el => norm(el.lang)))];
+  const bilingual = langs.length > 1;
+  let current = bilingual && langs.includes(root.dataset.lang) ? root.dataset.lang : primary;
+  root.dataset.lang = current;
+  if (bilingual) root.lang = current;
+  const listeners = [];
+  window.docSkillsI18n = {
+    bilingual,
+    langs,
+    get lang() { return current; },
+    text(ja, en) {
+      if (!bilingual) return document.createTextNode(current === 'en' ? en : ja);
+      const f = document.createDocumentFragment();
+      for (const [l, t] of [['ja', ja], ['en', en]]) {
+        const span = document.createElement('span');
+        span.setAttribute('data-i18n', '');
+        span.lang = l;
+        span.textContent = t;
+        f.append(span);
+      }
+      return f;
+    },
+    pick(ja, en) { return current === 'en' ? en : ja; },
+    attr(el, name, ja, en) {
+      const set = () => el.setAttribute(name, current === 'en' ? en : ja);
+      set();
+      if (bilingual) listeners.push(set);
+    },
+    // 要素の文字を、言語ごとに取り出す（data-i18n の要素のうち、その言語でない方を除く）
+    textIn(el, lang) {
+      const copy = el.cloneNode(true);
+      copy.querySelectorAll('[data-i18n]').forEach(x => { if (norm(x.lang) !== lang) x.remove(); });
+      return copy.textContent.trim().replace(/\s+/g, ' ');
+    },
+    onChange(fn) { listeners.push(fn); },
+    set(lang) {
+      if (!bilingual || lang === current || !langs.includes(lang)) return;
+      current = lang;
+      root.dataset.lang = lang;
+      root.lang = lang;
+      try { localStorage.setItem('doc-skills:report-lang', lang); } catch (e) { /* 保存できなくても、開いている間は切り替わる */ }
+      listeners.forEach(fn => fn(lang));
+    },
+  };
+})();
+</script>
+<script>
 /* 図の拡大表示
    - .figure の中の図（手描きの SVG・Mermaid の SVG・画像）に「拡大して見る」ボタンを付ける。拡大の枠はこのボタンを押したときだけ開く（図をクリックしても開かない）
    - 拡大の枠の中では、ボタンかキーボード（+ / - / 0）で倍率を変え、ドラッグで送って見る。Esc か枠の外のクリックで閉じる
@@ -1445,19 +1543,23 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
 
   const dialog = document.createElement('dialog');
   dialog.className = 'zoom';
-  dialog.setAttribute('aria-label', '図の拡大表示');
+  const i18n = window.docSkillsI18n;
+  i18n.attr(dialog, 'aria-label', '図の拡大表示', 'Enlarged figure');
   dialog.innerHTML = `
     <div class="zoom-bar">
       <span class="zoom-title"></span>
       <div class="zoom-actions">
-        <button type="button" data-act="out" aria-label="縮小">縮小</button>
-        <button type="button" data-act="fit">全体</button>
-        <button type="button" data-act="in" aria-label="拡大">拡大</button>
+        <button type="button" data-act="out"></button>
+        <button type="button" data-act="fit"></button>
+        <button type="button" data-act="in"></button>
         <span class="zoom-level" aria-live="polite"></span>
-        <button type="button" data-act="close">閉じる</button>
+        <button type="button" data-act="close"></button>
       </div>
     </div>
     <div class="zoom-stage"></div>`;
+  for (const [act, ja, en] of [['out', '縮小', 'Zoom out'], ['fit', '全体', 'Fit'], ['in', '拡大', 'Zoom in'], ['close', '閉じる', 'Close']]) {
+    dialog.querySelector(`[data-act="${act}"]`).append(i18n.text(ja, en));
+  }
   document.body.append(dialog);
 
   const stage = dialog.querySelector('.zoom-stage');
@@ -1495,7 +1597,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     item.removeAttribute('width');
     item.removeAttribute('height');
     stage.replaceChildren(item);
-    title.textContent = fig.querySelector('figcaption')?.firstChild?.textContent?.trim() || '図';
+    title.textContent = fig.querySelector('figcaption')?.firstChild?.textContent?.trim() || i18n.pick('図', 'Figure');
 
     // ページの高さに合わせて表示先の枠が広がる場合（Orca など）は、拡大の枠をクリックした図の近くに出す
     const fitsContent = document.documentElement.scrollHeight <= window.innerHeight + 1;
@@ -1522,7 +1624,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'zoom-open';
-    btn.textContent = '拡大して見る';
+    btn.append(i18n.text('拡大して見る', 'Enlarge'));
     btn.addEventListener('click', () => open(fig));
     let cap = fig.querySelector('figcaption');
     if (!cap) { cap = document.createElement('figcaption'); fig.append(cap); }
@@ -1577,6 +1679,8 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     seq.classList.add('js-on');
     seq.querySelectorAll('.seq-tabs, .seq-controls').forEach(el => { el.hidden = false; });
     const count = seq.querySelector('.seq-count');
+    // 図の言語（seq.mjs の --lang en で作った図は lang="en"）。手順の数を、その言語で書く
+    const en = /^en/i.test(seq.closest('[lang]')?.lang ?? '');
     const btn = a => controls.querySelector(`[data-act="${a}"]`);
     let tab = 0, step = 1;
     const msgs = () => [...panels[tab].querySelectorAll('.seq-msg')];
@@ -1606,7 +1710,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
         if (ln) ln.setAttribute('marker-end', `url(#${k === step ? g.dataset.mc : g.dataset.m})`);
       });
       lis.forEach((li, i) => { li.classList.toggle('is-current', i + 1 === step); li.classList.toggle('is-future', i + 1 > step); });
-      count.textContent = `手順 ${step} / ${ms.length}`;
+      count.textContent = en ? `Step ${step} of ${ms.length}` : `手順 ${step} / ${ms.length}`;
       btn('first').disabled = btn('prev').disabled = step <= 1;
       btn('next').disabled = btn('all').disabled = step >= ms.length;
       if (animate && !reduce) fly(ms[step - 1]);
@@ -1684,17 +1788,23 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     // aria-labelledby には id を 2 つ以上書けるので、区切って調べる
     const labelledBy = (section?.getAttribute('aria-labelledby') ?? '').split(/\s+/);
     const target = section && labelledBy.includes(h.id) ? section.id : h.id;
-    const name = h.textContent.trim().replace(/\s+/g, ' ');
+    // 読み上げの名前は、見出しの言語ごとの文字から作る（日英の資料では、言語を替えると付け直す）
+    const i18n = window.docSkillsI18n;
+    const nameJa = i18n.textIn(h, 'ja');
+    const nameEn = i18n.textIn(h, 'en');
 
     const a = document.createElement('a');
     a.className = 'heading-anchor';
     a.href = `#${target}`;
-    a.setAttribute('aria-label', `「${name}」へのリンク${canCopy ? 'をコピー' : ''}`);
+    i18n.attr(a, 'aria-label', `「${nameJa}」へのリンク${canCopy ? 'をコピー' : ''}`, `${canCopy ? 'Copy link to' : 'Link to'} “${nameEn}”`);
     // 移る動きはリンクのまま（アドレス欄の # も変わる）。コピーはそれに足すだけ
     if (canCopy) {
       a.addEventListener('click', () => {
         navigator.clipboard.writeText(new URL(`#${target}`, location.href).href)
-          .then(() => notify('リンクをコピーしました'), () => notify('リンクをコピーできませんでした'));
+          .then(
+            () => notify(window.docSkillsI18n.pick('リンクをコピーしました', 'Link copied')),
+            () => notify(window.docSkillsI18n.pick('リンクをコピーできませんでした', "Couldn't copy the link")),
+          );
       });
     }
 
@@ -1727,8 +1837,14 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   const KEY = 'doc-skills:report-wide';
   const root = document.documentElement;
   // 押す前と押したあとの文字を重ねて置く（見えない方は CSS が隠す。ボタンの幅が変わらないようにするため）
-  const label = (text, cls) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
-  btn.replaceChildren(label('本文を画面の幅に広げる', 'toggle-off'), label('本文の幅を戻す', 'toggle-on'));
+  const i18n = window.docSkillsI18n;
+  const label = (ja, en, cls) => {
+    const span = document.createElement('span');
+    span.className = cls;
+    span.append(i18n.text(ja, en));
+    return span;
+  };
+  btn.replaceChildren(label('本文を画面の幅に広げる', 'Use full width', 'toggle-off'), label('本文の幅を戻す', 'Restore width', 'toggle-on'));
   const apply = (wide) => {
     root.classList.toggle('is-wide', wide);
     btn.setAttribute('aria-pressed', String(wide));
@@ -1764,8 +1880,14 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   btn.type = 'button';
   btn.className = 'theme-toggle';
   // 押す前と押したあとの文字を重ねて置く（本文の幅の切り替えと同じ。見えない方は CSS が隠す）
-  const label = (text, cls) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
-  btn.append(label('暗い配色にする', 'toggle-off'), label('明るい配色にする', 'toggle-on'));
+  const i18n = window.docSkillsI18n;
+  const label = (ja, en, cls) => {
+    const span = document.createElement('span');
+    span.className = cls;
+    span.append(i18n.text(ja, en));
+    return span;
+  };
+  btn.append(label('暗い配色にする', 'Use dark theme', 'toggle-off'), label('明るい配色にする', 'Use light theme', 'toggle-on'));
   const sync = () => btn.setAttribute('aria-pressed', String(isDark()));
   btn.addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
@@ -1802,6 +1924,46 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   }
   tools.append(btn);
   sync();
+})();
+</script>
+<script>
+/* 言語の切り替え（日英を切り替える資料だけ。土台は本文の最初のスクリプト、見た目は CSS の「8.」）
+   - 目次の題名の下に、本文の幅・配色の切り替えと並べてボタンを置く。文字は、切り替えた先の言語の名前（English・日本語）
+   - 選んだ言語はブラウザに覚える。URL に ?lang=en・?lang=ja を付けると、その言語で開く
+   - 目次のない資料では、本文の上の右端に置く（.page-tools）
+   - 目次の読み上げの名前（目次・Contents）も、言語に合わせる */
+(() => {
+  const i18n = window.docSkillsI18n;
+  const sidebar = document.querySelector('.sidebar');
+  if (sidebar) i18n.attr(sidebar, 'aria-label', sidebar.getAttribute('aria-label') || '目次', 'Contents');
+  const main = document.querySelector('.main');
+  if (!i18n.bilingual || (!sidebar && !main)) return;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'lang-toggle';
+  for (const [lang, name] of [['en', 'English'], ['ja', '日本語']]) {
+    const span = document.createElement('span');
+    span.lang = lang;
+    span.textContent = name;
+    btn.append(span);
+  }
+  btn.addEventListener('click', () => i18n.set(i18n.lang === 'en' ? 'ja' : 'en'));
+
+  let tools = sidebar?.querySelector('.sidebar-tools');
+  if (!tools && sidebar) {
+    tools = document.createElement('div');
+    tools.className = 'sidebar-tools';
+    const anchor = sidebar.querySelector('.sidebar-meta') ?? sidebar.querySelector('.sidebar-title');
+    if (anchor) anchor.after(tools);
+    else sidebar.prepend(tools);
+  }
+  if (!tools) {
+    tools = document.createElement('div');
+    tools.className = 'page-tools';
+    main.prepend(tools);
+  }
+  tools.append(btn);
 })();
 </script>
 <script>
@@ -1861,7 +2023,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     for (const h of heads) {
       const a = document.createElement('a');
       a.href = `#${h.id}`;
-      a.textContent = h.textContent.trim().replace(/\s+/g, ' ');
+      a.append(...[...h.childNodes].map(n => n.cloneNode(true)));
       const li = document.createElement('li');
       li.append(a);
       ul.append(li);
@@ -1909,31 +2071,34 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   const pages = sections;
   main.classList.add('is-paged');
 
-  // ページの名前。目次の名前（.nav-name）があればそれを、なければ題名からバッジと状態を除いたものを使う
+  // ページの名前。目次の名前（.nav-name）があればそれを、なければ題名からバッジと状態を除いたものを写す。
+  // 中身ごと写すので、日英の資料では両方の言語の名前が付いてくる
   const nameOf = page => {
     const source = links.get(page).map(a => a.querySelector('.nav-name')).find(Boolean) ?? titleOf(page);
-    if (!source) return page.id;
+    if (!source) return [document.createTextNode(page.id)];
     const copy = source.cloneNode(true);
     copy.querySelectorAll('.badge, .status').forEach(el => el.remove());
-    return copy.textContent.trim().replace(/\s+/g, ' ');
+    copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    return [...copy.childNodes];
   };
+  const i18n = window.docSkillsI18n;
 
   // ページの終わりの、前後のページへのリンク。矢印は CSS で付ける（読み上げには入れない）
   pages.forEach((page, i) => {
     const nav = document.createElement('nav');
     nav.className = 'page-nav';
-    nav.setAttribute('aria-label', '前後のページ');
-    for (const [to, cls, dir] of [[pages[i - 1], 'page-nav-prev', '前のページ'], [pages[i + 1], 'page-nav-next', '次のページ']]) {
+    i18n.attr(nav, 'aria-label', '前後のページ', 'Previous and next pages');
+    for (const [to, cls, ja, en] of [[pages[i - 1], 'page-nav-prev', '前のページ', 'Previous'], [pages[i + 1], 'page-nav-next', '次のページ', 'Next']]) {
       if (!to) continue;
       const a = document.createElement('a');
       a.className = cls;
       a.href = `#${to.id}`;
       const d = document.createElement('span');
       d.className = 'page-nav-dir';
-      d.textContent = dir;
+      d.append(i18n.text(ja, en));
       const n = document.createElement('span');
       n.className = 'page-nav-name';
-      n.textContent = nameOf(to);
+      n.append(...nameOf(to));
       a.append(d, n);
       nav.append(a);
     }
@@ -1954,7 +2119,11 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'pages-toggle';
-    toggle.innerHTML = '<span>ページの一覧</span><span class="pages-toggle-count"></span>';
+    const label = document.createElement('span');
+    label.append(i18n.text('ページの一覧', 'Pages'));
+    const count = document.createElement('span');
+    count.className = 'pages-toggle-count';
+    toggle.append(label, count);
     firstGroup.before(toggle);
     setOpen(false);
     toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('is-open')));

@@ -1,0 +1,5 @@
+flowchart TB
+  B[User's browser] -->|Opens the list page| S[Portal server - problem]
+  S -->|Queries once per row| D[(Database)]
+  classDef bad fill:#fdeeee,stroke:#a90000,color:#a90000
+  class S bad

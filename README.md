@@ -6,7 +6,7 @@
 
 | スキル | 中身 | 状態 |
 |---|---|---|
-| [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形も選べる | 使える |
+| [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形と、1 つの資料の中で日本語と英語を切り替える形も選べる | 使える |
 | [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83 型の索引、グラフ、想定質問と補足資料も扱う | 使える |
 | [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
@@ -81,7 +81,7 @@ Artifact にするときは、Gen Interface JP のうち、資料で使う字を
 
 ## 言語
 
-言語は、いまは日本語だけ。英語は、書体（`shared/css/fonts-en.css`）と書き方の決まり（writing の中の言語ごとのファイル）を足して対応する予定。
+資料は日本語で書く。report-html は、1 つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の SKILL.md の「日英を切り替えるとき」）。英語の文の書き方は、いまはその節の短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
 
 ## フォルダの形
 

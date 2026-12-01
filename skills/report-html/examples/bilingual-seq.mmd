@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant B as ブラウザ
+  participant S as サーバー
+  participant D as データベース
+  B->>S: 一覧ページを開く。
+  S->>D: 一覧を取得する（1 回）。
+  S->>D: 各行の詳細を取得する（100 回）。行の数だけくり返す
+  S-->>B: 一覧ページを返す。平均 4.8 秒かかる
