@@ -11,12 +11,18 @@
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
+//       * 目次の決まり（SKILL.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
 //   - 横に送って見る Mermaid の図（.figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
 //   - Orca のチャットのように別の画面に埋め込んだとき（rsms.me は止める）に、高さが 860px に収まるか・
 //     スクロールしても目次が上に留まるか・Inter を jsDelivr から読めるかを試し、embedded-01.png / embedded-02.png を作る
+//   - ページに分けた資料（<main class="main" data-pages>）では:
+//       * 上の調べものは、全ページを出してから資料全体に行う
+//       * # なしで開くと最初のページが出るか・# を変えると切り替わるか・「戻る」で戻るか・見出しの # でそのページの見出しへ移るか・
+//         印刷で全ページが出るかを試す。ページの中のリンク先（# の後ろの id）がすべてあるかも調べる
+//       * shot-01.png … の代わりに、ページごとに開いて page-<順>-<節の id>-01.png … を作る
 //   - 出力先フォルダの既定は /tmp/report-html-shots/<HTML の名前>/
 //
 // 動かすには、このスキルのフォルダで `npm install`（playwright-core が入る）と、Chrome か Edge が要る（README.md の「セットアップ」）。
@@ -41,7 +47,7 @@ const width = Number(widthArg ?? 1280);
 const chunk = 1000;
 
 mkdirSync(outDir, { recursive: true });
-for (const f of readdirSync(outDir)) if (/^(shot-\d+|wide-.+|embedded-\d+)\.png$/.test(f)) rmSync(join(outDir, f));
+for (const f of readdirSync(outDir)) if (/^(shot-\d+|page-\d+-.+|wide-.+|embedded-\d+)\.png$/.test(f)) rmSync(join(outDir, f));
 
 // 手元の Chrome → Edge → Playwright が入れた Chromium の順に試す
 const browser = await launchBrowser(skillRoot);
@@ -62,6 +68,10 @@ page.on('pageerror', e => pageErrors.push(e.message));
 
 await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
+
+// ページに分けた資料なら、全ページを出してから資料全体を調べる。ページごとの見た目は、最後にページごとに開いて写す
+const pageIds = await page.evaluate(() => [...document.querySelectorAll('.main.is-paged > .section[id]')].map(s => s.id));
+if (pageIds.length) await page.evaluate(() => document.querySelectorAll('.main.is-paged > .section[hidden]').forEach(s => s.removeAttribute('hidden')));
 
 // 実際に使われた書体を調べる（Chrome の開発者向けの機能で、文字ごとの書体を取る）
 const cdp = await page.context().newCDPSession(page);
@@ -166,6 +176,40 @@ if (anchors.noLink) problems.push(`「#」のリンクが付いていない見�
 for (const t of anchors.autoId) problems.push(`見出しに id がない（URL が番号になる。英語の短い id を付ける）: 「${t}」`);
 for (const id of anchors.duplicated) problems.push(`同じ id が 2 つ以上ある（リンクの移り先がずれる）: ${id}`);
 
+// 目次の決まり（SKILL.md の「目次の決まり」）。目次があるときだけ調べる
+const toc = await page.evaluate(() => {
+  const sidebar = document.querySelector('.sidebar');
+  if (!sidebar) return null;
+  const sections = [...document.querySelectorAll('.main > .section[id]')];
+  const idOf = h => { try { return decodeURIComponent(h.slice(1)); } catch (e) { return h.slice(1); } };
+  // 項目が指す節の、本文の中での順番（見出しを指すリンクは除く）
+  const order = [...sidebar.querySelectorAll('.nav-list a[href^="#"]')]
+    .map(a => sections.findIndex(s => s.id === idOf(a.getAttribute('href'))))
+    .filter(i => i >= 0);
+  return {
+    missing: sections.filter((s, i) => !order.includes(i)).map(s => s.id),
+    outOfOrder: order.some((v, i) => i > 0 && v < order[i - 1]),
+    badBadges: [...sidebar.querySelectorAll('.nav-list .badge')].map(b => b.textContent.trim()).filter(t => !/^P[0-9]$/.test(t)),
+    labelLinks: [...sidebar.querySelectorAll('.nav-group-label a')].map(a => a.textContent.trim()),
+  };
+});
+if (toc) {
+  for (const id of toc.missing) problems.push(`目次にない節がある（本文の節は、目次にすべて並べる）: #${id}`);
+  if (toc.outOfOrder) problems.push('目次の並びが、本文の節の並びと違う');
+  for (const t of toc.badBadges) problems.push(`目次の印に、優先度（P0・P1・P2）でないものがある: 「${t}」`);
+  for (const t of toc.labelLinks) problems.push(`目次のまとまりの名前がリンクになっている（節は項目にする）: 「${t}」`);
+}
+
+// ページに分けた資料では、リンク先の id がないと、押してもページが切り替わらない
+if (pageIds.length) {
+  const broken = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href')))]
+    .filter(h => {
+      if (h.length < 2) return false;
+      try { return !document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) { return true; }
+    }));
+  for (const h of broken) problems.push(`リンク先が見つからない（押してもページが切り替わらない）: ${h}`);
+}
+
 // 拡大表示を試す
 const figureCount = await page.locator('.figure').count();
 const zoomButtons = page.locator('.zoom-open');
@@ -188,16 +232,20 @@ for (let i = 0; i < zoomCount; i++) {
 }
 for (const e of pageErrors) problems.push(`スクリプトのエラー: ${e}`);
 
-// 拡大表示を試したときにページが送られ、ボタンも選ばれたままなので、選択を外して先頭に戻してから写す
+// ページを先頭から 1000px ずつ写す。拡大表示を試したときにページが送られ、ボタンも選ばれたままなので、選択を外して先頭に戻してから写す
 // ページは scroll-behavior: smooth なので、instant を指定しないと戻る途中で写してしまう
-await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); });
-const height = await page.evaluate(() => document.documentElement.scrollHeight);
 const shots = [];
-for (let y = 0, i = 1; y < height; y += chunk, i++) {
-  const file = join(outDir, `shot-${String(i).padStart(2, '0')}.png`);
-  await page.screenshot({ path: file, fullPage: true, clip: { x: 0, y, width, height: Math.min(chunk, height - y) } });
-  shots.push(file);
+async function shoot(name) {
+  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); });
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0, i = 1; y < height; y += chunk, i++) {
+    const file = join(outDir, `${name}${String(i).padStart(2, '0')}.png`);
+    await page.screenshot({ path: file, fullPage: true, clip: { x: 0, y, width, height: Math.min(chunk, height - y) } });
+    shots.push(file);
+  }
 }
+// ページに分けた資料は、下の「ページに分けた資料を試す」でページごとに写す
+if (!pageIds.length) await shoot('shot-');
 
 // 横に送って見る図は、送らないと見えない部分があるので、全体を別に写す
 const wideIds = await page.evaluate(() => [...document.querySelectorAll('.figure-scroll')]
@@ -251,6 +299,60 @@ for (let i = 0; i < seqCount; i++) {
   }
 }
 
+// ページに分けた資料を試す。開き直してから、# での切り替え・「戻る」・見出しの #・印刷を試し、最後にページごとに開いて写す
+const pageShots = [];
+if (pageIds.length) {
+  const url = pathToFileURL(htmlPath).href;
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('.main.is-paged > .section[id]')]
+    .filter(s => !s.hasAttribute('hidden')).map(s => `#${s.id}`).join('・') || 'なし');
+  const waitShown = id => page.waitForFunction(i => !document.getElementById(i)?.hasAttribute('hidden'), id, { timeout: 2000 }).catch(() => {});
+  await page.setViewportSize({ width, height: chunk });
+  await page.goto('about:blank');
+  await page.goto(url, { waitUntil: 'networkidle' });
+  let now = await shown();
+  if (now !== `#${pageIds[0]}`) problems.push(`ページに分けたとき: # なしで開いても、最初のページ（#${pageIds[0]}）だけにならない（出ているページ: ${now}）`);
+
+  await page.emulateMedia({ media: 'print' });
+  const unprinted = await page.evaluate(() => [...document.querySelectorAll('.main.is-paged > .section[id]')]
+    .filter(s => s.getBoundingClientRect().height === 0).map(s => `#${s.id}`));
+  await page.emulateMedia({ media: 'screen' });
+  if (unprinted.length) problems.push(`ページに分けたとき: 印刷すると出ないページがある: ${unprinted.join('・')}`);
+
+  await page.evaluate(id => { location.hash = id; }, pageIds[1]);
+  await waitShown(pageIds[1]);
+  now = await shown();
+  if (now !== `#${pageIds[1]}`) problems.push(`ページに分けたとき: # を #${pageIds[1]} にしても、そのページに切り替わらない（出ているページ: ${now}）`);
+  await page.goBack();
+  await waitShown(pageIds[0]);
+  now = await shown();
+  if (now !== `#${pageIds[0]}`) problems.push(`ページに分けたとき: 「戻る」で前のページに戻らない（出ているページ: ${now}）`);
+
+  // 見出しの #。最後のページの最後の h2 で試す（ページが短いと見出しは画面の上端まで来ないので、画面に出ていればよい）
+  const h2 = await page.evaluate(last => [...document.getElementById(last).querySelectorAll('h2[id]')].pop()?.id, pageIds.at(-1));
+  if (h2) {
+    await page.evaluate(id => { location.hash = id; }, h2);
+    await waitShown(pageIds.at(-1));
+    await page.waitForTimeout(800);
+    const r = await page.evaluate(id => {
+      const el = document.getElementById(id);
+      return { shown: !el.closest('.section').hasAttribute('hidden'), top: Math.round(el.getBoundingClientRect().top) };
+    }, h2);
+    if (!r.shown || r.top < 0 || r.top >= chunk) problems.push(`ページに分けたとき: #${h2} で開いても、その見出しが画面に出ない（見出しの上端 ${r.top}px）`);
+  }
+
+  // ページごとに開いて写す（開き直すのは、# で開いたときの見た目を写すため）
+  for (const [i, id] of pageIds.entries()) {
+    await page.goto('about:blank');
+    await page.goto(`${url}#${encodeURIComponent(id)}`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    now = await shown();
+    if (now !== `#${id}`) problems.push(`ページに分けたとき: #${id} で開いても、そのページだけにならない（出ているページ: ${now}）`);
+    const before = shots.length;
+    await shoot(`page-${String(i + 1).padStart(2, '0')}-${id}-`);
+    pageShots.push([id, shots.slice(before)]);
+  }
+}
+
 // 別の画面に埋め込んだとき（Orca のチャットなど）を試す
 const embedShots = [];
 {
@@ -296,8 +398,16 @@ await browser.close();
 
 console.log('使われた書体:');
 for (const [name, fonts] of Object.entries(fontsUsed)) console.log(`  ${name}: ${fonts}`);
-console.log(`\n画像（${shots.length} 枚）:`);
-for (const s of shots) console.log(`  ${s}`);
+if (pageShots.length) {
+  console.log(`\nページごとの画像（${pageShots.length} ページ、${shots.length} 枚）:`);
+  for (const [id, files] of pageShots) {
+    console.log(`  #${id}`);
+    for (const s of files) console.log(`    ${s}`);
+  }
+} else {
+  console.log(`\n画像（${shots.length} 枚）:`);
+  for (const s of shots) console.log(`  ${s}`);
+}
 console.log(`\n埋め込んだとき（Orca など）の画像（${embedShots.length} 枚。2 枚目はスクロールしたあと）:`);
 for (const s of embedShots) console.log(`  ${s}`);
 if (seqShots.length) {
