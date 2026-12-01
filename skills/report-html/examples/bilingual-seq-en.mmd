@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  participant D as Database
+  B->>S: Opens the list page.
+  S->>D: Fetches the list (once).
+  S->>D: Fetches each row's details (100 times). It repeats once per row
+  S-->>B: Returns the list page. This takes 4.8 seconds on average

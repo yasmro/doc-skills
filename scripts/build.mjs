@@ -37,7 +37,7 @@ const SKILLS = {
     // 目印で囲んだ CSS を差し替えるファイル
     html: ['template.html'],
     // コードに色を付け直すファイル
-    colored: ['template.html', 'examples/elements.body.html', 'examples/pages.body.html'],
+    colored: ['template.html', 'examples/elements.body.html', 'examples/pages.body.html', 'examples/bilingual.body.html'],
   },
   'slide-html': {
     files: {

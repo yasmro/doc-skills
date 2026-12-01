@@ -1,0 +1,318 @@
+<!-- 日英を切り替える資料（data-i18n）の見本の本文。CSS とスクリプトは scripts/build-examples.mjs が template.html から取って組み立てる -->
+<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title"><span data-i18n lang="ja">社内ポータルの改善点</span><span data-i18n lang="en">Internal portal improvements</span></p>
+    <p class="sidebar-meta"><span data-i18n lang="ja">2026-12-01 時点</span><span data-i18n lang="en">As of 2026-12-01</span></p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
+
+    <div class="nav-group">
+      <p class="nav-group-label"><span data-i18n lang="ja">はじめに</span><span data-i18n lang="en">Introduction</span></p>
+      <ul class="nav-list">
+        <li><a href="#top"><span class="nav-name"><span data-i18n lang="ja">一覧</span><span data-i18n lang="en">Overview</span></span><span class="nav-status"><span data-i18n lang="ja">2 件の優先度と状態</span><span data-i18n lang="en">Priority and status of 2 items</span></span></a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-label"><span data-i18n lang="ja">改善点</span><span data-i18n lang="en">Improvements</span></p>
+      <ul class="nav-list">
+        <li><a href="#item-1"><span class="badge badge-p0">P0</span><span class="nav-name"><span data-i18n lang="ja">1. 検索結果が前日のまま</span><span data-i18n lang="en">1. Search results are a day old</span></span><span class="nav-status"><span data-i18n lang="ja">修正済み</span><span data-i18n lang="en">Fixed</span></span></a></li>
+        <li><a href="#item-2"><span class="badge badge-p1">P1</span><span class="nav-name"><span data-i18n lang="ja">2. 一覧ページの表示が遅い</span><span data-i18n lang="en">2. The list page is slow</span></span><span class="nav-status"><span data-i18n lang="ja">未着手</span><span data-i18n lang="en">Not started</span></span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ===== 1 つ目の節: 一覧。見出しは 1 つにし、中に日本語と英語を並べる（id を 1 つにして、どちらの言語でも同じ URL にするため） ===== -->
+    <section class="section" id="top" aria-labelledby="top-title">
+      <h1 class="page-title" id="top-title"><span data-i18n lang="ja">社内ポータルの改善点</span><span data-i18n lang="en">Internal portal improvements</span></h1>
+      <ul class="meta" data-i18n lang="ja">
+        <li><span class="meta-label">対象:</span> 社内ポータル <code>v2.3.0</code></li>
+        <li><span class="meta-label">作成日:</span> <time datetime="2026-11-05">2026-11-05</time></li>
+      </ul>
+      <ul class="meta" data-i18n lang="en">
+        <li><span class="meta-label">Target:</span> Internal portal <code>v2.3.0</code></li>
+        <li><span class="meta-label">Created:</span> <time datetime="2026-11-05">2026-11-05</time></li>
+      </ul>
+
+      <div class="summary" data-i18n lang="ja">
+        <span class="summary-label">要点</span>
+        <p>改善点は 2 件ある。P0 の検索結果の件は修正済みで、次に直すのは P1 の「一覧ページの表示が遅い」。1 日の表示回数がいちばん多い画面なので、直したときの効果も大きい。</p>
+      </div>
+      <div class="summary" data-i18n lang="en">
+        <span class="summary-label">Summary</span>
+        <p>There are two improvements. The P0 search issue is fixed. Next is the P1 item, "The list page is slow." It is the most viewed page each day, so fixing it will have the biggest effect.</p>
+      </div>
+
+      <h2 id="top-list"><span data-i18n lang="ja">一覧</span><span data-i18n lang="en">Overview</span></h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col" class="num"><span data-i18n lang="ja">番号</span><span data-i18n lang="en">No.</span></th>
+              <th scope="col"><span data-i18n lang="ja">優先度</span><span data-i18n lang="en">Priority</span></th>
+              <th scope="col"><span data-i18n lang="ja">件名</span><span data-i18n lang="en">Item</span></th>
+              <th scope="col"><span data-i18n lang="ja">状態</span><span data-i18n lang="en">Status</span></th>
+              <th scope="col" class="num"><span data-i18n lang="ja">1 日の表示回数</span><span data-i18n lang="en">Daily views</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1</td>
+              <td><span class="badge badge-p0">P0</span></td>
+              <td><a href="#item-1"><span data-i18n lang="ja">検索結果が前日のまま</span><span data-i18n lang="en">Search results are a day old</span></a></td>
+              <td><span class="status status-done"><span data-i18n lang="ja">修正済み</span><span data-i18n lang="en">Fixed</span></span></td>
+              <td class="num">12,400</td>
+            </tr>
+            <tr>
+              <td class="num">2</td>
+              <td><span class="badge badge-p1">P1</span></td>
+              <td><a href="#item-2"><span data-i18n lang="ja">一覧ページの表示が遅い</span><span data-i18n lang="en">The list page is slow</span></a></td>
+              <td><span class="status"><span data-i18n lang="ja">未着手</span><span data-i18n lang="en">Not started</span></span></td>
+              <td class="num">48,300</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== 1 件分の節。段落・表・図などのまとまりは、日本語と英語を 1 つずつ並べる（数をそろえる） ===== -->
+    <section class="section" id="item-1" aria-labelledby="item-1-title">
+      <a class="backlink" href="#top"><span data-i18n lang="ja">← 一覧へ戻る</span><span data-i18n lang="en">← Back to overview</span></a>
+      <h1 class="page-title" id="item-1-title">
+        <span data-i18n lang="ja">1. 検索結果が前日のまま</span><span data-i18n lang="en">1. Search results are a day old</span>
+        <span class="badge badge-p0">P0</span>
+      </h1>
+
+      <div class="summary" data-i18n lang="ja">
+        <span class="summary-label">要点</span>
+        <p>検索の索引を毎晩 1 回しか作り直していなかったため、その日に出したお知らせが検索に出なかった。1 時間ごとに作り直すように直し、修正済み。</p>
+      </div>
+      <div class="summary" data-i18n lang="en">
+        <span class="summary-label">Summary</span>
+        <p>The search index was rebuilt only once a night, so notices posted that day did not appear in search. We now rebuild it every hour, and the issue is fixed.</p>
+      </div>
+
+      <h2 id="item-1-cause"><span data-i18n lang="ja">原因</span><span data-i18n lang="en">Cause</span></h2>
+      <p data-i18n lang="ja">索引を作り直す処理が、毎晩 2 時の 1 回だけ動いていた。そのため、朝に出したお知らせは、次の日まで検索に出なかった。</p>
+      <p data-i18n lang="en">The job that rebuilds the index ran only once, at 2 a.m. every night. As a result, a notice posted in the morning did not appear in search until the next day.</p>
+
+      <h2 id="item-1-fix"><span data-i18n lang="ja">直し方</span><span data-i18n lang="en">Fix</span></h2>
+      <p data-i18n lang="ja">作り直す処理を、1 時間ごとに動かすようにした。動かす間隔は、設定ファイルの次の行で決まる。</p>
+      <p data-i18n lang="en">We changed the job to run every hour. The interval is set by the following line in the configuration file.</p>
+<pre><code class="language-yaml" data-colored="yaml c7fdb26e"><span class="t-tag">search</span>:
+  <span class="t-tag">reindex_schedule</span>: <span class="t-str">"0 * * * *"</span></code></pre>
+
+      <div class="note" data-i18n lang="ja">
+        <span class="note-label">補足</span>
+        <p>添付ファイル（PDF）の中身は、これまでどおり毎晩 1 回だけ索引に入る。</p>
+      </div>
+      <div class="note" data-i18n lang="en">
+        <span class="note-label">Note</span>
+        <p>The contents of attached files (PDF) are still indexed only once a night.</p>
+      </div>
+    </section>
+
+    <section class="section" id="item-2" aria-labelledby="item-2-title">
+      <a class="backlink" href="#top"><span data-i18n lang="ja">← 一覧へ戻る</span><span data-i18n lang="en">← Back to overview</span></a>
+      <h1 class="page-title" id="item-2-title">
+        <span data-i18n lang="ja">2. 一覧ページの表示が遅い</span><span data-i18n lang="en">2. The list page is slow</span>
+        <span class="badge badge-p1">P1</span>
+      </h1>
+
+      <div class="summary" data-i18n lang="ja">
+        <span class="summary-label">要点</span>
+        <p>一覧ページは、表示に平均 <strong>4.8 秒</strong>かかる。サーバーがデータベースへの問い合わせを、表の行の数だけくり返しているためだ。</p>
+      </div>
+      <div class="summary" data-i18n lang="en">
+        <span class="summary-label">Summary</span>
+        <p>The list page takes <strong>4.8 seconds</strong> to load on average. This is because the server queries the database once for every row in the table.</p>
+      </div>
+
+      <h2 id="item-2-flow"><span data-i18n lang="ja">ページを開いたときの流れ</span><span data-i18n lang="en">What happens when the page opens</span></h2>
+      <!-- 図は、言語ごとに作って 1 つずつ並べる（mermaid.mjs の --lang en で英語の図を作る） -->
+      <figure class="figure" data-i18n lang="ja">
+<div class="figure-scroll" tabindex="0" role="region" aria-label="一覧ページを開いたときの流れ。サーバーが行ごとにデータベースへ問い合わせている（横に送って見られます）">
+<svg id="mmd-bilingual-flow" class="mermaid" width="367" height="485" role="img" aria-label="一覧ページを開いたときの流れ。サーバーが行ごとにデータベースへ問い合わせている" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 282.61 373.3" style="--bg:var(--figure-bg, #ffffff);--fg:var(--gray-900, #1a1a1a);--line:var(--gray-600, #666666);--accent:var(--gray-800, #333333);--muted:var(--gray-700, #4d4d4d);--surface:var(--key-50, #e8f1fe);--border:var(--key-900, #0017c1)">
+<style>
+
+  #mmd-bilingual-flow {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="mmd-bilingual-flow-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="mmd-bilingual-flow-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="B" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="一覧ページを開く" points="141.305,60.900000000000006 141.305,161.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-bilingual-flow-arrowhead)" />
+<polyline class="edge" data-from="S" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="行ごとに問い合わせる" points="141.305,198.10000000000002 141.305,298.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-bilingual-flow-arrowhead)" />
+<g class="edge-label" data-from="B" data-to="S" data-label="一覧ページを開く">
+  <rect x="84.805" y="95.9" width="112.69000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="141.15" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">一覧ページを開く</text>
+</g>
+<g class="edge-label" data-from="S" data-to="D" data-label="行ごとに問い合わせる">
+  <rect x="72.80499999999999" y="233.10000000000002" width="136.45000000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="141.03" y="248.25000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">行ごとに問い合わせる</text>
+</g>
+<g class="node" data-id="B" data-label="利用者のブラウザ" data-shape="rectangle">
+  <rect x="61.05" y="24" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="141.305" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">利用者のブラウザ</text>
+</g>
+<g class="node" data-id="S" data-label="ポータルのサーバー（問題）" data-shape="rectangle">
+  <rect x="24" y="161.2" width="234.60999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--red-50, #fdeeee)" stroke="var(--red-1000, #a90000)" stroke-width="0.75" />
+  <text x="141.305" y="179.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--red-1000, #a90000)" dy="4.55">ポータルのサーバー（問題）</text>
+</g>
+<g class="node" data-id="D" data-label="データベース" data-shape="cylinder">
+  <rect x="75.86999999999999" y="305.40000000000003" width="130.87" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="75.86999999999999" y1="305.40000000000003" x2="75.86999999999999" y2="342.30000000000007" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="206.74" y1="305.40000000000003" x2="206.74" y2="342.30000000000007" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="141.305" cy="342.30000000000007" rx="65.435" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="141.305" cy="305.40000000000003" rx="65.435" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="141.305" y="323.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">データベース</text>
+</g>
+</svg>
+</div>
+        <figcaption>図1　サーバーが行ごとにデータベースへ問い合わせている</figcaption>
+      </figure>
+      <figure class="figure" data-i18n lang="en">
+<div class="figure-scroll" tabindex="0" role="region" aria-label="What happens when the list page opens. The server queries the database once per row (scroll sideways to see all)">
+<svg id="mmd-bilingual-flow-en" class="mermaid" width="292" height="485" role="img" aria-label="What happens when the list page opens. The server queries the database once per row" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224.81199999999998 373.3" style="--bg:var(--figure-bg, #ffffff);--fg:var(--gray-900, #1a1a1a);--line:var(--gray-600, #666666);--accent:var(--gray-800, #333333);--muted:var(--gray-700, #4d4d4d);--surface:var(--key-50, #e8f1fe);--border:var(--key-900, #0017c1)">
+<style>
+
+  #mmd-bilingual-flow-en {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="mmd-bilingual-flow-en-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="mmd-bilingual-flow-en-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="B" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Opens the list page" points="112.40599999999999,60.900000000000006 112.40599999999999,161.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-bilingual-flow-en-arrowhead)" />
+<polyline class="edge" data-from="S" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Queries once per row" points="112.40599999999999,198.10000000000002 112.40599999999999,298.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-bilingual-flow-en-arrowhead)" />
+<g class="edge-label" data-from="B" data-to="S" data-label="Opens the list page">
+  <rect x="59.906" y="95.9" width="104.96800000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="112.39000000000001" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Opens the list page</text>
+</g>
+<g class="edge-label" data-from="S" data-to="D" data-label="Queries once per row">
+  <rect x="52.40599999999999" y="233.10000000000002" width="119.22400000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="112.018" y="248.25000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Queries once per row</text>
+</g>
+<g class="node" data-id="B" data-label="User's browser" data-shape="rectangle">
+  <rect x="45.1185" y="24" width="134.575" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="112.40599999999999" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">User&#39;s browser</text>
+</g>
+<g class="node" data-id="S" data-label="Portal server - problem" data-shape="rectangle">
+  <rect x="24" y="161.2" width="176.81199999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--red-50, #fdeeee)" stroke="var(--red-1000, #a90000)" stroke-width="0.75" />
+  <text x="112.40599999999999" y="179.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--red-1000, #a90000)" dy="4.55">Portal server - problem</text>
+</g>
+<g class="node" data-id="D" data-label="Database" data-shape="cylinder">
+  <rect x="63.272999999999996" y="305.40000000000003" width="98.26599999999999" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="63.272999999999996" y1="305.40000000000003" x2="63.272999999999996" y2="342.30000000000007" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="161.539" y1="305.40000000000003" x2="161.539" y2="342.30000000000007" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="112.40599999999999" cy="342.30000000000007" rx="49.132999999999996" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="112.40599999999999" cy="305.40000000000003" rx="49.132999999999996" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="112.40599999999999" y="323.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Database</text>
+</g>
+</svg>
+</div>
+        <figcaption>Figure 1. The server queries the database once per row</figcaption>
+      </figure>
+
+      <h2 id="item-2-steps"><span data-i18n lang="ja">やり取り</span><span data-i18n lang="en">Exchange</span></h2>
+      <!-- やり取りの図も、言語ごとに作る（seq.mjs の --lang ja・--lang en。外側に data-i18n と lang が付く） -->
+<div class="seq" data-i18n lang="ja"><div class="seq-controls" hidden><button type="button" data-act="first">最初から</button><button type="button" data-act="prev">前へ</button><button type="button" data-act="next">次へ</button><button type="button" data-act="all">すべて表示</button><span class="seq-count" aria-live="polite"></span></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">直す前</p><svg class="seq-svg" viewBox="0 0 800 288" role="img" aria-label="直す前のやり取り。登場するのはブラウザ・サーバー・データベース。1. ブラウザ → サーバー：一覧ページを開く。 2. サーバー → データベース：一覧を取得する（1 回）。 3. サーバー → データベース：各行の詳細を取得する（100 回）。行の数だけくり返す 4. サーバー → ブラウザ：一覧ページを返す。平均 4.8 秒かかる"><defs><marker id="seq-516907-0-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-516907-0-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><line class="seq-lifeline" x1="133" y1="70" x2="133" y2="282"/><rect class="seq-head" x="58" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="133" y="54" text-anchor="middle">ブラウザ</text><line class="seq-lifeline" x1="400" y1="70" x2="400" y2="282"/><rect class="seq-head" x="325" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="400" y="54" text-anchor="middle">サーバー</text><line class="seq-lifeline" x1="667" y1="70" x2="667" y2="282"/><rect class="seq-head" x="592" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="667" y="54" text-anchor="middle">データベース</text><g class="seq-msg" data-k="1" data-m="seq-516907-0-m" data-mc="seq-516907-0-mc"><line x1="137" y1="110" x2="396" y2="110" marker-end="url(#seq-516907-0-m)"/><text x="203" y="100">1. 一覧ページを開く</text></g><g class="seq-msg" data-k="2" data-m="seq-516907-0-m" data-mc="seq-516907-0-mc"><line x1="404" y1="154" x2="663" y2="154" marker-end="url(#seq-516907-0-m)"/><text x="448" y="144">2. 一覧を取得する（1 回）</text></g><g class="seq-msg" data-k="3" data-m="seq-516907-0-m" data-mc="seq-516907-0-mc"><line x1="404" y1="198" x2="663" y2="198" marker-end="url(#seq-516907-0-m)"/><text x="421" y="188">3. 各行の詳細を取得する（100 回）</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-516907-0-m" data-mc="seq-516907-0-mc"><line x1="396" y1="242" x2="137" y2="242" marker-end="url(#seq-516907-0-m)"/><text x="203" y="232">4. 一覧ページを返す</text></g></svg><ol class="seq-steps"><li><span class="seq-who">ブラウザ → サーバー</span>一覧ページを開く。</li><li><span class="seq-who">サーバー → データベース</span>一覧を取得する（1 回）。</li><li><span class="seq-who">サーバー → データベース</span>各行の詳細を取得する（100 回）。行の数だけくり返す</li><li><span class="seq-who">サーバー → ブラウザ</span>一覧ページを返す。平均 4.8 秒かかる</li></ol></div></div>
+<div class="seq" data-i18n lang="en"><div class="seq-controls" hidden><button type="button" data-act="first">Restart</button><button type="button" data-act="prev">Back</button><button type="button" data-act="next">Next</button><button type="button" data-act="all">Show all</button><span class="seq-count" aria-live="polite"></span></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">Before the fix</p><svg class="seq-svg" viewBox="0 0 800 288" role="img" aria-label="Before the fix: the exchange between Browser, Server, Database. 1. Browser → Server: Opens the list page. 2. Server → Database: Fetches the list (once). 3. Server → Database: Fetches each row's details (100 times). It repeats once per row 4. Server → Browser: Returns the list page. This takes 4.8 seconds on average"><defs><marker id="seq-b96de3-0-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-b96de3-0-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><line class="seq-lifeline" x1="133" y1="70" x2="133" y2="282"/><rect class="seq-head" x="58" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="133" y="54" text-anchor="middle">Browser</text><line class="seq-lifeline" x1="400" y1="70" x2="400" y2="282"/><rect class="seq-head" x="325" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="400" y="54" text-anchor="middle">Server</text><line class="seq-lifeline" x1="667" y1="70" x2="667" y2="282"/><rect class="seq-head" x="592" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="667" y="54" text-anchor="middle">Database</text><g class="seq-msg" data-k="1" data-m="seq-b96de3-0-m" data-mc="seq-b96de3-0-mc"><line x1="137" y1="110" x2="396" y2="110" marker-end="url(#seq-b96de3-0-m)"/><text x="174" y="100">1. Opens the list page.</text></g><g class="seq-msg" data-k="2" data-m="seq-b96de3-0-m" data-mc="seq-b96de3-0-mc"><line x1="404" y1="154" x2="663" y2="154" marker-end="url(#seq-b96de3-0-m)"/><text x="425" y="144">2. Fetches the list (once).</text></g><g class="seq-msg" data-k="3" data-m="seq-b96de3-0-m" data-mc="seq-b96de3-0-mc"><line x1="404" y1="198" x2="663" y2="198" marker-end="url(#seq-b96de3-0-m)"/><text x="264" y="188">3. Fetches each row's details (100 times). It repeats once per row</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-b96de3-0-m" data-mc="seq-b96de3-0-mc"><line x1="396" y1="242" x2="137" y2="242" marker-end="url(#seq-b96de3-0-m)"/><text x="29" y="232">4. Returns the list page. This takes 4.8 seconds on average</text></g></svg><ol class="seq-steps"><li><span class="seq-who">Browser → Server</span>Opens the list page.</li><li><span class="seq-who">Server → Database</span>Fetches the list (once).</li><li><span class="seq-who">Server → Database</span>Fetches each row's details (100 times). It repeats once per row</li><li><span class="seq-who">Server → Browser</span>Returns the list page. This takes 4.8 seconds on average</li></ol></div></div>
+
+      <h2 id="item-2-options"><span data-i18n lang="ja">直し方の比較</span><span data-i18n lang="en">Comparing fixes</span></h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col"><span data-i18n lang="ja">観点</span><span data-i18n lang="en">Aspect</span></th>
+              <th scope="col" class="is-recommended"><span data-i18n lang="ja">案1: まとめて 1 回で取る</span><span data-i18n lang="en">Option 1: Fetch in one query</span><span class="recommend-label"><span data-i18n lang="ja">推奨</span><span data-i18n lang="en">Recommended</span></span></th>
+              <th scope="col"><span data-i18n lang="ja">案2: キャッシュを足す</span><span data-i18n lang="en">Option 2: Add a cache</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span data-i18n lang="ja">見込める速さ</span><span data-i18n lang="en">Expected speed</span></th>
+              <td class="is-recommended"><span data-i18n lang="ja">1 秒以内（毎回）</span><span data-i18n lang="en">Under 1 second (every time)</span></td>
+              <td><span data-i18n lang="ja">2 回目以降だけ速くなる</span><span data-i18n lang="en">Faster only from the second visit</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-i18n lang="ja">作業の見積もり（人日）</span><span data-i18n lang="en">Estimated effort (person-days)</span></th>
+              <td class="is-recommended num">1.5</td>
+              <td class="num">1.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="details" data-i18n lang="ja">
+        <summary>計測の手順</summary>
+        <ol>
+          <li>ブラウザで一覧ページを開き、キャッシュを消して読み直す。</li>
+          <li>次のコマンドで、ページを返すまでの時間を 10 回測る。</li>
+          <li>10 回の平均を記録する。</li>
+        </ol>
+<pre><code class="language-bash" data-colored="bash 95a46ecb"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
+  <span class="t-key">curl </span><span class="t-attr">-s -o </span>/dev/null <span class="t-attr">-w </span><span class="t-str">"%{time_total}\n" </span>https://portal.example.com/items
+<span class="t-key">done</span></code></pre>
+      </details>
+      <details class="details" data-i18n lang="en">
+        <summary>How we measured</summary>
+        <ol>
+          <li>Open the list page in a browser, clear the cache, and reload.</li>
+          <li>Use the command below to measure the response time 10 times.</li>
+          <li>Record the average of the 10 runs.</li>
+        </ol>
+<pre><code class="language-bash" data-colored="bash 95a46ecb"><span class="t-key">for</span> i <span class="t-key">in</span> $(<span class="t-key">seq </span><span class="t-num">10</span>); <span class="t-key">do</span>
+  <span class="t-key">curl </span><span class="t-attr">-s -o </span>/dev/null <span class="t-attr">-w </span><span class="t-str">"%{time_total}\n" </span>https://portal.example.com/items
+<span class="t-key">done</span></code></pre>
+      </details>
+
+      <div class="note note-warning" data-i18n lang="ja">
+        <span class="note-label">注意</span>
+        <p>まとめて取るようにすると、同じ日付の行の並び順が変わることがある。リリースの前に、画面で並び順を確かめる。</p>
+      </div>
+      <div class="note note-warning" data-i18n lang="en">
+        <span class="note-label">Caution</span>
+        <p>Fetching all rows at once may change the order of rows with the same date. Check the order on screen before release.</p>
+      </div>
+    </section>
+
+  </main>
+</div>

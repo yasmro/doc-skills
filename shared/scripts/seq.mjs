@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図（.seq）の HTML にする。
 //
-// 使い方: node scripts/seq.mjs <場面.mmd> [<場面2.mmd> …] [--label "<名前>" …]
+// 使い方: node scripts/seq.mjs <場面.mmd> [<場面2.mmd> …] [--label "<名前>" …] [--lang ja|en]
 //   - 標準出力に <div class="seq">…</div> を出す。これを本文にそのまま貼る（<figure> では包まない）
 //   - 1 つのファイルが 1 つの場面。2 つ以上渡すと、上のタブで場面を切り替えられる（「今」と「目指す形」など）
 //   - 場面の名前は、ファイルの title 行か、--label（ファイルと同じ順）。どちらも無ければ「場面 1」「場面 2」
 //   - 出てくるのは、図（SVG）と手順の番号付きリスト。リストは図の代わりの文と、印刷を兼ねる
 //   - 色と動き（次へ・前へ・すべて表示・タブ）は、テンプレートの CSS とスクリプトが受け持つ。ここでは形と順番だけを書く
+//   - --lang ja / --lang en: 日英を切り替える資料の図にする。ボタン・場面の名前・読み上げの名前をその言語で書き、
+//     外側の <div class="seq"> に data-i18n と lang を付ける（言語ごとに 1 回ずつ作る）。省くと日本語の図で、data-i18n も付けない
 //
 // 読める書き方（Mermaid の sequenceDiagram の一部）:
 //   participant A / participant A as 表示名      … 箱で描く
@@ -23,12 +25,14 @@ import { basename } from 'path';
 const args = process.argv.slice(2);
 const files = [];
 const labels = [];
+let lang = null;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--label') labels.push(args[++i] ?? '');
+  else if (args[i] === '--lang') lang = args[++i] ?? '';
   else files.push(args[i]);
 }
-if (!files.length) {
-  console.error('使い方: node scripts/seq.mjs <場面.mmd> [<場面2.mmd> …] [--label "<名前>" …]');
+if (!files.length || (lang !== null && !['ja', 'en'].includes(lang))) {
+  console.error('使い方: node scripts/seq.mjs <場面.mmd> [<場面2.mmd> …] [--label "<名前>" …] [--lang ja|en]');
   process.exit(2);
 }
 
@@ -184,25 +188,29 @@ function render(scene, label, sid) {
       + `<line x1="${(x1 + d * 4).toFixed(0)}" y1="${(y + 6).toFixed(0)}" x2="${(x2 - d * 4).toFixed(0)}" y2="${(y + 6).toFixed(0)}" marker-end="url(#${sid}-m)"/>`
       + `<text x="${tx.toFixed(0)}" y="${(y - 4).toFixed(0)}">${esc(lab)}</text></g>`);
   });
-  const who = st => st.self ? (st.to ? `${byId.get(st.from).name}・${byId.get(st.to).name}` : byId.get(st.from).name)
+  const sep = en ? ', ' : '・';
+  const who = st => st.self ? (st.to ? `${byId.get(st.from).name}${sep}${byId.get(st.to).name}` : byId.get(st.from).name)
     : `${byId.get(st.from).name} → ${byId.get(st.to).name}`;
-  const aria = `${label}のやり取り。登場するのは${lanes.map(l => l.name).join('・')}。`
-    + steps.map((st, i) => `${i + 1}. ${who(st)}：${st.text}`).join(' ');
+  const aria = (en ? `${label}: the exchange between ${lanes.map(l => l.name).join(', ')}. ` : `${label}のやり取り。登場するのは${lanes.map(l => l.name).join('・')}。`)
+    + steps.map((st, i) => `${i + 1}. ${who(st)}${en ? ': ' : '：'}${st.text}`).join(' ');
   const svg = `<svg class="seq-svg" viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="${esc(aria)}">${g.join('')}</svg>`;
   const lis = steps.map(st => `<li><span class="seq-who">${esc(who(st))}</span>${esc(st.text)}</li>`).join('');
   return `<div class="seq-panel" role="tabpanel"><p class="seq-panel-title">${esc(label)}</p>${svg}<ol class="seq-steps">${lis}</ol></div>`;
 }
 
+const en = lang === 'en';
 const scenes = files.map(parse);
-const names = scenes.map((s, i) => labels[i] || s.title || `場面 ${i + 1}`);
+const names = scenes.map((s, i) => labels[i] || s.title || (en ? `Scene ${i + 1}` : `場面 ${i + 1}`));
 // 同じページに図が 2 つ以上あっても、矢印の部品の id が重ならないように、中身から名前を作る
 const uid = 'seq-' + createHash('sha1').update(files.map(f => readFileSync(f, 'utf8')).join('\n')).digest('hex').slice(0, 6);
 const panels = scenes.map((s, i) => render(s, names[i], `${uid}-${i}`)).join('');
 // タブと操作のボタンは、スクリプトが動いたときだけ出す（hidden を外す）。動かないときは、場面も図もリストも全部見える
 const tabs = scenes.length > 1
-  ? `<div class="seq-tabs" role="tablist" aria-label="場面" hidden>${names.map((n, i) => `<button type="button" class="seq-tab" role="tab" aria-selected="${i === 0}">${esc(n)}</button>`).join('')}</div>`
+  ? `<div class="seq-tabs" role="tablist" aria-label="${en ? 'Scenes' : '場面'}" hidden>${names.map((n, i) => `<button type="button" class="seq-tab" role="tab" aria-selected="${i === 0}">${esc(n)}</button>`).join('')}</div>`
   : '';
-const controls = '<div class="seq-controls" hidden><button type="button" data-act="first">最初から</button><button type="button" data-act="prev">前へ</button>'
-  + '<button type="button" data-act="next">次へ</button><button type="button" data-act="all">すべて表示</button><span class="seq-count" aria-live="polite"></span></div>';
-process.stdout.write(`<div class="seq${scenes.length > 1 ? ' has-tabs' : ''}">${tabs}${controls}${panels}</div>\n`);
+const [first, prev, next, all] = en ? ['Restart', 'Back', 'Next', 'Show all'] : ['最初から', '前へ', '次へ', 'すべて表示'];
+const controls = `<div class="seq-controls" hidden><button type="button" data-act="first">${first}</button><button type="button" data-act="prev">${prev}</button>`
+  + `<button type="button" data-act="next">${next}</button><button type="button" data-act="all">${all}</button><span class="seq-count" aria-live="polite"></span></div>`;
+const langAttr = lang ? ` data-i18n lang="${lang}"` : '';
+process.stdout.write(`<div class="seq${scenes.length > 1 ? ' has-tabs' : ''}"${langAttr}>${tabs}${controls}${panels}</div>\n`);
 for (const w of warnings) console.error(`注意: ${w}`);

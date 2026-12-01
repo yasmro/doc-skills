@@ -2,11 +2,13 @@
 // このファイルは shared/scripts/mermaid.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
 // Mermaid の .mmd を、デジタル庁の色で SVG にして、HTML にそのまま貼れる形で出す。
 //
-// 使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit]
+// 使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit] [--lang ja|en]
 //   - 標準出力に <div class="figure-scroll"><svg ...>...</svg></div> を出す。これを <figure> の中に貼る
 //   - --palette theme: 色を、ページのテーマの CSS 変数（--paper・--ink・--primary など。slide-html のテーマ）で付ける。
 //     省くと dads（デジタル庁の色を直接書く。report-html）
 //   - --fit: 横に送らず、図の面の幅に合わせて縮めて見せる（slide-html）。<div class="figure-fit"> で包み、幅の注意は出さない
+//   - --lang en: 英語の図にする（日英を切り替える資料の英語の図）。読み上げの名前に足す「（横に送って見られます）」を英語にし、
+//     ER 図の「(no attributes)」も消さない。省くと日本語の図
 //   - 同じフォルダに <入力>.svg も書き出す（確認用。HTML には埋め込むので後で消してよい）
 //   - 拡大率の既定は 1.3。そのままだと文字が 11px 前後で、本文（16px）より小さすぎるため
 //   - 本文の幅（800px）より広い図は縮めず、横に送って見る（.figure-scroll）
@@ -37,9 +39,10 @@ const fitAt = argv.indexOf('--fit');
 const fit = fitAt >= 0;
 if (fit) argv.splice(fitAt, 1);
 const palette = flag('--palette') ?? 'dads';
+const lang = flag('--lang') ?? 'ja';
 const [input, alt, scaleArg] = argv;
-if (!input || !alt || !['dads', 'theme'].includes(palette)) {
-  console.error('使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit]');
+if (!input || !alt || !['dads', 'theme'].includes(palette) || !['ja', 'en'].includes(lang)) {
+  console.error('使い方: node scripts/mermaid.mjs <入力.mmd> "<代替テキスト>" [拡大率] [--palette dads|theme] [--fit] [--lang ja|en]');
   process.exit(2);
 }
 const scale = Number(scaleArg ?? 1.3);
@@ -113,8 +116,8 @@ if (palette === 'dads') {
   }
 }
 
-// ER 図で属性のない実体に出る英語の「(no attributes)」を消す。日本語の資料に英語が混ざらないようにするため
-svg = svg.replace(/^\s*<text\b[^>]*>\(no attributes\)<\/text>\s*$/gm, '');
+// ER 図で属性のない実体に出る英語の「(no attributes)」を消す。日本語の資料に英語が混ざらないようにするため（英語の図では残す）
+if (lang === 'ja') svg = svg.replace(/^\s*<text\b[^>]*>\(no attributes\)<\/text>\s*$/gm, '');
 
 // CSS を、この図の中だけに効くようにする
 svg = svg.replace(/(<style>[\s\S]*?)(^\s*)svg(\s*\{)/m, `$1$2#${prefix}$3`);
@@ -152,9 +155,9 @@ if (fit) {
 if (w > FIGURE_INNER_WIDTH) {
   console.error(`この図は幅 ${w}px で、図の面の内側の幅（${FIGURE_INNER_WIDTH}px）より広い。縮めずに横に送って見る図になる。`);
   console.error('縦向き（flowchart TB）にする・問いを菱形でなく角の丸い箱にする・倍率を下げる（3つ目の引数）で収まらないかを先に試すこと。');
-  console.error('figcaption に「（横に送って見られます）」と書くこと。');
+  console.error(lang === 'en' ? 'figcaption に「(scroll sideways to see all)」と書くこと。' : 'figcaption に「（横に送って見られます）」と書くこと。');
 }
 
 process.stdout.write(
-  `<div class="figure-scroll" tabindex="0" role="region" aria-label="${escAttr(alt)}（横に送って見られます）">\n${svg.trim()}\n</div>\n`,
+  `<div class="figure-scroll" tabindex="0" role="region" aria-label="${escAttr(alt)}${lang === 'en' ? ' (scroll sideways to see all)' : '（横に送って見られます）'}">\n${svg.trim()}\n</div>\n`,
 );
