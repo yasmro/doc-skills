@@ -8,6 +8,7 @@
 //       * 読み込めなかった画像
 //       * SVG の描画範囲（viewBox）からはみ出した文字
 //       * SVG の箱（rect）からはみ出した文字
+//       * SVG の中で重なっている文字どうし（ER 図の属性の行では、型と名前のすき間が字の半分より狭いものも）
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
@@ -30,7 +31,7 @@
 //     dark-page-01-<節の id>-01.png …）を作る
 //   - 日英を切り替える資料（data-i18n のある資料）では:
 //       * 日本語と英語の数が合わない所・日英の両方で出る所（data-i18n の外）の日本語・英語の所に残った日本語を、問題として出す
-//       * 上の調べものは html の lang の言語で行い、もう一方の言語でも開き直して、はみ出し・コントラスト・拡大表示・やり取りの図を調べ、
+//       * 上の調べものは html の lang の言語で行い、もう一方の言語でも開き直して、はみ出し・文字の重なり・コントラスト・拡大表示・やり取りの図を調べ、
 //         en-shot-01.png …（ページに分けた資料では en-page-01-<節の id>-01.png …。言語は ja か en）を作る
 //   - 出力先フォルダの既定は /tmp/report-html-shots/<HTML の名前>/
 //
@@ -108,6 +109,41 @@ function findLowContrast() {
     if (!found.has(key)) found.set(key, { ratio: ratio.toFixed(1), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 20) });
   }
   return [...found].map(([key, v]) => `文字と背景 ${key} が ${v.ratio}:1（「${v.text}」）`);
+}
+
+// SVG の中で、文字どうしが重なっている所を探す（ページの中で動かす）。同じ図の中の文字を 2 つずつ比べ、
+// 縦に小さい方の高さの半分以上重なる（同じ行にある）のに、横にも重なっている組を出す。縦に少しだけ重なる組（上下に並べた行・
+// グラフの目盛りと区分の名前の角）は、文字の箱の上下の余白が触れているだけなので数えない。
+// ER 図の属性の行（.mono の型と名前）は、くっつくと 1 語に読めるので、すき間が字の大きさの半分より狭ければ出す。
+// 隠れた文字・変形（transform）のある文字・図の中に入れ子にした SVG（AWS のアイコン）の中の文字は比べない
+function findTextOverlaps() {
+  const shown = el => {
+    for (let e = el; e instanceof Element; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0 || (e !== el && e.hasAttribute('transform'))) return false;
+    }
+    return !el.hasAttribute('transform');
+  };
+  const out = [];
+  for (const svg of document.querySelectorAll('svg')) {
+    if (svg.ownerSVGElement || !svg.getClientRects().length) continue;
+    const items = [...svg.querySelectorAll('text')].filter(t => t.ownerSVGElement === svg && t.textContent.trim() && shown(t))
+      .map(t => ({ t, b: t.getBBox(), er: t.matches('g.entity .mono'), size: parseFloat(getComputedStyle(t).fontSize) }));
+    for (const [i, p] of items.entries()) {
+      for (const q of items.slice(i + 1)) {
+        const oy = Math.min(p.b.y + p.b.height, q.b.y + q.b.height) - Math.max(p.b.y, q.b.y);
+        if (oy < Math.min(p.b.height, q.b.height) / 2) continue;
+        const gap = Math.max(p.b.x, q.b.x) - Math.min(p.b.x + p.b.width, q.b.x + q.b.width);
+        const er = p.er && q.er;
+        if (gap >= (er ? Math.min(p.size, q.size) / 2 : 0)) continue;
+        if (p.t.textContent === q.t.textContent && Math.abs(p.b.x - q.b.x) < 1 && Math.abs(p.b.y - q.b.y) < 1) continue;
+        out.push(er
+          ? `ER 図の属性の型と名前がくっついている（すき間 ${gap.toFixed(1)}px。名前を短くする）: 「${p.t.textContent.trim()}」と「${q.t.textContent.trim()}」`
+          : `SVG の文字どうしが重なっている: 「${p.t.textContent.trim().slice(0, 30)}」と「${q.t.textContent.trim().slice(0, 30)}」`);
+      }
+    }
+  }
+  return out;
 }
 
 // 決まった値（#e8f1fe など）で色を書いた図の色を集める（ページの中で動かす）。やり取りの図（.seq）は CSS で色を付けるので除く。
@@ -264,6 +300,7 @@ const { problems, urls } = await page.evaluate(() => {
   return { problems: out, urls };
 });
 for (const v of urls) if (!isFontRequest(v)) problems.push(`外部を読み込んでいる: ${v}`);
+problems.push(...await page.evaluate(findTextOverlaps));
 
 for (const url of external) problems.push(`外部へ通信しようとした（止めた）: ${url}`);
 
@@ -532,6 +569,7 @@ for (const lang of langs.filter(l => l !== primaryLang)) {
     return out;
   });
   for (const l of layout) problems.push(`${tag}${l}`);
+  for (const o of await page.evaluate(findTextOverlaps)) problems.push(`${tag}${o}`);
   for (const c of await page.evaluate(findLowContrast)) problems.push(`${tag}コントラストが足りない: ${c}`);
   await testZoom(tag);
   await testSeq(`${lang}-`, tag);

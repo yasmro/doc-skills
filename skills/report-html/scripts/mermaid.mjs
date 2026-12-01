@@ -17,7 +17,8 @@
 //   - 図の中の CSS（text {} や svg {}）を、この図の中だけに効くようにする
 //   - id（矢印の部品など）に図ごとの名前を付け、図が2つ以上あっても取り違えないようにする
 //   - 書体の指定と外部フォントの読み込みを消し、ページ本文の書体と字形の機能（palt など）を受け継ぐようにする
-//   - クラス図の属性・操作の行と ER 図の属性の行の幅を、日本語の字の幅で見積もり直す（下の MONO_FROM の注釈）
+//   - クラス図の属性・操作の行と ER 図の属性の行の幅を、日本語の字の幅で見積もり直す（下の PATCHES の注釈）
+//   - subgraph と入れ子の状態の見出しが枠に収まるよう、見出しの幅を枠の最小の幅にする（同じ）
 //
 // 図を描くのは npm の beautiful-mermaid（MIT）。このスキルのフォルダで `npm install` しておく（README.md の「セットアップ」）
 import { existsSync, readFileSync, writeFileSync } from 'fs';
@@ -26,28 +27,49 @@ import { fileURLToPath } from 'url';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// beautiful-mermaid の等幅の文字の幅の見積もり（estimateMonoTextWidth）は、どの字も 1 字 0.6em と数える。
-// この見積もりを使うのは、クラス図の属性・操作の行と、ER 図の属性の行だけ。日本語の字は 1 字 1em ほどで描かれるので、
-// 箱の幅が足りず、文字が箱からはみ出す（ER 図では、名前が型の文字に重なる）。そこで、読み込むときに式を書き換え、
-// 全角の字 1 字ごとに 0.4em を足す（合わせて 1em）。英字だけの行は今と同じ値になるので、日本語のない図の出力は変わらない。
+// beautiful-mermaid を読み込むときに、次の 2 か所の式を書き換える（PATCHES）。
 // beautiful-mermaid の版を上げて式が変わったら、書き換えずに止まる（気づかないまま直らない状態にしないため）
-const MONO_FROM = 'return text.length * fontSize * 0.6;';
-const MONO_TO = 'return text.length * fontSize * 0.6 + (text.match(/[\\u1100-\\u115f\\u2e80-\\ua4cf\\uac00-\\ud7a3\\uf900-\\ufaff\\ufe30-\\ufe4f\\uff00-\\uff60\\uffe0-\\uffe6]/g) || []).length * fontSize * 0.4;';
+//   1. 等幅の文字の幅の見積もり（estimateMonoTextWidth）は、どの字も 1 字 0.6em と数える。
+//      この見積もりを使うのは、クラス図の属性・操作の行と、ER 図の属性の行だけ。日本語の字は 1 字 1em ほどで描かれるので、
+//      箱の幅が足りず、文字が箱からはみ出す（ER 図では、名前が型の文字に重なる）。そこで、全角の字 1 字ごとに 0.4em を足す
+//      （合わせて 1em）。英字だけの行は今と同じ値になるので、日本語のない図の出力は変わらない。
+//   2. subgraph と入れ子の状態の見出しの幅を、配置を決める ELK に渡していない。そのため、中のノードが少ないと、
+//      見出しが枠の右へはみ出す。そこで、見出しの幅の見積もり（太字の分を見込んで 1.1 倍）に左右の余白 12px ずつを足し、
+//      枠の最小の幅として渡す。見出しが収まる図の出力は変わらない。図全体が縦向き（TB・TD・BT）で、向きを変えた
+//      subgraph がないときは、ELK が縦と横を入れ替えて読むので、(高さ, 幅) の順に渡す
+const HEAD_W = '(measureMultilineText(sg.label, FONT_SIZES.groupHeader, FONT_WEIGHTS.groupHeader).width * 1.1 + 24).toFixed(1)';
+const VERTICAL = '(/^(TB|TD|BT)$/.test(graph.direction) && !graph.subgraphs.some(function f(s) { return s.direction !== undefined || s.children.some(f); }))';
+const PATCHES = [
+  {
+    what: '等幅の字の幅の見積もり',
+    from: 'return text.length * fontSize * 0.6;',
+    to: 'return text.length * fontSize * 0.6 + (text.match(/[\\u1100-\\u115f\\u2e80-\\ua4cf\\uac00-\\ud7a3\\uf900-\\ufaff\\ufe30-\\ufe4f\\uff00-\\uff60\\uffe0-\\uffe6]/g) || []).length * fontSize * 0.4;',
+  },
+  {
+    what: 'subgraph の見出しの渡し方',
+    from: 'labels: sg.label ? [{ text: sg.label }] : void 0,',
+    to: `labels: sg.label ? [{ text: sg.label }] : void 0, ...(sg.label ? (Object.assign(layoutOptions, { "elk.nodeSize.constraints": "[MINIMUM_SIZE]", "elk.nodeSize.minimum": ${VERTICAL} ? "(20.0," + ${HEAD_W} + ")" : "(" + ${HEAD_W} + ",20.0)" }), {}) : {}),`,
+  },
+];
 const BM = join(skillRoot, 'node_modules/beautiful-mermaid/dist/index.js');
 if (existsSync(BM)) {
-  if (!readFileSync(BM, 'utf8').includes(MONO_FROM)) {
-    console.error('beautiful-mermaid の等幅の字の幅の見積もりが、書き換えを前提にした形でなくなった（版が変わった可能性がある）。mermaid.mjs の MONO_FROM と MONO_TO を見直すこと。');
-    process.exit(1);
+  const source = readFileSync(BM, 'utf8');
+  for (const { what, from } of PATCHES) {
+    if (!source.includes(from)) {
+      console.error(`beautiful-mermaid の${what}が、書き換えを前提にした形でなくなった（版が変わった可能性がある）。mermaid.mjs の PATCHES を見直すこと。`);
+      process.exit(1);
+    }
   }
   const { register } = await import('node:module');
   if (typeof register !== 'function') {
-    console.error(`Node.js 20.6 以上で実行すること（いまは ${process.version}）。日本語の字の幅を見積もり直すのに、Node.js の module.register を使う。`);
+    console.error(`Node.js 20.6 以上で実行すること（いまは ${process.version}）。beautiful-mermaid の式を書き換えるのに、Node.js の module.register を使う。`);
     process.exit(1);
   }
-  const hooks = `export async function load(url, context, next) {
+  const hooks = `const PATCHES = ${JSON.stringify(PATCHES)};
+export async function load(url, context, next) {
   const r = await next(url, context);
   if (!url.endsWith('/beautiful-mermaid/dist/index.js')) return r;
-  return { ...r, source: String(r.source).replace(${JSON.stringify(MONO_FROM)}, ${JSON.stringify(MONO_TO)}) };
+  return { ...r, source: PATCHES.reduce((s, p) => s.replace(p.from, () => p.to), String(r.source)) };
 }`;
   register('data:text/javascript,' + encodeURIComponent(hooks));
 }
