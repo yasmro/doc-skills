@@ -27,8 +27,11 @@ const SKILLS = {
     files: {
       'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
       'scripts/seq.mjs': 'scripts/seq.mjs',
+      'scripts/diagram.mjs': 'scripts/diagram.mjs',
       'scripts/aws.mjs': 'scripts/aws.mjs',
       'scripts/aws-icons.mjs': 'scripts/aws-icons.mjs',
+      'scripts/flow.mjs': 'scripts/flow.mjs',
+      'scripts/timeline.mjs': 'scripts/timeline.mjs',
       'scripts/check.mjs': 'scripts/check.mjs',
       'scripts/browser.mjs': 'scripts/browser.mjs',
       'scripts/to-artifact.mjs': 'scripts/to-artifact.mjs',
