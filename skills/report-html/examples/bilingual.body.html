@@ -98,6 +98,132 @@
       <p data-i18n lang="ja">索引を作り直す処理が、毎晩 2 時の 1 回だけ動いていた。そのため、朝に出したお知らせは、次の日まで検索に出なかった。</p>
       <p data-i18n lang="en">The job that rebuilds the index ran only once, at 2 a.m. every night. As a result, a notice posted in the morning did not appear in search until the next day.</p>
 
+      <!-- 1 つの examples/bilingual-timeline.json から、node scripts/timeline.mjs で日本語の図と、--lang en で英語の図を作る -->
+      <figure class="figure" data-i18n lang="ja">
+<div class="figure-scroll" tabindex="0" role="region" aria-label="お知らせが検索に出るまでの時間の流れ。直す前は、索引を毎晩 2 時に作り直すので、9 時に出したお知らせは次の日の 2 時まで検索に出ない。直したあとは、毎時 0 分に作り直すので、遅くても 1 時間で出る（横に送って見られます）">
+<svg id="timeline-bilingual-timeline" class="timeline" width="750" height="240" viewBox="0 0 750 240" role="img" aria-label="お知らせが検索に出るまでの時間の流れ。直す前は、索引を毎晩 2 時に作り直すので、9 時に出したお知らせは次の日の 2 時まで検索に出ない。直したあとは、毎時 0 分に作り直すので、遅くても 1 時間で出る" xmlns="http://www.w3.org/2000/svg">
+<path d="M105,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M156,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M207,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M258,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M309,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M360,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M411,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M462,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M513,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M564,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M615,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M666,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M717,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M16,128 H734" stroke="var(--gray-200, #cccccc)" stroke-width="1"/>
+<path d="M16,224 H734" stroke="var(--gray-200, #cccccc)" stroke-width="1"/>
+<path d="M105,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M156,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M207,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M258,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M309,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M360,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M411,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M462,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M513,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M564,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M615,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M666,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M717,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<text x="105" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">00:00</text>
+<text x="156" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">02:00</text>
+<text x="207" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">04:00</text>
+<text x="258" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">06:00</text>
+<text x="309" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">08:00</text>
+<text x="360" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">10:00</text>
+<text x="411" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12:00</text>
+<text x="462" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">14:00</text>
+<text x="513" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">16:00</text>
+<text x="564" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">18:00</text>
+<text x="615" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">20:00</text>
+<text x="666" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">22:00</text>
+<text x="717" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">24:00</text>
+<path d="M105,40 H727" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M729,40 L721,35.5 L721,44.5 Z" fill="var(--gray-600, #666666)"/>
+<text x="16" y="93" font-size="14" font-weight="700" fill="var(--gray-900, #1a1a1a)">直す前</text>
+<path d="M156,65 L163,72 L156,79 L149,72 Z" fill="var(--key-900, #0017c1)"/>
+<text x="166" y="76" font-size="12" fill="var(--gray-900, #1a1a1a)">索引を作り直す</text>
+<circle cx="334.5" cy="72" r="5.5" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-900, #1a1a1a)" stroke-width="2"/><circle cx="334.5" cy="72" r="2.5" fill="var(--gray-900, #1a1a1a)"/>
+<text x="344.5" y="76" font-size="12" fill="var(--gray-900, #1a1a1a)">お知らせを出す</text>
+<rect x="334.5" y="93" width="382.5" height="22" rx="4" fill="var(--red-50, #fdeeee)" stroke="var(--red-1000, #a90000)" stroke-width="1"/>
+<text x="525.8" y="108" font-size="12" text-anchor="middle" fill="var(--red-1000, #a90000)">次の日の 2 時まで検索に出ない</text>
+<text x="16" y="181" font-size="14" font-weight="700" fill="var(--gray-900, #1a1a1a)">直したあと</text>
+<rect x="334.5" y="157" width="25.5" height="22" rx="4" fill="var(--yellow-50, #fbf5e0)" stroke="var(--yellow-1100, #6e5600)" stroke-width="1"/>
+<text x="334.5" y="152" font-size="12" fill="var(--gray-900, #1a1a1a)">最大 1 時間</text>
+<path d="M360,193 L367,200 L360,207 L353,200 Z" fill="var(--green-900, #115a36)"/>
+<text x="370" y="204" font-size="12" fill="var(--gray-900, #1a1a1a)">毎時 0 分に作り直す</text>
+</svg>
+</div>
+        <figcaption>図1　お知らせが検索に出るまで（直す前と直したあと）</figcaption>
+      </figure>
+      <figure class="figure" data-i18n lang="en">
+<div class="figure-scroll" tabindex="0" role="region" aria-label="Timeline of when a notice appears in search. Before the fix, the index was rebuilt at 2 a.m. every night, so a notice posted at 9 a.m. did not appear until 2 a.m. the next day. After the fix, the index is rebuilt every hour on the hour, so a notice appears within an hour (scroll sideways to see all)">
+<svg id="timeline-bilingual-timeline-en" class="timeline" width="750" height="240" viewBox="0 0 750 240" role="img" aria-label="Timeline of when a notice appears in search. Before the fix, the index was rebuilt at 2 a.m. every night, so a notice posted at 9 a.m. did not appear until 2 a.m. the next day. After the fix, the index is rebuilt every hour on the hour, so a notice appears within an hour" xmlns="http://www.w3.org/2000/svg">
+<path d="M96,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M147.8,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M199.5,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M251.3,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M303,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M354.8,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M406.5,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M458.3,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M510,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M561.8,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M613.5,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M665.3,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M717,40 V224" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M16,128 H734" stroke="var(--gray-200, #cccccc)" stroke-width="1"/>
+<path d="M16,224 H734" stroke="var(--gray-200, #cccccc)" stroke-width="1"/>
+<path d="M96,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M147.8,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M199.5,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M251.3,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M303,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M354.8,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M406.5,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M458.3,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M510,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M561.8,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M613.5,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M665.3,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M717,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<text x="96" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">00:00</text>
+<text x="147.8" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">02:00</text>
+<text x="199.5" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">04:00</text>
+<text x="251.3" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">06:00</text>
+<text x="303" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">08:00</text>
+<text x="354.8" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">10:00</text>
+<text x="406.5" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12:00</text>
+<text x="458.3" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">14:00</text>
+<text x="510" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">16:00</text>
+<text x="561.8" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">18:00</text>
+<text x="613.5" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">20:00</text>
+<text x="665.3" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">22:00</text>
+<text x="717" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">24:00</text>
+<path d="M96,40 H727" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M729,40 L721,35.5 L721,44.5 Z" fill="var(--gray-600, #666666)"/>
+<text x="16" y="93" font-size="14" font-weight="700" fill="var(--gray-900, #1a1a1a)">Before</text>
+<path d="M147.8,65 L154.8,72 L147.8,79 L140.8,72 Z" fill="var(--key-900, #0017c1)"/>
+<text x="157.8" y="76" font-size="12" fill="var(--gray-900, #1a1a1a)">Rebuild the index</text>
+<circle cx="328.9" cy="72" r="5.5" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-900, #1a1a1a)" stroke-width="2"/><circle cx="328.9" cy="72" r="2.5" fill="var(--gray-900, #1a1a1a)"/>
+<text x="338.9" y="76" font-size="12" fill="var(--gray-900, #1a1a1a)">Post a notice</text>
+<rect x="328.9" y="93" width="388.1" height="22" rx="4" fill="var(--red-50, #fdeeee)" stroke="var(--red-1000, #a90000)" stroke-width="1"/>
+<text x="522.9" y="108" font-size="12" text-anchor="middle" fill="var(--red-1000, #a90000)">Not in search until 2 a.m. the next day</text>
+<text x="16" y="181" font-size="14" font-weight="700" fill="var(--gray-900, #1a1a1a)">After</text>
+<rect x="328.9" y="157" width="25.9" height="22" rx="4" fill="var(--yellow-50, #fbf5e0)" stroke="var(--yellow-1100, #6e5600)" stroke-width="1"/>
+<text x="328.9" y="152" font-size="12" fill="var(--gray-900, #1a1a1a)">Up to 1 hour</text>
+<path d="M354.8,193 L361.8,200 L354.8,207 L347.8,200 Z" fill="var(--green-900, #115a36)"/>
+<text x="364.8" y="204" font-size="12" fill="var(--gray-900, #1a1a1a)">Rebuilt every hour on the hour</text>
+</svg>
+</div>
+        <figcaption>Figure 1. When a notice appears in search (before and after the fix)</figcaption>
+      </figure>
+
       <h2 id="item-1-fix"><span data-i18n lang="ja">直し方</span><span data-i18n lang="en">Fix</span></h2>
       <p data-i18n lang="ja">作り直す処理を、1 時間ごとに動かすようにした。動かす間隔は、設定ファイルの次の行で決まる。</p>
       <p data-i18n lang="en">We changed the job to run every hour. The interval is set by the following line in the configuration file.</p>
@@ -189,7 +315,7 @@
 </g>
 </svg>
 </div>
-        <figcaption>図1　サーバーが行ごとにデータベースへ問い合わせている</figcaption>
+        <figcaption>図2　サーバーが行ごとにデータベースへ問い合わせている</figcaption>
       </figure>
       <figure class="figure" data-i18n lang="en">
 <div class="figure-scroll" tabindex="0" role="region" aria-label="What happens when the list page opens. The server queries the database once per row (scroll sideways to see all)">
@@ -248,7 +374,7 @@
 </g>
 </svg>
 </div>
-        <figcaption>Figure 1. The server queries the database once per row</figcaption>
+        <figcaption>Figure 2. The server queries the database once per row</figcaption>
       </figure>
 
       <h2 id="item-2-steps"><span data-i18n lang="ja">やり取り</span><span data-i18n lang="en">Exchange</span></h2>
@@ -344,7 +470,7 @@
 <text x="582" y="288" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">③ 遅いとき</text>
 </svg>
 </div>
-        <figcaption>図2　直したあとの構成</figcaption>
+        <figcaption>図3　直したあとの構成</figcaption>
       </figure>
       <figure class="figure" data-i18n lang="en">
 <div class="figure-scroll" tabindex="0" role="region" aria-label="Architecture after the fix. Requests go from employees' browsers through the ALB to the portal server. The server fetches the list from the database in one query and sends the time to display to the new metrics. When the page is slow, the owner is alerted (scroll sideways to see all)">
@@ -407,7 +533,7 @@
 <text x="584.5" y="288" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">③ When slow</text>
 </svg>
 </div>
-        <figcaption>Figure 2. Architecture after the fix</figcaption>
+        <figcaption>Figure 3. Architecture after the fix</figcaption>
       </figure>
       <ol class="circled" data-i18n lang="ja">
         <li>一覧の行と詳細を、データベースからまとめて 1 回で取る。</li>

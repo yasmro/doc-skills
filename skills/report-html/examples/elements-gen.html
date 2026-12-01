@@ -1245,7 +1245,7 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
         <li><a href="#top"><span class="nav-name">要点</span><span class="nav-status">h1・題名の下の補足・要点</span></a></li>
         <li><a href="#bg"><span class="nav-name">1. 背景</span><span class="nav-status">h2〜h6・文中の要素</span></a></li>
         <li><a href="#found"><span class="nav-name">2. わかったこと</span><span class="nav-status">表・補足・注意</span></a></li>
-        <li><a href="#fix"><span class="nav-name">3. 直し方</span><span class="nav-status">図・AWS の構成図・コード・開閉</span></a></li>
+        <li><a href="#fix"><span class="nav-name">3. 直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
         <li><a href="#next"><span class="nav-name">4. 次にやること</span><span class="nav-status">チェックリスト</span></a></li>
       </ul>
     </div>
@@ -1621,6 +1621,125 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
         <li>一覧を返すまでの時間を、計測に送る。</li>
         <li>1 秒を超える回が 5 分続いたら、担当者に知らせる。</li>
       </ol>
+
+      <h3 id="fix-alert">3.6 遅いときに知らせるまで</h3>
+      <p>③ の知らせは、次の順に判断して出す。同じことで何度も知らせないよう、知らせるのは 1 時間に 1 回までにする。</p>
+      <!-- node scripts/flow.mjs examples/flow-alert.json "<代替テキスト>" の出力 -->
+      <figure class="figure">
+<div class="figure-scroll" tabindex="0" role="region" aria-label="遅いときに担当者に知らせるかどうかの判断。一覧を返すまでが 1 秒を超え、それが 5 分続き、この 1 時間にまだ知らせていなければ、担当者に知らせる。1 秒以内なら何もせず、ほかの場合は次の計測を待つ（横に送って見られます）">
+<svg id="flow-alert" class="flow" width="664" height="496" viewBox="0 0 664 496" role="img" aria-label="遅いときに担当者に知らせるかどうかの判断。一覧を返すまでが 1 秒を超え、それが 5 分続き、この 1 時間にまだ知らせていなければ、担当者に知らせる。1 秒以内なら何もせず、ほかの場合は次の計測を待つ" xmlns="http://www.w3.org/2000/svg">
+<path d="M132.5,57 L132.5,96" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M132.5,103 L128,95 L137,95 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M132.5,157 L132.5,196" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M132.5,203 L128,195 L137,195 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M208.5,130 L569.5,130 Q575.5,130 575.5,136 L575.5,432" fill="none" stroke="var(--green-900, #115a36)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M575.5,439 L571,431 L580,431 Z" fill="var(--green-900, #115a36)"/>
+<path d="M132.5,257 L132.5,296" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M132.5,303 L128,295 L137,295 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M198.5,230 L370,230 Q376,230 376,236 L376,432" fill="none" stroke="var(--key-900, #0017c1)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M376,439 L371.5,431 L380.5,431 Z" fill="var(--key-900, #0017c1)"/>
+<path d="M132.5,393 L132.5,432" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M132.5,439 L128,431 L137,431 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M238,348 L370,348 Q376,348 376,354 L376,432" fill="none" stroke="var(--key-900, #0017c1)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M376,439 L371.5,431 L380.5,431 Z" fill="var(--key-900, #0017c1)"/>
+<rect x="73.5" y="20" width="118" height="36" rx="18" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<circle cx="92.5" cy="38" r="4" fill="var(--gray-700, #4d4d4d)"/>
+<text x="140.5" y="43" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">一覧を返す</text>
+<path d="M132.5,104 L207.5,130 L132.5,156 L57.5,130 Z" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="132.5" y="135" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">1 秒を超えたか</text>
+<path d="M132.5,204 L197.5,230 L132.5,256 L67.5,230 Z" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="132.5" y="235" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">5 分続いたか</text>
+<path d="M132.5,304 L237,348 L132.5,392 L28,348 Z" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="132.5" y="343" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">この 1 時間はまだ</text>
+<text x="132.5" y="363" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">知らせていないか</text>
+<rect x="50" y="440" width="165" height="36" rx="18" fill="var(--red-50, #fdeeee)" stroke="var(--red-1000, #a90000)" stroke-width="1.5"/>
+<circle cx="69" cy="458" r="4.5" fill="none" stroke="var(--red-1000, #a90000)" stroke-width="2"/>
+<text x="140.5" y="463" font-size="14" text-anchor="middle" fill="var(--red-1000, #a90000)" font-weight="700">担当者に知らせる</text>
+<rect x="515" y="440" width="121" height="36" rx="18" fill="var(--green-50, #e6f5ec)" stroke="var(--green-900, #115a36)" stroke-width="1.5"/>
+<circle cx="534" cy="458" r="4.5" fill="none" stroke="var(--green-900, #115a36)" stroke-width="2"/>
+<text x="583.5" y="463" font-size="14" text-anchor="middle" fill="var(--green-900, #115a36)" font-weight="700">何もしない</text>
+<rect x="301" y="440" width="150" height="36" rx="18" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<circle cx="320" cy="458" r="4.5" fill="none" stroke="var(--key-900, #0017c1)" stroke-width="2"/>
+<text x="384" y="463" font-size="14" text-anchor="middle" fill="var(--key-900, #0017c1)" font-weight="700">次の計測を待つ</text>
+<rect x="114.5" y="163" width="36" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-700, #4d4d4d)"/>
+<text x="132.5" y="177" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">はい</text>
+<rect x="214.5" y="120" width="48" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--green-900, #115a36)"/>
+<text x="238.5" y="134" font-size="12" text-anchor="middle" fill="var(--green-900, #115a36)">いいえ</text>
+<rect x="114.5" y="263" width="36" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-700, #4d4d4d)"/>
+<text x="132.5" y="277" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">はい</text>
+<rect x="204.5" y="220" width="48" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--key-900, #0017c1)"/>
+<text x="228.5" y="234" font-size="12" text-anchor="middle" fill="var(--key-900, #0017c1)">いいえ</text>
+<rect x="114.5" y="399" width="36" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-700, #4d4d4d)"/>
+<text x="132.5" y="413" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">はい</text>
+<rect x="244" y="338" width="48" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--key-900, #0017c1)"/>
+<text x="268" y="352" font-size="12" text-anchor="middle" fill="var(--key-900, #0017c1)">いいえ</text>
+</svg>
+</div>
+        <figcaption>図4　遅いときに担当者に知らせるかどうかの判断</figcaption>
+      </figure>
+
+      <h3 id="fix-schedule">3.7 リリースまでの予定</h3>
+      <!-- node scripts/timeline.mjs examples/timeline-release.json "<代替テキスト>" の出力 -->
+      <figure class="figure">
+<div class="figure-scroll" tabindex="0" role="region" aria-label="リリースまでの予定。12 月 1 日から 3 日で 1 回で取るよう直し、4 日から 6 日でレビューする。7 日と 8 日にステージングで測り、9 日に 1 秒以内を確かめて、10 日に本番に出す（横に送って見られます）">
+<svg id="timeline-release" class="timeline" width="750" height="224" viewBox="0 0 750 224" role="img" aria-label="リリースまでの予定。12 月 1 日から 3 日で 1 回で取るよう直し、4 日から 6 日でレビューする。7 日と 8 日にステージングで測り、9 日に 1 秒以内を確かめて、10 日に本番に出す" xmlns="http://www.w3.org/2000/svg">
+<path d="M96,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M152.9,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M209.8,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M266.7,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M323.6,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M380.5,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M437.5,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M494.4,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M551.3,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M608.2,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M665.1,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M722,40 V208" stroke="var(--gray-100, #e6e6e6)" stroke-width="1"/>
+<path d="M16,96 H734" stroke="var(--gray-200, #cccccc)" stroke-width="1"/>
+<path d="M16,160 H734" stroke="var(--gray-200, #cccccc)" stroke-width="1"/>
+<path d="M16,208 H734" stroke="var(--gray-200, #cccccc)" stroke-width="1"/>
+<path d="M96,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M152.9,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M209.8,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M266.7,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M323.6,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M380.5,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M437.5,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M494.4,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M551.3,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M608.2,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M665.1,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M722,37 V43" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<text x="124.5" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/1</text>
+<text x="181.4" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/2</text>
+<text x="238.3" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/3</text>
+<text x="295.2" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/4</text>
+<text x="352.1" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/5</text>
+<text x="409" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/6</text>
+<text x="465.9" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/7</text>
+<text x="522.8" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/8</text>
+<text x="579.7" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/9</text>
+<text x="636.6" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/10</text>
+<text x="693.5" y="32" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">12/11</text>
+<path d="M96,40 H732" stroke="var(--gray-600, #666666)" stroke-width="1.5"/>
+<path d="M734,40 L726,35.5 L726,44.5 Z" fill="var(--gray-600, #666666)"/>
+<text x="16" y="77" font-size="14" font-weight="700" fill="var(--gray-900, #1a1a1a)">開発</text>
+<rect x="96" y="61" width="170.7" height="22" rx="4" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1"/>
+<text x="181.4" y="76" font-size="12" text-anchor="middle" fill="var(--key-900, #0017c1)">1 回で取るよう直す</text>
+<rect x="266.7" y="61" width="170.7" height="22" rx="4" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="352.1" y="76" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">レビュー</text>
+<text x="16" y="133" font-size="14" font-weight="700" fill="var(--gray-900, #1a1a1a)">確かめ</text>
+<rect x="437.5" y="125" width="113.8" height="22" rx="4" fill="var(--yellow-50, #fbf5e0)" stroke="var(--yellow-1100, #6e5600)" stroke-width="1"/>
+<text x="437.5" y="120" font-size="12" fill="var(--gray-900, #1a1a1a)">ステージングで測る</text>
+<circle cx="579.7" cy="136" r="5.5" fill="var(--figure-bg, #ffffff)" stroke="var(--green-900, #115a36)" stroke-width="2"/><circle cx="579.7" cy="136" r="2.5" fill="var(--green-900, #115a36)"/>
+<text x="589.7" y="140" font-size="12" fill="var(--gray-900, #1a1a1a)">1 秒以内を確かめる</text>
+<text x="16" y="189" font-size="14" font-weight="700" fill="var(--gray-900, #1a1a1a)">リリース</text>
+<path d="M636.6,177 L643.6,184 L636.6,191 L629.6,184 Z" fill="var(--gray-900, #1a1a1a)"/>
+<text x="646.6" y="188" font-size="12" fill="var(--gray-900, #1a1a1a)">本番に出す</text>
+</svg>
+</div>
+        <figcaption>図5　リリースまでの予定（12 月 10 日に本番に出す）</figcaption>
+      </figure>
 
       <hr>
 
