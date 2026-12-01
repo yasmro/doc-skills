@@ -97,7 +97,10 @@ body {
   --purple-50: #f1eafa;  /* 2つ目の主体（相手）の背景。図で自社と他社、A 案と B 案などを描き分けるときの B */
   --purple-800: #5c10be; /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
 
-  /* リンクとフォーカスの色（デジタル庁デザインシステムの指定） */
+  /* リンクとフォーカスの色（デジタル庁デザインシステムの指定）。
+     リンクは、主の色を替えても青のままにする（ダッシュボードのガイドブックのカラーパレットも、どの色の組でも Link は #0017C1） */
+  --link: #0017c1;         /* blue-900。--page-bg の上で 10.6:1 */
+  --link-hover: #00118f;   /* blue-1000 */
   --link-visited: #8b008b; /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
   --link-active: #c74700;  /* 押している間（orange-800。--page-bg の上で 4.7:1） */
   --focus-ring: #000000;
@@ -180,6 +183,8 @@ body {
     --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
     --purple-50: #2a1a47;
     --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
+    --link: #9db7f9;         /* blue-300 */
+    --link-hover: #c5d7fb;   /* blue-200 */
     --link-visited: #ff8eff; /* magenta-300 */
     --link-active: #ff8d44;  /* orange-400 */
     --focus-ring: #ffffff;
@@ -221,6 +226,8 @@ body {
     --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
     --purple-50: #2a1a47;
     --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
+    --link: #9db7f9;         /* blue-300 */
+    --link-hover: #c5d7fb;   /* blue-200 */
     --link-visited: #ff8eff; /* magenta-300 */
     --link-active: #ff8d44;  /* orange-400 */
     --focus-ring: #ffffff;
@@ -266,14 +273,14 @@ body {
 
 /* リンク。デジタル庁デザインシステムのリンクの状態（通常・訪問済み・マウスを乗せたとき・押している間）に合わせる */
 a:any-link {
-  color: var(--key-900);
+  color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 a:visited { color: var(--link-visited); }
 @media (hover: hover) {
-  a:hover { color: var(--key-1000); text-decoration-thickness: 3px; }
+  a:hover { color: var(--link-hover); text-decoration-thickness: 3px; }
 }
 a:active { color: var(--link-active); text-decoration-thickness: 1px; }
 
@@ -1214,6 +1221,9 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
 .page-tools { display: flex; justify-content: flex-end; gap: var(--sp-1); margin: 0 0 var(--sp-3); }
 @media print { .page-tools { display: none; } }
 </style>
+<!-- 主の色の差し替え。空なら上の色（デジタル庁デザインシステムの青）で出る。
+     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「主の色を選ぶ」） -->
+<style id="colors"></style>
 <!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Inter）で出る。
      手で書き換えず、scripts/apply-fonts.mjs で入れる（SKILL.md の「書体を選ぶ」） -->
 <style id="fonts"></style>

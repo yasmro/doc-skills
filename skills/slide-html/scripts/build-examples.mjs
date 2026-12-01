@@ -2,6 +2,8 @@
 // テーマの見本を作る（リポジトリの直下の npm run build から呼ばれる）
 //   - template.html に、標準のテーマ（themes/dads.css）を入れる
 //   - themes/ のテーマごとに、template.html にそのテーマを入れた examples/<テーマ>.html を作る
+//   - 用意した色の組（palette.mjs の PRESETS）ごとに、標準のテーマ（dads）にその組を入れた examples/colors-<組>.html を作る。
+//     blue は dads と同じ色なので作らない
 //   - 追加機能（addons/<名前>/）ごとに、見本のスライド（example-slide.html）を差し込んだ examples/addon-<名前>.html を作る
 //   - 手本（exemplars/<名前>.html）ごとに、そのスライドを template.html で包んだ examples/exemplar-<名前>.html を作る
 //   - 型の見本（types/<名前>.html）ごとに、同じように包んでテーマを入れ、グラフを描いた examples/types-<名前>.html を作る
@@ -10,6 +12,7 @@ import { execFileSync } from 'child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { PRESETS } from './palette.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const apply = (html, theme) => execFileSync(process.execPath, [join(root, 'scripts/apply-theme.mjs'), html, theme], { stdio: 'pipe' });
@@ -24,6 +27,14 @@ for (const f of readdirSync(join(root, 'themes')).filter(f => f.endsWith('.css')
   copyFileSync(join(root, 'template.html'), out);
   apply(out, name);
   console.log(`見本: skills/slide-html/examples/${name}.html`);
+}
+
+// 色の組の見本。標準のテーマのまま、主の色だけを替える
+for (const colors of Object.keys(PRESETS).filter(x => x !== 'blue')) {
+  const out = join(outDir, `colors-${colors}.html`);
+  copyFileSync(join(root, 'template.html'), out);
+  execFileSync(process.execPath, [join(root, 'scripts/apply-colors.mjs'), out, colors], { stdio: 'pipe' });
+  console.log(`色の組の見本: skills/slide-html/examples/colors-${colors}.html`);
 }
 
 // 追加機能の見本。コードのスライド（10枚目）のあとに見本のスライドを差し込み、追加機能を組み立てる。

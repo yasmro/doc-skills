@@ -28,7 +28,7 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `diagrams.md` | 図の部品。関係や流れの図（chart.mjs の関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）、ヒートマップ、CSS で組む図（マトリクス・ピラミッド・組織図・レイヤー・数式・積んだ箱）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方。手順 8 で使う |
 | `themes/` | テーマ。`dads`（標準。デジタル庁の青と紫・LINE Seed JP）、`navy-gold`（ガイドの見た目に近い金色と紺・明朝の見出し）、`soft-shadow`（うすい青灰色の面と青。部品を影で浮かせる。書体は dads と同じで、題名は太さ 700）、`dads-gen`（dads と同じ色で、書体を Gen Interface JP にしたもの）、`dads-gen-puvi`（dads-gen の英数字を Zoho Puvi にしたもの。Puvi が手元になければ dads-gen と同じ見た目） |
-| `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`exemplar-` で始まるものは手本（下の `exemplars/`）、`types-` で始まるものは型の見本（下の `types/`） |
+| `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`colors-` で始まるものは、dads に色の組を入れた見本（下の「主の色だけを替える」）。`exemplar-` で始まるものは手本（下の `exemplars/`）、`types-` で始まるものは型の見本（下の `types/`） |
 | `types/` | 型の見本。types.md の型を、配る資料の大きさで1枚ずつ作ったものを、スライドだけで書いた。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る。いまは `handout`（44 の型） |
 | `exemplars/` | 手本。AI が作りがちな形を避けて作ったスライドを、スライドだけで書いたもの。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る。いまは `redo-ai-slide`（赤ペンで指摘されたスライドを3枚に作り直したもの） |
 | `README.md` | 人が読むセットアップと保守の手順 |
@@ -37,7 +37,11 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `scripts/to-artifact.mjs` | スライドを、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる（`<style id="theme">` の中身を差し替える） |
 | `scripts/make-theme.mjs` | 決めた2色と書体から、テーマを作る。ライト・ダークの色を計算し、コントラスト比を確かめる |
-| `scripts/theme-lib.mjs` | 色の計算（上の2つと check-slides.mjs が使う） |
+| `scripts/apply-colors.mjs` | テーマはそのままで、主の色だけを色の組に替える（`<style id="colors">` の中身を差し替える）。下の「主の色だけを替える」（リポジトリの `shared/` の写し） |
+| `scripts/make-palette.mjs` | 好きな 1 色から、色の組（`palettes/<名前>.json`）を作り、コントラスト比を確かめる（リポジトリの `shared/` の写し） |
+| `scripts/palette.mjs` | 用意した 7 つの色の組と、色の組の計算。apply-colors.mjs と make-palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/theme-lib.mjs` | 色の計算（make-theme.mjs・palette.mjs・check-slides.mjs が使う。リポジトリの `shared/` の写し） |
+| `palettes/` | make-palette.mjs で作った色の組。作るまではない |
 | `addons/` | 追加機能。入れたいときだけ足す（下の「追加機能」）。いまは `magic-move`（コードの書き換わりを動かして見せる）と `controls`（画面の下に操作パネルを出す）がある |
 | `scripts/code-colors.mjs` | スライドの中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にする（リポジトリの `shared/` の写し） |
@@ -113,7 +117,7 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 
 ### 6. HTML に流し込む
 
-1. `template.html` を出力先にコピーし、1 で決めたテーマを入れる（`node scripts/apply-theme.mjs <出力した HTML> <テーマ>`。dads なら要らない）。配る資料なら、`<main class="deck">` を `<main class="deck is-handout">` にする（配る資料の大きさ）。
+1. `template.html` を出力先にコピーし、1 で決めたテーマを入れる（`node scripts/apply-theme.mjs <出力した HTML> <テーマ>`。dads なら要らない）。主の色だけを替えると決めたら、テーマのあとに色の組も入れる（`node scripts/apply-colors.mjs <出力した HTML> <色の組>`。下の「主の色だけを替える」）。配る資料なら、`<main class="deck">` を `<main class="deck is-handout">` にする（配る資料の大きさ）。
 2. `<main class="deck">` の中のスライド（`<section class="slide …">`）を、3〜5 の中身に差し替える。型は下の「スライドの型」から選ぶ。使わない型の見本は消す。
 3. 話す人のメモは、各スライドの最後に `<aside class="notes">…</aside>` で書く。発表者の画面（P キー）にだけ出る。
 4. 見本の画面（11枚目）の CSS とスクリプト（`<!-- 見本の画面…` のところ）は、使わなければ消す。
@@ -131,7 +135,7 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 
 - 最後の `<script>`（スライドを動かすスクリプト）は消さない・書き換えない。ページ番号・章の番号・目次の中身は、このスクリプトが入れるので書かなくてよい。
 - `<style>` は書き換えない。足りない部品があるときだけ、最後の `<style>` に足す。色はテーマの変数（`--ink`・`--primary` など。下の「テーマの変数」）だけを使い、色の値（`#...`）を直接書かない。文字は `--fs-*` の大きさだけを使う。
-- `<style id="theme">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で入れ直す。
+- `<style id="theme">` と `<style id="colors">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で、主の色だけを変えるときは apply-colors.mjs で入れ直す。テーマを入れ直しても色の組は残るが、apply-colors.mjs ももう一度実行する（主の色の文字の濃さを、新しいテーマの面に合わせて決め直すため）。
 - 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter、Google Fonts、テーマ dads-gen・dads-gen-puvi の jsDelivr の Gen Interface JP）。画像は同じフォルダに置くか、data URL で埋め込む。
 - API キー・トークン・パスワードなどの秘密の値は書かない。画面の写真に写っているときも伏せる。
 
@@ -248,8 +252,9 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 | テーマの指定がない | 標準の `dads` を使う |
 | 名前で指定された（「navy-gold で」） | そのテーマを使う。一覧は `node scripts/apply-theme.mjs --list` |
 | 書体だけ指定された（「Gen Interface JP で」「Noto Sans JP で」「デジタル庁の書体で」） | `dads-gen` を使う。dads と同じ色で、書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にしたテーマ。「Zoho Puvi と Gen Interface JP で」なら `dads-gen-puvi`（英数字だけ Puvi） |
-| 雰囲気だけ言われた（「落ち着いた感じで」「会社の色で」） | 既にあるテーマの見本（`examples/<テーマ>.html`）を見せて選んでもらう。合うものがなければ、次の「テーマの作り方」で作る |
-| 色や書体が決まっている（会社の色・イベントの色） | 次の「テーマの作り方」で作る |
+| 雰囲気だけ言われた（「落ち着いた感じで」） | 既にあるテーマの見本（`examples/<テーマ>.html`）を見せて選んでもらう。合うものがなければ、次の「テーマの作り方」で作る |
+| 主の色だけ決まっている（「緑で」「会社の色で」「デジタル庁のダッシュボードの色で」） | テーマは変えず（指定がなければ dads）、下の「主の色だけを替える」で色の組を入れる |
+| 2つ目の色や書体も決まっている（会社の色とイベントの色・会社の書体） | 次の「テーマの作り方」で作る |
 
 ### テーマの作り方
 
@@ -269,6 +274,24 @@ node scripts/make-theme.mjs --name <名前> --primary "#色" --secondary "#色" 
    - 「気をつけること」の原色・明朝体の本文・似た色相の2色は、グランドルールに反する。利用者に伝え、直すかを聞く。
 4. スライドに入れて（`apply-theme.mjs`）、7 の手順で画像を見る。
 5. くり返し使うテーマなら、リポジトリの `skills/slide-html/themes/` に置き、`npm run build` で見本を作る（下の「デザインを直すとき」）。1回だけのテーマなら、作業用のフォルダに `--out` で書き出せばよい。
+
+### 主の色だけを替える
+
+テーマの書体・2つ目の色・角の丸みはそのままで、主の色だけを替えられる。色の組は report-html と同じもの。一覧は `node scripts/apply-colors.mjs --list` で出る。
+
+```bash
+cd <スキルのフォルダ>
+node scripts/apply-colors.mjs <出力した HTML> green
+```
+
+- 用意した組は 7 つ（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。デジタル庁の「ダッシュボードデザインの実践ガイドブック」のカラーパレットの 7 系統で、値はデザイントークン（`reference/`）の色。`blue` は dads と同じ青。
+- 替わるのは、主の色（`--primary-*`）・蛍光ペン・表紙・章の区切り。表紙と章の区切りは、主の色で塗る（テーマが表紙を暗い色や白にしていても替わる）。グラフと図も主の色に替わるので、描き直さなくてよい。
+- 標準（テーマの色）に戻すときは `default` を渡す。
+- 色の組ごとの見本は `examples/colors-<組>.html`（テーマは dads）。色を選んでもらうときに見せる。`blue` は `examples/dads.html` と同じなので、作っていない。
+- `solid-gray` では、主の色（#4d4d4d）と文字の黒（#333333）の差が濃さだけになる。見出しの中の強調（`em`）や `.hold` の語は、黒とほとんど見分けられない。語を強調して見せるスライドがあれば、利用者に伝え、ほかの組にするかを聞く。
+- 主の色の文字（`--primary-text`）は、テーマの少し暗い面（`--paper-sub`）の上でも 4.5:1 に届くよう、足りなければ暗くする。暗くしたときは「自動で決めたこと」として知らせるので、9 の報告に書く。テーマを替えたら、apply-colors.mjs をもう一度実行する。
+- 主の色とテーマの2つ目の色の色相が近いと、apply-colors.mjs が知らせる（navy-gold の紺と `blue`、soft-shadow の茶と `orange` など）。A 案と B 案を2色で描き分けるスライドがあれば、利用者に伝え、色の組かテーマを替えるかを聞く。
+- 7 つにない色は、`node scripts/make-palette.mjs --name <名前> --key "#色"` で色の組を作ってから入れる。出てきた「自動で決めたこと」「気をつけること」の扱いは、上の「テーマの作り方」の 3 と同じ。report-html で作った組を使うときは、apply-colors.mjs にそのファイルのパスを渡す。
 
 ### テーマの変数
 
@@ -420,7 +443,7 @@ URL の `#5` や `#5.2`（5枚目のステップ2）で、開くスライドを�
 このスキルは、リポジトリ doc-skills の `skills/slide-html/` にある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`code-colors.mjs`・`reference/` は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`code-colors.mjs`・`reference/` と、色の組と色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
    - スライドだけの値・型・部品・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行する。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる。

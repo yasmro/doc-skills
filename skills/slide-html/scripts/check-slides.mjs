@@ -108,7 +108,8 @@ const theme = await page.evaluate(names => {
   const cover = cs.getPropertyValue('--cover-bg');
   const coverColors = (cover.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|oklch\([^)]*\)|color-mix\([^)]*\)\)?/gi) || []).map(window.__toRgb).filter(Boolean);
   const name = document.getElementById('theme')?.textContent.match(/@theme (\S+)/)?.[1] ?? null;
-  return { vars, coverColors, name };
+  const colors = document.getElementById('colors')?.textContent.match(/@colors (\S+)/)?.[1] ?? null;
+  return { vars, coverColors, name, colors };
 }, THEME_VARS);
 const tv = Object.fromEntries(Object.entries(theme.vars).map(([k, v]) => [k, v && rgbToHex(v)]));
 const missing = THEME_VARS.filter(n => !tv[n]);
@@ -542,6 +543,7 @@ for (const p of chartProblems(htmlText)) problems.push(`グラフ: ${p}（node s
 
 const addons = [...htmlText.matchAll(/<!-- @addon (\S+) begin -->/g)].map(m => m[1]);
 console.log(`テーマ: ${theme.name ?? '（なし）'}`);
+console.log(`主の色: ${theme.colors ?? 'テーマのまま'}`);
 console.log(`追加機能: ${addons.join('、') || 'なし'}`);
 console.log(`ファイルの大きさ: ${fileKb.toFixed(1)}KB（書体は開いたときに Web から読むので含まない）`);
 console.log('使われた書体:');
