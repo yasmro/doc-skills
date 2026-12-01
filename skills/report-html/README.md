@@ -100,7 +100,7 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs が共通に使う部品（文字の幅の見積もりと折り返し・線の道筋・線の名前の置き場所・出力の形）（`shared/` の写し） |
 | `scripts/aws-icons.mjs` | aws.mjs が使う AWS 公式のアイコン（構成図でよく使う 109 個と、まとまりの 8 個）。リポジトリの `scripts/import-aws-icons.mjs` が作る（`shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
-| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
+| `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）も作る |
 | `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料。図の元（`.mmd` と、AWS の構成図の `.json`）もある |

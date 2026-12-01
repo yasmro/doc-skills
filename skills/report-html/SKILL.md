@@ -26,7 +26,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `scripts/chart.mjs` | graph.mjs が使う、グラフを描く本体。slide-html と同じもの。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs が共通に使う部品（文字の幅・線の道筋・出力の形）。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
-| `scripts/check.mjs` | HTML を画像にして、はみ出し・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。日英を切り替える資料では、日本語と英語の数の食い違いと訳し忘れを調べ、もう一方の言語でも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
+| `scripts/check.mjs` | HTML を画像にして、はみ出し・図の文字どうしの重なり・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。日英を切り替える資料では、日本語と英語の数の食い違いと訳し忘れを調べ、もう一方の言語でも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd`・`bilingual-aws.json`・`bilingual-timeline.json` もある）。要素の見本の図の元は、AWS の構成図が `portal.json`、判断の流れが `flow-alert.json`、時間の流れが `timeline-release.json`、グラフが `graph-load-time.json`。デザインを直すときに、崩れていないかをここで見る |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る |
@@ -335,7 +335,7 @@ node scripts/check.mjs <出力した HTML>
 
 ### 確かめるとき
 
-- check.mjs は、`<html lang>` の言語で調べたあと、もう一方の言語でも開き直して、はみ出し・コントラスト・拡大表示・やり取りの図を調べ、画像を写す（`en-shot-01.png` …、ページに分けた資料では `en-page-01-<節の id>-01.png` …）。
+- check.mjs は、`<html lang>` の言語で調べたあと、もう一方の言語でも開き直して、はみ出し・文字の重なり・コントラスト・拡大表示・やり取りの図を調べ、画像を写す（`en-shot-01.png` …、ページに分けた資料では `en-page-01-<節の id>-01.png` …）。
 - あわせて、同じ所の日本語と英語のまとまりの数が合わない所・日英の両方で出る所（`data-i18n` の外）にある日本語・英語の所に残った日本語を、問題として出す。
 
 ## 目次の決まり

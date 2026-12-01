@@ -108,6 +108,7 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 
 - 「どこが問題か」を指す説明の図は、手描きの SVG。文字は `font-size` 28 以上（`viewBox` の幅を 1664 にすると、画面の大きさとそろう）。色は `style="fill: var(--primary-light); stroke: var(--primary)"` のように、style でテーマの変数を使う（テーマを変えても図の色が付いてくる）。`fill="var(--primary)"` のような属性の書き方では変数が使えない
 - Mermaid の図の色は、`--palette theme` でテーマの色になる（箱は主の色のライト、枠は主の色）
+- Mermaid の subgraph の見出しを日本語にするときは、英字の id を付けて `subgraph front [利用者の画面]` と書く。日本語の名前だけで書くと、2 つ目からの subgraph の見出しが、1 つ目の見出しと同じになる
 - 画面の説明は、写真を `.browser`（ブラウザの枠）に入れ、要点を吹き出し（`.callout`）で指す
 
 ### 6. HTML に流し込む
