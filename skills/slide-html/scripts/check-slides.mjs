@@ -18,9 +18,9 @@
 //         頭に 0 を付けた番号（01）・左の飾りの縦線・並んだ要素での同じラベルのくり返し・同じ役目の列の幅の違い・
 //         上下に重ねた段の列の端のずれ・幅が 0 か短すぎる横棒グラフ・3 行以上ある出典の欄
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
-//       * データがあるのに描いていないグラフ。データを直したあと、描き直していないグラフ（scripts/chart.mjs）。出典（.source）のないグラフのスライド
+//       * データがあるのに描いていないグラフ。データを直したあと、描き直していないグラフ（scripts/chart.mjs）。出典（.source）のない、数を書いた図のスライド（関係や流れの図は除く）
 //       * 比べる相手（.kpi-compare）のない数字（.kpi）。値を「TBD」「要確認」だけで空けている所（〈n人〉のように、入る値の形を書く）。
-//         値を〈…〉で空けたのに、グラフを置いたスライド
+//         値を〈…〉で空けたのに、数を書いた図を置いたスライド
 //       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
@@ -352,9 +352,12 @@ for (let i = 0; i < total; i++) {
       const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('');
       if (/\bTBD\b|要確認|【要|^\s*[?？]{1,3}\s*$/.test(own)) ai.add(`値を「TBD」「要確認」で空けている（〈n人〉のように、入る値の形を書く）: ${label(el)}`);
     }
-    if (slide.querySelector('svg.chart') && !slide.querySelector('.source')?.textContent.trim()) out.push('グラフがあるのに、出典（.source）がない。数値の出所を書く（見本なら「見本のための仮の値」）');
+    // 数を書いた図（chart.mjs が data-numeric を付ける。数を描くグラフと、金額などを書いたビジネスモデル）。
+    // 図の種類の印（data-kind）のない、前の chart.mjs で描いた図も、数を書いた図として確かめる
+    const numericChart = slide.querySelector('svg.chart[data-numeric], svg.chart:not([data-kind])');
+    if (numericChart && !slide.querySelector('.source')?.textContent.trim()) out.push('数を書いた図（グラフ・金額のあるビジネスモデルなど）があるのに、出典（.source）がない。数値の出所を書く（見本なら「見本のための仮の値」）');
     // 値を〈…〉で空けたスライドには、値をにおわせるグラフを置かない。表で枠を作る（appendix.md）
-    if (slide.querySelector('svg.chart') && HOLD_RE.test(shownText)) out.push('値を〈…〉で空けたスライドに、グラフがある。値が入るまでは表で枠を作り、グラフにする予定は出典の欄に書く');
+    if (numericChart && HOLD_RE.test(shownText)) out.push('値を〈…〉で空けたスライドに、数を書いた図（グラフなど）がある。値が入るまでは表で枠を作り、図にする予定は出典の欄に書く');
     // 出典の欄の行の数。免責のような長い注釈は書かない
     for (const s of slide.querySelectorAll('.source')) {
       const cs = getComputedStyle(s);

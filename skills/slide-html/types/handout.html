@@ -296,6 +296,53 @@
   <aside class="notes">型 29 表＋示唆。部品: table.data（強める列は .is-key、合計の行は tr.is-total）、.split-side。一覧で読ませる数値は、図にせず表のまま見せる。</aside>
 </section>
 
+<!-- ============ ヒートマップ（型 48） ============ -->
+<section class="slide">
+  <span class="kicker">ヒートマップ</span>
+  <h2>空予約は、月曜と金曜の昼過ぎに多い</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">曜日と時間帯ごとの空予約の割合（本社、2025年度）<small>単位: %</small></p>
+      <table class="data heatmap">
+        <thead><tr><th>曜日</th><th>9〜11時</th><th>11〜13時</th><th>13〜15時</th><th>15〜17時</th><th>17〜19時</th></tr></thead>
+        <tbody>
+          <tr><th>月曜</th><td>29</td><td>37</td><td>48</td><td>45</td><td>32</td></tr>
+          <tr><th>火曜</th><td>22</td><td>25</td><td>31</td><td>29</td><td>24</td></tr>
+          <tr><th>水曜</th><td>21</td><td>24</td><td>29</td><td>28</td><td>23</td></tr>
+          <tr><th>木曜</th><td>23</td><td>26</td><td>32</td><td>31</td><td>25</td></tr>
+          <tr><th>金曜</th><td>27</td><td>35</td><td>51</td><td>47</td><td>37</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="split-side">
+      <h3>金曜の 13〜15時がいちばん高い</h3>
+      <p>51% で、水曜の同じ時間帯（29%）の 1.8倍。月曜と金曜は、どの時間帯も火曜〜木曜より高い。</p>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 48 ヒートマップ。部品: table.data.heatmap（chart.mjs が、数のセルに 5 段の濃さを付ける）。数はセルに残し、色だけで読ませない。51÷29＝1.76。</aside>
+</section>
+
+<!-- ============ 散布図＋象限示唆（型 60） ============ -->
+<section class="slide">
+  <span class="kicker">散布図＋象限示唆</span>
+  <h2>予約の多い営業部と企画部は、空予約の割合も高い</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">部署ごとの、1人あたりの予約と空予約の割合（本社、2025年度）</p>
+      <figure class="figure chart">
+        <script type="application/json">{"type": "scatter", "alt": "1人あたりの予約が多い営業部と企画部は、空予約の割合も平均より高い", "width": 1060, "height": 500, "points": [{"name": "営業部", "x": 6.2, "y": 42}, {"name": "総務部", "x": 3.1, "y": 22}, {"name": "開発部", "x": 4.0, "y": 25}, {"name": "人事部", "x": 2.4, "y": 21}, {"name": "経理部", "x": 2.0, "y": 17}, {"name": "企画部", "x": 5.4, "y": 38}, {"name": "法務部", "x": 1.4, "y": 14}, {"name": "広報部", "x": 3.6, "y": 30}], "emph": ["営業部", "企画部"], "split": {"x": 3.5, "y": 26, "label": "平均"}, "xTitle": "1人あたりの予約（件／月）", "yTitle": "空予約の割合（%）"}</script>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <h3>2部署は、どちらの値も平均を上回る</h3>
+      <p>予約の多い部署ほど空予約の割合も高い、という関係が見える。予約が多いことが原因だとまでは言えない。</p>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 60 散布図＋象限示唆。部品: .figure.chart（chart.mjs の scatter。split で平均の点線）。散布図から言えるのは関係まで。平均は x 3.51・y 26.1。</aside>
+</section>
+
 <!-- ============ 章 3 ============ -->
 <section class="slide slide-section">
   <span class="section-no"></span>
@@ -362,6 +409,23 @@
   <aside class="notes">型 15 Before／After。部品: .cols.is-change（2つの段の間に、変わる向きの矢印が入る）。前と後の差を、同じ観点（予約の残り方・割合）で書く。</aside>
 </section>
 
+<!-- ============ マトリクス（型 8） ============ -->
+<section class="slide">
+  <span class="kicker">マトリクス</span>
+  <h2>打ち手のうち、すぐに取り組むのは自動で空けることだ</h2>
+  <div class="matrix">
+    <div class="matrix-grid">
+      <div class="matrix-cell is-key"><h3>すぐに取り組む</h3><ul><li>確かめのない予約を、15分で自動で空ける</li></ul></div>
+      <div class="matrix-cell"><h3>計画して取り組む</h3><ul><li>会議室を増やす</li></ul></div>
+      <div class="matrix-cell"><h3>合間にする</h3><ul><li>取り消しを呼びかける</li></ul></div>
+      <div class="matrix-cell"><h3>しない</h3><ul><li>予約に上司の承認を入れる</li></ul></div>
+    </div>
+    <p class="matrix-y"><span>大きい</span><b>効き目</b><span>小さい</span></p>
+    <p class="matrix-x"><span>少ない</span><b>手間</b><span>多い</span></p>
+  </div>
+  <aside class="notes">型 8 マトリクス。部品: .matrix（4つの区画を、上・左、上・右、下・左、下・右の順に書く）。区画の名前は軸の言い換えにせず、すること（取り組む・しない）にする。</aside>
+</section>
+
 <!-- ============ 全体像・構造分解（型 10） ============ -->
 <section class="slide">
   <span class="kicker">全体像・構造分解</span>
@@ -407,6 +471,136 @@
   <aside class="notes">型 35 ロジックツリー。部品: .tree の入れ子（li の中に ul）。分けた枝は、もれなく、重ならないようにする。省いた枝は出典の欄に書く。41＋31＝72。</aside>
 </section>
 
+<!-- ============ ピラミッド・階層（型 20） ============ -->
+<section class="slide">
+  <span class="kicker">ピラミッド・階層</span>
+  <h2>使い方の決まりを土台に、会議したいときに部屋がある状態を目指す</h2>
+  <ol class="pyramid">
+    <li><div class="pyramid-level"><b>目指す状態</b>会議したいときに部屋がある</div><p>空予約の割合と、社員の声で確かめる</p></li>
+    <li><div class="pyramid-level"><b>方針</b>使わない予約は残さない</div><p>15分たっても確かめのない予約を空ける</p></li>
+    <li><div class="pyramid-level"><b>仕組み</b>予約の仕組みと入口の端末</div><p>確かめることと空けることを、人の手を使わずにする</p></li>
+    <li><div class="pyramid-level"><b>土台</b>使い方の決まりと手引き</div><p>全社に配り、試す2部署から始める</p></li>
+  </ol>
+  <aside class="notes">型 20 ピラミッド・階層。部品: ol.pyramid（上の段ほど狭く、いちばん上を主の色で塗る）。各段の右に、その段で何をするかを書く。</aside>
+</section>
+
+<!-- ============ 相関・関係図（型 25） ============ -->
+<section class="slide">
+  <span class="kicker">相関・関係図</span>
+  <h2>予約の仕組みが、社員・部署・端末・チャットをつなぐ</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "hub", "alt": "予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる", "width": 1664, "height": 520, "center": {"name": "予約の仕組み"}, "nodes": [{"name": "社員", "desc": "予約と取り消し"}, {"name": "入口の端末", "desc": "使い始めを知らせる"}, {"name": "チャット", "desc": "空いた部屋を知らせる"}, {"name": "総務部", "desc": "使われ方の報告を受ける"}, {"name": "情報システム部", "desc": "設定と保守"}, {"name": "経理部", "desc": "費用を払う"}], "emph": "入口の端末"}</script>
+  </figure>
+  <p class="takeaway"><b>要の所</b>入口の端末の確かめがないと、予約は15分で空く。</p>
+  <aside class="notes">型 25 相関・関係図。部品: .figure.chart（chart.mjs の hub。中央とまわり 2〜6 つを線でつなぐ）。見てほしい相手だけを emph にする。</aside>
+</section>
+
+<!-- ============ 同心円・対象範囲（型 38） ============ -->
+<section class="slide">
+  <span class="kicker">同心円・対象範囲</span>
+  <h2>まず2部署で試し、7月に本社へ広げ、支社は2027年度に決める</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "rings", "alt": "内側から、試す2部署、本社の48室、支社の順に広げる", "width": 1664, "height": 560, "rings": [{"name": "試す2部署", "desc": "総務部と営業部。4〜6月"}, {"name": "本社の48室", "desc": "7月から全社で使う"}, {"name": "支社", "desc": "本社の結果を見て、2027年度に決める"}], "emph": 0}</script>
+  </figure>
+  <aside class="notes">型 38 同心円・対象範囲。部品: .figure.chart（chart.mjs の rings。内側から書く。desc があれば右に説明を並べる）。</aside>
+</section>
+
+<!-- ============ ベン図・重なり（型 39） ============ -->
+<section class="slide">
+  <span class="kicker">ベン図・重なり</span>
+  <h2>費用・早さ・空予約の防ぎ方のどれも満たすのは、A案だけだ</h2>
+  <div class="split">
+    <div class="split-main">
+      <figure class="figure chart">
+        <script type="application/json">{"type": "venn", "alt": "費用が低い・早く使える・空予約を防げるの3つが重なる所に、A案がある", "width": 1060, "height": 600, "sets": [{"name": "費用が\n低い"}, {"name": "早く\n使える"}, {"name": "空予約を\n防げる"}], "overlap": {"name": "A案"}}</script>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <h3>ほかの案に欠けているもの</h3>
+      <ul class="points">
+        <li>B案は 8か月かかり、早く使えない</li>
+        <li>C案は予約が空かず、空予約を防げない</li>
+      </ul>
+    </aside>
+  </div>
+  <aside class="notes">型 39 ベン図・重なり。部品: .figure.chart（chart.mjs の venn。2つか3つの円。重なりの名前は overlap）。円の中の名前は短くし、\n で折る。</aside>
+</section>
+
+<!-- ============ レイヤー・基盤構造（型 40） ============ -->
+<section class="slide">
+  <span class="kicker">レイヤー・基盤構造</span>
+  <h2>新しい仕組みは、予約のデータを土台にして動く</h2>
+  <div class="split">
+    <div class="split-main">
+      <ol class="layers">
+        <li><b>使う人の画面</b><span>カレンダーとチャットから予約し、知らせを受ける</span></li>
+        <li><b>予約の決まり</b><span>15分たっても確かめがなければ空ける</span></li>
+        <li><b>つなぐ部分</b><span>入口の端末と社員の名簿をつなぐ</span></li>
+        <li class="is-key"><b>予約のデータ</b><span>48室の予約と、使い始めの記録</span></li>
+      </ol>
+    </div>
+    <aside class="split-side">
+      <h3>どの層にも共通すること</h3>
+      <ul class="points">
+        <li>使える人を、部署ごとに分ける</li>
+        <li>記録は総務部が月ごとに見る</li>
+      </ul>
+    </aside>
+  </div>
+  <aside class="notes">型 40 レイヤー・基盤構造。部品: ol.layers（上の層から書き、番号は CSS が振る。土台は .is-key）。層をまたぐことは .split-side に書く。</aside>
+</section>
+
+<!-- ============ 数式分解（型 67） ============ -->
+<section class="slide">
+  <span class="kicker">数式分解</span>
+  <h2>空予約を減らすには、予約の件数ではなく空予約の割合を下げる</h2>
+  <div class="formula">
+    <div class="kpi is-key"><span class="kpi-label">空予約（月平均）</span><span class="kpi-value">1,984<small>件</small></span><span class="kpi-compare">前年度は 1,740件</span></div>
+    <span class="formula-op">＝</span>
+    <div class="kpi"><span class="kpi-label">予約（月平均）</span><span class="kpi-value">6,400<small>件</small></span><span class="kpi-compare">前年度は約 6,440件</span></div>
+    <span class="formula-op">×</span>
+    <div class="kpi"><span class="kpi-label">空予約の割合</span><span class="kpi-value">31<small>%</small></span><span class="kpi-compare">前年度は 27%</span></div>
+  </div>
+  <table class="data">
+    <thead><tr><th>動かす数</th><th>打ち手</th><th>動かすか</th></tr></thead>
+    <tbody>
+      <tr><th>予約の件数</th><td>会議を減らす</td><td>動かさない。会議そのものは要る</td></tr>
+      <tr class="is-recommended"><th>空予約の割合</th><td>15分で自動で空ける・取り消しを1回の操作にする</td><td>動かす</td></tr>
+    </tbody>
+  </table>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 67 数式分解。部品: .formula（.kpi を「＝」「×」でつなぐ。結果は .kpi.is-key）と table.data。6,400×0.31＝1,984。前年度の予約は 1,740÷0.27＝6,444。</aside>
+</section>
+
+<!-- ============ ビジネスモデル（型 68） ============ -->
+<section class="slide">
+  <span class="kicker">ビジネスモデル</span>
+  <h2>月 50万円で仕組みを借り、9月末で月 60万円の賃借をやめる</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "bizmodel", "alt": "当社は予約の仕組みの会社に月50万円を払って仕組みと端末を借り、社員に空いた部屋を知らせる。ビルの会社への月60万円は9月末でなくなる", "width": 1664, "height": 620, "own": {"name": "当社（総務部）", "desc": "会議室の予約を受け持つ", "functions": ["予約の決まりを決める", "使われ方を毎月見る"]}, "left": [{"name": "予約の仕組みの会社", "desc": "仕組みと端末を貸す"}], "right": [{"name": "社員", "desc": "1,200人"}], "top": {"name": "ビルの会社", "desc": "追加の会議室を貸す"}, "flows": [{"with": "L0", "dir": "in", "kind": "thing", "label": "仕組みと端末"}, {"with": "L0", "dir": "out", "kind": "money", "label": "月 50万円"}, {"with": "R0", "dir": "out", "kind": "info", "label": "空いた部屋の知らせ"}, {"with": "R0", "dir": "in", "kind": "info", "label": "予約と使い始め"}, {"with": "T", "dir": "out", "kind": "money", "label": "月 60万円\n（9月末まで）"}], "emph": "月 60万円\n（9月末まで）"}</script>
+  </figure>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 68 ビジネスモデル。部品: .figure.chart（chart.mjs の bizmodel。ir-onetone-deck の仲介の形）。自社は薄い主の色の面、相手は白い箱。お金は主の色の太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線。600÷12＝50、720÷12＝60。</aside>
+</section>
+
+<!-- ============ 組織図・体制図（型 69） ============ -->
+<section class="slide">
+  <span class="kicker">組織図・体制図</span>
+  <h2>総務部長を責任者に、総務・情報システム・各部の窓口で進める</h2>
+  <div class="org">
+    <div class="org-top">
+      <div class="org-node is-root"><b>責任者</b>総務部長</div>
+      <div class="org-side"><div class="org-node is-side"><b>事務局</b>施設グループ</div></div>
+    </div>
+    <ul class="org-children">
+      <li><div class="org-node is-key"><b>総務部</b>選定・契約・決まり</div><ul class="org-members"><li>施設グループ 3人</li><li>人事グループ 1人</li></ul></li>
+      <li><div class="org-node"><b>情報システム部</b>設定・端末・保守</div><ul class="org-members"><li>基盤チーム 2人</li></ul></li>
+      <li><div class="org-node"><b>各部の窓口</b>説明と問い合わせ</div><ul class="org-members"><li>営業部 1人</li><li>ほかの部 1人ずつ</li></ul></li>
+    </ul>
+  </div>
+  <aside class="notes">型 69 組織図・体制図。部品: .org（.org-top に責任者と横の事務局、.org-children に部門、.org-members に担当）。横に付く事務局は点線でつながる。</aside>
+</section>
+
 <!-- ============ 章 4 ============ -->
 <section class="slide slide-section">
   <span class="section-no"></span>
@@ -438,6 +632,19 @@
   <aside class="notes">型 4 課題・原因・解決。部品: .cols.cols-3.is-plain と .label。3つの段の札は、それぞれ違う役目（起きていること・原因・打ち手）なので、くり返しにならない。1,984−820＝1,164。</aside>
 </section>
 
+<!-- ============ 顧客の声→論点→施策（型 49） ============ -->
+<section class="slide">
+  <span class="kicker">顧客の声→論点→施策</span>
+  <h2>社員の声は、消し忘れ・取り消しの手間・定例の残りにまとまる</h2>
+  <div class="cols cols-3 is-change is-plain">
+    <div class="col"><h3>社員の声</h3><ul class="stack"><li>「予定が変わっても、予約を消し忘れる」</li><li>「取り消しに3回も押すのが面倒」</li><li>「終わった定例の予約が残っていた」</li></ul></div>
+    <div class="col"><h3>論点</h3><ul class="stack"><li><b>消し忘れ</b></li><li><b>取り消しの手間</b></li><li><b>定例の残り</b></li></ul></div>
+    <div class="col is-recommended"><h3>施策</h3><ul class="stack"><li class="is-key">確かめのない予約を、15分で空ける</li><li>取り消しを1回の操作にする</li><li>定例の予約を、月1回知らせて見直す</li></ul></div>
+  </div>
+  <p class="source">社員の声は見本のための仮のもの</p>
+  <aside class="notes">型 49 顧客の声→論点→施策。部品: .cols.cols-3.is-change.is-plain と ul.stack。どの段も同じ数の箱を積み、同じ順の箱が対応するようにする（高さもそろう）。</aside>
+</section>
+
 <!-- ============ プロセス・手順（型 5） ============ -->
 <section class="slide">
   <span class="kicker">プロセス・手順</span>
@@ -466,6 +673,59 @@
     </tbody>
   </table>
   <aside class="notes">型 22 ロードマップ。部品: table.data と、列の見出しの .step（番号の丸）。段階を列、進める対象を行にする。</aside>
+</section>
+
+<!-- ============ 循環・サイクル（型 21） ============ -->
+<section class="slide">
+  <span class="kicker">循環・サイクル</span>
+  <h2>毎月の使われ方を見て、空けるまでの時間を直していく</h2>
+  <div class="split">
+    <div class="split-main">
+      <figure class="figure chart">
+        <script type="application/json">{"type": "cycle", "alt": "決まりを決め、予約を空け、使われ方を見て、決まりを直すことをくり返す", "width": 1060, "height": 600, "steps": [{"name": "決まりを決める", "desc": "空けるまでの時間"}, {"name": "予約を空ける", "desc": "15分たったら"}, {"name": "使われ方を見る", "desc": "月ごとの報告"}, {"name": "決まりを直す", "desc": "時間と知らせ方"}], "emph": "使われ方を見る"}</script>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <h3>見直す間隔</h3>
+      <ul class="points">
+        <li>はじめの3か月は、毎月見直す</li>
+        <li>そのあとは、3か月ごとに見直す</li>
+      </ul>
+    </aside>
+  </div>
+  <aside class="notes">型 21 循環・サイクル。部品: .figure.chart（chart.mjs の cycle。3〜6 の手順を時計回りにつなぎ、番号を箱の上の丸に書く）。</aside>
+</section>
+
+<!-- ============ スイムレーン（型 41） ============ -->
+<section class="slide">
+  <span class="kicker">スイムレーン</span>
+  <h2>確かめのない予約は 15分で空き、部屋を探す社員に知らされる</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "swimlane", "alt": "社員が予約し、仕組みが確かめを待ち、15分たつと予約を空けて、部屋を探す社員に知らせる", "width": 1664, "height": 560, "lanes": ["予約した社員", "予約の仕組み", "部屋を探す社員"], "steps": ["予約", "開始の時刻", "15分たつ", "知らせ", "取り直し"], "tasks": [{"lane": 0, "step": 0, "name": "部屋を予約する"}, {"lane": 1, "step": 1, "name": "確かめを待つ"}, {"lane": 1, "step": 2, "name": "予約を空ける"}, {"lane": 1, "step": 3, "name": "空きを知らせる"}, {"lane": 2, "step": 4, "name": "部屋を取る"}], "emph": "予約を空ける"}</script>
+  </figure>
+  <aside class="notes">型 41 スイムレーン。部品: .figure.chart（chart.mjs の swimlane。行が担当、列が手順。links を省くと、tasks を書いた順につなぐ）。</aside>
+</section>
+
+<!-- ============ ガントチャート（型 71） ============ -->
+<section class="slide">
+  <span class="kicker">ガントチャート</span>
+  <h2>6月末に試した結果で判断し、9月末に追加の賃借をやめる</h2>
+  <figure class="figure chart">
+    <script type="application/json">{"type": "gantt", "alt": "2〜3月に準備し、4〜6月に2部署で試し、7月に全社の予約を移して、9月末に追加の賃借をやめる", "width": 1664, "height": 600, "periods": ["2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月"], "tasks": [{"name": "準備", "group": true, "start": 0, "end": 2}, {"name": "選んで契約する", "start": 0, "end": 1}, {"name": "部屋と端末を設定する", "start": 1, "end": 2}, {"name": "試す", "group": true, "start": 2, "end": 5}, {"name": "2部署で試す", "start": 2, "end": 5, "milestone": 5}, {"name": "広げる", "group": true, "start": 5, "end": 8}, {"name": "全社の予約を移す", "start": 5, "end": 6}, {"name": "解約を伝える", "milestone": 6}, {"name": "追加の賃借をやめる", "milestone": 8}], "emph": "全社の予約を移す"}</script>
+  </figure>
+  <aside class="notes">型 71 ガントチャート。部品: .figure.chart（chart.mjs の gantt。start と end は期間の番号で、end は含まない。ひし形は節目）。</aside>
+</section>
+
+<!-- ============ システム構成・データフロー（型 73） ============ -->
+<section class="slide">
+  <span class="kicker">システム構成・データフロー</span>
+  <h2>入口の端末の記録を、予約の仕組みが空ける判断に使う</h2>
+  <div class="cols cols-3 is-change is-plain">
+    <div class="col"><h3>入力</h3><ul class="stack"><li><b>社員のカレンダー</b><small>予約と取り消し</small></li><li class="is-key"><b>入口の端末</b><small>使い始めの記録</small></li><li><b>社員の名簿</b><small>部署と権限</small></li></ul></div>
+    <div class="col is-recommended"><h3>処理（予約の仕組み）</h3><ul class="stack"><li><b>予約を受ける</b><small>空いている部屋を返す</small></li><li class="is-key"><b>15分で空ける</b><small>記録のない予約を消す</small></li><li><b>使われ方をまとめる</b><small>部屋と部署ごと</small></li></ul></div>
+    <div class="col"><h3>出力</h3><ul class="stack"><li><b>チャットの知らせ</b><small>空いた部屋</small></li><li><b>月ごとの報告</b><small>総務部へ</small></li><li><b>費用のデータ</b><small>経理部へ</small></li></ul></div>
+  </div>
+  <aside class="notes">型 73 システム構成・データフロー。部品: .cols.cols-3.is-change.is-plain と ul.stack。入力・処理・出力を左から並べ、段の間に矢印が入る。</aside>
 </section>
 
 <!-- ============ アクションプラン表（型 76） ============ -->
@@ -499,6 +759,34 @@
   </table>
   <p class="takeaway"><b>見張る数</b>はじめの1か月に、消えた予約を取り直した件数。週ごとに数える。</p>
   <aside class="notes">型 30 リスク＋対策。部品: table.data。起きやすさと影響を同じ言葉の段階（低い・中・高い）でそろえる。</aside>
+</section>
+
+<!-- ============ 優先順位（型 31） ============ -->
+<section class="slide">
+  <span class="kicker">優先順位</span>
+  <h2>打ち手は、効き目が大きく手間の少ないものから進める</h2>
+  <div class="split">
+    <div class="split-main">
+      <div class="matrix">
+        <div class="matrix-grid">
+          <div class="matrix-cell is-key"><h3>先にする</h3><ul><li><span class="step"><span class="step-no">1</span>15分で自動で空ける</span></li><li><span class="step"><span class="step-no">2</span>取り消しを1回の操作にする</span></li></ul></div>
+          <div class="matrix-cell"><h3>計画してする</h3><ul><li><span class="step"><span class="step-no">3</span>大きい部屋の予約に上限を設ける</span></li></ul></div>
+          <div class="matrix-cell"><h3>合間にする</h3><ul><li><span class="step"><span class="step-no">4</span>定例の見直しを月1回知らせる</span></li></ul></div>
+          <div class="matrix-cell"><h3>しない</h3><ul><li>予約に上司の承認を入れる</li></ul></div>
+        </div>
+        <p class="matrix-y"><span>大きい</span><b>効き目</b><span>小さい</span></p>
+        <p class="matrix-x"><span>少ない</span><b>手間</b><span>多い</span></p>
+      </div>
+    </div>
+    <aside class="split-side">
+      <h3>進める時期</h3>
+      <ul class="points">
+        <li>1 と 2 は、4月に2部署で試す</li>
+        <li>3 は 7月、4 は 9月から</li>
+      </ul>
+    </aside>
+  </div>
+  <aside class="notes">型 31 優先順位。部品: .matrix と .step（番号の丸）。番号は取り組む順。区画の名前は、すること（先にする・しない）にする。</aside>
 </section>
 
 <!-- ============ 章 5 ============ -->

@@ -25,14 +25,15 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `structure.md` | 構成の決め方。ピラミッドの組み方、ストーリーボードの形、構成を確かめる表、既にある資料の組み直し（添削）。手順 2 で使う |
 | `types.md` | 型の索引。デジタル庁の色のワイヤーフレームの 83 型を、目的から選ぶ表と、slide-html の部品での組み方。手順 2 で型を選ぶときに使う |
 | `numbers.md` | 数値とグラフ。素材にない数値を作らない決まり、わからない値の〈…〉、グラフの選び方と見た目、`chart.mjs` の書き方 |
+| `diagrams.md` | 図の部品。関係や流れの図（chart.mjs の関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）、ヒートマップ、CSS で組む図（マトリクス・ピラミッド・組織図・レイヤー・数式・積んだ箱）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方。手順 8 で使う |
 | `themes/` | テーマ。`dads`（標準。デジタル庁の青と紫・LINE Seed JP）、`navy-gold`（ガイドの見た目に近い金色と紺・明朝の見出し）、`soft-shadow`（うすい青灰色の面と青。部品を影で浮かせる。書体は dads と同じで、題名は太さ 700）、`dads-gen`（dads と同じ色で、書体を Gen Interface JP にしたもの）、`dads-gen-puvi`（dads-gen の英数字を Zoho Puvi にしたもの。Puvi が手元になければ dads-gen と同じ見た目） |
 | `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`exemplar-` で始まるものは手本（下の `exemplars/`）、`types-` で始まるものは型の見本（下の `types/`） |
-| `types/` | 型の見本。types.md の型を、配る資料の大きさで1枚ずつ作ったものを、スライドだけで書いた。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る。いまは `handout`（27 の型） |
+| `types/` | 型の見本。types.md の型を、配る資料の大きさで1枚ずつ作ったものを、スライドだけで書いた。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る。いまは `handout`（44 の型） |
 | `exemplars/` | 手本。AI が作りがちな形を避けて作ったスライドを、スライドだけで書いたもの。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る。いまは `redo-ai-slide`（赤ペンで指摘されたスライドを3枚に作り直したもの） |
 | `README.md` | 人が読むセットアップと保守の手順 |
 | `scripts/check-slides.mjs` | スライドを1枚ずつ画像にし、はみ出し・小さすぎる文字・箇条書きの数・色と書体・AI が作りがちな形・グラフ・〈…〉・操作・PDF を調べる |
-| `scripts/chart.mjs` | スライドに書いたグラフのデータ（JSON）から、テーマの色の SVG を描いて入れる（縦棒・横棒・折れ線・積み上げ・ウォーターフォール） |
+| `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図と、`diagrams.md` の図）。ヒートマップの表に濃さを付ける |
 | `scripts/to-artifact.mjs` | スライドを、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる（`<style id="theme">` の中身を差し替える） |
 | `scripts/make-theme.mjs` | 決めた2色と書体から、テーマを作る。ライト・ダークの色を計算し、コントラスト比を確かめる |
@@ -98,6 +99,7 @@ yomiyasu のあとは、文の中身を変えない。HTML に流し込むとき
 - 手順の流れは、図にせず `.flow`（流れの部品）を使う。番号が付き、文字も大きいまま並ぶ
 - グラフは `scripts/chart.mjs` で描く。スライドにデータを JSON で書き、chart.mjs が SVG にする（`numbers.md` の「chart.mjs の書き方」）。円グラフ・2軸のグラフ・3D は使わない
 - 仕組みを分けて見せる図や、原因を分ける図は `.tree`（構造の分解）を使う
+- 関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデルは chart.mjs で、マトリクス・ピラミッド・組織図・レイヤー・数式・3列の流れは CSS の部品で組む（`diagrams.md`）
 - やり取り・状態・関係の図は Mermaid（`scripts/mermaid.mjs`）。スライドでは、必ず `--palette theme --fit` を付ける（色がテーマに付いてくる・横に送らず縮めて置く）。**縦向き（`flowchart TB` など）にし、箱は 6 個まで**にする。スライドの幅に合わせて縮めるので、横に長い図は文字が小さくなる。倍率（3つ目の引数）は 3 前後から試す
 
 ```bash
@@ -383,6 +385,13 @@ node addons/controls/build.mjs <出力した HTML>
 | 表の強調と合計 | `th`・`td` の `.is-key`（列）、`tr.is-total`（合計の行）、`.nowrap`（折り返さないセル） | 強める列は、その列のどのセルにも `.is-key` を付ける。強める行は、これまでどおり `tr.is-recommended` |
 | グラフ | `figure.figure.chart` ＞ `<script type="application/json">` | データを JSON で書き、`scripts/chart.mjs` で SVG を描く（`numbers.md`） |
 | わからない値 | `span.hold` | 〈n人〉〈年月〉のように、入る値の形を書いて空ける（`numbers.md`）。主の色の太字になる |
+| ヒートマップ | `table.data.heatmap` | 数のセルに、chart.mjs が値の大きさで 5 段の濃さを付ける。数はセルに残す（`diagrams.md`） |
+| マトリクス | `.matrix` ＞ `.matrix-grid` ＞ `.matrix-cell` ×4 ＋ `p.matrix-y` ＋ `p.matrix-x` | 2つの軸で4つの区画に分ける。区画は上・左から順に書く。見てほしい区画は `.is-key` |
+| ピラミッド | `ol.pyramid` ＞ `li` ＞ `.pyramid-level` ＋ `p` | 段を上から順に書く。上の段ほど優先が高く、下の段ほど広い範囲にかかる。各段の右に、その段ですることを書く |
+| 組織図 | `.org` ＞ `.org-top`（`.org-node.is-root`、`.org-side`）＋ `ul.org-children` ＞ `li` ＞ `.org-node` ＋ `ul.org-members` | 責任者の下に部門、部門の下に担当。線は CSS が引く |
+| レイヤー | `ol.layers` ＞ `li` ＞ `b` ＋ `span` | 上の層から積む。番号は CSS が振る。土台は `.is-key` |
+| 数式 | `.formula` ＞ `.kpi` ＋ `span.formula-op` | 結果の数を「＝」「×」でつなぐ。どの項にも比べる相手を書く |
+| 積んだ箱 | `ul.stack` ＞ `li`（`b` ＋ `small`） | `.cols.cols-3.is-change.is-plain` の各段に置き、3列の流れにする。どの段も同じ数の箱を積む |
 | 出典 | `p.source` | 左下に出る。引用・数値の出所を書く |
 | 話す人のメモ | `aside.notes` | スライドには出ない。発表者の画面に出る |
 | ステップ | `data-step="1"` | 付けた要素は、そのステップから見える。番号は 1 から。前のスライドに戻ると、全部出た状態で戻る |
