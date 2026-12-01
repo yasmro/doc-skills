@@ -18,6 +18,7 @@
 //   - 書体の指定と外部フォントの読み込みを消し、ページ本文の書体と字形の機能（palt など）を受け継ぐようにする
 //   - クラス図の属性・操作の行と ER 図の属性の行の幅を、日本語の字の幅で見積もり直す（下の PATCHES の注釈）
 //   - subgraph と入れ子の状態の見出しが枠に収まるよう、見出しの幅を枠の最小の幅にする（同じ）
+//   - ER 図の関係の名前の箱を、英字の幅に合わせて広げる（同じ）
 //
 // 図を描くのは npm の beautiful-mermaid（MIT）。このスキルのフォルダで `npm install` しておく（README.md の「セットアップ」）
 import { existsSync, readFileSync, writeFileSync } from 'fs';
@@ -26,7 +27,7 @@ import { fileURLToPath } from 'url';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// beautiful-mermaid を読み込むときに、次の 2 か所の式を書き換える（PATCHES）。
+// beautiful-mermaid を読み込むときに、次の 3 か所の式を書き換える（PATCHES）。
 // beautiful-mermaid の版を上げて式が変わったら、書き換えずに止まる（気づかないまま直らない状態にしないため）
 //   1. 等幅の文字の幅の見積もり（estimateMonoTextWidth）は、どの字も 1 字 0.6em と数える。
 //      この見積もりを使うのは、クラス図の属性・操作の行と、ER 図の属性の行だけ。日本語の字は 1 字 1em ほどで描かれるので、
@@ -36,6 +37,11 @@ const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 //      見出しが枠の右へはみ出す。そこで、見出しの幅の見積もり（太字の分を見込んで 1.1 倍）に左右の余白 12px ずつを足し、
 //      枠の最小の幅として渡す。見出しが収まる図の出力は変わらない。図全体が縦向き（TB・TD・BT）で、向きを変えた
 //      subgraph がないときは、ELK が縦と横を入れ替えて読むので、(高さ, 幅) の順に渡す
+//   3. ER 図の関係の名前（線の上の名前）の箱の幅は、名前の幅の見積もりに 8px を足しただけ。英字の見積もりは実際の字より
+//      狭いので、左右の余白が 4px を下回り、書体によっては字が箱の線にかかる。そこで、全角でない字 1 字ごとに 0.14em を足す。
+//      0.14 は、英語の名前 32 個を 5 つの書体（Zoho Puvi、size-adjust を付けた Inter と付けない Inter、LINE Seed JP、
+//      ヒラギノ角ゴ）で測って決めた。
+//      日本語だけの名前の箱は変わらない
 const HEAD_W = '(measureMultilineText(sg.label, FONT_SIZES.groupHeader, FONT_WEIGHTS.groupHeader).width * 1.1 + 24).toFixed(1)';
 const VERTICAL = '(/^(TB|TD|BT)$/.test(graph.direction) && !graph.subgraphs.some(function f(s) { return s.direction !== undefined || s.children.some(f); }))';
 const PATCHES = [
@@ -48,6 +54,11 @@ const PATCHES = [
     what: 'subgraph の見出しの渡し方',
     from: 'labels: sg.label ? [{ text: sg.label }] : void 0,',
     to: `labels: sg.label ? [{ text: sg.label }] : void 0, ...(sg.label ? (Object.assign(layoutOptions, { "elk.nodeSize.constraints": "[MINIMUM_SIZE]", "elk.nodeSize.minimum": ${VERTICAL} ? "(20.0," + ${HEAD_W} + ")" : "(" + ${HEAD_W} + ",20.0)" }), {}) : {}),`,
+  },
+  {
+    what: 'ER 図の関係の名前の箱の幅',
+    from: 'const bgW = metrics.width + 8;',
+    to: 'const bgW = metrics.width + 8 + [...rel.label].filter((c) => !isFullwidth(c.codePointAt(0))).length * FONT_SIZES.edgeLabel * 0.14;',
   },
 ];
 const BM = join(skillRoot, 'node_modules/beautiful-mermaid/dist/index.js');
