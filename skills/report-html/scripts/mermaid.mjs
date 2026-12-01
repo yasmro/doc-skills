@@ -17,6 +17,7 @@
 //   - 図の中の CSS（text {} や svg {}）を、この図の中だけに効くようにする
 //   - id（矢印の部品など）に図ごとの名前を付け、図が2つ以上あっても取り違えないようにする
 //   - 書体の指定と外部フォントの読み込みを消し、ページ本文の書体と字形の機能（palt など）を受け継ぐようにする
+//   - クラス図の属性・操作の行と ER 図の属性の行の幅を、日本語の字の幅で見積もり直す（下の MONO_FROM の注釈）
 //
 // 図を描くのは npm の beautiful-mermaid（MIT）。このスキルのフォルダで `npm install` しておく（README.md の「セットアップ」）
 import { existsSync, readFileSync, writeFileSync } from 'fs';
@@ -24,6 +25,33 @@ import { basename, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// beautiful-mermaid の等幅の文字の幅の見積もり（estimateMonoTextWidth）は、どの字も 1 字 0.6em と数える。
+// この見積もりを使うのは、クラス図の属性・操作の行と、ER 図の属性の行だけ。日本語の字は 1 字 1em ほどで描かれるので、
+// 箱の幅が足りず、文字が箱からはみ出す（ER 図では、名前が型の文字に重なる）。そこで、読み込むときに式を書き換え、
+// 全角の字 1 字ごとに 0.4em を足す（合わせて 1em）。英字だけの行は今と同じ値になるので、日本語のない図の出力は変わらない。
+// beautiful-mermaid の版を上げて式が変わったら、書き換えずに止まる（気づかないまま直らない状態にしないため）
+const MONO_FROM = 'return text.length * fontSize * 0.6;';
+const MONO_TO = 'return text.length * fontSize * 0.6 + (text.match(/[\\u1100-\\u115f\\u2e80-\\ua4cf\\uac00-\\ud7a3\\uf900-\\ufaff\\ufe30-\\ufe4f\\uff00-\\uff60\\uffe0-\\uffe6]/g) || []).length * fontSize * 0.4;';
+const BM = join(skillRoot, 'node_modules/beautiful-mermaid/dist/index.js');
+if (existsSync(BM)) {
+  if (!readFileSync(BM, 'utf8').includes(MONO_FROM)) {
+    console.error('beautiful-mermaid の等幅の字の幅の見積もりが、書き換えを前提にした形でなくなった（版が変わった可能性がある）。mermaid.mjs の MONO_FROM と MONO_TO を見直すこと。');
+    process.exit(1);
+  }
+  const { register } = await import('node:module');
+  if (typeof register !== 'function') {
+    console.error(`Node.js 20.6 以上で実行すること（いまは ${process.version}）。日本語の字の幅を見積もり直すのに、Node.js の module.register を使う。`);
+    process.exit(1);
+  }
+  const hooks = `export async function load(url, context, next) {
+  const r = await next(url, context);
+  if (!url.endsWith('/beautiful-mermaid/dist/index.js')) return r;
+  return { ...r, source: String(r.source).replace(${JSON.stringify(MONO_FROM)}, ${JSON.stringify(MONO_TO)}) };
+}`;
+  register('data:text/javascript,' + encodeURIComponent(hooks));
+}
+
 let renderMermaidSVG;
 try {
   ({ renderMermaidSVG } = await import('beautiful-mermaid'));

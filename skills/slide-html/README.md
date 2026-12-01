@@ -22,7 +22,7 @@
 
 | もの | 確かめ方 | 用途 |
 |---|---|---|
-| Node.js 20 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
+| Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
 | スクリプトの部品 | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.64.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 7.0.1（コードの中の文字参照を、ブラウザと同じに読む）。shiki は Node.js 20 以上が要る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
