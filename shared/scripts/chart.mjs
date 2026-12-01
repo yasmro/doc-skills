@@ -319,8 +319,9 @@ function stacked(spec, W, H, F) {
     if (!pct) out.push(textEl(cx, top + plotH * (1 - acc / max) - F * 0.4, fmtTotal.value(totals[j]), { size: F, anchor: 'middle', fill: C.ink, weight: 700 }));
     out.push(textEl(cx, H - bottom + F * 1.3, c, { size: F, anchor: 'middle', fill: C.sub }));
   });
-  // 100% のときは上の余白が狭いので、名前の 1 行目の中心を、図の上の端から F * 0.8 より下に置く（字の上の端が図に入る）
-  spread(lastMid, F * 1.2, Math.max(top, F * 0.8), top + plotH, F * 1.25);
+  // 100% のときは上の余白が狭いので、名前の 1 行目の中心を、図の上の端から F * 0.8 より下に置く（字の上の端が図に入る）。
+  // 横軸の線は名前の下まで伸びるので、最後の行の中心は軸より F * 0.6 上に置く（字の下の端が軸の線に重ならない）
+  spread(lastMid, F * 1.2, Math.max(top, F * 0.8), top + plotH - F * 0.6, F * 1.25);
   for (const l of lastMid) out.push(textEl(left + plotW - slot / 2 + bw / 2 + F * 0.5, l.y, series[l.i].name, { size: F, fill: key.has(l.i) ? C.keyText : C.sub, weight: key.has(l.i) ? 700 : 400, baseline: 'middle' }));
   out.push(line(left, top + plotH, left + plotW, top + plotH, C.axis, 3));
   return out;
