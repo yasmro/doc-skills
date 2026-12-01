@@ -226,6 +226,23 @@ strong { font-weight: 700; }
   font-weight: 700;
   line-height: 1.5;
 }
+/* 題名の下の短い補足（「2026-12-01 時点」など）。ページに分けた資料では、どのページを開いても題名と一緒に見える */
+.sidebar-title:has(+ .sidebar-meta) { margin-bottom: 4px; }
+.sidebar-meta {
+  margin: 0 0 var(--sp-3);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gray-700);
+}
+
+/* 目次のまとまり（.nav-group）。決まりは SKILL.md の「目次の決まり」。
+   文字の左端は、題名・まとまりの名前・項目の名前（印のない目次）・印でそろえる */
+.sidebar {
+  /* 印（優先度のバッジ）の列の幅と、項目の名前の頭の位置。目次に印が 1 つでもあれば、どの項目も印の列を空ける */
+  --nav-mark: 28px;
+  --nav-indent: 0px;
+}
+.sidebar:has(.nav-list .badge) { --nav-indent: calc(var(--nav-mark) + var(--sp-1)); }
 
 .nav-group + .nav-group { margin-top: var(--sp-3); }
 
@@ -235,16 +252,21 @@ strong { font-weight: 700; }
   font-weight: 700;
   color: var(--gray-700);
 }
-/* まとまりの名前が節そのもの（h1）のときは、名前も節へのリンクにする */
+/* まとまりの名前をリンクにした、前の書き方の資料のため。新しく書くときは使わない（節は項目にする） */
 .nav-group-label a { display: block; color: inherit; text-decoration: none; }
 .nav-group-label a:hover { color: var(--key-900); text-decoration: underline; }
+.nav-group-label a[aria-current] { color: var(--key-900); }
 
 .nav-list { margin: 0; padding: 0; list-style: none; }
 
-.nav-list a {
+/* 項目（節 1 つ）。名前と補足を縦に並べ、印があれば左の列に置く。
+   塗りは文字より左右に 8px 広げ、文字の左端は題名やまとまりの名前とそろえる。
+   項目の下の見出しの一覧（.nav-sub）のリンクには当てないので、> で項目だけを選ぶ */
+.nav-list > li > a {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   column-gap: var(--sp-1);
+  margin: 0 calc(-1 * var(--sp-1));
   padding: var(--sp-1);
   border-radius: 8px;
   color: var(--gray-900);
@@ -252,15 +274,44 @@ strong { font-weight: 700; }
   font-size: 14px;
   line-height: 1.5;
 }
-.nav-list a:hover { background: var(--gray-100); }
-.nav-list a[aria-current="true"] { background: var(--key-50); }
-.nav-list a[aria-current="true"] .nav-name { font-weight: 700; color: var(--key-900); }
+.sidebar:has(.nav-list .badge) .nav-list > li > a { grid-template-columns: var(--nav-mark) minmax(0, 1fr); }
+.sidebar:has(.nav-list .badge) .nav-list > li > a > :not(.badge) { grid-column: 2; }
+.nav-list > li > a:hover { background: var(--gray-100); }
+/* 印は名前の 1 行目にそろえる。名前の文字（14px）より小さくし、名前の列を広く残す */
+.nav-list .badge {
+  align-self: start;
+  justify-self: start;
+  margin-top: 1px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+/* いまの節。スクリプトが付ける（1 枚の資料では aria-current="true"、ページに分けた資料では "page"） */
+.nav-list > li > a[aria-current] { background: var(--key-50); }
+.nav-list > li > a[aria-current] .nav-name { font-weight: 700; color: var(--key-900); }
 
 .nav-status {
-  grid-column: 2;
   font-size: 12px;
   color: var(--gray-700);
 }
+
+/* いまの節の見出し（節の題名の 1 つ下の段）。スクリプトが作る。名前の列にそろえ、左に細い線を引く */
+.nav-sub {
+  margin: 4px 0 var(--sp-1) var(--nav-indent);
+  padding: 0;
+  border-left: 2px solid var(--key-200);
+  list-style: none;
+}
+.nav-sub li + li { margin-top: 0; }
+.nav-sub a {
+  display: block;
+  padding: 4px var(--sp-1);
+  border-radius: 6px;
+  color: var(--gray-700);
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.nav-sub a:hover { background: var(--gray-100); color: var(--gray-900); }
 
 .main {
   max-width: calc(800px + var(--sp-8) * 2);
@@ -309,7 +360,7 @@ table.data thead th,
 table.data tbody th,
 .details > summary,
 .zoom-title {
-  letter-spacing: -0.025rem;
+  letter-spacing: -0.05rem;
 }
 
 .page-title {
@@ -693,6 +744,8 @@ table.data tbody th { font-weight: 700; white-space: nowrap; }
 table.data tfoot :is(th, td) { border-top: 2px solid var(--gray-900); border-bottom: 1px solid var(--gray-900); font-weight: 700; }
 table.data:has(tfoot) tbody tr:last-child > * { border-bottom: 1px solid var(--gray-200); }
 table.data .num { text-align: right; white-space: nowrap; }
+/* 折り返さない列（「画面」「回帰」のような短い区分など）。左寄せのまま、字の途中で折り返さない */
+table.data .nowrap { white-space: nowrap; }
 
 /* 6 列以上の表は、すき間を詰め、列の見出しも折り返す（本文の幅に収めやすくする） */
 table.data:has(tr > :nth-child(6)) :is(th, td) { padding: var(--sp-1) 12px; }
@@ -783,6 +836,8 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   /* 1fr だと、中の広い要素（表・コード）に合わせて列が広がり、横にはみ出す。minmax(0, 1fr) で画面の幅に収める */
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--gray-200); }
+  /* 1 枚の資料では、目次が本文の上に来る。読み進めるたびに目次の高さが変わって本文がずれないよう、いまの節の見出しは出さない */
+  .sidebar:not(.has-pages) .nav-sub { display: none; }
   .main { padding: var(--sp-4) var(--sp-3) var(--sp-6); }
   .page-title { font-size: 24px; }
   .heading-wrap:has(> .page-title) { --anchor-size: 24px; }
@@ -823,6 +878,86 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
 @media (max-width: 960px) {
   .is-embedded .sidebar { position: static; height: auto; }
 }
+
+/* ============================================================
+   7. ページに分けたとき（<main class="main" data-pages>）
+   main の直下の節（.section）を 1 つずつ、ページとして切り替えて見せる。切り替えはページの最後のスクリプトが受け持ち、
+   動いたときに .main に .is-paged を付ける。スクリプトが動かないときは、今までどおり全部の節が縦に並ぶ
+   ============================================================ */
+/* 見せていないページは、スクリプトが hidden="until-found" で隠す。中身は描かないが、箱の余白と区切りの線は残るので消す */
+.main.is-paged > .section + .section { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* ページの終わりの、前後のページへのリンク。スクリプトが作る */
+.page-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--gray-200);
+}
+.page-nav a {
+  display: block;
+  padding: var(--sp-2);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+  line-height: 1.5;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .page-nav a:hover { border-color: var(--key-900); }
+  .page-nav a:hover .page-nav-name { text-decoration: underline; }
+}
+.page-nav .page-nav-next { grid-column: 2; text-align: right; }
+.page-nav-dir { display: block; font-size: 13px; color: var(--gray-700); }
+/* 矢印は飾りの印として出し、読み上げには入れない */
+.page-nav-prev .page-nav-dir::before { content: "← "; content: "← " / ""; }
+.page-nav-next .page-nav-dir::after { content: " →"; content: " →" / ""; }
+.page-nav-name { display: block; margin-top: 4px; font-weight: 700; color: var(--key-900); }
+
+/* 画面が狭いときは、目次をたたみ、「ページの一覧」のボタンで開く。ボタンはスクリプトが作る */
+.pages-toggle { display: none; }
+@media (max-width: 960px) {
+  .pages-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    width: 100%;
+    padding: var(--sp-1) var(--sp-2);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--key-900);
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--key-900);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .pages-toggle-count { margin-left: auto; font-weight: 400; color: var(--gray-700); }
+  /* 開いているかを、下向き・上向きの印でも示す */
+  .pages-toggle::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 4px 0;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .pages-toggle[aria-expanded="true"]::after { margin-bottom: -4px; transform: rotate(-135deg); }
+  .sidebar.has-pages:not(.is-open) .nav-group { display: none; }
+  .sidebar.has-pages.is-open .pages-toggle { margin-bottom: var(--sp-2); }
+  .page-nav { grid-template-columns: minmax(0, 1fr); }
+  .page-nav .page-nav-next { grid-column: 1; }
+}
+
+/* 紙には全ページを刷る（節ごとに紙を改めるのは「5.」の決まりのまま） */
+@media print {
+  .main.is-paged > .section[hidden] { display: block !important; content-visibility: visible !important; }
+  .page-nav { display: none; }
+}
 </style>
 <!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Inter）で出る。
      手で書き換えず、scripts/apply-fonts.mjs で入れる（SKILL.md の「書体を選ぶ」） -->
@@ -854,16 +989,13 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     <p class="sidebar-title">要素の見本</p>
     <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
     <div class="nav-group">
-      <p class="nav-group-label">目次</p>
       <ul class="nav-list">
-        <li><a href="#bg" aria-current="true"><span class="badge badge-p1">1</span><span class="nav-name">背景</span><span class="nav-status">h2〜h6・文中の要素</span></a></li>
-        <li><a href="#found"><span class="badge badge-p0">2</span><span class="nav-name">わかったこと</span><span class="nav-status">表・補足・注意</span></a></li>
-        <li><a href="#fix"><span class="badge badge-p2">3</span><span class="nav-name">直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
-        <li><a href="#next"><span class="badge badge-p2">4</span><span class="nav-name">次にやること</span><span class="nav-status">チェックリスト</span></a></li>
+        <li><a href="#top"><span class="nav-name">要点</span><span class="nav-status">h1・題名の下の補足・要点</span></a></li>
+        <li><a href="#bg"><span class="nav-name">1. 背景</span><span class="nav-status">h2〜h6・文中の要素</span></a></li>
+        <li><a href="#found"><span class="nav-name">2. わかったこと</span><span class="nav-status">表・補足・注意</span></a></li>
+        <li><a href="#fix"><span class="nav-name">3. 直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
+        <li><a href="#next"><span class="nav-name">4. 次にやること</span><span class="nav-status">チェックリスト</span></a></li>
       </ul>
-    </div>
-    <div class="nav-group">
-      <p class="nav-group-label"><a href="#next">名前そのものが節のまとまり</a></p>
     </div>
   </nav>
 
@@ -1489,6 +1621,226 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
     apply(wide);
     try { localStorage.setItem(KEY, wide ? '1' : '0'); } catch (e) { /* 保存できなくても切り替えは効く */ }
   });
+})();
+</script>
+<script>
+/* 目次といまの節、ページに分けた資料の切り替え。目次の決まりは SKILL.md の「目次の決まり」、ページに分けた見た目は CSS の「7.」
+   目次（1 枚の資料でも、ページに分けた資料でも同じ）
+   - 目次の項目は、本文の節（.main の直下の .section[id]）へのリンク。いまの節の項目に aria-current を付け、
+     その下に節の見出し（節の題名の 1 つ下の段。題名が h1 なら h2、h2 なら h3）を並べる（.nav-sub。見出しが 2 つ以上ある節だけ）
+   - いまの節は、1 枚の資料では画面の上から 3 分の 1 の所にかかっている節（aria-current="true"。いちばん下まで送ったら最後の節）、
+     ページに分けた資料では見せているページ（aria-current="page"）。手で書いた aria-current は外す
+   ページに分ける（<main class="main" data-pages> のときだけ）
+   - 節を 1 つずつページとして見せる。ほかのページは hidden="until-found" で隠す
+   - 開くページは URL の # で決まる。節の id ならそのページの先頭へ、見出しなどの id ならそのページを開いてそこへ移る。
+     # がないときは最初のページ。目次・本文のリンク・ブラウザの「戻る」は、どれも # が変わるだけで切り替わる
+   - ページを替えたら、ページの先頭に戻り、題名にフォーカスを移す（読み上げで、ページが変わったことがわかるように）
+   - ページの終わりに、前後のページへのリンクを置く
+   - ページ内の検索（⌘F・Ctrl+F）で、隠したページの語が見つかったら、そのページに切り替える（beforematch）。
+     hidden="until-found" に対応していないブラウザでは、見せているページの中だけを探す
+   - 画面が狭いときは目次をたたみ、「ページの一覧」のボタンで開く
+   - 印刷では全ページを刷る（CSS の「7.」）。スクリプトが動かないときは、全ページが縦に並ぶ */
+(() => {
+  const main = document.querySelector('.main');
+  const sections = main ? [...main.children].filter(el => el.matches('.section[id]')) : [];
+  if (!sections.length) return;
+  const paged = main.hasAttribute('data-pages') && sections.length >= 2;
+
+  const root = document.documentElement;
+  const sidebar = document.querySelector('.sidebar');
+  const idOf = hash => {
+    try { return decodeURIComponent(hash.slice(1)); } catch (e) { return hash.slice(1); }
+  };
+  const targetOf = () => (location.hash.length > 1 ? document.getElementById(idOf(location.hash)) : null);
+  const sectionOf = el => (el ? sections.find(s => s.contains(el)) : undefined);
+  const titleOf = section =>
+    document.getElementById((section.getAttribute('aria-labelledby') ?? '').split(/\s+/)[0]) ?? section.querySelector('h1, h2');
+  // 埋め込まれたとき（.is-embedded）は、.layout の中がスクロールする
+  const embedded = root.classList.contains('is-embedded');
+  const scroller = () => (embedded ? document.querySelector('.layout') : document.scrollingElement);
+
+  // 目次の中の、節へのリンク
+  const links = new Map(sections.map(s => [s, []]));
+  for (const a of sidebar?.querySelectorAll('a[href^="#"]') ?? []) {
+    a.removeAttribute('aria-current');
+    const section = sections.find(s => s.id === idOf(a.getAttribute('href')));
+    if (section) links.get(section).push(a);
+  }
+
+  // 節の見出しの一覧。見出しの選び方は「見出しのリンク」のスクリプトと同じ（図・拡大の枠・やり取りの図の中は除く）
+  const subs = new Map();
+  for (const section of sections) {
+    const link = links.get(section).find(a => a.closest('.nav-list'));
+    const level = Number(titleOf(section)?.tagName.match(/^H([1-5])$/)?.[1] ?? 1);
+    const heads = [...section.querySelectorAll(`h${level + 1}[id]`)].filter(h => !h.closest('figure, dialog, .seq'));
+    if (!link || heads.length < 2) continue;
+    const ul = document.createElement('ul');
+    ul.className = 'nav-sub';
+    ul.hidden = true;
+    for (const h of heads) {
+      const a = document.createElement('a');
+      a.href = `#${h.id}`;
+      a.textContent = h.textContent.trim().replace(/\s+/g, ' ');
+      const li = document.createElement('li');
+      li.append(a);
+      ul.append(li);
+    }
+    link.after(ul);
+    subs.set(section, ul);
+  }
+
+  // いまの節を変える。変わったら true
+  let current = null;
+  const setCurrent = section => {
+    if (section === current) return false;
+    current = section;
+    for (const [s, as] of links) {
+      for (const a of as) {
+        if (s === section) a.setAttribute('aria-current', paged ? 'page' : 'true');
+        else a.removeAttribute('aria-current');
+      }
+    }
+    for (const [s, ul] of subs) ul.hidden = s !== section;
+    return true;
+  };
+
+  // 1 枚の資料: 送るたびに、いまの節を決め直す（1 こまに 1 回だけ）
+  if (!paged) {
+    let frame = 0;
+    const spy = () => {
+      frame = 0;
+      const box = scroller();
+      const line = (embedded ? box.getBoundingClientRect().top : 0) + box.clientHeight / 3;
+      const atBottom = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+      let section = sections[0];
+      if (atBottom) section = sections.at(-1);
+      else for (const s of sections) if (s.getBoundingClientRect().top <= line) section = s;
+      setCurrent(section);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(spy); };
+    (embedded ? document.querySelector('.layout') : window)?.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    spy();
+    return;
+  }
+
+  // ここからは、ページに分けた資料
+  const pages = sections;
+  main.classList.add('is-paged');
+
+  // ページの名前。目次の名前（.nav-name）があればそれを、なければ題名からバッジと状態を除いたものを使う
+  const nameOf = page => {
+    const source = links.get(page).map(a => a.querySelector('.nav-name')).find(Boolean) ?? titleOf(page);
+    if (!source) return page.id;
+    const copy = source.cloneNode(true);
+    copy.querySelectorAll('.badge, .status').forEach(el => el.remove());
+    return copy.textContent.trim().replace(/\s+/g, ' ');
+  };
+
+  // ページの終わりの、前後のページへのリンク。矢印は CSS で付ける（読み上げには入れない）
+  pages.forEach((page, i) => {
+    const nav = document.createElement('nav');
+    nav.className = 'page-nav';
+    nav.setAttribute('aria-label', '前後のページ');
+    for (const [to, cls, dir] of [[pages[i - 1], 'page-nav-prev', '前のページ'], [pages[i + 1], 'page-nav-next', '次のページ']]) {
+      if (!to) continue;
+      const a = document.createElement('a');
+      a.className = cls;
+      a.href = `#${to.id}`;
+      const d = document.createElement('span');
+      d.className = 'page-nav-dir';
+      d.textContent = dir;
+      const n = document.createElement('span');
+      n.className = 'page-nav-name';
+      n.textContent = nameOf(to);
+      a.append(d, n);
+      nav.append(a);
+    }
+    page.append(nav);
+    titleOf(page)?.setAttribute('tabindex', '-1');
+  });
+
+  // 画面が狭いときの「ページの一覧」のボタン。一覧からページを選んだら、たたむ
+  let toggle = null;
+  const setOpen = open => {
+    if (!toggle) return;
+    sidebar.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  const firstGroup = sidebar?.querySelector('.nav-group');
+  if (firstGroup) {
+    sidebar.classList.add('has-pages');
+    toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'pages-toggle';
+    toggle.innerHTML = '<span>ページの一覧</span><span class="pages-toggle-count"></span>';
+    firstGroup.before(toggle);
+    setOpen(false);
+    toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('is-open')));
+    sidebar.addEventListener('click', e => { if (e.target.closest('.nav-group a')) setOpen(false); });
+  }
+
+  // ページを見せる。見せるページが変わったら true
+  const show = page => {
+    if (!setCurrent(page)) return false;
+    for (const p of pages) {
+      if (p === page) p.removeAttribute('hidden');
+      else p.setAttribute('hidden', 'until-found');
+    }
+    toggle?.querySelector('.pages-toggle-count').replaceChildren(`${pages.indexOf(page) + 1} / ${pages.length}`);
+    return true;
+  };
+
+  // ページを替えたときは、動かさずにすぐ移る（html の scroll-behavior: smooth を一時的に外す）。
+  // ページの先頭なら、資料のいちばん上まで戻す
+  const jump = target => {
+    root.style.scrollBehavior = 'auto';
+    if (pages.includes(target)) scroller().scrollTop = 0;
+    else target.scrollIntoView({ block: 'start' });
+    root.style.scrollBehavior = '';
+  };
+
+  // ブラウザが隠したページを開くとき（hidden="until-found" に対応したブラウザだけ）。
+  // # のリンクで開いたときは、移るのとフォーカスは hashchange でする。ブラウザがこのすぐあとに移る動きも、
+  // 前のページの位置から動いて見えないよう、すぐに移るようにしておく（移ったあとに戻す）。
+  // ページ内の検索で開いたときは、アドレス欄の # も開いたページに合わせる（履歴は増やさない）
+  let revealed = null;
+  for (const page of pages) {
+    page.addEventListener('beforematch', () => {
+      const byHash = sectionOf(targetOf()) === page;
+      show(page);
+      if (byHash) {
+        revealed = page;
+        root.style.scrollBehavior = 'auto';
+        setTimeout(() => { root.style.scrollBehavior = ''; });
+        return;
+      }
+      try { history.replaceState(null, '', `#${page.id}`); } catch (e) { /* # を変えられなくても、表示は切り替わる */ }
+    });
+  }
+
+  window.addEventListener('hashchange', () => {
+    const target = targetOf();
+    // # がないときは最初のページ。ページの外を指す # や、見つからない # では、ページを替えない
+    const page = sectionOf(target) ?? (location.hash.length > 1 ? current : pages[0]);
+    setOpen(false);
+    const changed = show(page) || revealed === page;
+    revealed = null;
+    // 同じページの中で移るときは、ブラウザの動きのまま
+    if (!changed) return;
+    if (target && target !== page) {
+      jump(target);
+    } else {
+      jump(page);
+      titleOf(page)?.focus({ preventScroll: true });
+    }
+  });
+
+  // 開いたときのページ
+  const target = targetOf();
+  const first = sectionOf(target) ?? pages[0];
+  show(first);
+  if (target && target !== first) jump(target);
 })();
 </script>
 </body>
