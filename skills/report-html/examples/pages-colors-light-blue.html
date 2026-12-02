@@ -808,6 +808,10 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .meta li + li { margin-top: 0; }
 .meta dt, .meta-label { font-weight: 700; }
 
+/* --- 題名の帯。資料の題名（最初の節の .page-title と .meta）を <header class="title-band"> で囲む ---
+   ここでは何も決めず、ただの囲みにする。グレイングラデーション（scripts/apply-grain.mjs）を入れると、id が grain の style の決まりが、
+   暗い背景に光の玉と粒子の質感を重ねて帯を塗る（狭い画面と印刷の決まりも、そこに入る） */
+
 /* --- 要点（1節に1つだけ）。枠では囲まず、青の太い線で示す --- */
 .summary {
   margin: var(--sp-4) 0;
@@ -1324,6 +1328,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   }
 }
 </style>
+<style id="grain"></style>
 <!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Inter）で出る。
      手で書き換えず、scripts/apply-fonts.mjs で入れる（SKILL.md の「書体を選ぶ」） -->
 <style id="fonts"></style>
@@ -1358,12 +1363,14 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
     <!-- ===== 1 ページ目: 全体。# のないリンクで開いたときは、このページが出る ===== -->
     <section class="section" id="top" aria-labelledby="top-title">
-      <h1 class="page-title" id="top-title">社内ポータル v2.4 の QA 資料</h1>
-      <ul class="meta">
-        <li><span class="meta-label">対象:</span> 社内ポータル <code>v2.4.0</code></li>
-        <li><span class="meta-label">作成日:</span> <time datetime="2026-12-01">2026-12-01</time></li>
-        <li><span class="meta-label">作成者:</span> 情報システム部</li>
-      </ul>
+      <header class="title-band">
+        <h1 class="page-title" id="top-title">社内ポータル v2.4 の QA 資料</h1>
+        <ul class="meta">
+          <li><span class="meta-label">対象:</span> 社内ポータル <code>v2.4.0</code></li>
+          <li><span class="meta-label">作成日:</span> <time datetime="2026-12-01">2026-12-01</time></li>
+          <li><span class="meta-label">作成者:</span> 情報システム部</li>
+        </ul>
+      </header>
 
       <div class="summary">
         <span class="summary-label">要点</span>

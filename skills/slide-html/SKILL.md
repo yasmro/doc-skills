@@ -42,6 +42,9 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `scripts/apply-colors.mjs` | テーマはそのままで、キーカラーだけをカラーパレットに替える（`<style id="colors">` の中身を差し替える）。下の「キーカラーだけを替える」（リポジトリの `shared/` の写し） |
 | `scripts/make-palette.mjs` | 好きな 1 色から、カラーパレット（`palettes/<名前>.json`）を作り、コントラスト比を確かめる（リポジトリの `shared/` の写し） |
 | `scripts/palette.mjs` | 用意した 7 つのカラーパレットと、カラーパレットの計算。apply-colors.mjs と make-palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/apply-grain.mjs` | 表紙と章の区切りの背景を、グレイングラデーションにする（`<style id="grain">` の中身を差し替える）。下の「グレイングラデーションを入れる」（リポジトリの `shared/` の写し） |
+| `scripts/grain.mjs` | 用意した 10 組のグレイングラデーションと、キーカラーから作る計算。apply-grain.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check-slides.mjs が使う（リポジトリの `shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（make-theme.mjs・palette.mjs・check-slides.mjs が使う。リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `addons/` | 追加機能。入れたいときだけ足す（下の「追加機能」）。いまは `magic-move`（コードの書き換わりを動かして見せる）と `controls`（画面の下に操作パネルを出す）がある |
@@ -119,7 +122,7 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 
 ### 6. HTML に流し込む
 
-1. `template.html` を出力先にコピーし、1 で決めたテーマを入れる（`node scripts/apply-theme.mjs <出力した HTML> <テーマ>`。dads なら要らない）。キーカラーだけを替えると決めたら、テーマのあとにカラーパレットも入れる（`node scripts/apply-colors.mjs <出力した HTML> <カラーパレット>`。下の「キーカラーだけを替える」）。配る資料なら、`<main class="deck">` を `<main class="deck is-handout">` にする（配る資料の大きさ）。
+1. `template.html` を出力先にコピーし、1 で決めたテーマを入れる（`node scripts/apply-theme.mjs <出力した HTML> <テーマ>`。dads なら要らない）。キーカラーだけを替えると決めたら、テーマのあとにカラーパレットも入れる（`node scripts/apply-colors.mjs <出力した HTML> <カラーパレット>`。下の「キーカラーだけを替える」）。表紙と章の区切りをグレイングラデーションにすると決めたら、最後に入れる（`node scripts/apply-grain.mjs <出力した HTML> key`。下の「グレイングラデーションを入れる」）。配る資料なら、`<main class="deck">` を `<main class="deck is-handout">` にする（配る資料の大きさ）。
 2. `<main class="deck">` の中のスライド（`<section class="slide …">`）を、3〜5 の中身に差し替える。型は下の「スライドの型」から選ぶ。使わない型の見本は消す。
 3. 話す人のメモは、各スライドの最後に `<aside class="notes">…</aside>` で書く。発表者の画面（P キー）にだけ出る。
 4. 見本の画面（11枚目）の CSS とスクリプト（`<!-- 見本の画面…` のところ）は、使わなければ消す。
@@ -138,7 +141,7 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 
 - 最後の `<script>`（スライドを動かすスクリプトと、コードのコピー）は消さない・書き換えない。ページ番号・章の番号・目次の中身と、コードのコピーのボタンは、このスクリプトが入れるので書かなくてよい。
 - `<style>` は書き換えない。足りない部品があるときだけ、最後の `<style>` に足す。色はテーマの変数（`--ink`・`--primary` など。下の「テーマの変数」）だけを使い、色の値（`#...`）を直接書かない。文字は `--fs-*` の大きさだけを使う。
-- `<style id="theme">` と `<style id="colors">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で、キーカラーだけを変えるときは apply-colors.mjs で入れ直す。テーマを入れ直してもカラーパレットは残るが、apply-colors.mjs ももう一度実行する（キーカラーの文字の濃さを、新しいテーマの背景に合わせて決め直すため）。
+- `<style id="theme">`・`<style id="colors">`・`<style id="grain">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で、キーカラーだけを変えるときは apply-colors.mjs で、グレイングラデーションは apply-grain.mjs で入れ直す。テーマを入れ直してもカラーパレットは残るが、apply-colors.mjs ももう一度実行する（キーカラーの文字の濃さを、新しいテーマの背景に合わせて決め直すため）。
 - 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter、Google Fonts、テーマ dads-gen・dads-gen-puvi の jsDelivr の Gen Interface JP）。画像は同じフォルダに置くか、data URL で埋め込む。
 - API キー・トークン・パスワードなどの秘密の値は書かない。画面の写真に写っているときも伏せる。
 
@@ -298,6 +301,44 @@ node scripts/apply-colors.mjs <出力した HTML> green
 - キーカラーとテーマのセカンダリカラーの色相が近いと、apply-colors.mjs が知らせる（navy-gold の紺と `blue`、soft-shadow の茶と `orange` など）。A 案と B 案を2色で描き分けるスライドがあれば、利用者に伝え、カラーパレットかテーマを替えるかを聞く。
 - 7 つにない色は、`node scripts/make-palette.mjs --name <名前> --key "<色>"` でカラーパレットを作ってから入れる。色は OKLCH か 16 進数で渡す。出てきた「自動で決めたこと」「気をつけること」の扱いは、上の「テーマの作り方」の 3 と同じ。report-html で作ったカラーパレットを使うときは、apply-colors.mjs にそのファイルのパスを渡す。
 
+### グレイングラデーションを入れる
+
+表紙と章の区切りの背景を、グレイングラデーション（背景に、ぼかした色の玉を重ね、粒子の質感を乗せた背景）にできる。替わるのは表紙と章の区切りの背景と文字の色だけで、ほかのスライドは替わらない。止めた絵で、画面・PDF・印刷で同じ見た目になる。
+
+背景の明るさは 2 つある。標準は淡い背景（白に近い背景に色の玉、文字はテーマの黒）。`--dark` を付けると暗い背景（暗い背景に光の玉、文字は白）になる。
+
+```bash
+cd <スキルのフォルダ>
+node scripts/apply-grain.mjs <出力した HTML> key           # キーカラーから作る（標準。淡い背景）
+node scripts/apply-grain.mjs <出力した HTML> ruby          # 用意した組を使う
+node scripts/apply-grain.mjs <出力した HTML> ruby --dark   # 暗い背景にする
+node scripts/apply-grain.mjs <出力した HTML> none          # 外す
+```
+
+- 指定がなければ入れない。「グレインで」「グラデーションの表紙に」のように頼まれたら入れる。組が決まっていなければ、一覧の見本（`examples/grain.html`）を見せて選んでもらう。
+- `key` は、スライドのキーカラー（`--primary`）の色相のまま、OKLCH の明るさと彩度を変えた 5 色で作る。あとで apply-colors.mjs や apply-theme.mjs でキーカラーを替えると、新しいキーカラーで作り直される。
+- 用意した組は 10 個。利用者が見本として見せた Grain Orbs の 10 組の色を、OKLCH で書いたもの。一覧は `node scripts/apply-grain.mjs --list` で出る。
+
+| 名前 | 色 | 色相 |
+|---|---|---|
+| `key` | キーカラーから作る（標準） | 1 系統 |
+| `ruby` | 赤みのピンク | 1 系統 |
+| `ember` | 黄みのオレンジから赤 | 1 系統 |
+| `citrine` | 黄色からオレンジ | 1 系統 |
+| `forest` | 黄緑から青みの緑 | 1 系統 |
+| `glacier` | 水色から青 | 1 系統 |
+| `ocean` | 青緑・紫・青を混ぜる | 2 系統 |
+| `lilac` | 赤紫から青紫 | 1 系統 |
+| `grain` | オレンジ・ピンク・紫を混ぜる | 3 系統 |
+| `neon` | 黄緑・水色・赤紫・青を混ぜる | 4 系統 |
+| `mono` | 白から黒の灰色だけ | 灰色だけ |
+
+- 色相の系統は、色相の幅 60° までを 1 系統と数える。2 系統以上の組（`ocean`・`grain`・`neon`）は、グランドルールの「色は黒と2色だけ」の例外になる（表紙と章の区切りの背景だけ）。apply-grain.mjs が知らせるので、利用者に伝える。1 系統の組でも、キーカラーと色相が違えば、表紙だけ別の色になることを伝える。
+- 淡い背景の上のラベル（`.kicker`）は、キーカラーの文字の色（`--primary-text`）になる。
+- 色の濃い玉は右に寄せてあり、文字は左の幅（`--grain-measure`。1040px）に収まる。題名が長いと、収まらない分が光の玉の上に来る。check-slides.mjs が、文字を消して写した画像で、文字の後ろで最も見分けにくい所（白い文字なら最も明るい所、黒い文字なら最も暗い所）を測り、4.5:1 に届かなければ問題として出す。そのときは題名を短くする。
+- ファイルの大きさは、HTML で約 4KB 増える。PDF にすると、グレイングラデーションのスライド 1 枚につき約 1MB 増える（見本の 13 枚のうち 3 枚で、0.74MB が、淡い背景で 4.02MB、暗い背景で 3.88MB になった）。粒子の質感が画像として埋め込まれるため。PDF で共有するときは、0 の手順で聞いた大きさの上限と比べる。
+- 見本は、全部の組の表紙を淡い背景と暗い背景で並べた `examples/grain.html` と、標準の見本に `key` を入れた `examples/grain-key.html`（淡い背景）・`examples/grain-key-dark.html`（暗い背景）。
+
 ### テーマの変数
 
 テーマが決める値。template.html の CSS と、足した部品は、これだけを使って色を付ける。色の値は OKLCH（`oklch(L% C H)`）で書く。
@@ -312,6 +353,7 @@ node scripts/apply-colors.mjs <出力した HTML> green
 | `--mark` | 蛍光ペン（`mark`） |
 | `--cover-bg`・`--cover-ink`・`--cover-kicker`・`--cover-band` | 表紙の背景・文字・上のラベル・左の帯。左の帯は表紙の塗り方で、飾りの縦線の決まり（`ground-rules.md`）の外に置く |
 | `--section-bg`・`--section-ink` | 章の区切りの背景・文字 |
+| `--cover-blend`・`--section-image`・`--section-blend` | 表紙の背景の重ね方（background-blend-mode）、章の区切りの背景の上に重ねる画像とその重ね方。テーマでは決めない（グレイングラデーションが使う） |
 | `--font-body`・`--font-heading`・`--font-mono` | 本文・見出し（表紙・1つのメッセージ・数字も）・コードの書体 |
 | `--heading-weight`・`--heading-tracking` | 見出しの太さと字の間 |
 | `--radius` | 段組み・コード・吹き出し・ブラウザの枠の角の丸み |

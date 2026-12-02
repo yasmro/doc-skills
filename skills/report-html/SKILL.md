@@ -17,6 +17,9 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `scripts/apply-colors.mjs` | HTML のキーカラーを、カラーパレットに差し替える（`<style id="colors">` の中身を入れ替える）。下の「キーカラーを選ぶ」（リポジトリの `shared/` の写し） |
 | `scripts/make-palette.mjs` | 好きな 1 色から、カラーパレット（`palettes/<名前>.json`）を作り、コントラスト比を確かめる（リポジトリの `shared/` の写し） |
 | `scripts/palette.mjs` | 用意した 7 つのカラーパレットと、カラーパレットの計算。apply-colors.mjs と make-palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/apply-grain.mjs` | 題名の帯（`<header class="title-band">`）の背景を、グレイングラデーションにする（`<style id="grain">` の中身を入れ替える）。下の「題名の帯とグレイングラデーション」（リポジトリの `shared/` の写し） |
+| `scripts/grain.mjs` | 用意した 10 組のグレイングラデーションと、キーカラーから作る計算。apply-grain.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check.mjs が使う（リポジトリの `shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（コントラスト比・明るさの段階）。palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `README.md` | 人が読むセットアップと保守の手順。スクリプトに要る部品（`package.json`）もここに書いてある |
@@ -108,6 +111,12 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
    ```bash
    cd <スキルのフォルダ>
    node scripts/apply-colors.mjs <出力した HTML> green
+   ```
+
+   題名の帯をグレイングラデーションにするときは、そのあとに `apply-grain.mjs` で入れる（下の「題名の帯とグレイングラデーション」）。`<style id="grain">` も手で書き換えない。
+
+   ```bash
+   node scripts/apply-grain.mjs <出力した HTML> key
    ```
 
 8. 補足と注意のラベルにアイコンを付けたときは、`icons.mjs` でアイコンを入れる（`svg-guidelines.md` の「アイコン」）。名前を直したら、もう一度実行する。
@@ -263,6 +272,28 @@ node scripts/apply-colors.mjs <出力した HTML> brand
 - 文字に薄すぎる色（明るい黄色など）は、4.5:1 に届くまで暗くして使い、「自動で決めたこと」として知らせる。7 の報告に書く。
 - 原色に近い色や、本文の黒に近い灰色は、「気をつけること」として知らせる。利用者に伝え、色を変えるかを聞く。
 - 作ったカラーパレットは `palettes/<名前>.json` に置かれる。slide-html でも同じ色を使うときは、slide-html の apply-colors.mjs にこのファイルのパスを渡す。
+
+## 題名の帯とグレイングラデーション
+
+資料の題名（最初の節の `.page-title` と `.meta`）は、`<header class="title-band">` で囲む（template.html の最初の節のとおり）。囲みだけなら、見た目は変わらない。
+
+グレイングラデーション（背景に、ぼかした色の玉を重ね、粒子の質感を乗せた背景）を入れると、この帯が塗られる。標準では、明るい配色のときは淡い帯（白に近い背景に色の玉）、暗い配色のときは暗い帯（暗い背景に光の玉）になり、文字はどちらもトークンの色のまま。`--dark` を付けると、どちらの配色でも暗い帯と白い文字になる。
+
+```bash
+cd <スキルのフォルダ>
+node scripts/apply-grain.mjs <出力した HTML> key           # キーカラーから作る（標準）
+node scripts/apply-grain.mjs <出力した HTML> ruby          # 用意した組を使う
+node scripts/apply-grain.mjs <出力した HTML> ruby --dark   # どちらの配色でも暗い帯にする
+node scripts/apply-grain.mjs <出力した HTML> none          # 外す
+```
+
+- 指定がなければ入れない。「グレインで」「題名をグラデーションの帯に」のように頼まれたら入れる。組が決まっていなければ、一覧の見本（`examples/grain.html`）を見せて選んでもらう。
+- `key` は、資料のキーカラー（`--key-900`）の色相のまま、OKLCH の明るさと彩度を変えた 5 色で作る。あとで apply-colors.mjs でキーカラーを替えると、新しいキーカラーで作り直される。
+- 用意した組は 10 個（`ruby`・`ember`・`citrine`・`forest`・`glacier`・`ocean`・`lilac`・`grain`・`neon`・`mono`）。利用者が見本として見せた Grain Orbs の 10 組の色を、OKLCH で書いたもの。一覧は `node scripts/apply-grain.mjs --list` で出る。`ocean`・`grain`・`neon` は色相を 2 系統以上混ぜるので、そう知らせる。
+- 色の濃い玉は右に寄せてあり、題名と付記は帯の左の 6 割に収まる。幅 720px より狭い画面では、右上の角に玉を薄く置き、文字は帯の幅いっぱいに広がる。印刷では帯を刷らず、ほかの節と同じ黒い題名に戻る。
+- `--dark` のときは、明るい配色でも帯の中の文字が白になる。状態の表示（`.status`）も白い文字になり、コードは透けた背景になる。バッジ（P0・P1 など）は、そのままの色。
+- check.mjs が、文字を消して写した画像で、文字の後ろで最も見分けにくい所を測り、4.5:1 に届かなければ問題として出す（明るい配色と暗い配色の両方）。そのときは題名を短くする。
+- 見本は、全部の組の帯を並べた `examples/grain.html`（配色を切り替えると、淡い帯と暗い帯が替わる）と、本文 3 種に `key` を入れた `examples/<見本>-grain-key.html`、`--dark` の `examples/elements-grain-key-dark.html`。
 
 ## デザインの決まり
 

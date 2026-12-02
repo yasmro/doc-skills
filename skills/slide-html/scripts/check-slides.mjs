@@ -26,6 +26,8 @@
 //         値を〈…〉で空けたのに、数を書いた図を置いたスライド
 //       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
+//       * グレイングラデーション（apply-grain.mjs）の表紙と章の区切りで、文字の後ろの背景とのコントラスト比が 4.5:1 に届かない文字
+//         （文字を消して写した画像の明るさで測る。bg-contrast.mjs）。背景の色は「テーマの2色と違う系統の色」に数えない
 //   - 段組みの段（.col）と流れの手順（.flow > li）の外にあるアイコンは、問題にはせず「注意」として出す（終了コードは変えない）
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
 //     Orca のように埋め込んだときに 16:9 で収まるか（presenter.png・overview.png・embedded.png）
@@ -41,6 +43,7 @@ import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
 import { chartProblems } from './chart.mjs';
 import { findIconPlacement, iconProblems } from './icons.mjs';
+import { contrastOverImage } from './bg-contrast.mjs';
 import { CONTRAST_PAIRS, NEUTRAL_CHROMA, THEME_VARS, contrast, hueDiff, hueOf, isPrimaryLike, toOklch } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -117,7 +120,8 @@ const theme = await page.evaluate(names => {
   const coverColors = (cover.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|oklch\([^)]*\)|color-mix\([^)]*\)\)?/gi) || []).map(window.__toRgb).filter(Boolean);
   const name = document.getElementById('theme')?.textContent.match(/@theme (\S+)/)?.[1] ?? null;
   const colors = document.getElementById('colors')?.textContent.match(/@colors (\S+)/)?.[1] ?? null;
-  return { vars, coverColors, name, colors };
+  const grain = document.getElementById('grain')?.textContent.match(/@grain (\S+)/)?.[1] ?? null;
+  return { vars, coverColors, name, colors, grain };
 }, THEME_VARS);
 // 色は、テーマのファイルと同じ OKLCH の書き方で知らせる
 const tv = Object.fromEntries(Object.entries(theme.vars).map(([k, v]) => [k, v && toOklch(v)]));
@@ -129,7 +133,8 @@ if (!theme.name || missing.length) {
     const r = contrast(tv[fg], tv[bg]);
     if (r < 4.5) problems.push(`テーマ: ${label}のコントラスト比が ${r.toFixed(2)}:1（${fg} ${tv[fg]} / ${bg} ${tv[bg]}）。4.5:1 以上にする`);
   }
-  for (const c of theme.coverColors) {
+  // グレイングラデーションの表紙は、玉の明るい色が文字の後ろに来ないように置いてある。CSS の色ではなく、スライドごとに画像の明るさで測る（下のスライドの検査）
+  for (const c of theme.grain ? [] : theme.coverColors) {
     for (const fg of ['--cover-ink', '--cover-kicker']) {
       const r = contrast(tv[fg], c);
       if (r < 4.5) problems.push(`テーマ: 表紙の文字（${fg}）のコントラスト比が ${r.toFixed(2)}:1（${tv[fg]} / ${toOklch(c)}）`);
@@ -171,11 +176,17 @@ for (let i = 0; i < total; i++) {
   const file = join(outDir, `slide-${pad(i + 1)}.png`);
   await page.screenshot({ path: file });
   shots.push(file);
+  // グレイングラデーションの表紙と章の区切り。文字を消して写した画像で、文字の後ろで最も見分けにくい所とのコントラスト比を測る（bg-contrast.mjs）
+  if (theme.grain && await page.evaluate(() => document.querySelector('.slide.is-current').matches('.slide-cover, .slide-section'))) {
+    for (const m of await contrastOverImage(page, '.slide.is-current')) {
+      if (m.ratio < 4.5) problems.push(`スライド ${i + 1}: グレイングラデーションの上の文字のコントラスト比が ${m.ratio.toFixed(2)}:1（${toOklch(m.fg)} / 文字の後ろで最も見分けにくい所 ${toOklch(m.bg)}）。文字を短くして、左の幅（--grain-measure）に収める:「${m.text}」`);
+    }
+  }
   await fontOf('見出し', '.slide.is-current h2, .slide.is-current h1');
   await fontOf('本文', '.slide.is-current .points li, .slide.is-current .lead, .slide.is-current .col p');
   await fontOf('コード', '.slide.is-current pre.code .line');
 
-  const r = await page.evaluate(() => {
+  const r = await page.evaluate(grain => {
     const out = [];
     const slide = document.querySelector('.slide.is-current');
     // 〈n人〉のように、値の形を書いて空けた所。中が空の「〈　〉」（C の補足資料の注記の「〈　〉の値は…」）は数えない
@@ -400,7 +411,9 @@ for (let i = 0; i < total; i++) {
       const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
       if (hasText) addColor(cs.color, el);
       addColor(cs.backgroundColor, el);
-      for (const g of cs.backgroundImage.match(/(?:rgba?|color|oklab|oklch)\([^)]*\)/g) || []) addColor(g, el);
+      // グレイングラデーションの表紙と章の区切りの背景は、グランドルールの「黒と2色」の例外にする（apply-grain.mjs が、色相の数を知らせる）
+      const grainBg = grain && el === slide && slide.matches('.slide-cover, .slide-section');
+      if (!grainBg) for (const g of cs.backgroundImage.match(/(?:rgba?|color|oklab|oklch)\([^)]*\)/g) || []) addColor(g, el);
       for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${side}Width`]) > 0) addColor(cs[`border${side}Color`], el);
       if (el.closest('svg')) { addColor(cs.fill, el); addColor(cs.stroke, el); }
       for (const pseudo of ['::before', '::after']) {
@@ -412,7 +425,7 @@ for (let i = 0; i < total; i++) {
     }
     const holds = (shownText.match(new RegExp(HOLD_RE.source, 'g')) || []).length;
     return { out, chars, colors, codes, holds };
-  });
+  }, theme.grain);
   for (const c of r.colors) {
     const [, C, H] = hueOf(c.rgb);
     if (C < NEUTRAL_CHROMA) continue;
