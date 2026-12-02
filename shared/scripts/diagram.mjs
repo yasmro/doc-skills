@@ -1,7 +1,7 @@
 // 図を JSON から描くスクリプト（aws.mjs・flow.mjs・timeline.mjs）が共通に使う部品。
 // - 引数と入力の読み込み、日英の名前の取り出し（cli）
 // - 文字の幅の見積もりと折り返し（textWidth・wrap）
-// - ます目に置いたノードを結ぶ線の道筋（routeLinks）、線の端の散らし方（spreadPorts）、線の名前の置き場所（placeLabels）
+// - グリッドに置いたノードを結ぶ線の道筋（routeLinks）、線の端の散らし方（spreadPorts）、線の名前の置き場所（placeLabels）
 // - SVG の書き出し（esc・escAttr・r1・text・pathD・head・shorten）と、HTML に貼る形での出力（output）
 import { readFileSync } from 'fs';
 import { basename } from 'path';
@@ -140,7 +140,7 @@ const goesOut = (pts, dirs) => {
   return along(first, dirs[0]) && along(last, dirs[1]);
 };
 
-// ます目に置いたノードを結ぶ線の道筋を決め、線ごとに pts（折れ線の点）を入れる。
+// グリッドに置いたノードを結ぶ線の道筋を決め、線ごとに pts（折れ線の点）を入れる。
 // 道筋の候補（まっすぐ・L 字・道を通る Z 字と U 字）を作り、ノードの上を通らないもののうち、
 // 折れ曲がりが少なく、ほかの線と重ならず、短いものを選ぶ。
 //   - nodes の各ノードには r・c（行と列）・cx・cy・boxes（線が避ける所）が要る

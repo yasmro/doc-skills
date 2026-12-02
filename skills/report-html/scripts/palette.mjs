@@ -3,7 +3,7 @@
 // apply-colors.mjs（資料に入れる）と make-palette.mjs（好きな 1 色から作る）が使う。
 //
 // カラーパレットの形: { about, light: { 50, 100, 200, 800, 900, 1000 }, dark: { 同じ番号 } }
-//   - 番号の役目は tokens.css の --key-* と同じ。900 は文字と主の線、50〜200 は薄い背景と線、800 と 1000 は 900 の前後の濃さ
+//   - 番号の役目は tokens.css の --key-* と同じ。900 は文字と濃い線、50〜200 は薄い背景と薄い線、800 と 1000 は 900 の前後の濃さ
 //   - dark は暗い配色の値。900 を明るく、50 を暗くする（tokens-dark.css と同じ考え方）
 //
 // 用意したカラーパレットは、デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統。
@@ -16,7 +16,7 @@ export const STEPS = ['50', '100', '200', '800', '900', '1000'];
 
 export const PRESETS = {
   'solid-gray': {
-    about: 'Solid Gray（灰色）。色みを使わず、灰色の濃さだけで主役を見せる',
+    about: 'Solid Gray（灰色）。色みを使わず、灰色の濃さだけで強調する項目を見せる',
     light: { 50: '#f2f2f2', 100: '#e6e6e6', 200: '#cccccc', 800: '#666666', 900: '#4d4d4d', 1000: '#333333' },
     dark: { 50: '#282828', 100: '#343434', 200: '#4c4c4c', 800: '#999999', 900: '#b3b3b3', 1000: '#cccccc' },
   },
@@ -69,7 +69,7 @@ export function fromKey(key) {
 
   const l50 = at(0.955, 0.020), l100 = at(0.923, 0.037), l200 = at(0.877, 0.054);
   const l900 = [LIGHT.page, l50].reduce((c, bg) => untilContrast(c, bg, 4.6), key);
-  if (l900 !== key) notes.push(`${key} は文字には薄いので、明るい配色の 900（文字と主の線）には、暗くした ${l900} を使う`);
+  if (l900 !== key) notes.push(`${key} は文字には薄いので、明るい配色の 900（文字と濃い線）には、暗くした ${l900} を使う`);
   const [L9, C9] = rgbToOklch(hexToRgb(l900));
   // 灰色に近いキーカラーは、明るさでしか本文の黒（report-html の --gray-900）と見分けられない。
   // 灰色のカラーパレット（solid-gray）の 900 #4d4d4d と黒の比は 2.1:1 なので、それより小さい 1.5:1 を境にする
@@ -109,14 +109,14 @@ export function shapeProblems(p) {
 export function contrastPairs(p) {
   const l = p.light, d = p.dark;
   return [
-    ['キーカラーの文字（ページの地の上）', l[900], LIGHT.page],
+    ['キーカラーの文字（ページの背景の上）', l[900], LIGHT.page],
     ['キーカラーの文字（薄い背景の上）', l[900], l[50]],
     ['本文（薄い背景の上）', LIGHT.ink, l[50]],
     ['本文（蛍光ペンの上。slide-html）', LIGHT.ink, l[100]],
     ['キーカラーの塗りの上の文字', LIGHT.onFill, l[900]],
     ['表紙の文字（slide-html。グラデーションの両端）', LIGHT.onFill, l[800]],
     ['表紙の文字（slide-html。グラデーションの両端）', LIGHT.onFill, l[1000]],
-    ['暗い配色: キーカラーの文字（ページの地の上）', d[900], DARK.page],
+    ['暗い配色: キーカラーの文字（ページの背景の上）', d[900], DARK.page],
     ['暗い配色: キーカラーの文字（部品の背景の上）', d[900], DARK.surface],
     ['暗い配色: キーカラーの文字（薄い背景の上）', d[900], d[50]],
     ['暗い配色: 本文（薄い背景の上）', DARK.ink, d[50]],
