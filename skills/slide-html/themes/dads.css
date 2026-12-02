@@ -8,7 +8,7 @@
   --ink: #333333;
   --ink-sub: #4d4d4d;
   --ink-muted: #666666;
-  /* 面と線 */
+  /* 背景と線 */
   --paper: #ffffff;
   --paper-sub: #fafafa;
   --rule: #cccccc;
@@ -19,7 +19,7 @@
   --primary-dark: #00118f;
   --primary-text: #0017c1;
   --on-primary: #ffffff;
-  /* 2つ目の色 */
+  /* セカンダリカラー */
   --secondary-light: #f1eafa;
   --secondary: #5c10be;
   --secondary-dark: #41048e;

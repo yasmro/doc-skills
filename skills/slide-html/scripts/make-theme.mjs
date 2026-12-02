@@ -13,7 +13,7 @@
 //   --weights "400;700"              Google Fonts から読む太さ。既定は 400;700（書体が持っていない太さを書くと読み込めない）
 //   --heading-weight 700             見出しの太さ。既定は 700
 //   --ink "#333333"                  文字の黒。既定は #333333
-//   --paper "#ffffff"                スライドの面。既定は白
+//   --paper "#ffffff"                スライドの背景。既定は白
 //   --cover dark|primary|light       表紙の塗り方。dark: 2色のうち暗いほうの色相のとても暗い色、primary: キーカラー、light: 白に左の帯。既定は primary
 //   --section primary|dark|light     章の区切りの塗り方。既定は primary
 //   --radius 24                      角の丸み（px）。既定は 24
@@ -62,7 +62,7 @@ const out = resolve(opt('out', join(skillRoot, 'themes', `${name}.css`)));
 const warnings = [];
 const notes = [];
 
-// ---- 面と黒 ----
+// ---- 背景と黒 ----
 const paperL = rgbToOklch(hexToRgb(paper))[0];
 const paperSub = paper === '#ffffff' ? '#fafafa' : tone(paper, paperL - 0.02);
 const rule = mix(ink, paper, 0.25);
@@ -76,9 +76,9 @@ function family(base, label) {
   const [L, C] = rgbToOklch(hexToRgb(base));
   if (isPrimaryLike(base)) warnings.push(`${label}の色 ${base} は原色に近い（How to Design Presentation「原色は控える」）。彩度か明度を少し下げた色にすること`);
   const light = tone(base, 0.955, Math.min(C * 0.3, 0.035));
-  // 文字に使う濃さ。白い面と、キーカラーの薄い面（推奨の段組みなど）の両方で 4.5:1 に届くようにする
+  // 文字に使う濃さ。白い背景と、キーカラーの薄い背景（推奨の段組みなど）の両方で 4.5:1 に届くようにする
   const text = [paperSub, light].reduce((c, bg) => untilContrast(c, bg, 4.6), base);
-  if (text !== base) notes.push(`${label}の色 ${base} は白い面の上の文字には薄いので、文字には ${text} を使う`);
+  if (text !== base) notes.push(`${label}の色 ${base} は白い背景の上の文字には薄いので、文字には ${text} を使う`);
   // 塗り（ラベル・番号の丸・章の区切り）の上の文字。白か黒のうち、4.5:1 に届く方。どちらも届かなければ、塗りを暗くする
   let fill = base, on;
   if (contrast('#ffffff', base) >= 4.5) on = '#ffffff';
@@ -94,7 +94,7 @@ function family(base, label) {
 const p = family(primaryIn, '主');
 const s = family(secondaryIn, '2つ目');
 const hp = hueOf(p.base), hs = hueOf(s.base);
-if (hp[1] > 0.03 && hs[1] > 0.03 && hueDiff(hp[2], hs[2]) < 30) warnings.push(`キーカラーと2つ目の色の色相が近い（差 ${Math.round(hueDiff(hp[2], hs[2]))}°）。A 案と B 案のように描き分けるとき、見分けにくい`);
+if (hp[1] > 0.03 && hs[1] > 0.03 && hueDiff(hp[2], hs[2]) < 30) warnings.push(`キーカラーとセカンダリカラーの色相が近い（差 ${Math.round(hueDiff(hp[2], hs[2]))}°）。A 案と B 案のように描き分けるとき、見分けにくい`);
 
 // ---- 表紙と章の区切り ----
 // 暗い塗り（表紙・章の区切りの dark）は、2色のうち暗いほうの色相で作る（金色と紺なら紺）
@@ -178,7 +178,7 @@ const css = `/* @theme ${name}
   --ink: ${ink};
   --ink-sub: ${inkSub};
   --ink-muted: ${inkMuted};
-  /* 面と線 */
+  /* 背景と線 */
   --paper: ${paper};
   --paper-sub: ${paperSub};
   --rule: ${rule};
@@ -189,7 +189,7 @@ const css = `/* @theme ${name}
   --primary-dark: ${p.dark};
   --primary-text: ${p.text};
   --on-primary: ${p.on};
-  /* 2つ目の色。決めた色は ${s.base} */
+  /* セカンダリカラー。決めた色は ${s.base} */
   --secondary-light: ${s.light};
   --secondary: ${s.fill};
   --secondary-dark: ${s.dark};

@@ -142,7 +142,7 @@ const LANE = 24; // まとまりの枠と枠の間に空ける、線を通す道
 const HEADER = 40; // まとまりの上の、名前を書く帯
 const PAD = 16; // まとまりの左右と下の余白（入れ子 1 段ごと）
 const MARGIN = 20; // 図の外周
-const TONE_PAD = 8; // 目立たせたノードの、色の面の余白
+const TONE_PAD = 8; // 目立たせたノードの、色の背景の余白
 const GAP = 4; // 線の端とアイコンの間
 const BADGE_H = 18; // バッジの高さ
 
@@ -219,7 +219,7 @@ function layout() {
     n.cy = n.iconY + ICON / 2;
     n.bottom = n.iconY + n.h;
     n.toneBox = { x: n.cx - n.w / 2 - TONE_PAD, y: n.iconY - TONE_PAD, w: n.w + 2 * TONE_PAD, h: n.h + 2 * TONE_PAD };
-    // 線と線の名前が避ける所。目立たせたノードは色の面、ほかはアイコンと文字（バッジを含む）をそれぞれ（アイコンの横の空いた所は通れる）
+    // 線と線の名前が避ける所。目立たせたノードは色の背景、ほかはアイコンと文字（バッジを含む）をそれぞれ（アイコンの横の空いた所は通れる）
     n.boxes = n.tone ? [n.toneBox] : [
       { x: n.iconX - 4, y: n.iconY - 4, w: ICON + 8, h: ICON + 8 },
       { x: n.cx - n.textW / 2 - 4, y: n.iconY + ICON + 2, w: n.textW + 8, h: n.h - ICON + 2 },
@@ -234,7 +234,7 @@ function layout() {
     g.labelBox = { x: tx - 2, y: g.y1, w: g.textW + 4, h: GROUP_ICON };
   }
 }
-// 線の端。アイコンの横（d: 1 は右、-1 は左）と、上下（d: 1 は文字の下、-1 はアイコンの上）。目立たせたノードは色の面の外から出る
+// 線の端。アイコンの横（d: 1 は右、-1 は左）と、上下（d: 1 は文字の下、-1 はアイコンの上）。目立たせたノードは色の背景の外から出る
 const side = (n, d) => {
   const [l, r] = n.tone ? [n.toneBox.x, n.toneBox.x + n.toneBox.w] : [n.iconX, n.iconX + ICON];
   return { x: d > 0 ? r + GAP : l - GAP, y: n.cy };
@@ -333,7 +333,7 @@ for (const g of [...groups].sort((a, b) => a.depth - b.depth || a.index - b.inde
   out.push(text(g.labelBox.x + 2, g.y1 + 17, g.label, LABEL.size, ` font-weight="700" fill="${INK}"`));
 }
 
-// 目立たせたノードの色の面
+// 目立たせたノードの色の背景
 for (const n of nodes.filter(m => m.tone)) {
   const b = n.toneBox, t = TONES[n.tone];
   out.push(`<rect x="${r1(b.x)}" y="${r1(b.y)}" width="${r1(b.w)}" height="${r1(b.h)}" rx="8" fill="${t.fill}" stroke="${t.line}" stroke-width="1.5"/>`);
@@ -370,7 +370,7 @@ for (const n of nodes) {
   }
 }
 
-// 線の名前（線の上に、図の地の色の面を敷いて書く）
+// 線の名前（線の上に、図の背景と同じ色の四角を敷いて書く）
 for (const l of links.filter(m => m.label)) {
   const b = l.labelBox;
   out.push(`<rect x="${r1(b.x)}" y="${r1(b.y)}" width="${b.w}" height="${b.h}" rx="4" fill="var(--figure-bg, #ffffff)"/>`);

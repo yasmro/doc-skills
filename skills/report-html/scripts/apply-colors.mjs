@@ -70,14 +70,14 @@ if (nameArg !== 'default') {
 
 const html = readFileSync(target, 'utf8');
 const isSlide = /<style id="theme">/.test(html);
-// HTML の CSS に書いた色（#rrggbb）を読む。スライドの面の色やテーマの2つ目の色、レポートの状態の色を、ここから取る
+// HTML の CSS に書いた色（#rrggbb）を読む。スライドの背景の色やテーマのセカンダリカラー、レポートの状態の色を、ここから取る
 const cssText = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n');
 const valueOf = v => cssText.match(new RegExp(`${v}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
 const notes = [];
 let css = '';
 if (palette && isSlide) {
   const text = slideText(palette, valueOf('--paper-sub'));
-  if (text !== palette.light[900]) notes.push(`テーマの少し暗い面（--paper-sub ${valueOf('--paper-sub')}）の上では ${palette.light[900]} が文字に薄いので、キーカラーの文字（--primary-text）には ${text} を使う`);
+  if (text !== palette.light[900]) notes.push(`テーマの少し暗い背景（--paper-sub ${valueOf('--paper-sub')}）の上では ${palette.light[900]} が文字に薄いので、キーカラーの文字（--primary-text）には ${text} を使う`);
   css = `\n${slideCss(name, palette, text)}\n`;
 } else if (palette) css = `\n${reportCss(name, palette)}\n`;
 const re = /(<style id="colors">)[\s\S]*?(<\/style>)/;
@@ -101,7 +101,7 @@ if (notes.length) {
 // キーカラーと、ほかの意味を持つ色の色相が近いと、見分けにくい。入れたうえで知らせる
 if (palette) {
   const others = isSlide
-    ? [['2つ目の色（テーマ）', '--secondary']]
+    ? [['セカンダリカラー（テーマ）', '--secondary']]
     : [['P0・問題', '--red-1000'], ['P1', '--orange-900'], ['注意', '--yellow-1100'], ['完了', '--green-900'], ['2つ目の主体（図の B）', '--purple-800']];
   const [, kc, kh] = hueOf(palette.light[900]);
   const near = others.map(([label, v]) => ({ label, v, hex: valueOf(v) })).filter(o => o.hex).map(o => ({ ...o, hsl: hueOf(o.hex) }))
@@ -110,7 +110,7 @@ if (palette) {
     console.log('\n気をつけること:');
     for (const o of near) console.log(`  - キーカラー ${palette.light[900]} は、「${o.label}」の色（${o.v} ${o.hex}）と色相が近い（差 ${Math.round(hueDiff(kh, o.hsl[2]))}°）`);
     console.log(isSlide
-      ? '  キーカラーと2つ目の色で A 案と B 案を描き分けると、見分けにくい。2つ目の色の違うテーマにするか、カラーパレットを替えること'
+      ? '  キーカラーとセカンダリカラーで A 案と B 案を描き分けると、見分けにくい。セカンダリカラーの違うテーマにするか、カラーパレットを替えること'
       : '  状態の表示（P0・P1・完了など）には必ず文字が付くので、読み分けられる。色だけで見分けさせる書き方をしないこと');
   }
 }

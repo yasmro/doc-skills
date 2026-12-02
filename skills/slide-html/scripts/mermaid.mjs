@@ -6,7 +6,7 @@
 //   - 標準出力に <div class="figure-scroll"><svg ...>...</svg></div> を出す。これを <figure> の中に貼る
 //   - --palette theme: 色を、ページのテーマの CSS 変数（--paper・--ink・--primary など。slide-html のテーマ）で付ける。
 //     省くと dads（デジタル庁の色を直接書く。report-html）
-//   - --fit: 横に送らず、図の面の幅に合わせて縮めて見せる（slide-html）。<div class="figure-fit"> で包み、幅の注意は出さない
+//   - --fit: 横に送らず、図の枠の幅に合わせて縮めて見せる（slide-html）。<div class="figure-fit"> で包み、幅の注意は出さない
 //   - --lang en: 英語の図にする（日英を切り替える資料の英語の図）。読み上げの名前に足す「（横に送って見られます）」を英語にし、
 //     ER 図の「(no attributes)」も消さない。省くと日本語の図
 //   - 同じフォルダに <入力>.svg も書き出す（確認用。HTML には埋め込むので後で消してよい）
@@ -249,14 +249,14 @@ const newRoot = root
   .replace('<svg', `<svg id="${prefix}" class="mermaid" width="${w}" height="${h}" role="img" aria-label="${escAttr(alt)}"`);
 svg = svg.replace(root, newRoot);
 
-// 図の面（.figure）の内側の幅。本文の幅 800px から、左右の余白 24px と枠線 1px を引いたもの
+// 図の枠（.figure）の内側の幅。本文の幅 800px から、左右の余白 24px と枠線 1px を引いたもの
 const FIGURE_INNER_WIDTH = 750;
 if (fit) {
   process.stdout.write(`<div class="figure-fit">\n${svg.trim()}\n</div>\n`);
   process.exit(0);
 }
 if (w > FIGURE_INNER_WIDTH) {
-  console.error(`この図は幅 ${w}px で、図の面の内側の幅（${FIGURE_INNER_WIDTH}px）より広い。縮めずに横に送って見る図になる。`);
+  console.error(`この図は幅 ${w}px で、図の枠の内側の幅（${FIGURE_INNER_WIDTH}px）より広い。縮めずに横に送って見る図になる。`);
   console.error('縦向き（flowchart TB）にする・問いを菱形でなく角の丸い箱にする・倍率を下げる（3つ目の引数）で収まらないかを先に試すこと。');
   console.error(lang === 'en' ? 'figcaption に「(scroll sideways to see all)」と書くこと。' : 'figcaption に「（横に送って見られます）」と書くこと。');
 }

@@ -11,7 +11,7 @@
 // 入力の形（書き方は svg-guidelines.md の「グラフ」）:
 //   { "type": "col", "categories": ["2021", "2022", "2023"], "values": [18, 21, 24], "emph": -1 }
 //   - type は col・hbar・line・stacked・waterfall・scatter。項目は slide-html の chart.mjs と同じ（alt は引数で渡す。font は書かない）
-//   - 図の幅は、図の面の内側の幅（750px）。高さは 300px。"width" と "height" で変えられる
+//   - 図の幅は、図の枠の内側の幅（750px）。高さは 300px。"width" と "height" で変えられる
 import { FIGURE_INNER_WIDTH, cli, escAttr, output, svgIdOf } from './diagram.mjs';
 import { renderChart } from './chart.mjs';
 

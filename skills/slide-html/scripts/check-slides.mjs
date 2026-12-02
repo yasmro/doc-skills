@@ -14,7 +14,7 @@
 //         配る資料（<main class="deck is-handout">）では、本文も 28px までを許す
 //       * 4つ以上ある箇条書き（.points）、見出し（h2）のないスライド
 //       * 読み込めなかった画像、スクリプトのエラー、外部への通信（書体の配信元は通す）
-//       * AI が作りがちな形（ground-rules.md の「AI が作りがちな形を避ける」）: 見出しの頭の名札（「論点4：」）・【】・
+//       * AI が作りがちな形（ground-rules.md の「AI が作りがちな形を避ける」）: 見出しの頭の接頭辞（「論点4：」）・【】・
 //         頭に 0 を付けた番号（01）・左の飾りの縦線・並んだ要素での同じラベルのくり返し・同じ役目の列の幅の違い・
 //         上下に重ねた段の列の端のずれ・幅が 0 か短すぎる横棒グラフ・3 行以上ある出典の欄
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
@@ -135,7 +135,7 @@ if (!theme.name || missing.length) {
   }
   for (const k of ['--primary', '--secondary']) if (isPrimaryLike(tv[k])) problems.push(`テーマ: ${k} の ${tv[k]} が原色に近い（How to Design Presentation「原色は控える」）`);
 }
-// テーマの色の系統（色相）。黒と面に色みがあれば、それも含める
+// テーマの色の系統（色相）。黒と背景に色みがあれば、それも含める
 const themeHues = Object.values(tv).filter(Boolean).map(h => hueOf(h)).filter(([, C]) => C >= NEUTRAL_CHROMA).map(([, , H]) => H);
 const offColors = new Map();
 const pad = n => String(n).padStart(2, '0');
@@ -242,11 +242,11 @@ for (let i = 0; i < total; i++) {
     // 見えるか。親が隠れているときも見えないとみなす
     const shown = el => (el.checkVisibility ? el.checkVisibility() : getComputedStyle(el).display !== 'none');
     const items = [...slide.querySelectorAll('*')].filter(el => !skip(el) && shown(el));
-    // 「論点4：」「STEP 1：」のような名札。「：」の後ろが数字のもの（9:30 などの時刻）は除く
+    // 「論点4：」「STEP 1：」のような接頭辞。「：」の後ろが数字のもの（9:30 などの時刻）は除く
     const TAG_RE = /^([^\s：:]{1,12}(?:\s[^\s：:]{1,4})?)[：:](?![0-9０-９])/;
     for (const h of slide.querySelectorAll('h1, h2')) {
       const tag = h.textContent.trim().match(TAG_RE);
-      if (tag) ai.add(`見出しの頭に名札「${tag[0]}」がある（名札を付けず、それだけで中身がわかる文にする）`);
+      if (tag) ai.add(`見出しの頭に接頭辞「${tag[0]}」がある（接頭辞を付けず、それだけで中身がわかる文にする）`);
     }
     // 頭に 0 を付けた番号（01・STEP 01・01.）。日付（2026-01-05）・時刻（09:30）・小数・4 桁以上の数は除く
     const ZERO_RE = /(?:^|[^\d.,:/-])0[1-9](?=$|[.\s　)）])/;
