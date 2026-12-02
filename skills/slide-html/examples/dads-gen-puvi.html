@@ -138,6 +138,40 @@ body {
 }
 /* @shared-end tokens.css */
 
+/* @shared-begin ui-icons.css
+   ここから @shared-end までは shared/css/ui-icons.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   ページを操作するボタンのアイコン（report-html と slide-html）
+   - 自分で描いた形（24×24・線の太さ 2・塗りなし）。Material Symbols ではないので、ライセンスの全文は要らない
+   - 使い方: ボタンの ::before などに mask で当て、色は currentColor で塗る（例: mask: var(--icon-copy) center / contain no-repeat）
+   - ボタンはアイコンだけにし、意味は読み上げの名前（aria-label）と、マウスを乗せたときの説明（title）で伝える
+   - 本文に置くアイコン（補足と注意の札・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
+     ここの形は使わない
+   ============================================================ */
+:root {
+  /* コピー（コードのコピー） */
+  --icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M4 16V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2'/%3E%3Crect x='8' y='8' width='12' height='13' rx='2'/%3E%3C/svg%3E");
+  /* 済んだ（コピーできた） */
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  /* できなかった（コピーできなかった） */
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6.5M12 15.5v2'/%3E%3C/svg%3E");
+  /* 拡大（拡大して見る・拡大の枠の拡大） */
+  --icon-zoom-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3L21 21M7.5 10.5h6M10.5 7.5v6'/%3E%3C/svg%3E");
+  /* 縮小 */
+  --icon-zoom-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3L21 21M7.5 10.5h6'/%3E%3C/svg%3E");
+  /* 全体を見せる */
+  --icon-fit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M3 8.5V3h5.5M15.5 3H21v5.5M21 15.5V21h-5.5M8.5 21H3v-5.5'/%3E%3C/svg%3E");
+  /* 閉じる */
+  --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E");
+  /* 本文の幅を広げる */
+  --icon-width: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2.5 12h19M6.5 8l-4 4 4 4M17.5 8l4 4-4 4'/%3E%3C/svg%3E");
+  /* 暗い配色 */
+  --icon-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M20 14.6A8.5 8.5 0 1 1 9.4 4a7 7 0 0 0 10.6 10.6z'/%3E%3C/svg%3E");
+  /* 言語の切り替え */
+  --icon-globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9s1.2-6.4 3.6-9z'/%3E%3C/svg%3E");
+}
+/* @shared-end ui-icons.css */
+
 /* ============================================================
    1. スライドだけの値
    スライドは 1920×1080px の決まった大きさで作り、画面に合わせて全体を縮める（JavaScript の「画面に合わせる」）。
@@ -623,31 +657,45 @@ pre.code.has-hl .line:not(.is-hl) { opacity: 0.62; }
 .t-attr, .t-prop, .t-num { color: var(--secondary-text); }
 .t-str { color: var(--ink-sub); }
 .t-com { color: var(--ink-muted); }
-/* コードのコピー。ページの最後のスクリプトが、pre.code の右上に「コピー」のボタンを置く。
+/* コードのコピー。ページの最後のスクリプトが、pre.code の右上にコピーのボタンを置く。
+   アイコンだけのボタンで、形は ui-icons.css の --icon-*（押したあとは 2 秒だけ、チェックか「!」に替える）。
+   意味は、読み上げの名前（aria-label）と、マウスを乗せたときの説明（title）で伝える。
    映しているスライドに出し続けないよう、マウスを乗せたときと、キーボードで選んだときだけ出す。
    マウスのない画面（タブレット・スマートフォン）では各自が読むので、いつも出す。
    一覧・発表者の画面の中のスライド・印刷と PDF には出さない。
    出すのはマウスを乗せたときだけなので、コードの右の余白は広げない（長い 1 行目は、ボタンの下に隠れる） */
 pre.code { position: relative; }
 .code-copy {
+  --icon: var(--icon-copy);
   position: absolute;
-  /* ボタン（高さ 54px）を、コードの 1 行目の高さの中央にそろえる */
+  /* ボタン（54px 四方）を、コードの 1 行目の高さの中央にそろえる */
   top: calc(var(--code-pad) + (var(--fs-code) * var(--code-lh) - 54px) / 2);
   right: 24px;
-  padding: 4px 16px;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
   border: 2px solid var(--primary);
   border-radius: 8px;
   background: var(--paper);
   color: var(--primary-text);
-  font-family: var(--font-body);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  line-height: 1.5;
   cursor: pointer;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity 0.2s;
 }
+.code-copy::before {
+  content: "";
+  width: 36px;
+  height: 36px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.code-copy[data-state="done"] { --icon: var(--icon-check); }
+.code-copy[data-state="failed"] { --icon: var(--icon-alert); }
+/* 配色を強制する設定（Windows のハイコントラストなど）では、切り抜いた面が背景と同じ色にされて見えなくなるので、ボタンの文字の色で塗る */
+@media (forced-colors: active) { .code-copy::before { forced-color-adjust: none; background: ButtonText; } }
 pre.code:hover .code-copy,
 .code-copy:focus-visible { opacity: 1; }
 .code-copy:hover { background: var(--primary-light); }
@@ -1764,13 +1812,13 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
 </script>
 <script>
 /* コードのコピー（見た目は CSS の 4-8.。消さない・書き換えない）
-   - pre.code の右上に「コピー」のボタンを置く。押すと、コードの文字をクリップボードに入れる
+   - pre.code の右上にコピーのボタン（アイコンだけ）を置く。押すと、コードの文字をクリップボードに入れる
    - コードは、上のスクリプトが行（.line）に分けている。行をつなぎ直してコピーする（空の行は、分けるときに入れた空白を外す）
-   - 結果は、ボタンの文字を 2 秒だけ替えて見せ、読み上げにも知らせる
+   - 結果は、ボタンのアイコンを 2 秒だけ替えて見せ（data-state）、読み上げにも知らせる
    - クリップボードの API が使えない・許されていないとき（Artifact や Orca などに埋め込まれたとき）は、
      document.execCommand('copy') で試す。それでもコピーできなければ、コードを選んだ状態にして、キーボードでコピーできるようにする
    - マウスや指で押したあとは、ボタンからフォーカスを外す。外さないと、次の Space・Enter でスライドが進まず、もう一度コピーになる
-   - ボタンの文字は、html の lang が英語なら英語にする
+   - 読み上げの名前とマウスを乗せたときの説明（title）は、html の lang が英語なら英語にする
    - 追加機能 Magic Move の動くコード（.magic-move-view）には付けない。中身を描き直すたびに、ボタンが消えるため */
 (() => {
   const codes = [...document.querySelectorAll('.slide pre.code:not(.magic-move-view)')];
@@ -1815,7 +1863,8 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'code-copy';
-    btn.textContent = t('コピー', 'Copy');
+    btn.setAttribute('aria-label', t('コードをコピー', 'Copy code'));
+    btn.title = t('コードをコピー', 'Copy code');
     let timer;
     btn.addEventListener('click', async e => {
       const byPointer = e.detail > 0;
@@ -1829,13 +1878,13 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
         getSelection().addRange(range);
       }
       const label = ok ? t('コピーしました', 'Copied') : t('コピーできませんでした', "Couldn't copy");
-      btn.textContent = label;
+      btn.dataset.state = ok ? 'done' : 'failed';
       // 同じ文を続けて入れても読み上げられるよう、一度空にしてから入れる
       status.textContent = '';
       requestAnimationFrame(() => { status.textContent = label; });
       clearTimeout(timer);
       timer = setTimeout(() => {
-        btn.textContent = t('コピー', 'Copy');
+        delete btn.dataset.state;
         status.textContent = '';
       }, 2000);
     });

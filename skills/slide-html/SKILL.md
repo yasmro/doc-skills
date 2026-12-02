@@ -32,7 +32,7 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `types/` | 型の見本。types.md の型を、配る資料の大きさで1枚ずつ作ったものを、スライドだけで書いた。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る。いまは `handout`（44 の型） |
 | `exemplars/` | 手本。AI が作りがちな形を避けて作ったスライドを、スライドだけで書いたもの。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る。いまは `redo-ai-slide`（赤ペンで指摘されたスライドを3枚に作り直したもの） |
 | `README.md` | 人が読むセットアップと保守の手順 |
-| `scripts/check-slides.mjs` | スライドを1枚ずつ画像にし、はみ出し・小さすぎる文字・箇条書きの数・色と書体・AI が作りがちな形・グラフ・〈…〉・コードの「コピー」のボタン・操作・PDF を調べる |
+| `scripts/check-slides.mjs` | スライドを1枚ずつ画像にし、はみ出し・小さすぎる文字・箇条書きの数・色と書体・AI が作りがちな形・グラフ・〈…〉・コードのコピーのボタン・操作・PDF を調べる |
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図と、`diagrams.md` の図）。ヒートマップの表に濃さを付ける（リポジトリの `shared/` の写し。report-html もグラフを描くのに使う） |
 | `scripts/icons.mjs` | スライドの中のアイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols のアイコンの `<svg>` を入れる。使える名前は `node scripts/icons.mjs --list`（リポジトリの `shared/` の写し。chart.mjs も図の点のアイコンに使う） |
 | `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols から取り出した 172 個）と、そのライセンスの全文。開いて読まなくてよい（リポジトリの `shared/` の写し） |
@@ -136,7 +136,7 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 
 決まり:
 
-- 最後の `<script>`（スライドを動かすスクリプトと、コードのコピー）は消さない・書き換えない。ページ番号・章の番号・目次の中身と、コードの「コピー」のボタンは、このスクリプトが入れるので書かなくてよい。
+- 最後の `<script>`（スライドを動かすスクリプトと、コードのコピー）は消さない・書き換えない。ページ番号・章の番号・目次の中身と、コードのコピーのボタンは、このスクリプトが入れるので書かなくてよい。
 - `<style>` は書き換えない。足りない部品があるときだけ、最後の `<style>` に足す。色はテーマの変数（`--ink`・`--primary` など。下の「テーマの変数」）だけを使い、色の値（`#...`）を直接書かない。文字は `--fs-*` の大きさだけを使う。
 - `<style id="theme">` と `<style id="colors">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で、主の色だけを変えるときは apply-colors.mjs で入れ直す。テーマを入れ直しても色の組は残るが、apply-colors.mjs ももう一度実行する（主の色の文字の濃さを、新しいテーマの面に合わせて決め直すため）。
 - 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter、Google Fonts、テーマ dads-gen・dads-gen-puvi の jsDelivr の Gen Interface JP）。画像は同じフォルダに置くか、data URL で埋め込む。
@@ -396,7 +396,7 @@ node addons/controls/build.mjs <出力した HTML>
 | 手順の番号 | `.step` ＞ `.step-no` ＋ 言葉 | 表の見出しなど、`.flow` の外で手順の番号を出すときに使う。`<span class="step"><span class="step-no">2</span>導入</span>` のように書く。形は `.flow` と目次の番号と同じ丸。番号と言葉が離れて見えるので、数字が続いても読み違えない。`.step` で包むと、言葉が折り返しても2行目が丸の下に回らない |
 | 数を比べる | `ul.bars`（`style="--max: 90"`）＞ `li`（`style="--value: 30"`。強める行は `.is-key`）＞ `.bars-label` ＋ `.bars-bar` ＋ `.bars-value` | 2〜4 行。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる。意味は見出しで言い切る。強める行だけ主の色にし、比べる相手は明るい灰色。値の単位は `.bars-value` の中の `<small>`。段組みの中には置かず、スライドの幅で使う（狭いと棒が短くなり、check-slides.mjs が問題として出す） |
 | 流れ | `ol.flow` ＞ `li` ＞ `h3`（＋ 文） | 手順。番号と矢印は CSS が付ける。3〜5 個。`h3` は、それだけで何をするかがわかる句にする（「構成」ではなく「見出しだけで話の筋を決める」）。文は、題名にない情報があるときだけ書く。`h3` の上に、アイコンを置いてよい（下の「アイコン」） |
-| コード | `.code-area` ＞ `pre.code` ＋ `.callouts` | 12 行ほどまで。`<code class="language-html">` のように言語（`html`・`css`・`js`・`ts`・`json`・`bash` など）を書き、`scripts/code-colors.mjs` で色を付ける（テーマの2色と黒で付く。色の要らない出力には class を付けない）。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる。check-slides.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す。吹き出しを使わないときは `.code-area.is-wide`。右上に「コピー」のボタンが付く（スクリプトが付けるので書かなくてよい）。映しているスライドに出し続けないよう、マウスを乗せたときとキーボードで選んだときだけ出る。マウスのない画面ではいつも出る。一覧・印刷・PDF には出ず、Magic Move のコードには付かない |
+| コード | `.code-area` ＞ `pre.code` ＋ `.callouts` | 12 行ほどまで。`<code class="language-html">` のように言語（`html`・`css`・`js`・`ts`・`json`・`bash` など）を書き、`scripts/code-colors.mjs` で色を付ける（テーマの2色と黒で付く。色の要らない出力には class を付けない）。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる。check-slides.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す。吹き出しを使わないときは `.code-area.is-wide`。右上にコピーのボタン（アイコンだけ。名前は「コードをコピー」）が付く（スクリプトが付けるので書かなくてよい）。映しているスライドに出し続けないよう、マウスを乗せたときとキーボードで選んだときだけ出る。マウスのない画面ではいつも出る。一覧・印刷・PDF には出ず、Magic Move のコードには付かない |
 | コードの行の強調 | `pre.code` の `data-hl="2\|4-6"` | ステップ1で2行目、ステップ2で4〜6行目を強調し、ほかの行を薄くする |
 | 吹き出し | `.callouts` ＞ `p.callout` | `style="--at: 5"` で、コードの5行目の高さに置く。コード以外の横に置くときは `.callouts.is-static`（上から並べる） |
 | 図 | `figure.figure` ＋ `figcaption` | 画像・SVG・Mermaid を、残りの高さに収まるように縮めて置く。figcaption は「図1　〜」と、図が言っていることを書く |

@@ -19,7 +19,7 @@
 //         AWS の構成図（aws.mjs）の中の、AWS 公式のアイコンは除く（AWS の決まりで色を変えない）
 //       * 文字と背景のコントラスト比が 4.5:1（大きい文字は 3:1）に届かない所。明るい配色とダークモードの両方で調べる
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
-//       * 右上に「コピー」のボタンが付いていないコード
+//       * 右上にコピーのボタンが付いていないコード
 //       * アイコン（scripts/icons.mjs）: 入れ忘れ・一覧にない名前・名前を直したあとの入れ直し忘れ・ライセンスの全文の入れ忘れ・
 //         文字と組になっていないアイコン・見出しの中のアイコン
 //   - 補足と注意の札（.note-label）の外にあるアイコンは、問題にはせず「注意」として出す（終了コードは変えない）
@@ -322,14 +322,14 @@ for (const c of codes) {
   if (p) problems.push(`${p}（node scripts/code-colors.mjs <HTML> を実行する）: 「${c.text.trim().replace(/\s+/g, ' ').slice(0, 30)}」`);
 }
 
-// コードのコピー。「コピー」のボタンが付いていないコード（ページの最後のスクリプトを消したときなど）
+// コードのコピー。コピーのボタンが付いていないコード（ページの最後のスクリプトを消したときなど）
 // 選ぶコードは、template.html のコードのコピーのスクリプトと同じ（変えるときは両方を直す）
 const copyButtons = await page.evaluate(() => ({
   codes: [...document.querySelectorAll('.main pre')].filter(pre => !pre.closest('figure, dialog, .seq')).length,
   buttons: document.querySelectorAll('.code-block > .code-copy').length,
 }));
 if (copyButtons.buttons < copyButtons.codes) {
-  problems.push(`「コピー」のボタンが付いていないコードがある（コード ${copyButtons.codes} 個、ボタン ${copyButtons.buttons} 個。ページの最後のスクリプトを消していないかを見る）`);
+  problems.push(`コピーのボタンが付いていないコードがある（コード ${copyButtons.codes} 個、ボタン ${copyButtons.buttons} 個。ページの最後のスクリプトを消していないかを見る）`);
 }
 
 // アイコン（scripts/icons.mjs）。入れ忘れなどは HTML の文字で、置き場所はページで調べる。置いてよいのは、補足と注意の札の頭だけ
