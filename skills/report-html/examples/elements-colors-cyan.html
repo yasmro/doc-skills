@@ -441,6 +441,19 @@ strong { font-weight: 700; }
   text-decoration: none;
 }
 .nav-sub a:hover { background: var(--gray-100); color: var(--gray-900); }
+/* 読んでいる見出し。スクリプトが aria-current="location" を付ける。文字を主の色の太字にし、左の線をその行だけ主の色で太くする */
+.nav-sub a { position: relative; }
+.nav-sub a[aria-current] { color: var(--key-900); font-weight: 700; }
+.nav-sub a[aria-current]::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -3px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--key-900);
+}
 
 .main {
   max-width: calc(800px + var(--sp-8) * 2);
@@ -2305,6 +2318,12 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
      その下に節の見出し（節の題名の 1 つ下の段。題名が h1 なら h2、h2 なら h3）を並べる（.nav-sub。見出しが 2 つ以上ある節だけ）
    - いまの節は、1 枚の資料では画面の上から 3 分の 1 の所にかかっている節（aria-current="true"。いちばん下まで送ったら最後の節）、
      ページに分けた資料では見せているページ（aria-current="page"）。手で書いた aria-current は外す
+   - 読んでいる見出しは、いまの節の見出しのうち、画面の上から 96px の線を越えたいちばん下のもの（いちばん下まで送ったら最後の見出し）。
+     目次の見出しの一覧の、その見出しのリンクに aria-current="location" を付ける。最初の見出しより上を読んでいるあいだは、どれにも付けない。
+     線を節（3 分の 1）より上に引くのは、目次から見出しへ移ると見出しは上から 24px（scroll-margin-top）に来るため。
+     3 分の 1 の線では、すぐ下の見出しまで線を越え、押した見出しではなく次の見出しが強調される
+   - 目次や本文のリンク（# が変わる）で見出しへ移ったときは、読み手が自分で送り始める（ホイール・指・キー）まで、その見出しを強調する。
+     いちばん下まで送れない短い節では、上の決まりだけだと、押した見出しではなく最後の見出しが強調されるため
    ページに分ける（<main class="main" data-pages> のときだけ）
    - 節を 1 つずつページとして見せる。ほかのページは hidden="until-found" で隠す
    - 開くページは URL の # で決まる。節の id ならそのページの先頭へ、見出しなどの id ならそのページを開いてそこへ移る。
@@ -2352,6 +2371,7 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
     const ul = document.createElement('ul');
     ul.className = 'nav-sub';
     ul.hidden = true;
+    const items = [];
     for (const h of heads) {
       const a = document.createElement('a');
       a.href = `#${h.id}`;
@@ -2359,9 +2379,10 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
       const li = document.createElement('li');
       li.append(a);
       ul.append(li);
+      items.push({ h, a });
     }
     link.after(ul);
-    subs.set(section, ul);
+    subs.set(section, { ul, items });
   }
 
   // いまの節を変える。変わったら true
@@ -2375,26 +2396,62 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
         else a.removeAttribute('aria-current');
       }
     }
-    for (const [s, ul] of subs) ul.hidden = s !== section;
+    for (const [s, sub] of subs) sub.ul.hidden = s !== section;
     return true;
   };
 
-  // 1 枚の資料: 送るたびに、いまの節を決め直す（1 こまに 1 回だけ）
-  if (!paged) {
-    let frame = 0;
-    const spy = () => {
-      frame = 0;
-      const box = scroller();
-      const line = (embedded ? box.getBoundingClientRect().top : 0) + box.clientHeight / 3;
-      const atBottom = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+  // 読んでいる見出しを変える（目次の見出しの一覧のリンク。なければ、どれにも付けない）
+  let currentHead = null;
+  const setHead = a => {
+    if (a === currentHead) return;
+    currentHead?.removeAttribute('aria-current');
+    a?.setAttribute('aria-current', 'location');
+    currentHead = a;
+  };
+
+  // 目次や本文のリンクで移った先の見出し。読み手が自分で送り始めるまで、線の決まりより先に強調する
+  let pinned = null;
+  const pin = () => {
+    const t = targetOf();
+    pinned = t ? [...subs.values()].flatMap(sub => sub.items).find(it => it.h === t) ?? null : null;
+  };
+
+  // 送るたびに、いまの節（1 枚の資料だけ）と、読んでいる見出しを決め直す（1 こまに 1 回だけ）。
+  // ページに分けた資料では、いまの節は見せているページのまま変えない
+  let frame = 0;
+  const spy = () => {
+    frame = 0;
+    const box = scroller();
+    const top = embedded ? box.getBoundingClientRect().top : 0;
+    const line = top + box.clientHeight / 3;
+    const headLine = top + Math.min(96, box.clientHeight / 3);
+    const atBottom = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+    if (!paged) {
       let section = sections[0];
       if (atBottom) section = sections.at(-1);
       else for (const s of sections) if (s.getBoundingClientRect().top <= line) section = s;
       setCurrent(section);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(spy); };
-    (embedded ? document.querySelector('.layout') : window)?.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+    }
+    const items = subs.get(current)?.items ?? [];
+    if (pinned && items.includes(pinned)) {
+      setHead(pinned.a);
+      return;
+    }
+    let head = null;
+    if (atBottom) head = items.at(-1)?.a ?? null;
+    else for (const it of items) if (it.h.getBoundingClientRect().top <= headLine) head = it.a;
+    setHead(head);
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(spy); };
+  (embedded ? document.querySelector('.layout') : window)?.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('hashchange', () => { pin(); schedule(); });
+  for (const type of ['wheel', 'touchmove', 'keydown']) {
+    window.addEventListener(type, () => { if (pinned) { pinned = null; schedule(); } }, { passive: true });
+  }
+  pin();
+
+  if (!paged) {
     spy();
     return;
   }
@@ -2470,6 +2527,8 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
       else p.setAttribute('hidden', 'until-found');
     }
     toggle?.querySelector('.pages-toggle-count').replaceChildren(`${pages.indexOf(page) + 1} / ${pages.length}`);
+    // ページを替えても送る位置が変わらないときは scroll が起きないので、読んでいる見出しをここでも決め直す
+    schedule();
     return true;
   };
 
