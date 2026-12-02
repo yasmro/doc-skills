@@ -35,8 +35,8 @@
 | 1人で読む資料 | writing で形を選び、report-html で HTML にする |
 | 発表のスライド | writing で形を選び、slide-html で HTML にする。文はスライド用に短くする |
 | 受け取った文書を直すだけ | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する |
-| 本人名義のメール・ES・お知らせ、nihongo を名前で指したとき | nihongo（入れている場合） |
-| AI らしさの判定だけ（書き換えない） | natural-japanese |
+| 本人名義のメール・チャット・ES・お知らせ、nihongo を名前で指したとき | nihongo（入れている場合） |
+| AI らしさの判定だけ（書き換えない） | natural-japanese（名前を出して頼む） |
 
 ### writing の手順
 
@@ -60,6 +60,26 @@ writing では次の順に進める。
 - 受け取った文書を直すだけのときに手順 3 を飛ばすのは、yomiyasu の検査が受け取った文書と最終稿を比べるようにするため
 - 道具のスキルがスキルの一覧にないときは、その段を自分で行い、そのことを報告に書く
 - 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある
+
+### スキルごとの点検の仕方
+
+文章にかかわるスキルは doc-skills の 4 つと、別に入れる外部のスキル 5 つがある。外部のスキルは名前を出して頼んだときと、writing の手順が名前で呼んだときだけ使う。ただし nihongo だけは本人名義のメール・チャット・お知らせ・ES でも、名前なしで使う。
+
+| スキル | 入手元 | 名前なしで使う場面 | 役割 | 機械の点検（スクリプト） | 止めるか |
+|---|---|---|---|---|---|
+| writing | doc-skills | 文書を書く・直す | 形を選び、書き、見直す。手順の中で natural-japanese と yomiyasu を呼ぶ | なし。natural-japanese と yomiyasu のものを使う | — |
+| design-doc | doc-skills | 要求仕様書・設計書を書く・レビューする | 章立てと書く順を決める。本文は writing で書く | なし | — |
+| report-html・slide-html | doc-skills | 資料・スライドを作る | HTML にする。本文は writing で書く | `check.mjs`・`check-slides.mjs`。見た目（はみ出し・コントラスト・文字の大きさ）と、スライドでは AI が作りがちな形を調べる | 問題があれば終了コード 1 |
+| natural-japanese | coji/natural-japanese | なし。writing の手順 3 が呼ぶ | 本文を書く・直す・採点する | `lint.py`（禁止語・翻訳調・文の長さなど）・`calques.py`（たとえの動詞）・`newfacts.py`（直したあとに増えた数値と固有名詞） | 止めない。指摘を出すだけ |
+| yomiyasu | nanaism/yomiyasu | なし。writing の手順 4 が呼ぶ | 推敲する | `yomiyasu_check.py run`（33 の規則と、意味が変わる恐れ）と `verify`（最終稿と検査の記録の照合） | 照合が合わないときだけ止める |
+| nihongo | AnIT012/nihongo | 本人名義のメール・チャット・お知らせ・ES | 書く・推敲する・本人の書き方を覚える | MCP の `check_meaning_diff`（数値・否定・確度・必須度・程度など） | 止めない。指摘を出すだけ |
+| japanese-tech-writing | gist（k16shikano） | なし | 技術書・技術文書の規範 | なし | — |
+| cognitive-rhythm-writing | gist（k16shikano） | なし | 説明文の緩急をつける | なし | — |
+
+- どの点検も、手順どおりにモデルが呼んだときだけ動く。yomiyasu と nihongo にはフックで止める仕組みがあるが、登録していない
+- 推敲の前後で意味を比べる道具は 3 つある（yomiyasu の差分・nihongo の `check_meaning_diff`・natural-japanese の `newfacts.py`）。writing が使うのは yomiyasu の差分だけで、6 つの観点で読む
+- 外部のスキルの説明文は名前を出したときだけ使う形に手元で書き換えて入れている。変えたところは各スキルのフォルダの `SOURCE.md` に書いてある。`npx skills update` で更新すると元に戻るので、更新したら入れ直す
+- japanese-tech-writing と cognitive-rhythm-writing は、どのスキルの手順からも呼ばない。結論を後に置く決まりがあり、結論から書く writing の決まりと合わないため
 
 ## Claude の Artifact で共有する
 
