@@ -115,7 +115,7 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/icons.mjs` | アイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols の SVG を入れる。アイコンがあれば、ライセンスの全文をコメントで入れる。`--list` で名前を出し、`--catalog` で一覧のページを作る。slide-html の chart.mjs も使う（`shared/` の写し） |
 | `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols の Outlined・太さ 300 から 172 個）と、ライセンスの全文。リポジトリの `scripts/import-icons.mjs` が作る（`shared/` の写し） |
-| `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・アイコンの入れ忘れと置き場所・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
+| `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まりと、読んでいる見出しの強調・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・アイコンの入れ忘れと置き場所・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）と、色の組ごとの見本（`elements-colors-green.html` など。`blue` は標準と同じなので作らない）も作る |
 | `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料。`icons.html` は使えるアイコンの一覧。図の元（`.mmd` と、AWS の構成図の `.json`）もある |

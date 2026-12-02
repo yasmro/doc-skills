@@ -12,6 +12,7 @@
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
+//       * 目次の見出しの一覧（.nav-sub）で、読んでいる見出しが強調されない（見出しへ移って試す）
 //       * 目次の決まり（SKILL.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
 //       * 決まった値（#e8f1fe など）で色を書いた図。ダークモードで色が変わらない（svg-guidelines.md のトークンで書く）。
 //         AWS の構成図（aws.mjs）の中の、AWS 公式のアイコンは除く（AWS の決まりで色を変えない）
@@ -492,6 +493,24 @@ for (let i = 0; i < seqCount; i++) {
 }
 }
 await testSeq();
+
+// 読んでいる見出しの強調。目次の見出しの一覧（.nav-sub）の最初のものから 2 つ目の見出しへ # で移り、
+// 目次でその見出しに aria-current="location" が付くかを試す（# で移った見出しは、読み手が送り始めるまで強調される）。
+// このあとは開き直して試すので、移った位置は戻さない
+const spyHref = await page.evaluate(() => document.querySelector('.nav-sub li:nth-child(2) > a')?.getAttribute('href') ?? null);
+if (spyHref) {
+  await page.evaluate(href => { document.documentElement.style.scrollBehavior = 'auto'; location.hash = href; }, spyHref);
+  await page.waitForTimeout(300);
+  const spied = await page.evaluate(href => {
+    const want = [...document.querySelectorAll('.nav-sub a')].find(a => a.getAttribute('href') === href);
+    const ul = want.closest('.nav-sub');
+    const now = document.querySelector('.nav-sub a[aria-current="location"]');
+    const name = a => (a ? a.textContent.trim().replace(/\s+/g, ' ') : '（なし）');
+    return { ok: now === want, shown: !ul.hidden, want: name(want), now: name(now) };
+  }, spyHref);
+  if (!spied.shown) problems.push(`目次: 見出し（${spyHref}）へ移っても、その節の見出しの一覧が出ない`);
+  else if (!spied.ok) problems.push(`目次: 読んでいる見出しが強調されない（「${spied.want}」へ移ったが、強調は「${spied.now}」）`);
+}
 
 // ページに分けた資料を試す。開き直してから、# での切り替え・「戻る」・見出しの #・印刷を試し、最後にページごとに開いて写す
 const pageShots = [];
