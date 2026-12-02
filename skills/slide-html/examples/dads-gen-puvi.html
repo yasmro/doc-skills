@@ -623,6 +623,42 @@ pre.code.has-hl .line:not(.is-hl) { opacity: 0.62; }
 .t-attr, .t-prop, .t-num { color: var(--secondary-text); }
 .t-str { color: var(--ink-sub); }
 .t-com { color: var(--ink-muted); }
+/* コードのコピー。ページの最後のスクリプトが、pre.code の右上に「コピー」のボタンを置く。
+   映しているスライドに出し続けないよう、マウスを乗せたときと、キーボードで選んだときだけ出す。
+   マウスのない画面（タブレット・スマートフォン）では各自が読むので、いつも出す。
+   一覧・発表者の画面の中のスライド・印刷と PDF には出さない。
+   出すのはマウスを乗せたときだけなので、コードの右の余白は広げない（長い 1 行目は、ボタンの下に隠れる） */
+pre.code { position: relative; }
+.code-copy {
+  position: absolute;
+  /* ボタン（高さ 54px）を、コードの 1 行目の高さの中央にそろえる */
+  top: calc(var(--code-pad) + (var(--fs-code) * var(--code-lh) - 54px) / 2);
+  right: 24px;
+  padding: 4px 16px;
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--primary-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+pre.code:hover .code-copy,
+.code-copy:focus-visible { opacity: 1; }
+.code-copy:hover { background: var(--primary-light); }
+.code-copy:focus-visible { outline: 4px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 8px var(--focus-glow); }
+@media (hover: none) { .code-copy { opacity: 1; } }
+body.is-overview .code-copy,
+html.is-frame .code-copy { display: none; }
+/* 読み上げだけに、コピーの結果を知らせる枠。画面には出さない */
+.code-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* クリップボードの API が使えないときに、コピーする文字を一時的に入れる欄。画面には出さない */
+.code-copy-area { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 
 /* 吹き出し。--at に行の番号を書くと、その行の高さに置かれ、つのがコードを指す */
 .callouts { position: relative; height: 100%; }
@@ -1118,7 +1154,7 @@ table.data td.is-total { font-weight: 700; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide [data-step], pre.code .line, .focus-group [data-focus] { transition: none; }
+  .slide [data-step], pre.code .line, .focus-group [data-focus], .code-copy { transition: none; }
   .slide [data-step]:not(.is-shown) { translate: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
@@ -1230,7 +1266,8 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   .slide [data-step] { opacity: 1 !important; translate: none !important; transition: none !important; }
   .focus-group [data-focus] { opacity: 1 !important; transition: none !important; }
   pre.code .line { opacity: 1 !important; }
-  .deck-progress, .deck-help, .presenter { display: none !important; }
+  /* コピーの結果を知らせる枠はスライドの後ろにあるので、刷ると白いページが 1 枚増える */
+  .deck-progress, .deck-help, .presenter, .code-copy, .code-copy-status { display: none !important; }
 }
 </style>
 <!-- テーマ（色・書体・角の丸み）。資料ごとに差し替える。手で書き換えず、scripts/apply-theme.mjs で入れる（SKILL.md の「テーマ」）
@@ -1723,6 +1760,87 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
     steps: stepsOf, total,
   };
   document.dispatchEvent(new CustomEvent('slide-html:ready'));
+})();
+</script>
+<script>
+/* コードのコピー（見た目は CSS の 4-8.。消さない・書き換えない）
+   - pre.code の右上に「コピー」のボタンを置く。押すと、コードの文字をクリップボードに入れる
+   - コードは、上のスクリプトが行（.line）に分けている。行をつなぎ直してコピーする（空の行は、分けるときに入れた空白を外す）
+   - 結果は、ボタンの文字を 2 秒だけ替えて見せ、読み上げにも知らせる
+   - クリップボードの API が使えない・許されていないとき（Artifact や Orca などに埋め込まれたとき）は、
+     document.execCommand('copy') で試す。それでもコピーできなければ、コードを選んだ状態にして、キーボードでコピーできるようにする
+   - マウスや指で押したあとは、ボタンからフォーカスを外す。外さないと、次の Space・Enter でスライドが進まず、もう一度コピーになる
+   - ボタンの文字は、html の lang が英語なら英語にする
+   - 追加機能 Magic Move の動くコード（.magic-move-view）には付けない。中身を描き直すたびに、ボタンが消えるため */
+(() => {
+  const codes = [...document.querySelectorAll('.slide pre.code:not(.magic-move-view)')];
+  if (!codes.length) return;
+  const en = /^en/i.test(document.documentElement.lang);
+  const t = (ja, e) => (en ? e : ja);
+
+  // 読み上げに知らせるため、知らせの枠は先に置いておく
+  const status = document.createElement('div');
+  status.className = 'code-copy-status';
+  status.setAttribute('role', 'status');
+  document.body.append(status);
+
+  const textOf = code => {
+    const lines = [...code.querySelectorAll(':scope > .line')];
+    if (!lines.length) return code.textContent.replace(/\n$/, '');
+    return lines.map(l => (l.textContent === ' ' ? '' : l.textContent)).join('\n');
+  };
+
+  const write = async (text, box) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // コードの枠の中に欄を置いて選ぶ（ほかの所に置くと、選んだときに画面が動くことがある）
+      const area = document.createElement('textarea');
+      area.className = 'code-copy-area';
+      area.value = text;
+      area.readOnly = true;
+      box.append(area);
+      area.focus({ preventScroll: true });
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { /* 使えないブラウザでは、コピーできなかったことにする */ }
+      area.remove();
+      return ok;
+    }
+  };
+
+  for (const pre of codes) {
+    const code = pre.querySelector(':scope > code') ?? pre;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy';
+    btn.textContent = t('コピー', 'Copy');
+    let timer;
+    btn.addEventListener('click', async e => {
+      const byPointer = e.detail > 0;
+      const ok = await write(textOf(code), pre);
+      if (byPointer) btn.blur();
+      else btn.focus({ preventScroll: true });
+      if (!ok) {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+      }
+      const label = ok ? t('コピーしました', 'Copied') : t('コピーできませんでした', "Couldn't copy");
+      btn.textContent = label;
+      // 同じ文を続けて入れても読み上げられるよう、一度空にしてから入れる
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = label; });
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        btn.textContent = t('コピー', 'Copy');
+        status.textContent = '';
+      }, 2000);
+    });
+    pre.append(btn);
+  }
 })();
 </script>
 </body>
