@@ -1,0 +1,5 @@
+flowchart TB
+  B[利用者のブラウザ] -->|一覧ページを開く| S[ポータルのサーバー（問題）]
+  S -->|行ごとに問い合わせる| D[(データベース)]
+  classDef bad fill:#fdeeee,stroke:#a90000,color:#a90000
+  class S bad

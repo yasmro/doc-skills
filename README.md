@@ -6,11 +6,96 @@
 
 | スキル | 中身 | 状態 |
 |---|---|---|
-| [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす | 使える |
-| writing | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す | これから作る |
-| slide-html | スライド用の HTML。土台は report-html と共通 | これから作る |
+| [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形と、1 つの資料の中で日本語と英語を切り替える形も選べる。AWS の構成図（AWS 公式のアイコン）・判断の流れの図・時間の流れの図・グラフも、JSON から描ける | 使える |
+| [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く | 使える |
+| [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83 型の索引、グラフ、想定質問と補足資料も扱う | 使える |
+| [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
 
-言語は、いまは日本語だけ。英語は、書体（`shared/css/fonts-en.css`）と書き方の決まり（writing の中の言語ごとのファイル）を足して対応する予定。
+形は、場面に合わせて3つから選ぶ。形の決まっていない依頼（「まとめて」「資料にして」）では、writing が最初に形を選び、HTML なら report-html か slide-html に引き継ぐ。
+
+| 形 | 合う場面 | 使うスキル |
+|---|---|---|
+| Markdown | エディタ・GitHub・チャット・Wiki で読む（PR の説明、README、手順書、議事録） | writing |
+| HTML のページ | 1人で読む資料。図や表が多い、ほかのチームや社外に渡す。読む人によって読む所が違う資料（PR ごとの QA など）は、ページに分ける | writing → report-html |
+| スライド | 話しながら見せる。会議や発表で映す。スライドの形で配り、各自が読む資料（経営会議に先に配る資料など）も | writing → slide-html |
+
+## 日本語の文書を書く・推敲する流れ
+
+日本語の文書は writing の手順で書く。本文は natural-japanese で書き、yomiyasu で1回だけ推敲する。推敲のあとは、yomiyasu の検査の結果を読み、意味が変わっていないかを確かめる。
+
+### 場面ごとのスキル
+
+書くものによって、使うスキルを次の表で選ぶ。スキルの名前を指定されたときは、そのスキルだけを使う。
+
+| 書くもの | 使うスキル |
+|---|---|
+| チャットの返事、コミットメッセージ、コードのコメント、README を数行だけ直すとき | スキルは使わない。`~/.claude/CLAUDE.md` の決まりで書く |
+| Markdown の文書（PR の説明文、README、ADR、障害報告、手順書） | writing |
+| 要求仕様書・設計書を書く、レビューする | design-doc で章構成と書く順を決め、本文は writing で書く |
+| 1人で読む資料 | writing で形を選び、report-html で HTML にする |
+| 発表のスライド | writing で形を選び、slide-html で HTML にする。文はスライド用に短くする |
+| 受け取った文書を直すだけ | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する |
+| 本人名義のメール・ES・お知らせ、nihongo を名前で指したとき | nihongo（入れている場合） |
+| AI らしさの判定だけ（書き換えない） | natural-japanese |
+
+### writing の手順
+
+writing では次の順に進める。
+
+| 順 | 段 | 使うスキル | すること |
+|---|---|---|---|
+| 0 | 形を選ぶ | writing | Markdown・HTML のページ・スライドのどれにするかを決める |
+| 1 | 書く前に決める | writing | 読み手・目的・伝えたいこと・制約を決める |
+| 2 | 構成を作る | writing | 見出しだけを先に並べ、組み立てと見出しの決まりに合うかを確かめる |
+| 3 | 本文を書く | natural-japanese | ふだんはクイック。社外向け・経営向けのときだけフルにする |
+| 4 | 推敲する | yomiyasu | 1回だけ推敲する。検査の結果を、否定・条件、数値、義務の強さ、主体、確かさ、識別子の6つの観点で読む |
+| 5 | 見直す | writing | 構成・用語・例の誤りと、本文を見直して見つけた所だけを直す。直したら、yomiyasu の検査と照合をやり直す |
+
+0 で HTML のページかスライドを選んだときは、5 のあとで report-html か slide-html に渡し、HTML にする。HTML にするときも、文は変えない。
+
+### 手順の決まり
+
+- natural-japanese と yomiyasu を、交互に何度もかけない。片方が直した所を、もう片方が打ち消すことがあるため
+- yomiyasu で整えた文は、好みで言い換えない
+- 受け取った文書を直すだけのときに手順 3 を飛ばすのは、yomiyasu の検査が受け取った文書と最終稿を比べるようにするため
+- 道具のスキルがスキルの一覧にないときは、その段を自分で行い、そのことを報告に書く
+- 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある
+
+## Claude の Artifact で共有する
+
+report-html と slide-html で作った HTML は、Claude の Artifact（claude.ai の上に置く Web ページ）にして、リンクで共有できる。Artifact には、外から読み込めるものなどに決まりがあるので、`scripts/to-artifact.mjs` で作り替えてから公開する。手順は、各スキルの SKILL.md の「Claude の Artifact にして共有するとき」にある。
+
+- 公開先は、Claude Code にログインしているアカウントの組織になる。公開のたびには選べないので、公開の前に `claude auth status` で組織を確かめる
+- 公開した直後は、自分だけが見られる。見せる範囲（組織の中・リンク）は、公開したページの共有（Share）メニューで決める
+
+## 書体
+
+標準の書体は、日本語が LINE Seed JP、英数字が Zoho Puvi（なければ Inter）。書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にした版と、英数字は Zoho Puvi のまま日本語だけ Gen Interface JP にした版も選べる。
+
+| スキル | Gen Interface JP | Zoho Puvi + Gen Interface JP |
+|---|---|---|
+| report-html | `node scripts/apply-fonts.mjs <HTML> gen` | `node scripts/apply-fonts.mjs <HTML> gen-puvi` |
+| slide-html | テーマ `dads-gen`（dads と同じ色） | テーマ `dads-gen-puvi`（dads と同じ色） |
+
+Artifact にするときは、Gen Interface JP のうち、資料で使う字を含むファイルだけを埋め込む。
+
+## 主の色
+
+標準の主の色は、デジタル庁デザインシステムの青（#0017c1）。両方のスキルで、同じコマンドで主の色を替えられる。用意した色の組は、デジタル庁の「ダッシュボードデザインの実践ガイドブック」のカラーパレットの 7 系統（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。
+
+```bash
+node scripts/apply-colors.mjs <HTML> green          # 用意した組を入れる（default で標準に戻す）
+node scripts/make-palette.mjs --name brand --key "#2e6b5e"   # 好きな 1 色から組を作る
+```
+
+- report-html では、明るい配色と暗い配色の両方の主の色（`--key-*`）が替わる。slide-html では、テーマの書体と2つ目の色はそのままで、主の色・表紙・章の区切りが替わる
+- 図とグラフは色をトークンで書いているので、描き直さなくても主の色に替わる
+- リンクの色は、主の色を替えても青のまま
+- 色の組の値と計算は `shared/scripts/palette.mjs` にある
+
+## 言語
+
+資料は日本語で書く。report-html は、1 つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の SKILL.md の「日英を切り替えるとき」）。英語の文の書き方は、いまはその節の短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
 
 ## フォルダの形
 
@@ -19,12 +104,19 @@ doc-skills/
 ├── shared/              … スキルどうしで共通のもの。直すのはここ
 │   ├── css/
 │   │   ├── tokens.css   … 色・面・余白（言語に依らない）
+│   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・check.mjs（画像にして確かめる）
+│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足の札・段組み・図の点に置くアイコン）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（主の色の組）・theme-lib.mjs（色の計算）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
-│   └── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
-└── scripts/build.mjs    … shared/ を各スキルに写す
+│   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
+│   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
+│   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
+│   └── writing/
+└── scripts/
+    ├── build.mjs        … shared/ を各スキルに写す
+    ├── import-aws-icons.mjs … AWS 公式のアイコンのパッケージから、使うものを shared/scripts/aws-icons.mjs に取り出す
+    └── import-icons.mjs … Material Symbols のパッケージ（@material-symbols/svg-300）から、使うものを shared/scripts/icons-data.mjs に取り出す
 ```
 
 スキルは 1 つのフォルダで完結している必要がある（Claude Code はスキルのフォルダを 1 つずつ読み、claude.ai には ZIP で 1 フォルダずつ入れる）。そこで、共通のものは `shared/` だけを直し、`npm run build` で各スキルに写す。スキルの中の写しを直しても、次に build したときに上書きされる。
@@ -34,7 +126,11 @@ doc-skills/
 ```bash
 git clone git@github.com:yasmro/doc-skills.git ~/src/doc-skills
 ln -s ~/src/doc-skills/skills/report-html ~/.claude/skills/report-html
+ln -s ~/src/doc-skills/skills/slide-html ~/.claude/skills/slide-html
+ln -s ~/src/doc-skills/skills/writing ~/.claude/skills/writing
+ln -s ~/src/doc-skills/skills/design-doc ~/.claude/skills/design-doc
 cd ~/src/doc-skills/skills/report-html && npm install
+cd ~/src/doc-skills/skills/slide-html && npm install
 ```
 
 スキルごとに `~/.claude/skills/<スキル名>` からリンクを張る。必要なもの（Node.js・Chrome など）と、足りないときの扱いは、各スキルの README を見る。
@@ -43,7 +139,7 @@ cd ~/src/doc-skills/skills/report-html && npm install
 
 1. 共通のもの（`shared/`）か、スキルだけのもの（`skills/<スキル名>/`）かを決めて直す
 2. リポジトリの直下で `npm run build`（写しと見本を作り直す）
-3. 各スキルの README の手順で見た目を確かめる（report-html なら `check.mjs` で画像を見る）
+3. 各スキルの README の手順で見た目を確かめる（report-html なら `check.mjs`、slide-html なら `check-slides.mjs` で画像を見る）
 4. `npm run build:check` で、写しの食い違いがないことを確かめてからコミットする
 
 ## 依存の部品とセキュリティ

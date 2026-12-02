@@ -1,0 +1,15 @@
+sequenceDiagram
+  title 直す前
+  actor U as 利用者
+  participant B as ブラウザ
+  box サーバー
+    participant API as 一覧の API
+  end
+  participant DB as データベース
+  U->>B: 一覧ページを開く
+  B->>API: 一覧を頼む
+  API->>DB: 一覧を読む
+  DB-->>API: 20 行を返す
+  API->>DB: 行ごとに詳細を読む。20 回くり返す
+  API-->>B: 一覧を返す。ここまでで平均 4.8 秒かかる
+  B->>U: 一覧を見せる

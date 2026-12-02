@@ -1,0 +1,20 @@
+{
+  "nodes": [
+    {"id": "start", "label": "一覧を返す", "kind": "start"},
+    {"id": "slow", "label": "1 秒を超えたか", "kind": "decision"},
+    {"id": "long", "label": "5 分続いたか", "kind": "decision"},
+    {"id": "fresh", "label": "この 1 時間はまだ知らせていないか", "kind": "decision"},
+    {"id": "notify", "label": "担当者に知らせる", "kind": "end", "tone": "bad"},
+    {"id": "none", "label": "何もしない", "kind": "end", "tone": "ok"},
+    {"id": "wait", "label": "次の計測を待つ", "kind": "end", "tone": "info"}
+  ],
+  "edges": [
+    {"from": "start", "to": "slow"},
+    {"from": "slow", "to": "long", "label": "はい"},
+    {"from": "slow", "to": "none", "label": "いいえ", "tone": "ok"},
+    {"from": "long", "to": "fresh", "label": "はい"},
+    {"from": "long", "to": "wait", "label": "いいえ", "tone": "info"},
+    {"from": "fresh", "to": "notify", "label": "はい"},
+    {"from": "fresh", "to": "wait", "label": "いいえ", "tone": "info"}
+  ]
+}

@@ -2,9 +2,20 @@
 
 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす Claude Code のスキル。デザインは、デジタル庁デザインシステムの読みやすさのルール（文字の大きさ、色のコントラスト、8 の倍数の余白など）に沿っている。
 
-- 本文は Markdown で書き、日本語のスキル（natural-japanese・yomiyasu）で整えてから HTML にする
+- 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも「拡大して見る」で大きくできる
+- AWS の構成図は、AWS 公式のアイコン（AWS Architecture Icons）で描く（`scripts/aws.mjs`）。ノードとまとまり（アカウント・VPC など）の配置を JSON で書くと、線の道筋と枠の大きさを決めて SVG にする。新しく作るもの・変えるものは、色の面と札で目立たせる
+- 判断の流れの図（`scripts/flow.mjs`）と時間の流れの図（`scripts/timeline.mjs`）も、JSON から描ける。判断の流れは、問いを縦に並べ、行き着く先を下の行にまとめる。時間の流れは、行ごとに期間の帯と時点の印を並べる（軸は時刻・日付・数）
+- グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）も、JSON から描ける（`scripts/graph.mjs`）。描くのは slide-html と同じ `chart.mjs` で、主役だけを主の色にし、凡例を使わず名前と値を直接書く。色はトークンで付くので、ダークモードでも色が替わる
+- 開閉（`<details class="details">`）は、デジタル庁デザインシステムのアコーディオンの形に枠を付けたもの。中身が長いときは、最後に「〜の先頭に戻る」のリンクを置ける
+- コードには、言語の文法どおりの色を付ける（`scripts/code-colors.mjs`）。色付けは作るときに済ませ、ページにスクリプトは足さない
+- 補足と注意の札の頭には、アイコン（Material Symbols）を置ける（`scripts/icons.mjs`）。名前を書いた空の要素に SVG を入れ、色は隣の文字と同じになる。使えるアイコンは `examples/icons.html` で見られる
+- 節の題名・h2・h3 には「#」のリンクが付く。Web に置いたページでは、押すとその見出しへの URL をコピーできる
+- 1 つの資料の中で、日本語と英語を切り替えて読める形も選べる。本文は日本語と英語を並べて書き（`data-i18n` と `lang`）、目次の「English」「日本語」のボタンで切り替える。図は `mermaid.mjs` と `seq.mjs` の `--lang en` で英語の図も作れる
+- 読み手の画面が暗い配色なら、ダークモードで表示する。目次のボタン（「暗い配色にする」「明るい配色にする」）でも切り替えられる。図も同じ配色で暗くなり、印刷はいつも明るい配色になる
+- 節を 1 つずつページとして切り替えて見せる形も選べる（`<main class="main" data-pages>`）。ファイルは 1 つのままで、URL の # で開くページが決まる。PR ごとの QA 資料のように、読む人によって読む所が違う資料に使う
 - 最後に、ページを画像にして崩れがないかを確かめる（`scripts/check.mjs`）
+- 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）
 
 使い方の手順とデザインの決まりは [SKILL.md](SKILL.md) にある。Claude はそちらを読んで動く。この README は、人がセットアップと保守をするためのもの。
 
@@ -14,8 +25,8 @@
 
 | もの | 確かめ方 | 用途 |
 |---|---|---|
-| Node.js 18 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす |
-| スクリプトの部品 | スキルのフォルダで `npm install` | 下の 2 つが入る |
+| Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
+| スクリプトの部品 | スキルのフォルダで `npm install` | 下の 4 つが入る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
 `npm install` で入るもの:
@@ -24,6 +35,8 @@
 |---|---|---|
 | beautiful-mermaid | 1.1.3 | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
 | playwright-core | 1.64.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
+| shiki | 4.6.0 | コードに色を付ける（`scripts/code-colors.mjs`）。Node.js 20 以上が要る |
+| entities | 7.0.1 | コードの中の文字参照（`&lt;`・`&hellip;` など）を、ブラウザと同じに読む（`scripts/code-colors.mjs`） |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。`check.mjs` は Chrome → Edge → Chromium の順に探す。
 
@@ -32,9 +45,11 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | もの | ないとき |
 |---|---|
 | 書体 Zoho Puvi・LINE Seed JP（手元に入れる） | Web から Inter・LINE Seed JP を読む。ネットにつながっていなければヒラギノなどで表示される |
+| スキル writing | natural-japanese で書き、yomiyasu で推敲する |
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲は飛ばす |
 | スキル adhd | 構成の案は Claude が 2〜3 個出す |
 | Orca（チャットに HTML を表示する） | ファイルのパスだけを伝える |
+| Claude の Artifact（claude.ai のアカウントでログインした Claude Code） | 公開せず、ファイルのパスだけを伝える |
 
 どれかが足りないときに Claude がどう進めるかは、SKILL.md の「道具がそろっていないとき」に書いてある。足りなかったものは、資料を作ったあとの報告に出る。
 
@@ -52,13 +67,27 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 
 ## 直すとき
 
-1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
+1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す
-3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る
+3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。日英の切り替えにかかわる所を直したら `examples/bilingual.html` も見る。`aws.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs` を直したら、見本の図（`examples/*.json`）を描き直して本文に貼り直す（本文の中のコメントに、描いたコマンドを書いてある）。書体にかかわる所を直したら `examples/elements-gen.html` も、目次とページの切り替えにかかわる所を直したら `examples/pages.html` も見る
 4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
 5. コミットする。区切りのよいところで版の印（タグ）を付ける
 
-`examples/elements.html` は h1〜h6・表・図・開閉・チェックリストなど全部の要素を使った見本。直したところ以外が崩れていないかを、ここで見る。
+補足と注意の札などに使うアイコン（Material Symbols）を足すとき・新しい版に替えるとき:
+
+1. 空のフォルダで `npm pack @material-symbols/svg-300` を実行し、できた `.tgz` を展開する（`package/` ができる）。このパッケージは Google ではなく有志が作っている（Google は npm での配布をやめている）
+2. 足すアイコンを、リポジトリの `scripts/import-icons.mjs` の `ICONS` に、Material Symbols の名前で書く。名前は https://fonts.google.com/icons で探せる
+3. リポジトリの直下で `node scripts/import-icons.mjs <展開した package フォルダ>` を実行する。`shared/scripts/icons-data.mjs` が作り直される（手では直さない）
+4. `npm run build` で各スキルに写す。見本と一覧のページ（`examples/icons.html`）も作り直される
+
+AWS のアイコンを足すとき・新しい版のアイコンに替えるとき:
+
+1. https://aws.amazon.com/architecture/icons/ から、アイコンのパッケージ（zip）を取り寄せ、空のフォルダに展開する
+2. 足すアイコンを、リポジトリの `scripts/import-aws-icons.mjs` の `ICONS` に「短い名前: パッケージの中の場所」で書く
+3. リポジトリの直下で `node scripts/import-aws-icons.mjs <展開したフォルダ> <パッケージの日付（例: 01302026）>` を実行する。`shared/scripts/aws-icons.mjs` が作り直される（手では直さない）
+4. `npm run build` で各スキルに写す
+
+`examples/elements.html` は h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素を使った見本。直したところ以外が崩れていないかを、ここで見る。
 
 ## ファイル
 
@@ -66,11 +95,30 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 |---|---|
 | `SKILL.md` | Claude が読む手順・デザインの決まり・部品の使い分け |
 | `template.html` | 見本のページ。CSS と部品とスクリプトが入っている。資料はこれをコピーして作る |
+| `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi と Gen Interface JP） |
+| `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
+| `scripts/apply-colors.mjs` | 資料の主の色を、色の組（デジタル庁のダッシュボードのガイドブックの 7 系統と、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
+| `scripts/make-palette.mjs` | 好きな 1 色から色の組を作り、コントラスト比を確かめる（`shared/` の写し） |
+| `scripts/palette.mjs` | 用意した色の組と、色の組の計算（`shared/` の写し） |
+| `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
+| `palettes/` | make-palette.mjs で作った色の組。作るまではない |
 | `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
-| `scripts/check.mjs` | ページを画像にし、はみ出し・書体・拡大表示・埋め込んだときの表示を調べる（`shared/` の写し） |
-| `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る |
-| `examples/` | 見本のページ（本文と、組み立てたもの） |
+| `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図にする（`shared/` の写し） |
+| `scripts/aws.mjs` | JSON で書いた配置から、AWS 公式のアイコンを使った構成図の SVG を作る。`--list` で使えるアイコンの名前を出す（`shared/` の写し） |
+| `scripts/flow.mjs` | JSON で書いたノードと線から、判断の流れの図の SVG を作る（`shared/` の写し） |
+| `scripts/timeline.mjs` | JSON で書いた行と出来事から、時間の流れの図の SVG を作る（`shared/` の写し） |
+| `scripts/graph.mjs` | JSON で書いたデータから、グラフの SVG を作る。描くのは chart.mjs（`shared/` の写し） |
+| `scripts/chart.mjs` | グラフを描く本体。slide-html と同じもの（`shared/` の写し） |
+| `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs が共通に使う部品（文字の幅の見積もりと折り返し・線の道筋・線の名前の置き場所・出力の形）（`shared/` の写し） |
+| `scripts/aws-icons.mjs` | aws.mjs が使う AWS 公式のアイコン（構成図でよく使う 109 個と、まとまりの 8 個）。リポジトリの `scripts/import-aws-icons.mjs` が作る（`shared/` の写し） |
+| `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
+| `scripts/icons.mjs` | アイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols の SVG を入れる。アイコンがあれば、ライセンスの全文をコメントで入れる。`--list` で名前を出し、`--catalog` で一覧のページを作る。slide-html の chart.mjs も使う（`shared/` の写し） |
+| `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols の Outlined・太さ 300 から 172 個）と、ライセンスの全文。リポジトリの `scripts/import-icons.mjs` が作る（`shared/` の写し） |
+| `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まりと、読んでいる見出しの強調・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・アイコンの入れ忘れと置き場所・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
+| `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
+| `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）と、色の組ごとの見本（`elements-colors-green.html` など。`blue` は標準と同じなので作らない）も作る |
+| `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料。`icons.html` は使えるアイコンの一覧。図の元（`.mmd` と、AWS の構成図の `.json`）もある |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 
 ## 使っているもの
@@ -78,6 +126,10 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 | もの | ライセンス | 使い方 |
 |---|---|---|
 | デジタル庁デザインシステム design-tokens 2.1.0 | MIT | 色や文字の値を写して使っている（`reference/` に全体とライセンス） |
+| Material Symbols（npm の `@material-symbols/svg-300` 0.49.0） | Apache-2.0（Google LLC） | 資料でよく使うものだけを `scripts/icons-data.mjs` に入れ、使ったアイコンの SVG だけを HTML に埋め込む。アイコンを入れた HTML には、ライセンスの全文をコメントで入れる |
+| AWS Architecture Icons（2026 年 1 月 30 日のパッケージ） | AWS の利用条件（AWS のお客様とパートナーが、アーキテクチャ図を作るために使ってよい。アイコンの色と形は変えない） | 構成図でよく使うものだけを `scripts/aws-icons.mjs` に入れ、図の中に色と形を変えずに埋め込む |
 | beautiful-mermaid | MIT | npm で入れる |
 | playwright-core | Apache-2.0 | npm で入れる |
-| Inter・LINE Seed JP・Fira Mono・Fira Code | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない |
+| shiki | MIT | npm で入れる。作るときだけ使い、ページには入れない |
+| entities | BSD-2-Clause | npm で入れる。作るときだけ使い、ページには入れない |
+| Inter・LINE Seed JP・Fira Mono・Fira Code・Gen Interface JP | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter と、書体を gen・gen-puvi にしたときは Gen Interface JP（使う字を含むファイルだけ）を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

@@ -1,0 +1,49 @@
+/* @theme dads-gen
+   dads と同じデジタル庁デザインシステムの青と紫で、書体を Gen Interface JP にしたもの。見出しは Gen Interface JP Display
+   Gen Interface JP は、Inter（英数字）と Noto Sans JP（日本語。デジタル庁デザインシステムの書体）を1つに合わせた書体。jsDelivr の gen-interface-jp 0.8.0 を読む。
+   英数字は Inter そのままの大きさで日本語にそろえてあり、日本語の字の幅もはじめから詰めてある。fonts-ja.css の Report Puvi / Report Inter（size-adjust で大きくしたもの）は使わない。
+   太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す。コードは Fira Mono */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/400.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/700.css');
+@import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/display-700.css');
+:root {
+  /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
+  --ink: #333333;
+  --ink-sub: #4d4d4d;
+  --ink-muted: #666666;
+  /* 面と線 */
+  --paper: #ffffff;
+  --paper-sub: #fafafa;
+  --rule: #cccccc;
+  --rule-strong: #949494;
+  /* 主の色（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
+  --primary-light: #e8f1fe;
+  --primary: #0017c1;
+  --primary-dark: #00118f;
+  --primary-text: #0017c1;
+  --on-primary: #ffffff;
+  /* 2つ目の色 */
+  --secondary-light: #f1eafa;
+  --secondary: #5c10be;
+  --secondary-dark: #41048e;
+  --secondary-text: #5c10be;
+  --on-secondary: #ffffff;
+  /* 蛍光ペン（mark） */
+  --mark: #d9e6ff;
+  /* 表紙と章の区切り */
+  --cover-bg: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 40%), linear-gradient(135deg, #00118f, #0017c1 70%, #0031d8);
+  --cover-ink: #ffffff;
+  --cover-kicker: #ffffff;
+  --cover-band: transparent;
+  --section-bg: #0017c1;
+  --section-ink: #ffffff;
+  /* 書体 */
+  --font-body: 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-heading: 'Gen Interface JP Display', var(--font-body);
+  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --heading-weight: 700;
+  --heading-tracking: -0.02em;
+  /* 角の丸み */
+  --radius: 24px;
+}

@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 別の画面に埋め込まれて開かれたか（Orca のチャットなど）を、描く前に判定する。発表者の画面の中の表示（?embed）はこれとは別に扱う
+     Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのスライドとして扱う -->
+<script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
+<title>サンプル: slide-html で作るスライドの見本</title>
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
+<style>
+/* @shared-begin fonts-ja.css
+   ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   日本語の資料の書体（英数字の大きさを日本語に合わせる・書体の並び・字形の機能）
+   英数字の書体は、同じ文字の大きさでも日本語（LINE Seed JP）より小さく見える。
+   size-adjust は @font-face の中でしか使えないので、英数字の書体を別名で登録し直し、そこで大きくする。
+   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）
+   - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
+     jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
+   - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
+     110% だと大文字はそろうが、小文字が 4% ほど大きくなる
+   - unicode-range で英数字と欧文の記号だけに絞る。日本語の文に入る記号（かっこ・中黒など）は日本語の書体で出す
+   ============================================================ */
+@font-face { font-family: 'Report Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 700; src: local('ZohoPuvi-Bold'), local('Zoho Puvi Bold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 100 900; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+
+:root {
+  /* 書体。英数字 → 日本語の順に並べる。英数字の書体は日本語の字を持たないので、日本語は LINE Seed JP で出る
+     - Report Puvi / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Inter
+     - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
+  --font-sans: 'Report Puvi', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
+  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+}
+
+body {
+  /* 字形の機能。書体は持っていない機能を無視するので、まとめて指定してよい
+     - palt: 日本語の字の幅を詰める（LINE Seed JP）
+     - case: かっこ・ハイフンなどの記号を、大文字の高さに合わせる（Inter・Zoho Puvi）
+     - cv02 / cv03 / cv04 / cv08 / cv10: Inter の字形の切り替え。1・6・9・大文字の I・大文字の G などの形を変える
+       （Zoho Puvi は持っていないので変わらない）。https://rsms.me/inter/lab/ で見比べられる
+     数字の幅をそろえる tnum は、表（table.data）だけに付ける。本文では数字を詰めたほうが読みやすいため */
+  font-feature-settings: "palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10";
+}
+/* @shared-end fonts-ja.css */
+
+/* @shared-begin tokens.css
+   ここから @shared-end までは shared/css/tokens.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   色・面・余白のトークン（言語に依らない）
+   デジタル庁デザインシステム design-tokens 2.1.0（MIT）から、使う分だけ写したもの。
+   全体は reference/dads-tokens-2.1.0.css。ここにない色を使うときは、そこから写して足す。
+   ============================================================ */
+:root {
+  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない）。
+     report-html は、tokens-dark.css で暗い配色にも切り替える */
+  color-scheme: light;
+
+  /* 主の色（青） */
+  --key-50: #e8f1fe;
+  --key-100: #d9e6ff;
+  --key-200: #c5d7fb;
+  --key-800: #0031d8;
+  --key-900: #0017c1;
+  --key-1000: #00118f;
+
+  /* 灰色 */
+  --gray-50: #f2f2f2;
+  --gray-100: #e6e6e6;
+  --gray-200: #cccccc;
+  --gray-420: #949494;
+  --gray-600: #666666;
+  --gray-700: #4d4d4d;
+  --gray-800: #333333;
+  --gray-900: #1a1a1a;
+
+  /* 意味のある色。文字色は、組み合わせる背景に対してコントラスト比 4.5:1 以上のものを選んである */
+  --red-50: #fdeeee;     /* P0・問題の背景 */
+  --red-1000: #a90000;   /* P0・問題の文字と線（red-50 の上で 6.9:1） */
+  --orange-50: #ffeee2;  /* P1 の背景 */
+  --orange-900: #ac3e00; /* P1 の文字と線（orange-50 の上で 5.4:1） */
+  --yellow-50: #fbf5e0;  /* 注意の背景 */
+  --yellow-100: #fff0b3; /* 蛍光ペン（mark）の背景。本文の文字は 15:1 以上 */
+  --yellow-1100: #6e5600;/* 注意の文字と線（yellow-50 の上で 6.4:1） */
+  --green-50: #e6f5ec;   /* 完了の背景 */
+  --green-900: #115a36;  /* 完了の文字と線（green-50 の上で 7.3:1） */
+  --purple-50: #f1eafa;  /* 2つ目の主体（相手）の背景。図で自社と他社、A 案と B 案などを描き分けるときの B */
+  --purple-800: #5c10be; /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
+
+  /* リンクとフォーカスの色（デジタル庁デザインシステムの指定）。
+     リンクは、主の色を替えても青のままにする（ダッシュボードのガイドブックのカラーパレットも、どの色の組でも Link は #0017C1） */
+  --link: #0017c1;         /* blue-900。--page-bg の上で 10.6:1 */
+  --link-hover: #00118f;   /* blue-1000 */
+  --link-visited: #8b008b; /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
+  --link-active: #c74700;  /* 押している間（orange-800。--page-bg の上で 4.7:1） */
+  --focus-ring: #000000;
+  --focus-glow: #ffd43d;   /* yellow-300 */
+
+  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」の札・選んだ文字など */
+  --on-fill: #ffffff;
+  /* 横に送れる所の端に付ける影 */
+  --edge-shadow: rgba(0, 0, 0, 0.2);
+
+  /* AWS の構成図（report-html の scripts/aws.mjs）の、まとまりの枠の色。AWS のアイコンの決まり（AWS Architecture Icons）の色。
+     どれも、明るい配色と暗い配色の図の地の上で 3:1 以上ある。AWS Cloud の濃紺だけは暗い配色で見えないので、tokens-dark.css で替える */
+  --aws-cloud: #242f3e;
+  --aws-account: #e7157b;
+  --aws-region: #00a4a6;
+  --aws-vpc: #8c4fff;
+  --aws-public: #7aa116;
+  --aws-private: #00a4a6;
+  --aws-asg: #ed7100;
+  --aws-datacenter: #7d8998;
+  /* 図の中で、明るい配色のときだけ出すものと、暗い配色のときだけ出すものの display。
+     AWS の公式のアイコンは色を変えられないので、明るい背景用と暗い背景用を重ねて置き、片方だけを出す（aws.mjs） */
+  --light-only: inline;
+  --dark-only: none;
+
+  /* 面の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
+     上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
+     --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
+  --page-bg: #fafafa;
+  --surface: #ffffff;
+
+  /* 余白は 8 の倍数だけ使う */
+  --sp-1: 8px;
+  --sp-2: 16px;
+  --sp-3: 24px;
+  --sp-4: 32px;
+  --sp-5: 40px;
+  --sp-6: 48px;
+  --sp-8: 64px;
+}
+/* @shared-end tokens.css */
+
+/* ============================================================
+   1. スライドだけの値
+   スライドは 1920×1080px の決まった大きさで作り、画面に合わせて全体を縮める（JavaScript の「画面に合わせる」）。
+   文字の大きさは、PowerPoint の 16:9（960×540pt）に置き換えると 1pt = 2px になる。
+   How to Design Presentation の「理想は 24pt前後、最低でも 18pt」（会場で映すとき）に合わせ、本文は 48px（24pt）、
+   いちばん小さい本文（吹き出し・表）は 36px（18pt）にする。14pt（28px）は、配る資料やオンラインで許される最小なので、補助の文字だけに使う
+   ============================================================ */
+:root {
+  --slide-w: 1920px;
+  --slide-h: 1080px;
+  --gutter: 128px;        /* 左右の余白 */
+  --slide-top: 64px;      /* 見出しの上の余白。96px では見出しの上が空いて見えたので詰めた（利用者の指示） */
+  --slide-bottom: 120px;  /* 下の余白。出典とページ番号を置く */
+
+  --fs-cover: 104px;      /* 表紙の題名 */
+  --fs-section: 120px;    /* 章の区切りの題名 */
+  --fs-statement: 88px;   /* 1つのメッセージだけを大きく出すスライド */
+  --fs-heading: 72px;     /* 各スライドの見出し（36pt） */
+  --fs-lead: 56px;        /* 見出しの下の大きめの文 */
+  --fs-body: 48px;        /* 本文（24pt） */
+  --fs-small: 36px;       /* 吹き出し・表・補足（18pt） */
+  --fs-code: 36px;        /* コード */
+  --fs-caption: 28px;     /* 出典・ページ番号・図の説明・ラベルだけに使う（14pt）。これより小さい文字は使わない */
+
+  --stage-bg: #111111;    /* スライドの外側（発表するときの余白） */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* すっと止まる動き */
+  --dur: 480ms;
+}
+
+/* 配る資料（配布・オンライン）の大きさ。<main class="deck is-handout"> にする。
+   How to Design Presentation は、配る資料とオンラインでは 14pt（28px）までを許す。どの文字も 28px より小さくしない。
+   読む人が手元で読むので、本文を 32px（16pt）にし、表・図・段組みの項目を多く置けるようにする */
+.deck.is-handout {
+  --fs-cover: 88px;
+  --fs-section: 104px;
+  --fs-statement: 72px;
+  --fs-heading: 56px;     /* 28pt */
+  --fs-lead: 40px;        /* 20pt */
+  --fs-body: 32px;        /* 16pt */
+  --fs-small: 28px;       /* 14pt。表・段組みの中・補足 */
+  --fs-code: 28px;
+  --fs-caption: 28px;
+}
+
+/* ============================================================
+   2. 土台（画面に合わせて縮める舞台）
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  overflow: hidden;
+  background: var(--stage-bg);
+  font-family: var(--font-body);
+  color: var(--ink);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 舞台。1920×1080 のまま置き、JavaScript が --scale を決めて画面の中央に縮めて置く */
+.deck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  transform: translate(-50%, -50%) scale(var(--scale, 0.5));
+  transform-origin: center;
+}
+
+/* ============================================================
+   3. スライドの共通の形
+   ============================================================ */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  gap: 48px;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  padding: var(--slide-top) var(--gutter) var(--slide-bottom);
+  overflow: hidden;
+  background: var(--paper);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  /* 日本語を文節で折り返す（単語の途中で改行しない。How to Design Presentation）。対応していないブラウザでは、ふつうに折り返す */
+  word-break: auto-phrase;
+}
+.slide.is-current { display: flex; }
+
+/* 見出し（1枚に1つ）。結論がわかる文を書く */
+.slide h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-heading);
+  font-weight: var(--heading-weight);
+  line-height: 1.3;
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+}
+/* 見出しの上の短いラベル（どの章か・何の話か） */
+.kicker {
+  display: block;
+  margin: 0 0 16px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: var(--primary-text);
+  letter-spacing: 0.04em;
+}
+/* ラベルと見出しがひとまとまりに見えるよう、見出しとの間を 16px にする（.slide の部品どうしの間 48px から、32px 詰める）。
+   表紙のラベルと題名の間は、表紙の決まり（4-1）で別に決めている */
+.slide > .kicker { margin-bottom: -32px; }
+/* 見出しの下に置く、大きめの1〜2文 */
+.lead {
+  margin: 0;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.slide p { margin: 0; text-wrap: pretty; }
+.muted { color: var(--ink-sub); }
+
+/* 本文の中身を置く場所。見出しの下の残りの高さを使う */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.body.is-center { justify-content: center; }
+
+/* 箇条書き。項目は3つまで（決まりは SKILL.md） */
+.slide ul, .slide ol { margin: 0; padding: 0; list-style: none; }
+.points { display: flex; flex-direction: column; gap: 32px; }
+.points > li {
+  position: relative;
+  padding-left: 56px;
+  line-height: 1.45;
+}
+.points > li::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 0.55em;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--primary);
+}
+.points > li > small {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  color: var(--ink-sub);
+}
+
+/* 文の中の強調。色を変えて太くする（色だけでなく太さでも区別する） */
+.slide em { font-style: normal; font-weight: var(--heading-weight); color: var(--primary-text); }
+.slide mark { background: var(--mark); color: inherit; padding: 0 0.1em; }
+/* 文の中のコードとキーは、まわりの文より少し小さくする。ただし 28px（14pt）より小さくしない
+   （配る資料の大きさの本文 32px・表 28px の中でも、28px を下回らないようにする） */
+.slide code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: max(0.85em, 28px);
+  padding: 0.05em 0.25em;
+  border-radius: 8px;
+  background: var(--paper-sub);
+}
+.slide kbd {
+  font-family: var(--font-mono);
+  font-size: max(0.8em, 28px);
+  padding: 0.05em 0.35em;
+  border: 2px solid var(--rule-strong);
+  border-bottom-width: 4px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+/* 出典（左下）とページ番号（右下）。ページ番号は JavaScript が入れる */
+.source, .slide-number {
+  position: absolute;
+  bottom: 40px;
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.source { left: var(--gutter); right: 320px; }
+.source a { color: inherit; }
+.slide-number {
+  right: var(--gutter);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 話す人のメモ。スライドには出さず、発表者の画面（P キー）に出す */
+.notes { display: none; }
+
+/* ============================================================
+   4. スライドの型
+   ============================================================ */
+
+/* 4-1. 表紙 */
+.slide-cover {
+  justify-content: center;
+  gap: 0;
+  padding-left: 160px;
+  padding-right: 160px;
+  color: var(--cover-ink);
+  background: var(--cover-bg);
+  /* 左の縁の帯（テーマが --cover-band に色を入れたときだけ見える） */
+  box-shadow: inset 24px 0 0 var(--cover-band, transparent);
+}
+.slide-cover .kicker { color: var(--cover-kicker, var(--cover-ink)); margin-bottom: 32px; font-size: var(--fs-small); }
+.slide-cover h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-cover);
+  font-weight: var(--heading-weight);
+  line-height: 1.25;
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+}
+.slide-cover .cover-sub {
+  margin-top: 40px;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  opacity: 0.92;
+}
+.slide-cover .cover-meta {
+  position: absolute;
+  left: 160px;
+  bottom: 120px;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+}
+.slide-cover .cover-meta strong { display: block; font-size: var(--fs-body); }
+.slide-cover .slide-number { display: none; }
+
+/* 4-2. 章の区切り。章の番号は JavaScript が数えて入れる */
+.slide-section {
+  justify-content: center;
+  color: var(--section-ink);
+  background: var(--section-bg);
+}
+.slide-section .section-no {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+.slide-section .section-no b { font-size: 2em; margin-right: 0.15em; }
+.slide-section h2 { font-size: var(--fs-section); line-height: 1.2; }
+.slide-section .slide-number,
+.slide-section .source { color: color-mix(in srgb, var(--section-ink) 85%, transparent); }
+/* 章の番号を、右下に大きく薄く敷く */
+.slide-section::after {
+  content: attr(data-section-no);
+  position: absolute;
+  right: 80px;
+  bottom: -120px;
+  font-size: 640px;
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in srgb, var(--section-ink) 7%, transparent);
+  pointer-events: none;
+}
+
+/* 4-3. 目次。中身が空なら、JavaScript が章の題名から作る。
+   番号は頭に 0 を付けず、項目の間に仕切り線を引かない（ground-rules.md の「AI が作りがちな形を避ける」）。
+   番号は手順の番号と同じ丸（下の .flow）にする。「1 1枚に1つのメッセージ」のように、数字が続いて見えないため */
+.agenda {
+  counter-reset: agenda;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.agenda > li {
+  counter-increment: agenda;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+}
+
+/* 4-4. 1つのメッセージだけを大きく出す */
+.slide-statement { justify-content: center; }
+.slide-statement .statement {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-statement);
+  font-weight: var(--heading-weight);
+  line-height: 1.35;
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+}
+.slide-statement .statement + p { margin-top: 48px; font-size: var(--fs-body); color: var(--ink-sub); }
+
+/* 4-5. 段組み（2つ・3つを並べて比べる） */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: 48px;
+  flex: 1;
+  min-height: 0;
+}
+.cols-3 { --n: 3; }
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 48px;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+.col h3 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.col.is-recommended { border: 4px solid var(--primary); background: var(--primary-light); }
+/* アイコン（scripts/icons.mjs が SVG を入れる）。段組みの段（.col）と流れの手順（.flow > li）の、見出しの上だけに置く。色は隣の文字と同じ */
+.icon { display: inline-flex; flex: none; width: 64px; height: 64px; }
+.icon svg { width: 100%; height: 100%; }
+.col.is-weak { background: var(--paper-sub); }
+
+/* ラベル（丸い小さな札）。.col の頭や、図の中の名前に使う */
+.label {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.label-sub { background: var(--secondary); color: var(--on-secondary); }
+.label-gray { background: var(--ink-sub); color: var(--paper); }
+
+/* 4-6. 数を比べる横棒グラフ。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる
+   （ground-rules.md の「AI が作りがちな形を避ける」）。.bars の --max に目盛りの最大、各行の --value に値を書く。
+   ラベル・棒・値の 3 列に並べる。値の列は、いちばん長い値の幅だけ取るので、狭い場所でも値と棒が重ならない。
+   強める行は .is-key（主の色）。比べる相手は明るい灰色（--rule-strong）にし、白黒でも強める行と見分けやすくする。
+   棒の長さは、値を文字で添えて読み取らせる（棒の色だけに頼らない）。棒はどれも同じ左の端から伸ばす */
+.bars {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: 40px;
+  row-gap: 48px;
+  align-content: center;
+  flex: 1;
+}
+.bars > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+.bars-label { font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
+.bars-bar {
+  justify-self: start;
+  width: calc(100% * var(--value) / var(--max));
+  height: 48px;
+  border-radius: 0 8px 8px 0; /* 値の側だけ少し丸め、始まりは四角にする */
+  background: var(--rule-strong);
+}
+.bars > li.is-key .bars-bar { background: var(--primary); }
+.bars-value {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lead);
+  font-weight: var(--heading-weight);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bars-value small { font-size: var(--fs-small); margin-left: 0.1em; }
+
+/* 4-7. 流れ（手順を左から右へ）。番号は CSS が振る */
+.flow {
+  counter-reset: flow;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 64px;
+  flex: 1;
+  align-items: stretch;
+  max-height: 520px;
+}
+.flow > li {
+  counter-increment: flow;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 40px 32px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+/* 番号の丸。手順（.flow）・目次（.agenda）・.flow の外で手順の番号を出す .step-no を、同じ形にする。
+   番号と言葉が離れて見えるので、「2 1部門で試す」のように数字が続いても読み違えない */
+.flow > li::before,
+.agenda > li::before,
+.step-no {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.flow > li::before { content: counter(flow); }
+.agenda > li::before { content: counter(agenda); flex: none; }
+.step-no { display: inline-grid; margin-right: 24px; vertical-align: middle; }
+/* 番号の丸と言葉を横に並べる入れ物。言葉が折り返しても、2 行目が丸の下に回らない */
+.step { display: flex; align-items: center; gap: 24px; }
+.step > .step-no { flex: none; margin-right: 0; }
+/* 次の手順への矢印 */
+.flow > li + li::after {
+  content: "";
+  position: absolute;
+  left: -48px;
+  top: 50%;
+  width: 32px;
+  height: 40px;
+  translate: 0 -50%;
+  background: var(--primary);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.flow h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
+
+/* 4-8. コード。行を強調し、吹き出しで説明する */
+.code-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  flex: 1;
+  min-height: 0;
+}
+.code-area.is-wide { grid-template-columns: minmax(0, 1fr); }
+pre.code {
+  --code-lh: 1.5;
+  --code-pad: 32px;
+  margin: 0;
+  padding: var(--code-pad) 0;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-sub);
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: var(--code-lh);
+  font-feature-settings: normal;
+  overflow: hidden;
+  white-space: pre;
+}
+pre.code code { font: inherit; }
+pre.code .line {
+  display: block;
+  padding: 0 40px;
+  transition: background-color var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
+}
+pre.code .line.is-hl { background: var(--primary-light); box-shadow: inset 8px 0 0 var(--primary); }
+/* 強調している行があるときは、ほかの行を薄くする（白の上で 4.5:1 を保つ濃さ） */
+pre.code.has-hl .line:not(.is-hl) { opacity: 0.62; }
+/* コードの色。テーマの2色と黒だけを使う（色を増やさない）。テーマの確認で、どれも --paper-sub の上で 4.5:1 以上 */
+.t-tag, .t-key { color: var(--primary-text); font-weight: 700; }
+.t-attr, .t-prop, .t-num { color: var(--secondary-text); }
+.t-str { color: var(--ink-sub); }
+.t-com { color: var(--ink-muted); }
+
+/* 吹き出し。--at に行の番号を書くと、その行の高さに置かれ、つのがコードを指す */
+.callouts { position: relative; height: 100%; }
+.callout {
+  --tail: 24px;
+  position: absolute;
+  left: var(--tail);
+  right: 0;
+  top: calc(var(--code-pad, 32px) + (var(--at, 1) - 0.5) * var(--fs-code) * 1.5 - 48px);
+  padding: 24px 32px;
+  border: 4px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.callout::before, .callout::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  width: var(--tail);
+  height: 40px;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+.callout::before { left: calc(-1 * var(--tail) - 4px); background: var(--primary); }
+.callout::after { left: calc(-1 * var(--tail) + 3px); top: 34px; height: 28px; width: calc(var(--tail) - 2px); background: var(--paper); }
+.callouts.is-static .callout { position: relative; top: auto; left: auto; margin: 0 0 24px var(--tail); }
+
+/* 4-9. 図・画像・画面 */
+.figure {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.figure > img, .figure > svg, .figure > .browser, .figure > .figure-fit, .figure > .figure-scroll {
+  max-width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.figure > img, .figure > svg { max-height: 100%; height: auto; }
+/* Mermaid の図（mermaid.mjs --fit で作る .figure-fit）は、図の面に収まるように縮めて置く。
+   .figure-scroll は --fit を付け忘れた図。スライドでは横に送らず、同じように縮める */
+.figure > .figure-fit, .figure > .figure-scroll { display: flex; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
+.figure > .figure-fit > svg, .figure > .figure-scroll > svg { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.figure figcaption { font-size: var(--fs-caption); color: var(--ink-sub); text-align: center; }
+/* ブラウザの枠。画面の写真や、その場で動かす見本（.demo）を入れる */
+.browser {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.08);
+}
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 24px;
+  border-bottom: 2px solid var(--rule);
+  background: var(--paper-sub);
+}
+.browser-bar::before {
+  content: "";
+  width: 88px;
+  height: 20px;
+  background:
+    radial-gradient(circle 10px at 10px 50%, var(--rule) 98%, transparent),
+    radial-gradient(circle 10px at 44px 50%, var(--rule) 98%, transparent),
+    radial-gradient(circle 10px at 78px 50%, var(--rule) 98%, transparent);
+}
+.browser-url {
+  flex: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4px 24px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: var(--fs-caption);
+  color: var(--ink-muted);
+  text-align: center;
+}
+.browser-body { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.browser-body > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* 4-10. 表 */
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+table.data th, table.data td { padding: 20px 24px; text-align: left; vertical-align: top; }
+table.data thead th { border-bottom: 4px solid var(--ink); font-weight: 700; }
+table.data tbody td, table.data tbody th { border-bottom: 2px solid var(--rule); }
+table.data tbody th { font-weight: 700; }
+table.data .num { text-align: right; }
+table.data .is-recommended { background: var(--primary-light); }
+table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
+
+/* 4-11. 終わり（まとめを言い直し、次にしてほしいことを出す） */
+.slide-closing { justify-content: center; }
+.slide-closing h2 { font-size: var(--fs-statement); }
+.slide-closing .next {
+  margin-top: 24px;
+  padding: 40px 48px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  font-size: var(--fs-small);
+}
+.slide-closing .next .kicker { margin-bottom: 8px; }
+
+/* 4-12. 図表の題（対象・単位・期間）。表とグラフの上に置く。単位は右に寄せる。
+   大きさは表と同じ --fs-small（映す資料 36px・配る資料 28px）。28px はグランドルールで出典やラベルだけに使うため */
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.caption > small { font-size: inherit; font-weight: 400; color: var(--ink-sub); white-space: nowrap; }
+
+/* 4-13. 本論と補足を並べる。左に表・グラフ・図、右の面に読み取り・内訳・注記を置く。
+   補足は面（--paper-sub）に入れて、本論と分ける（仕切り線は引かない）。幅は既定で 2:1、.is-half で 1:1。
+   どちらも中身の高さにする（高さいっぱいに伸ばすと、中が空いた大きな面になる） */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 48px;
+  min-height: 0;
+}
+.split.is-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.split-main, .split-side { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
+.split-side {
+  padding: 40px;
+  border-radius: var(--radius);
+  background: var(--paper-sub);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+.split-side h3 { margin: 0; font-size: var(--fs-small); font-weight: 700; line-height: 1.4; }
+.split-main > .figure, .split-main > .table-wrap { flex: 1; min-height: 0; }
+
+/* 4-14. 締めの一行。題名にない情報（次にすること・判断の基準・合計）を、下に1文で置く。
+   見出しの言い換えになるなら書かない。札（b）は短い名前にする */
+.takeaway {
+  display: flex;
+  gap: 32px;
+  align-items: baseline;
+  margin: 0;
+  padding: 24px 40px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.takeaway > b { flex: none; color: var(--primary-text); }
+
+/* 4-15. 数字と比べる相手。数字だけを大きく並べず、.kpi-compare に比べる相手（前の値・目標）を必ず書く
+   （ground-rules.md の「AI が作りがちな形を避ける」）。強める数字は .is-key。.kpis.is-stack で縦に積む */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 48px;
+}
+.kpis.is-stack { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.kpi { display: flex; flex-direction: column; gap: 8px; }
+.kpi-label { font-size: var(--fs-small); font-weight: 700; color: var(--ink-sub); }
+.kpi-value {
+  font-family: var(--font-heading);
+  font-size: var(--fs-statement);
+  font-weight: var(--heading-weight);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kpi-value small { font-size: var(--fs-small); margin-left: 0.15em; }
+.kpi.is-key .kpi-value { color: var(--primary-text); }
+.kpi-compare { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.45; }
+.split-side .kpi-value { font-size: var(--fs-heading); }
+
+/* 4-16. 番号つきの要点。要旨（サマリ）や、結論を支える根拠を 3〜4 つ並べる。番号は CSS が振る */
+.keylines {
+  counter-reset: keyline;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.keylines > li {
+  counter-increment: keyline;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+}
+.keylines > li::before {
+  content: counter(keyline);
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.keylines h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.4; }
+.keylines p { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.5; }
+
+/* 4-17. 構造の分解（左の大本から、右へ分ける）。線は、どれがどれの中身かを示す。
+   線は 2px にする（3px 以上の左の縦線は、check-slides.mjs が飾りの線として見る） */
+.tree { display: flex; align-items: center; flex: 1; min-height: 0; }
+.tree ul { position: relative; display: flex; flex-direction: column; gap: 16px; padding-left: 64px; }
+.tree li { position: relative; display: flex; align-items: center; }
+/* 親の箱から、枝の縦の線までの横の線 */
+.tree ul::before { content: ""; position: absolute; left: 0; top: 50%; width: 32px; border-top: 2px solid var(--ink-muted); }
+/* 縦の線（上の枝から下の枝まで）と、枝の箱への横の線 */
+.tree li::before { content: ""; position: absolute; left: -32px; top: 50%; width: 32px; border-top: 2px solid var(--ink-muted); }
+.tree li::after { content: ""; position: absolute; left: -32px; top: -8px; bottom: -8px; border-left: 2px solid var(--ink-muted); }
+.tree li:first-child::after { top: 50%; }
+.tree li:last-child::after { bottom: 50%; }
+.tree li:only-child::after { display: none; }
+.tree-node {
+  flex: none;
+  width: var(--node-w, 400px);
+  padding: 20px 28px;
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.tree-node b { display: block; font-size: var(--fs-small); }
+.tree-node.is-root { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.tree-node.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+
+/* 4-18. 枠のない段組み。3つ以上を並べるときは、枠の箱を横に並べず、上の線だけで段の頭を示す */
+.cols.is-plain .col { padding: 32px 0 0; border: 0; border-top: 4px solid var(--ink); border-radius: 0; background: none; }
+.cols.is-plain .col.is-recommended { border-top-color: var(--primary); }
+/* 前と後（Before → After）。2つの段の間に、変わる向きの矢印を置く */
+.cols.is-change { column-gap: 112px; }
+.cols.is-change > .col + .col { position: relative; overflow: visible; }
+.cols.is-change > .col + .col::before {
+  content: "";
+  position: absolute;
+  left: -76px;
+  top: 50%;
+  width: 40px;
+  height: 48px;
+  translate: 0 -50%;
+  background: var(--primary);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーは主の色の文字、列は薄い面、数値は太字）。
+   合計の行は tr.is-total（上に濃い線を引き、太字にする） */
+table.data .is-key { background: var(--primary-light); font-weight: 700; }
+table.data thead th.is-key { color: var(--primary-text); }
+table.data tr.is-total > * { border-top: 4px solid var(--ink); border-bottom: 0; font-weight: 700; }
+table.data td.is-muted { color: var(--ink-sub); }
+table.data .nowrap { white-space: nowrap; }
+.table-wrap { min-height: 0; }
+
+/* 4-20. わからない値。〈n人〉〈年月〉のように、入る値の形を書いて空ける（numbers.md）。主の色の文字にし、埋める所だとわかるようにする */
+.hold { color: var(--primary-text); font-weight: 700; white-space: nowrap; }
+
+/* 4-21. グラフ。scripts/chart.mjs が、データ（<script type="application/json">）の後ろに <svg class="chart"> を入れる */
+.figure.chart { align-items: stretch; justify-content: flex-start; }
+.figure.chart > svg { align-self: center; }
+.figure.chart > script { display: none; }
+
+/* 4-22. ヒートマップ（表の濃淡）。table.data.heatmap の数のセルに、scripts/chart.mjs が濃さ（data-heat="0"〜"4"）を付ける。
+   濃さは主の色の 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。
+   薄い 2 段は黒の文字、濃い 2 段は主の色とそのダークの塗りに、塗りの上の文字（--on-primary）を置く。
+   主の色の 72% のような中ほどの塗りは、主の色が明るいテーマ（navy-gold）で、白い文字が 4.5:1 に届かないので使わない */
+table.data.heatmap td, table.data.heatmap thead th:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
+table.data.heatmap td[data-heat="1"] { background: color-mix(in srgb, var(--primary) 12%, var(--paper)); }
+table.data.heatmap td[data-heat="2"] { background: color-mix(in srgb, var(--primary) 28%, var(--paper)); }
+table.data.heatmap td[data-heat="3"] { background: var(--primary); color: var(--on-primary); }
+table.data.heatmap td[data-heat="4"] { background: var(--primary-dark); color: var(--on-primary); font-weight: 700; }
+table.data td.is-total { font-weight: 700; }
+
+/* 4-23. 2つの軸の図（マトリクス）。4つの区画を、上・左、上・右、下・左、下・右の順に書く。
+   縦の軸は左に、横の軸は下に、名前と両端（低い・高い）を書く。見てほしい区画は .is-key */
+.matrix {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 16px 24px;
+  flex: 1;
+  min-height: 0;
+}
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  border: 2px solid var(--rule-strong);
+}
+.matrix-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 32px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.matrix-cell:nth-child(odd) { border-right: 2px solid var(--rule-strong); }
+.matrix-cell:nth-child(-n + 2) { border-bottom: 2px solid var(--rule-strong); }
+.matrix-cell.is-key { background: var(--primary-light); box-shadow: inset 0 0 0 4px var(--primary); }
+.matrix-cell h3 { margin: 0; font-size: var(--fs-small); font-weight: 700; }
+.matrix-cell.is-key h3 { color: var(--primary-text); }
+.matrix-cell ul { display: flex; flex-direction: column; gap: 8px; }
+.matrix-y, .matrix-x { margin: 0; display: flex; font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.3; }
+.matrix-y { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: space-between; align-items: flex-end; text-align: right; }
+.matrix-x { grid-column: 2; grid-row: 2; justify-content: space-between; }
+.matrix-y b, .matrix-x b { color: var(--ink); }
+.matrix-y b { order: 1; }
+.matrix-y span:last-child { order: 2; }
+.matrix-x b { order: 1; }
+.matrix-x span:last-child { order: 2; }
+
+/* 4-24. ピラミッド・階層。上ほど重く、下ほど広い土台。各段の右に、その段の意味を書く。いちばん上の段を主の色で塗る */
+.pyramid { display: flex; flex-direction: column; gap: 12px; }
+.pyramid > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.pyramid-level {
+  justify-self: center;
+  width: var(--w, 100%);
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: center;
+}
+.pyramid-level b { display: block; }
+.pyramid > li:nth-child(1) .pyramid-level { --w: 40%; border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.pyramid > li:nth-child(2) .pyramid-level { --w: 55%; border-color: var(--primary); background: var(--primary-light); }
+.pyramid > li:nth-child(3) .pyramid-level { --w: 70%; }
+.pyramid > li:nth-child(4) .pyramid-level { --w: 85%; }
+.pyramid > li:nth-child(5) .pyramid-level { --w: 100%; }
+.pyramid > li > p { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.45; }
+
+/* 4-25. 組織図・体制図（上から下へ分ける）。責任者の下に部門を横に並べ、部門の下に担当を積む。
+   横に付く事務局は .org-side ＞ .org-node.is-side（点線でつなぐ）。線は 2px（3px 以上の左の縦線は、check-slides.mjs が飾りの線として見る） */
+.org { display: flex; flex-direction: column; align-items: stretch; }
+.org-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.org-top > .org-node.is-root { grid-column: 2; }
+.org-top > .org-side { grid-column: 3; justify-self: start; position: relative; margin-left: 64px; }
+.org-top > .org-side::before { content: ""; position: absolute; left: -64px; top: 50%; width: 64px; border-top: 2px dashed var(--ink-muted); }
+/* .slide ul の margin: 0 より強くするため、.org を付けて書く */
+.org > .org-children { display: flex; margin-top: 48px; position: relative; }
+.org-children::before { content: ""; position: absolute; left: 50%; top: -48px; height: 24px; border-left: 2px solid var(--ink-muted); }
+.org-children > li { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 12px; }
+.org-children > li::before { content: ""; position: absolute; top: -24px; left: 0; right: 0; border-top: 2px solid var(--ink-muted); }
+.org-children > li:first-child::before { left: 50%; }
+.org-children > li:last-child::before { right: 50%; }
+.org-children > li:only-child::before { display: none; }
+.org-children > li::after { content: ""; position: absolute; top: -24px; left: 50%; height: 24px; border-left: 2px solid var(--ink-muted); }
+.org-node {
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: center;
+}
+.org-node b { display: block; }
+.org-children > li > .org-node { align-self: stretch; }
+.org-node.is-root { border-color: var(--primary); background: var(--primary); color: var(--on-primary); min-width: 360px; }
+.org-node.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+.org-node.is-side { border-style: dashed; }
+.org-members { display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+.org-members > li { padding: 8px 16px; border-radius: 8px; background: var(--paper-sub); font-size: var(--fs-small); line-height: 1.4; text-align: center; }
+
+/* 4-26. レイヤー・基盤構造。上の層から順に積み、下の層が上を支える。番号は CSS が上から振る。土台など見てほしい層は .is-key */
+/* 番号・名前・説明の3列は、どの層でもそろえる（名前の列は、いちばん長い名前の幅） */
+.layers { counter-reset: layer; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); row-gap: 12px; }
+.layers > li {
+  counter-increment: layer;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: 24px;
+  align-items: center;
+  padding: 20px 32px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.layers > li::before { content: counter(layer); font-weight: 700; color: var(--primary-text); }
+.layers > li > b { font-size: var(--fs-small); }
+.layers > li > span { color: var(--ink-sub); }
+.layers > li.is-key { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.layers > li.is-key::before, .layers > li.is-key > span { color: var(--on-primary); }
+
+/* 4-27. 数式分解。結果の数を左に置き、「＝」「×」「＋」でつないで、どの数を動かすかを見せる。
+   項は .kpi（比べる相手の .kpi-compare も書く）。結果は .kpi.is-key */
+.formula { display: flex; align-items: stretch; gap: 24px; }
+.formula > .kpi { flex: 1 1 0; padding: 24px 28px; border: 2px solid var(--rule-strong); border-radius: 8px; }
+.formula > .kpi.is-key { border-color: var(--primary); background: var(--primary-light); }
+.formula > .kpi .kpi-value { font-size: var(--fs-heading); }
+.formula-op { align-self: center; font-family: var(--font-heading); font-size: var(--fs-heading); font-weight: 700; color: var(--ink-sub); }
+
+/* 4-28. 積んだ箱（3列の流れの中身）。.cols.cols-3.is-change の各段に置き、入力→処理→出力、声→論点→施策のように並べる。
+   段どうしで同じ順の箱が対応するように、どの段も同じ数の箱を積む。見てほしい箱は .is-key */
+.stack { display: grid; grid-auto-rows: 1fr; gap: 16px; flex: 1; }
+.stack > li {
+  padding: 16px 24px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.stack > li b { display: block; }
+.stack > li small { display: block; font-size: inherit; color: var(--ink-sub); }
+.stack > li.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+
+/* 配る資料では、部品の間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
+   （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
+.deck.is-handout .slide { gap: 32px; }
+.deck.is-handout .slide > .kicker { margin-bottom: -16px; }
+.deck.is-handout .body { gap: 32px; }
+.deck.is-handout .points { gap: 20px; }
+.deck.is-handout .points > li { padding-left: 44px; }
+.deck.is-handout .points > li::before { width: 16px; height: 16px; }
+.deck.is-handout .col { padding: 32px; gap: 16px; }
+.deck.is-handout .cols.is-plain .col { padding: 24px 0 0; }
+.deck.is-handout .cols { gap: 40px; flex: 0 1 auto; }
+.deck.is-handout .cols.is-change { column-gap: 112px; }
+.deck.is-handout table.data th, .deck.is-handout table.data td { padding: 16px 24px; }
+.deck.is-handout .flow { flex: 0 1 auto; }
+.deck.is-handout .flow > li { padding: 32px 24px; }
+.deck.is-handout .flow > li::before, .deck.is-handout .agenda > li::before, .deck.is-handout .step-no { width: 56px; height: 56px; }
+.deck.is-handout .bars { row-gap: 28px; }
+.deck.is-handout .bars-bar { height: 36px; }
+.deck.is-handout .split-side { padding: 32px; }
+.deck.is-handout .kpis { gap: 40px; }
+.deck.is-handout .tree-node { padding: 16px 24px; }
+
+/* ============================================================
+   5. 1枚の中で順に出す（ステップ）
+   data-step="1" を付けた要素は、ステップ 1 から見える。番号は 1 から振る
+   ============================================================ */
+.slide [data-step] {
+  transition: opacity var(--dur) var(--ease-out), translate var(--dur) var(--ease-out);
+}
+.slide [data-step]:not(.is-shown) { opacity: 0; translate: 0 24px; }
+.callout[data-step]:not(.is-shown) { translate: -16px 0; }
+
+/* 強調のステップ。.focus-group の中の data-focus="1" を付けた要素を、1 回目の押しで強め、ほかを薄くする。
+   最初は全部を見せ、最後の1回で全体に戻る。押す回数は「data-focus の最大 + 1」で決まる。
+   PDF と一覧では薄くしないので、全部が読める。PowerPoint では「強調：透過性」で同じことができる */
+.focus-group [data-focus] { transition: opacity var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
+/* 薄くした文字も 3:1 以上を保つ（スライドの文字は 28px＝21pt 以上なので、WCAG では大きな文字の基準 3:1）。
+   80% の濃さなら、themes/ の 3 つのテーマのどの色の組み合わせでも 3:1 を保てる（いちばん低いのは navy-gold の 3.16:1）。
+   70% では、主の色が明るい navy-gold で、主の色の塗りの上の白い文字が 2.69:1 まで下がった。
+   差が小さいので、強調する側に主の色の枠（表は薄い面）を足す */
+.focus-group.is-focusing [data-focus]:not(.is-focus) { opacity: 0.8; }
+.focus-group.is-focusing .col.is-focus,
+.focus-group.is-focusing .tiles > li.is-focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.flow.focus-group.is-focusing > li.is-focus,
+.focus-group.is-focusing .flow > li.is-focus { box-shadow: inset 0 0 0 4px var(--primary); }
+.focus-group.is-focusing :is(td, th).is-focus { background: var(--primary-light); }
+
+/* スライドを替えるときは、ふわっと入れ替える（View Transitions に対応したブラウザだけ） */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide [data-step], pre.code .line, .focus-group [data-focus] { transition: none; }
+  .slide [data-step]:not(.is-shown) { translate: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ============================================================
+   6. 画面の上の部品（進み具合・一覧・発表者の画面・操作の説明）
+   ============================================================ */
+.deck-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 8px;
+  width: calc(var(--progress, 0) * 100%);
+  background: var(--primary);
+  transition: width var(--dur) var(--ease-out);
+  z-index: 2;
+}
+.slide-cover.is-current ~ .deck-progress { background: color-mix(in srgb, var(--cover-ink) 60%, transparent); }
+.slide-section.is-current ~ .deck-progress { background: color-mix(in srgb, var(--section-ink) 60%, transparent); }
+
+/* 一覧（O キー）。全部のスライドを縮めて並べ、押すとそのスライドへ飛ぶ */
+body.is-overview { overflow: auto; }
+body.is-overview .deck {
+  position: static;
+  transform: none;
+  width: auto;
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(384px, 1fr));
+  gap: 24px;
+  padding: 32px;
+}
+body.is-overview .slide { display: flex; position: relative; zoom: 0.2; cursor: pointer; }
+body.is-overview .slide.is-current { outline: 32px solid var(--focus-glow); }
+body.is-overview .slide [data-step] { opacity: 1; translate: none; transition: none; }
+body.is-overview .focus-group [data-focus] { opacity: 1; transition: none; }
+body.is-overview .deck-progress { display: none; }
+
+/* 操作の説明（? キー） */
+.deck-help {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.6);
+  z-index: 10;
+}
+.deck-help[hidden] { display: none; }
+.deck-help > div {
+  padding: 32px 40px;
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.deck-help h2 { margin: 0 0 16px; font-size: 22px; }
+.deck-help dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 0; }
+.deck-help dt { font-family: var(--font-mono); font-weight: 700; }
+.deck-help dd { margin: 0; }
+
+/* 発表者の画面（P キーで開く別の窓）。今のスライド・次・メモ・経過時間を出す */
+body.is-presenter { overflow: hidden; background: var(--gray-900); color: #fff; }
+body.is-presenter .deck { display: none; }
+.presenter {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  grid-template-rows: auto 1fr;
+  gap: 24px;
+  height: 100%;
+  padding: 24px;
+  font-size: 18px;
+}
+.presenter iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #000; }
+.presenter-current { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 16px; }
+.presenter-next { display: flex; flex-direction: column; gap: 8px; }
+.presenter-next span, .presenter-meta { color: var(--gray-200); }
+.presenter-notes {
+  overflow: auto;
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--gray-800);
+  font-size: 24px;
+  line-height: 1.7;
+}
+.presenter-meta { display: flex; gap: 32px; font-size: 28px; font-variant-numeric: tabular-nums; }
+.presenter-meta button { font: inherit; color: inherit; background: none; border: 1px solid var(--gray-600); border-radius: 8px; padding: 0 12px; cursor: pointer; }
+
+/* 発表者の画面の中で使うとき（?embed）。操作の部品は出さない */
+html.is-frame .deck-progress { display: none; }
+
+/* Orca のチャットなどに埋め込まれたとき。幅に合わせた 16:9 の高さにする */
+html.is-embedded, html.is-embedded body { height: auto; }
+html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
+
+/* ============================================================
+   7. 印刷・PDF（1枚を1ページにし、ステップはすべて出す）
+   ============================================================ */
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  .deck { position: static; transform: none; width: auto; height: auto; }
+  .slide {
+    display: flex !important;
+    position: relative;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide [data-step] { opacity: 1 !important; translate: none !important; transition: none !important; }
+  .focus-group [data-focus] { opacity: 1 !important; transition: none !important; }
+  pre.code .line { opacity: 1 !important; }
+  .deck-progress, .deck-help, .presenter { display: none !important; }
+}
+</style>
+<!-- テーマ（色・書体・角の丸み）。資料ごとに差し替える。手で書き換えず、scripts/apply-theme.mjs で入れる（SKILL.md の「テーマ」）
+     @theme-begin -->
+<style id="theme">
+/* @theme dads
+   標準のテーマ。デジタル庁デザインシステムの青と紫、書体は report-html と同じ LINE Seed JP と Zoho Puvi / Inter
+   色の値は design-tokens 2.1.0 から写したもの。コードは Fira Mono。
+   英数字の書体（Report Puvi / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
+@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+:root {
+  /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
+  --ink: #333333;
+  --ink-sub: #4d4d4d;
+  --ink-muted: #666666;
+  /* 面と線 */
+  --paper: #ffffff;
+  --paper-sub: #fafafa;
+  --rule: #cccccc;
+  --rule-strong: #949494;
+  /* 主の色（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
+  --primary-light: #e8f1fe;
+  --primary: #0017c1;
+  --primary-dark: #00118f;
+  --primary-text: #0017c1;
+  --on-primary: #ffffff;
+  /* 2つ目の色 */
+  --secondary-light: #f1eafa;
+  --secondary: #5c10be;
+  --secondary-dark: #41048e;
+  --secondary-text: #5c10be;
+  --on-secondary: #ffffff;
+  /* 蛍光ペン（mark） */
+  --mark: #d9e6ff;
+  /* 表紙と章の区切り */
+  --cover-bg: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 40%), linear-gradient(135deg, #00118f, #0017c1 70%, #0031d8);
+  --cover-ink: #ffffff;
+  --cover-kicker: #ffffff;
+  --cover-band: transparent;
+  --section-bg: #0017c1;
+  --section-ink: #ffffff;
+  /* 書体 */
+  --font-body: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --heading-weight: 700;
+  --heading-tracking: -0.02em;
+  /* 角の丸み */
+  --radius: 24px;
+}
+</style>
+<!-- @theme-end -->
+<!-- 主の色の差し替え。空ならテーマの色で出る。テーマのあとに置き、主の色・蛍光ペン・表紙・章の区切りだけを替える。
+     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「主の色だけを替える」） -->
+<style id="colors"></style>
+</head>
+<body>
+<main class="deck" aria-roledescription="スライド">
+
+<!-- ============ 1. 表紙 ============ -->
+<section class="slide slide-cover">
+  <span class="kicker">doc-skills / slide-html</span>
+  <h1>slide-html で作る<br>スライドの見本</h1>
+  <p class="cover-sub">部品と決まりを、ひととおり見る</p>
+  <p class="cover-meta"><strong>y-ohno</strong>2026年11月5日</p>
+  <aside class="notes">表紙。題名は、聞き手が「何の話か」を一目でわかるようにする。</aside>
+</section>
+
+<!-- ============ 2. 目次（中身は JavaScript が章の題名から作る） ============ -->
+<section class="slide">
+  <h2>このスライドで話すこと</h2>
+  <div class="body is-center">
+    <ol class="agenda"></ol>
+  </div>
+</section>
+
+<!-- ============ 3. 章の区切り ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>1枚に1つのメッセージ</h2>
+</section>
+
+<!-- ============ 4. 1つのメッセージを大きく ============ -->
+<section class="slide slide-statement">
+  <p class="statement">スライドの見出しには、<br><em>結論</em>を書く。</p>
+  <p data-step="1">見出しだけを読んでも、話の筋が追えるようにするため。</p>
+  <aside class="notes">ここで一呼吸おく。「次に押すと理由が出ます」と言わずに、黙って押す。</aside>
+</section>
+
+<!-- ============ 5. 箇条書き（順に出す） ============ -->
+<section class="slide">
+  <span class="kicker">1枚の組み立て</span>
+  <h2>見出しは結論、本文はその根拠を3つまで</h2>
+  <div class="body">
+    <ul class="points">
+      <li>見出しは、言い切る文にする<small>「現状」ではなく「問い合わせの半分は設定の誤りだった」</small></li>
+      <li>根拠は3つまでにする<small>4つ以上あるときは、スライドを分ける</small></li>
+      <li>一文は短く、40字ほどまでにする<small>読ませるのではなく、見てわかるようにする</small></li>
+    </ul>
+  </div>
+  <p class="source">出典: How to Design Presentation（社内のガイド）</p>
+</section>
+
+<!-- ============ 6. 2つを並べて比べる ============ -->
+<section class="slide">
+  <h2>結論を書いた見出しのほうが伝わる</h2>
+  <div class="cols">
+    <div class="col is-weak">
+      <span class="label label-gray">名前だけの見出し</span>
+      <h3>調査の結果</h3>
+      <p>何がわかったのかは、本文を読むまでわからない。</p>
+    </div>
+    <div class="col is-recommended" data-step="1">
+      <span class="label">推奨　結論を書いた見出し</span>
+      <h3>問い合わせの半分は、設定の誤りだった</h3>
+      <p>見出しを読んだ時点で、話の要点が伝わる。本文は根拠を示すだけでよい。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. 数を比べる ============ -->
+<section class="slide">
+  <h2>結論を書いた見出しなら、要点をつかむまでの時間が3分の1で済む</h2>
+  <ul class="bars" style="--max: 90">
+    <li style="--value: 90"><span class="bars-label">名前だけの見出し</span><span class="bars-bar"></span><span class="bars-value">90<small>秒</small></span></li>
+    <li class="is-key" style="--value: 30"><span class="bars-label">結論を書いた見出し</span><span class="bars-bar"></span><span class="bars-value">30<small>秒</small></span></li>
+  </ul>
+  <p class="source">時間は見本のための仮の値</p>
+  <aside class="notes">
+    数字だけを大きく並べない。何と比べて多いのか少ないのかがわからず、意味はスライドの外で説明することになる。
+    意味は見出しで言い切り、比べる相手と並べる。強める1本だけを主の色にし、比べる相手は明るい灰色にする。
+  </aside>
+</section>
+
+<!-- ============ 8. 章の区切り ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>図とコードで見せる</h2>
+</section>
+
+<!-- ============ 9. 流れ（1つずつ強調する） ============ -->
+<section class="slide">
+  <h2>スライドは、筋・本文・型・確かめの順に作る</h2>
+  <div class="body is-center">
+    <ol class="flow focus-group">
+      <li data-focus="1"><h3>見出しだけで話の筋を決める</h3></li>
+      <li data-focus="2"><h3>writing の決まりで本文を書く</h3></li>
+      <li data-focus="3"><h3>型を選んで HTML に流し込む</h3></li>
+      <li data-focus="4"><h3>画像で全部を確かめる</h3></li>
+    </ol>
+  </div>
+  <aside class="notes">押すたびに手順を1つずつ強め、ほかを薄くする。5回目の押しで全体に戻る。PDF と一覧では全部が普通に見える。手順の題名は、それだけで何をするかがわかる句にし、題名を言い換えるだけの説明は書かない。</aside>
+</section>
+
+<!-- ============ 10. コード（行を順に強調し、吹き出しで説明する） ============ -->
+<section class="slide">
+  <h2>コードは、見てほしい行を順に強調する</h2>
+  <div class="code-area">
+<pre class="code" data-hl="2|4-6"><code class="language-html" data-colored="html 68d04259"><span class="t-tag">&lt;section </span><span class="t-attr">class</span>=<span class="t-str">"slide"</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;h2&gt;</span>結論を書いた見出し<span class="t-tag">&lt;/h2&gt;</span>
+  <span class="t-tag">&lt;ul </span><span class="t-attr">class</span>=<span class="t-str">"points"</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;li </span><span class="t-attr">data-step</span>=<span class="t-str">"1"</span><span class="t-tag">&gt;</span>根拠 1<span class="t-tag">&lt;/li&gt;</span>
+    <span class="t-tag">&lt;li </span><span class="t-attr">data-step</span>=<span class="t-str">"2"</span><span class="t-tag">&gt;</span>根拠 2<span class="t-tag">&lt;/li&gt;</span>
+    <span class="t-tag">&lt;li </span><span class="t-attr">data-step</span>=<span class="t-str">"3"</span><span class="t-tag">&gt;</span>根拠 3<span class="t-tag">&lt;/li&gt;</span>
+  <span class="t-tag">&lt;/ul&gt;</span>
+<span class="t-tag">&lt;/section&gt;</span></code></pre>
+    <div class="callouts">
+      <p class="callout" style="--at: 2" data-step="1">見出しは1枚に1つ</p>
+      <p class="callout" style="--at: 5" data-step="2">data-step の番号の順に、押すたびに出る</p>
+    </div>
+  </div>
+  <aside class="notes">data-hl="2|4-6" は、ステップ 1 で 2 行目、ステップ 2 で 4〜6 行目を強調するという意味。</aside>
+</section>
+
+<!-- ============ 追加機能 controls（操作パネル）の見本（build-examples.mjs が、コードのスライドのあとに差し込む） ============ -->
+<section class="slide">
+  <span class="kicker">追加機能 controls</span>
+  <h2>ポインターを動かすと、画面の下に操作パネルが出る</h2>
+  <div class="body">
+    <ul class="points">
+      <li>Prev と Next で、スライドを送る<small>ステップがあれば、先にステップを進める</small></li>
+      <li>右のボタンで、一覧・発表者の画面・印刷・全画面を使う<small>ポインターを置くと、ボタンの説明が出る</small></li>
+      <li>3秒そのままにすると、パネルは消える<small>印刷・PDF と、発表者の画面には出ない</small></li>
+    </ul>
+  </div>
+  <aside class="notes">追加機能 controls。スライドの中には何も書かない。addons/controls/build.mjs を実行すると、パネルが入る。</aside>
+</section>
+
+<!-- ============ 11. 画面を枠に入れる ============ -->
+<section class="slide">
+  <h2>画面は、ブラウザの枠に入れて見せる</h2>
+  <figure class="figure">
+    <div class="browser">
+      <div class="browser-bar"><span class="browser-url">example.com/settings</span></div>
+      <div class="browser-body demo-settings">
+        <div class="demo-row"><span>通知をメールで受け取る</span><button type="button" class="demo-switch" aria-pressed="true">オン</button></div>
+        <div class="demo-row"><span>週ごとのまとめを送る</span><button type="button" class="demo-switch" aria-pressed="false">オフ</button></div>
+      </div>
+    </div>
+    <figcaption>図1　枠の中は画像（img）でも、その場で動く HTML でもよい</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 12. 表 ============ -->
+<section class="slide">
+  <h2>案を同じ観点で比べるときは、表にする</h2>
+  <div class="body is-center">
+    <table class="data">
+      <thead><tr><th>作り方</th><th>見た目をそろえる手間</th><th>手直しのしやすさ</th><th class="num">1枚にかかる時間</th></tr></thead>
+      <tbody>
+        <tr class="is-recommended"><th>slide-html<span class="label recommend-label">推奨</span></th><td>型を選ぶだけ</td><td>文字を書き換えるだけ</td><td class="num">約2分</td></tr>
+        <tr><th>手で PowerPoint</th><td>毎回そろえる</td><td>位置がずれやすい</td><td class="num">約10分</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="source">時間は見本のための仮の値</p>
+</section>
+
+<!-- ============ 13. 終わり ============ -->
+<section class="slide slide-closing">
+  <span class="kicker">まとめ</span>
+  <h2>見出しに結論を書き、<br>1枚で1つだけ伝える</h2>
+  <div class="next">
+    <span class="kicker">次にしてほしいこと</span>
+    話したいことを、見出しの文だけで10枚ほど並べてみる
+  </div>
+</section>
+
+<div class="deck-progress" aria-hidden="true"></div>
+</main>
+
+<!-- 見本の画面（スライド 11）の中だけで使う CSS。資料を作るときは、使わなければ消す -->
+<style>
+.demo-settings { display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 64px 120px; font-size: var(--fs-small); }
+.demo-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 32px; border-bottom: 2px solid var(--rule); }
+.demo-switch { min-width: 160px; padding: 12px 24px; border: 3px solid var(--primary); border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; background: var(--paper); color: var(--primary-text); }
+.demo-switch[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+</style>
+<script>
+document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click', () => {
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', String(on));
+  b.textContent = on ? 'オン' : 'オフ';
+}));
+</script>
+
+<!-- ============================================================
+     スライドを動かすスクリプト。消さない・書き換えない
+     - 画面に合わせて縮める / キー・スワイプで送る / ステップ / コードの行の強調
+     - ページ番号・章の番号・目次を入れる / URL の #番号 で開くスライドを決める（#5 や #5.2）
+     - 一覧（O）・全画面（F）・発表者の画面（P）・操作の説明（?）
+     ============================================================ -->
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const isFrame = params.has('embed');       // 発表者の画面の中の表示
+  const isPresenter = params.has('presenter'); // 発表者の画面
+  const isArtifact = document.documentElement.classList.contains('is-artifact'); // Claude の Artifact。別の窓を開けないので、発表者の画面は使わない
+  if (isFrame) document.documentElement.classList.add('is-frame');
+
+  const deck = document.querySelector('.deck');
+  const slides = [...deck.querySelectorAll(':scope > .slide')];
+  const total = slides.length;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- 準備: コードを行に分ける・番号を入れる ----
+  document.querySelectorAll('pre.code > code').forEach(code => {
+    if (code.querySelector('.line')) return;
+    code.innerHTML = code.innerHTML.replace(/\n$/, '').split('\n')
+      .map(l => `<span class="line">${l || ' '}</span>`).join('');
+  });
+  // data-hl="2|4-6" を、ステップごとの行の番号の並びにする
+  const parseHl = s => s.split('|').map(g => g.trim().split(/[\s,]+/).filter(Boolean).flatMap(r => {
+    const [a, b] = r.split('-').map(Number);
+    return Array.from({ length: (b || a) - a + 1 }, (_, k) => a + k);
+  }));
+
+  const sections = slides.filter(s => s.classList.contains('slide-section'));
+  sections.forEach((s, i) => {
+    const no = String(i + 1);
+    s.dataset.sectionNo = no;
+    const label = s.querySelector('.section-no');
+    if (label && !label.textContent.trim()) label.innerHTML = `<b>${no}</b>/ ${sections.length}`;
+  });
+  document.querySelectorAll('.agenda').forEach(ol => {
+    if (ol.children.length) return;
+    sections.forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s.querySelector('h2')?.textContent.trim() ?? '';
+      ol.append(li);
+    });
+  });
+
+  // .focus-group の中の data-focus の最大
+  const maxFocus = g => Math.max(0, ...[...g.querySelectorAll('[data-focus]')].map(el => Number(el.dataset.focus) || 0));
+
+  const stepsOf = slides.map(s => {
+    let n = 0;
+    s.querySelectorAll('[data-step]').forEach(el => { n = Math.max(n, Number(el.dataset.step) || 0); });
+    s.querySelectorAll('pre.code[data-hl]').forEach(p => { n = Math.max(n, parseHl(p.dataset.hl).length); });
+    // 強調のステップは、data-focus の最大の次の1回で全体に戻す
+    s.querySelectorAll('.focus-group').forEach(g => { const m = maxFocus(g); if (m) n = Math.max(n, m + 1); });
+    // 追加機能（addons/）の部品は、data-steps に押す回数を書いておく
+    s.querySelectorAll('[data-steps]').forEach(el => { n = Math.max(n, Number(el.dataset.steps) || 0); });
+    return n;
+  });
+
+  slides.forEach((s, i) => {
+    s.setAttribute('role', 'group');
+    s.setAttribute('aria-roledescription', 'スライド');
+    s.setAttribute('aria-label', `${i + 1} / ${total}`);
+    const num = document.createElement('span');
+    num.className = 'slide-number';
+    num.textContent = `${i + 1} / ${total}`;
+    s.append(num);
+  });
+
+  // ---- 状態と描画 ----
+  let idx = 0, step = 0;
+
+  function readHash() {
+    const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/);
+    if (!m) return [0, 0];
+    const i = Math.min(Math.max(Number(m[1]) - 1, 0), total - 1);
+    return [i, Math.min(Number(m[2] || 0), stepsOf[i])];
+  }
+
+  function apply() {
+    slides.forEach((s, i) => s.classList.toggle('is-current', i === idx));
+    const cur = slides[idx];
+    cur.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('is-shown', Number(el.dataset.step) <= step));
+    cur.querySelectorAll('pre.code[data-hl]').forEach(p => {
+      const lines = step > 0 ? (parseHl(p.dataset.hl)[step - 1] ?? []) : [];
+      p.querySelectorAll('.line').forEach((l, k) => l.classList.toggle('is-hl', lines.includes(k + 1)));
+      p.classList.toggle('has-hl', lines.length > 0);
+    });
+    cur.querySelectorAll('.focus-group').forEach(g => {
+      const on = step > 0 && step <= maxFocus(g);
+      g.classList.toggle('is-focusing', on);
+      g.querySelectorAll('[data-focus]').forEach(el => el.classList.toggle('is-focus', on && Number(el.dataset.focus) === step));
+    });
+    deck.style.setProperty('--progress', total > 1 ? idx / (total - 1) : 1);
+    // 追加機能に、今のスライドとステップを知らせる
+    document.dispatchEvent(new CustomEvent('slide-html:change', { detail: { slide: cur, index: idx, step, animate: !reduced } }));
+    const hash = `#${idx + 1}${step ? '.' + step : ''}`;
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }
+
+  function go(i, s, { fromRemote = false } = {}) {
+    i = Math.min(Math.max(i, 0), total - 1);
+    s = Math.min(Math.max(s, 0), stepsOf[i]);
+    if (i === idx && s === step && slides[i].classList.contains('is-current')) return;
+    const slideChanged = i !== idx;
+    idx = i; step = s;
+    if (slideChanged && document.startViewTransition && !reduced && !document.body.classList.contains('is-overview')) {
+      document.startViewTransition(apply);
+    } else apply();
+    if (!fromRemote) sync();
+    if (isPresenter) updatePresenter();
+  }
+  const next = () => step < stepsOf[idx] ? go(idx, step + 1) : go(idx + 1, 0);
+  const prev = () => step > 0 ? go(idx, step - 1) : (idx > 0 && go(idx - 1, stepsOf[idx - 1]));
+
+  // ---- 画面に合わせて縮める ----
+  function fit() {
+    const w = document.body.clientWidth || innerWidth;
+    const h = document.documentElement.classList.contains('is-embedded') ? w * 9 / 16 : innerHeight;
+    deck.style.setProperty('--scale', Math.min(w / 1920, h / 1080));
+  }
+  addEventListener('resize', fit);
+
+  // ---- 一覧・操作の説明・全画面 ----
+  function toggleOverview(on = !document.body.classList.contains('is-overview')) {
+    document.body.classList.toggle('is-overview', on);
+    if (on) slides[idx].scrollIntoView({ block: 'center' });
+    fit();
+  }
+  deck.addEventListener('click', e => {
+    if (!document.body.classList.contains('is-overview')) return;
+    const s = e.target.closest('.slide');
+    if (!s) return;
+    toggleOverview(false);
+    go(slides.indexOf(s), 0);
+  });
+
+  const help = document.createElement('div');
+  help.className = 'deck-help';
+  help.hidden = true;
+  help.innerHTML = `<div role="dialog" aria-label="操作の説明"><h2>操作</h2><dl>
+    <dt>→ ↓ Space PageDown</dt><dd>次へ（ステップがあれば、先にステップを進める）</dd>
+    <dt>← ↑ PageUp</dt><dd>前へ</dd>
+    <dt>Home / End</dt><dd>最初 / 最後のスライド</dd>
+    <dt>数字 + Enter</dt><dd>その番号のスライドへ</dd>
+    <dt>O</dt><dd>一覧（押したスライドへ飛ぶ）</dd>
+    <dt>F</dt><dd>全画面</dd>
+    ${isArtifact ? '' : '<dt>P</dt><dd>発表者の画面（メモ・次のスライド・経過時間）を別の窓で開く</dd>'}
+    <dt>?</dt><dd>この説明を出す・閉じる</dd></dl></div>`;
+  document.body.append(help);
+  help.addEventListener('click', () => { help.hidden = true; });
+
+  let typed = '';
+  addEventListener('keydown', e => {
+    if (isFrame || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const k = e.key;
+    if (/^\d$/.test(k)) { typed += k; return; }
+    if (k === 'Enter' && typed) { go(Number(typed) - 1, 0); typed = ''; return; }
+    typed = '';
+    if ((k === ' ' || k === 'Enter') && e.target.closest('button, a, summary')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(k) && !e.shiftKey) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k) || (k === ' ' && e.shiftKey)) { e.preventDefault(); prev(); }
+    else if (k === 'Home') go(0, 0);
+    else if (k === 'End') go(total - 1, stepsOf[total - 1]);
+    else if (k === 'o' || k === 'O') toggleOverview();
+    else if (k === 'Escape') { help.hidden = true; toggleOverview(false); }
+    // 全画面は、スマートフォンや Artifact の一部の画面では断られる。断られても何もしない
+    else if (k === 'f' || k === 'F') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
+    else if ((k === 'p' || k === 'P') && !isPresenter && !isArtifact) openPresenter();
+    else if (k === '?') help.hidden = !help.hidden;
+  });
+
+  // スワイプで送る（タブレット・スマートフォン）
+  let touchX = null;
+  addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+  });
+
+  addEventListener('hashchange', () => { const [i, s] = readHash(); go(i, s, { fromRemote: isFrame }); });
+
+  // ---- 発表者の画面と、もとの窓を同じスライドにそろえる ----
+  let peer = null; // 相手の窓（もとの窓なら発表者の画面、発表者の画面ならもとの窓）
+  const base = location.href.split(/[?#]/)[0];
+  function sync() { try { peer?.postMessage({ type: 'slide-html', idx, step }, '*'); } catch {} }
+  addEventListener('message', e => {
+    if (e.data?.type !== 'slide-html') return;
+    peer ??= e.source;
+    go(e.data.idx, e.data.step, { fromRemote: true });
+  });
+  function openPresenter() {
+    peer = window.open(`${base}?presenter#${idx + 1}.${step}`, 'slide-html-presenter', 'width=1400,height=860');
+  }
+
+  let presenter;
+  function buildPresenter() {
+    peer = window.opener;
+    document.body.classList.add('is-presenter');
+    presenter = document.createElement('div');
+    presenter.className = 'presenter';
+    presenter.innerHTML = `
+      <div class="presenter-current"><iframe title="今のスライド"></iframe>
+        <div class="presenter-meta"><span data-count></span><span data-timer>00:00</span><button type="button" data-reset>時間を戻す</button><span data-clock></span></div></div>
+      <div class="presenter-next"><span>次</span><iframe title="次のスライド"></iframe></div>
+      <div class="presenter-notes" aria-live="polite"></div>`;
+    document.body.append(presenter);
+    let start = Date.now();
+    presenter.querySelector('[data-reset]').addEventListener('click', () => { start = Date.now(); });
+    const pad = n => String(n).padStart(2, '0');
+    setInterval(() => {
+      const t = Math.floor((Date.now() - start) / 1000);
+      presenter.querySelector('[data-timer]').textContent = `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
+      const d = new Date();
+      presenter.querySelector('[data-clock]').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }, 500);
+  }
+  function updatePresenter() {
+    if (!presenter) return;
+    const [cur, nxt] = presenter.querySelectorAll('iframe');
+    const ni = step < stepsOf[idx] ? idx : idx + 1;
+    const ns = step < stepsOf[idx] ? step + 1 : 0;
+    const set = (f, hash) => { const url = `${base}?embed${hash}`; if (!f.src) f.src = url; else f.contentWindow.location.replace(url); };
+    set(cur, `#${idx + 1}.${step}`);
+    if (ni < total) { nxt.style.visibility = ''; set(nxt, `#${ni + 1}.${ns}`); } else nxt.style.visibility = 'hidden';
+    presenter.querySelector('[data-count]').textContent = `${idx + 1} / ${total}（ステップ ${step} / ${stepsOf[idx]}）`;
+    presenter.querySelector('.presenter-notes').innerHTML = slides[idx].querySelector('.notes')?.innerHTML ?? '<span style="color:#949494">メモなし</span>';
+  }
+
+  // ---- はじめに ----
+  if (isPresenter) buildPresenter();
+  [idx, step] = readHash();
+  slides[idx].classList.remove('is-current'); // go() が必ず描くように
+  idx = -1;
+  const [i0, s0] = readHash();
+  go(i0, s0, { fromRemote: true });
+  fit();
+  // 外から操作する入り口（check-slides.mjs が使う）
+  window.slideDeck = {
+    go: (i, s) => go(i, s, { fromRemote: true }),
+    get index() { return idx; }, get step() { return step; },
+    get scale() { return Number(deck.style.getPropertyValue('--scale')) || 1; },
+    steps: stepsOf, total,
+  };
+  document.dispatchEvent(new CustomEvent('slide-html:ready'));
+})();
+</script>
+<!-- @addon controls begin -->
+<!-- 追加機能 controls（操作パネル）。addons/controls/build.mjs が入れたもの。手で書き換えない（外すときは build.mjs に --remove を付ける） -->
+<style>
+/* 追加機能 controls（操作パネル）の見た目。画面の下の中央に、白く透けたパネルを出す。
+   パネルは、スライドの舞台（.deck）の外に置く。舞台と一緒には縮まないので、大きさは画面の px で決める。
+   色は、どのテーマのスライドの上でも読めるように、白い面と黒い文字に固定する。今のページ番号だけ、テーマの主の色にする。
+   面の白は 80%。これより透かすと、色の濃いスライド（章の区切りなど）の上で、今のページ番号のコントラスト比が 4.5:1 を下回る。
+   80% でも届かない明るい主の色（navy-gold の金色など）のテーマでは、runtime.js が濃いほうの色（--primary-dark）に替える */
+.deck-controls {
+  --controls-surface: #fff;
+  --controls-ink: #1f2937;
+  --controls-rule: rgb(25 25 23 / 16%);
+  --controls-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: fixed;
+  inset: auto 0 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
+  margin: 0 auto;
+  padding: 6px;
+  border: 1px solid var(--controls-rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--controls-surface) 80%, transparent);
+  box-shadow: 0 12px 32px rgb(25 25 23 / 13%);
+  color: var(--controls-ink);
+  font-size: 14px;
+  line-height: 1.2;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition: opacity 0.2s ease;
+  user-select: none;
+}
+/* そのままにすると消す。キーで中のボタンに移ったときは、消えていても出す */
+.deck-controls[data-idle] { opacity: 0; pointer-events: none; }
+.deck-controls:has(:focus-visible) { opacity: 1; pointer-events: auto; }
+
+.deck-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.deck-controls button:hover:not(:disabled) { border-color: var(--controls-rule); background: color-mix(in srgb, var(--controls-surface) 32%, transparent); }
+.deck-controls button:active:not(:disabled),
+.deck-controls button[aria-pressed="true"] { background: color-mix(in srgb, var(--controls-ink) 12%, transparent); }
+.deck-controls button:disabled { opacity: 0.34; cursor: default; }
+.deck-controls button:focus-visible { outline: 2px solid var(--controls-ink); outline-offset: 2px; }
+.deck-controls svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 矢印の側は、字の側より余白を狭くする（矢印の絵のまわりに空きがあるため） */
+.deck-controls .deck-controls-prev { padding-inline: 10px 14px; }
+.deck-controls .deck-controls-next { padding-inline: 14px 10px; }
+.deck-controls .deck-controls-icon { position: relative; width: 36px; padding: 6px; }
+
+.deck-controls-divider { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--controls-rule); }
+
+/* ページ番号。今の番号は、0〜9 を縦に並べた帯を動かして替える */
+.deck-controls-count { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 72px; font-variant-numeric: tabular-nums; }
+.deck-controls-now { display: flex; color: var(--primary-text, var(--primary)); font-weight: 700; }
+.deck-controls-digit { height: 1.2em; overflow: clip; text-align: center; }
+.deck-controls-digit > span { display: block; white-space: pre; translate: 0 calc(var(--d, 0) * -10%); transition: translate 0.48s var(--controls-ease); }
+
+/* ボタンの説明。右のボタンで1つの吹き出しを使い、ボタンの間を動かす。
+   ボタンの中の .deck-controls-label は、ボタンの名前と、吹き出しの幅を測るためのもの（見えない） */
+.deck-controls-hints { position: relative; display: flex; gap: inherit; }
+.deck-controls-label,
+.deck-controls-tip { position: absolute; box-sizing: border-box; padding: 8px 12px; font-size: 14px; font-weight: 400; white-space: nowrap; opacity: 0; pointer-events: none; }
+.deck-controls-tip {
+  left: 0;
+  bottom: calc(100% + 14px);
+  border-radius: 8px;
+  background: var(--controls-ink);
+  color: var(--controls-surface);
+  text-align: center;
+  translate: -50% 0;
+  transition: left 0.5s var(--controls-ease), width 0.3s var(--controls-ease), opacity 0.2s ease;
+}
+.deck-controls-tip.is-on { opacity: 1; }
+.deck-controls-tip > span { display: block; overflow: clip; }
+.deck-controls-tip::after { content: ""; position: absolute; left: 50%; top: 100%; border: 6px solid transparent; border-top-color: var(--controls-ink); translate: -50% 0; }
+
+/* 発表者の画面と、その中の表示（?embed）では出さない */
+html.is-frame .deck-controls, body.is-presenter .deck-controls { display: none; }
+/* スライドを入れ替えている間も、ボタンを押せるようにする */
+::view-transition { pointer-events: none; }
+
+@media (width <= 620px) {
+  .deck-controls { gap: 0; padding: 4px; font-size: 12px; }
+  .deck-controls button { min-height: 34px; padding: 6px; }
+  .deck-controls .deck-controls-prev { padding-inline: 4px 8px; }
+  .deck-controls .deck-controls-next { padding-inline: 8px 4px; }
+  .deck-controls .deck-controls-icon { width: 34px; }
+  .deck-controls-divider { margin: 0 2px; }
+  .deck-controls-count { min-width: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-controls, .deck-controls button, .deck-controls-digit > span, .deck-controls-tip { transition: none; }
+}
+@media print { .deck-controls { display: none !important; } }
+</style>
+<script>
+// 追加機能 controls（操作パネル）の、スライドの中で動く部分。addons/controls/build.mjs が、
+// スライドを動かすスクリプトのあと（</body> の前）に埋め込む。
+//   - ポインターを動かすか、画面に触れると出る。3秒そのままにすると消える。開いた直後は出さない
+//     （check-slides.mjs が開いた直後に撮る画像に、パネルを写さないため）
+//   - スライドを動かすスクリプトは書き換えない。ボタンは、キーを押したときと同じ合図（keydown）を送る
+//   - 発表者の画面と、その中の表示（?embed）では作らない。印刷・PDF では、CSS で消す
+(() => {
+  const d = window.slideDeck;
+  const isArtifact = document.documentElement.classList.contains('is-artifact');
+  if (!d || document.documentElement.classList.contains('is-frame') || document.body.classList.contains('is-presenter')) return;
+
+  // アイコンは、24×24 の枠に線で描く
+  const ICON = {
+    prev: 'M14.5 6.5 9 12l5.5 5.5',
+    next: 'M9.5 6.5 15 12l-5.5 5.5',
+    overview: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',
+    presenter: 'M3.5 5h17v11h-17zM12 16v3.5M8 19.5h8',
+    print: 'M7 8.5V4h10v4.5M7 17H4.5V8.5h15V17H17M7 13.5h10V20H7z',
+    fullscreen: 'M4.5 9.5v-5h5M14.5 4.5h5v5M19.5 14.5v5h-5M9.5 19.5h-5v-5',
+    fullscreenExit: 'M9.5 4.5v5h-5M19.5 9.5h-5v-5M14.5 19.5v-5h5M4.5 14.5h5v5',
+  };
+  const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[name]}"/></svg>`;
+  const iconButton = (act, label) => `<button type="button" class="deck-controls-icon" data-act="${act}">${svg(act)}<span class="deck-controls-label">${label}</span></button>`;
+
+  // Artifact の中では、別の窓と印刷が使えないので、発表者の画面と印刷のボタンは出さない。
+  // 全画面が使えない画面（スマートフォンなど）では、全画面のボタンを出さない
+  const bar = document.createElement('nav');
+  bar.className = 'deck-controls';
+  bar.setAttribute('aria-label', 'スライドの操作');
+  bar.dataset.idle = '';
+  bar.innerHTML = `
+    <button type="button" class="deck-controls-prev" data-act="prev">${svg('prev')}<span>Prev</span></button>
+    <button type="button" class="deck-controls-next" data-act="next"><span>Next</span>${svg('next')}</button>
+    <span class="deck-controls-divider"></span>
+    <span class="deck-controls-count" role="img"><span class="deck-controls-now"></span><span>/ ${d.total}</span></span>
+    <span class="deck-controls-divider"></span>
+    <div class="deck-controls-hints">
+      ${iconButton('overview', '一覧（O）')}
+      ${isArtifact ? '' : iconButton('presenter', '発表者の画面（P）') + iconButton('print', '印刷・PDF')}
+      ${document.fullscreenEnabled ? iconButton('fullscreen', '全画面（F）') : ''}
+      <span class="deck-controls-tip" aria-hidden="true"><span></span></span>
+    </div>`;
+  document.body.append(bar);
+  const $ = sel => bar.querySelector(sel);
+
+  // ---- ボタン: キーを押したときと同じ合図を、スライドを動かすスクリプトに送る ----
+  const key = k => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+  const acts = {
+    prev: () => key('ArrowLeft'), next: () => key('ArrowRight'), overview: () => key('o'),
+    presenter: () => key('p'), print: () => print(), fullscreen: () => key('f'),
+  };
+  bar.addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (b) acts[b.dataset.act](); });
+  // ポインターで押したボタンには、フォーカスを移さない。移すと、そのあとキーでスライドを送ったときに
+  // ボタンにフォーカスの枠が出て、パネルが消えなくなる。Tab キーでは、ボタンに移れる
+  bar.addEventListener('mousedown', e => e.preventDefault());
+
+  // ---- ページ番号と、前へ・次へが押せるか ----
+  const places = Math.max(2, String(d.total).length);
+  $('.deck-controls-now').innerHTML = `<span class="deck-controls-digit"><span>${[...'0123456789'].join('\n')}</span></span>`.repeat(places);
+  const digits = [...bar.querySelectorAll('.deck-controls-digit > span')];
+  function update() {
+    [...String(d.index + 1).padStart(places, '0')].forEach((c, k) => digits[k].style.setProperty('--d', c));
+    $('.deck-controls-count').setAttribute('aria-label', `${d.index + 1} / ${d.total}`);
+    $('[data-act="prev"]').disabled = d.index === 0 && d.step === 0;
+    $('[data-act="next"]').disabled = d.index === d.total - 1 && d.step === d.steps[d.index];
+  }
+  document.addEventListener('slide-html:change', update);
+  update();
+
+  // 今のページ番号の色は、テーマの主の色の文字（--primary-text）。いちばん暗い背景（黒）の上に置いたパネル
+  // （style.css の面の白 80% で、明るさ 0.604）とのコントラスト比が 4.5:1 に届かないテーマでは、濃いほうの色にする。
+  // 色は 1px のキャンバスに塗ってから RGB で読む。テーマが oklch などで書いてあると、getComputedStyle は
+  // rgb() ではなくその書き方のまま返すため
+  const now = $('.deck-controls-now');
+  const rgb = (() => {
+    try {
+      const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = getComputedStyle(now).color;
+      ctx.fillRect(0, 0, 1, 1);
+      return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    } catch { return null; }
+  })();
+  const luminance = rgb && rgb
+    .reduce((sum, v, i) => { const c = v / 255; return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4); }, 0);
+  if (rgb && (0.604 + 0.05) / (luminance + 0.05) < 4.5) now.style.color = 'var(--primary-dark, var(--controls-ink))';
+
+  // ---- ボタンの説明（吹き出し）----
+  const tip = $('.deck-controls-tip');
+  let tipFor = null;
+  function showTip(b) {
+    const label = b.querySelector('.deck-controls-label');
+    const r = b.getBoundingClientRect();
+    // 出ていないところから出すときは、前の位置から動かさない
+    if (!tipFor) tip.style.transition = 'none';
+    tip.firstElementChild.textContent = label.textContent;
+    tip.style.left = `${r.left + r.width / 2 - tip.parentElement.getBoundingClientRect().left}px`;
+    tip.style.width = `${label.offsetWidth}px`;
+    if (!tipFor) { tip.offsetWidth; tip.style.transition = ''; }
+    tipFor = b;
+    tip.classList.add('is-on');
+  }
+  function hideTip() { tipFor = null; tip.classList.remove('is-on'); }
+  bar.querySelectorAll('.deck-controls-icon').forEach(b => {
+    b.addEventListener('pointerenter', () => showTip(b));
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) showTip(b); });
+  });
+  $('.deck-controls-hints').addEventListener('pointerleave', hideTip);
+  $('.deck-controls-hints').addEventListener('focusout', hideTip);
+
+  // ---- 一覧と全画面の、今の状態をボタンに出す ----
+  const overview = $('[data-act="overview"]');
+  const showOverview = () => overview.setAttribute('aria-pressed', document.body.classList.contains('is-overview'));
+  new MutationObserver(showOverview).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  showOverview();
+  document.addEventListener('fullscreenchange', () => {
+    const b = $('[data-act="fullscreen"]');
+    if (!b) return;
+    const on = !!document.fullscreenElement;
+    b.querySelector('path').setAttribute('d', on ? ICON.fullscreenExit : ICON.fullscreen);
+    b.querySelector('.deck-controls-label').textContent = on ? '全画面を終了（F）' : '全画面（F）';
+    if (tipFor === b) showTip(b);
+  });
+
+  // ---- 3秒そのままにすると消す。ポインターが上にある間は消さない ----
+  const canHover = matchMedia('(hover: hover)');
+  let timer;
+  function wake() {
+    delete bar.dataset.idle;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (canHover.matches && bar.matches(':hover')) return;
+      bar.dataset.idle = '';
+      hideTip();
+    }, 3000);
+  }
+  addEventListener('pointermove', wake, true);
+  addEventListener('pointerdown', wake, true);
+  bar.addEventListener('pointerleave', wake);
+})();
+</script>
+<!-- @addon controls end -->
+</body>
+</html>
