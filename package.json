@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "build:check": "node scripts/build.mjs --check"
+    "build:check": "node scripts/build.mjs --check",
+    "setup": "git config core.hooksPath .githooks && echo 'コミット前の検査（gitleaks）を有効にした'"
   }
 }
