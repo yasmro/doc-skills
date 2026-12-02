@@ -18,6 +18,7 @@
 //         頭に 0 を付けた番号（01）・左の飾りの縦線・並んだ要素での同じラベルのくり返し・同じ役目の列の幅の違い・
 //         上下に重ねた段の列の端のずれ・幅が 0 か短すぎる横棒グラフ・3 行以上ある出典の欄
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
+//       * 右上に「コピー」のボタンが付いていないコード
 //       * データがあるのに描いていないグラフ。データを直したあと、描き直していないグラフ（scripts/chart.mjs）。出典（.source）のない、数を書いた図のスライド（関係や流れの図は除く）
 //       * アイコン（scripts/icons.mjs）: 入れ忘れ・一覧にない名前・名前を直したあとの入れ直し忘れ・ライセンスの全文の入れ忘れ・
 //         文字と組になっていないアイコン・見出しの中のアイコン
@@ -187,8 +188,8 @@ for (let i = 0; i < total; i++) {
       const text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
       return `<${el.tagName.toLowerCase()}${cls}>「${text}」`;
     };
-    // 飾りと、画面に出さない材料（Magic Move の元のコード。最後の状態は読み上げ用に見た目だけ隠してある）は除く
-    const isDecor = el => el.closest('.source, .slide-number, .notes, .deck-progress, .cover-meta, .magic-move-step');
+    // 飾りと、画面に出さない材料（Magic Move の元のコード。最後の状態は読み上げ用に見た目だけ隠してある）と、コードのコピーのボタンは除く
+    const isDecor = el => el.closest('.source, .slide-number, .notes, .deck-progress, .cover-meta, .magic-move-step, .code-copy');
     // スライドの外・下の余白へのはみ出し。下の余白（120px）のうち、上の 24px までは許す
     const limitBottom = sr.top + (1080 - 96) * scale;
     for (const el of slide.querySelectorAll('*')) {
@@ -215,7 +216,7 @@ for (let i = 0; i < total; i++) {
     while (walker.nextNode()) {
       const t = walker.currentNode;
       const el = t.parentElement;
-      if (!t.textContent.trim() || el.closest('.notes, .browser, svg, script, style')) continue;
+      if (!t.textContent.trim() || el.closest('.notes, .browser, svg, script, style, .code-copy')) continue;
       if (el.checkVisibility && !el.checkVisibility()) continue; // 隠してある元の文（Magic Move の材料など）は数えない
       shownText += t.textContent;
       if (!el.closest('pre, .source, .slide-number')) chars += t.textContent.replace(/\s/g, '').length;
@@ -375,6 +376,10 @@ for (let i = 0; i < total; i++) {
     // 言語を書いたコード。色の付け忘れ・付け直し忘れは、ページの外で code-colors.mjs の colorProblem が調べる
     const codes = [...slide.querySelectorAll('pre > code[class*="language-"]')]
       .map(c => ({ cls: c.className, colored: c.getAttribute('data-colored'), text: c.textContent }));
+    // コードのコピーのボタン。付いていないコード（ページの最後のスクリプトを消したときなど）。
+    // 選ぶコードは、template.html のコードのコピーのスクリプトと同じ（変えるときは両方を直す）
+    const noCopy = [...slide.querySelectorAll('pre.code:not(.magic-move-view)')].filter(p => !p.querySelector(':scope > .code-copy')).length;
+    if (noCopy) out.push(`「コピー」のボタンが付いていないコードがある（${noCopy} 個。ページの最後のスクリプトを消していないかを見る）`);
     // 使われた色（画面の見本 .browser-body の中と画像は除く）
     const colors = [];
     const seen = new Set();
