@@ -231,17 +231,18 @@ node scripts/check.mjs <出力した HTML>
 
 | カラーパレット | キーカラー（900） | 中身 |
 |---|---|---|
-| 標準（`default`） | #0017c1 | template.html の色。`blue` と同じ値 |
-| `solid-gray` | #4d4d4d | 灰色。色みを使わず、濃さだけで強調する項目を見せる |
-| `blue` | #0017c1 | 青 |
-| `light-blue` | #0055ad | 薄い青 |
-| `cyan` | #006f83 | シアン |
-| `green` | #115a36 | 緑。「完了」の色と同じ |
-| `orange` | #ac3e00 | オレンジ。「P1」の色と同じ |
-| `red` | #ce0000 | 赤。「P0・問題」の色と近い |
+| 標準（`default`） | `oklch(38% 0.2449 264.21)` | template.html の色。`blue` と同じ値 |
+| `solid-gray` | `oklch(42.02% 0 0)` | 灰色。色みを使わず、濃さだけで強調する項目を見せる |
+| `blue` | `oklch(38% 0.2449 264.21)` | 青 |
+| `light-blue` | `oklch(46.06% 0.1573 256)` | 薄い青 |
+| `cyan` | `oklch(49.9% 0.0886 215.96)` | シアン |
+| `green` | `oklch(41.47% 0.0918 156.27)` | 緑。「完了」の色と同じ |
+| `orange` | `oklch(51.24% 0.1556 41.68)` | オレンジ。「P1」の色と同じ |
+| `red` | `oklch(53.47% 0.2194 29.23)` | 赤。「P0・問題」の色と近い |
 
 - 指定がなければ、標準のままにする。色を名前で頼まれたら（「緑で」）、そのカラーパレットを使う。「デジタル庁のダッシュボードの色で」のようにカラーパレットが決まっていなければ、この表を見せて選んでもらう。
-- 7 つのカラーパレットは、デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統。値は、デザイントークン（`reference/`）の同じ系統の色。900 には、ガイドブックで強調したい指標の背景（Highlight）に使う色を当てた（灰色だけは 700）。どのカラーパレットにも暗い配色の値があり、明るい配色でも暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上ある。
+- 色は OKLCH（`oklch(L% C H)`。L は明るさ、C は彩度、H は色相）で書く。トークン・カラーパレット・make-palette.mjs で作る色のすべてが、この書き方になる。
+- 7 つのカラーパレットは、デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統。値は、デザイントークン（`reference/`）の同じ系統の色を、同じ色になる OKLCH に書き直したもの。900 には、ガイドブックで強調したい指標の背景（Highlight）に使う色を当てた（灰色だけは 700）。どのカラーパレットにも暗い配色の値があり、明るい配色でも暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上ある。
 - 入れ方は「5. HTML に流し込む」の 7。標準に戻すときは `default` を渡す。
 - カラーパレットごとの見本は `examples/<見本>-colors-<カラーパレット>.html`（`elements`・`pages`・`bilingual` の 3 種）。色を選んでもらうときに見せる。`blue` は標準の見本（`examples/<見本>.html`）と同じなので、作っていない。
 - リンクの色は、キーカラーを替えても青のままにする。ガイドブックも、どのカラーパレットでもリンクは #0017C1 にしている。
@@ -252,11 +253,13 @@ node scripts/check.mjs <出力した HTML>
 
 ```bash
 cd <スキルのフォルダ>
-node scripts/make-palette.mjs --name brand --key "#2e6b5e" --about "会社の色（深緑）"
+node scripts/make-palette.mjs --name brand --key "oklch(48.35% 0.0669 177.29)" --about "会社の色（深緑）"
 node scripts/apply-colors.mjs <出力した HTML> brand
 ```
 
+- `--key` は OKLCH か 16 進数（`#2e6b5e`）で渡す。会社の色が 16 進数で決まっていれば、そのまま渡してよい。作る色は OKLCH で書く。
 - make-palette.mjs は、渡した色から明るい配色と暗い配色の段階（50〜1000）を作り、コントラスト比を確かめる。段階の明るさは、標準の青にそろえる。
+- sRGB の色域の外の OKLCH（画面によって見え方が変わる、とても鮮やかな色）は、色相と明るさを保って彩度を下げて使い、「自動で決めたこと」として知らせる。
 - 文字に薄すぎる色（明るい黄色など）は、4.5:1 に届くまで暗くして使い、「自動で決めたこと」として知らせる。7 の報告に書く。
 - 原色に近い色や、本文の黒に近い灰色は、「気をつけること」として知らせる。利用者に伝え、色を変えるかを聞く。
 - 作ったカラーパレットは `palettes/<名前>.json` に置かれる。slide-html でも同じ色を使うときは、slide-html の apply-colors.mjs にこのファイルのパスを渡す。
@@ -272,7 +275,7 @@ node scripts/apply-colors.mjs <出力した HTML> brand
 | 色 | キーカラー（`--key-900`）は1色。標準は青で、カラーパレットで替えられる（上の「キーカラーを選ぶ」）。文字と背景のコントラスト比は 4.5:1 以上。色だけで区別せず、必ず文字も添える |
 | ダークモード | 読み手の画面が暗い配色のとき、または目次の上の配色の切り替えのボタン（月のアイコン）を押したとき、色のトークンを暗い配色の値（`shared/css/tokens-dark.css` の写し）に替える。トークンの番号の役目は同じで（900 は文字と濃い線、50 は薄い背景）、明るさを逆にしてある。暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上。図も同じトークンで色を付けるので、一緒に暗くなる。画像（`<img>`）は替わらない。印刷はいつも明るい配色 |
 | コードの色 | `scripts/code-colors.mjs` が、語の種類ごとに付ける。キーワード・タグ・関数はキーカラー（`--key-900`。標準は青）。属性・プロパティ・数は紫（`--purple-800`）。文字列は緑（`--green-900`）。コメントは灰色（`--gray-600`）。演算子などは黒のまま。どれも白の上で 4.5:1 以上ある。文中の `code` には付けない |
-| 背景 | ページは `--page-bg`（#fafafa）。その上に乗る部品（図・コード・補足・P2 のバッジ・拡大表示の枠）は `--surface`（白）にし、白との差が小さいので細い枠線（`--gray-200`）で境目を見せる。図は `<figure>` ごと白い背景になる。印刷では背景を白にする |
+| 背景 | ページは `--page-bg`（`oklch(98.51% 0 0)`。白に近い薄い灰色）。その上に乗る部品（図・コード・補足・P2 のバッジ・拡大表示の枠）は `--surface`（白）にし、白との差が小さいので細い枠線（`--gray-200`）で境目を見せる。図は `<figure>` ごと白い背景になる。印刷では背景を白にする |
 | リンク・フォーカス | デジタル庁デザインシステムの指定に合わせる。リンクは青（`--link`）で、キーカラーを替えても青のまま。訪問済みで紫がかった色、マウスを乗せると下線が太くなる。キーボードで選んだ場所は黒の枠＋黄色の縁（`:focus-visible`。部品ごとに outline を書かない） |
 | 余白 | 8 の倍数（`--sp-1` 〜 `--sp-8`）だけ使う |
 | 区切り | 枠で囲まず、灰色の線と見出しで区切る。中身を枠で囲むのは、補足（`.note`）と開閉（`.details`）だけ |
@@ -419,7 +422,7 @@ node scripts/apply-colors.mjs <出力した HTML> brand
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
+   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html`、`blue` を除くカラーパレットごとに `examples/elements-colors-<カラーパレット>.html` もできる）。

@@ -2,84 +2,89 @@
 // apply-colors.mjs（資料に入れる）と make-palette.mjs（好きな 1 色から作る）が使う。
 //
 // カラーパレットの形: { about, light: { 50, 100, 200, 800, 900, 1000 }, dark: { 同じ番号 } }
+//   - 色は OKLCH（oklch(L% C H)）で書く。make-palette.mjs で前に作ったファイルの 16 進数（#rrggbb）も読み、資料には OKLCH で入れる
 //   - 番号の役目は tokens.css の --key-* と同じ。900 は文字と濃い線、50〜200 は薄い背景と薄い線、800 と 1000 は 900 の前後の濃さ
 //   - dark は暗い配色の値。900 を明るく、50 を暗くする（tokens-dark.css と同じ考え方）
 //
 // 用意したカラーパレットは、デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統。
-// 明るい配色の値は、デザイントークン（reference/dads-tokens-2.1.0.css）の同じ系統の色をそのまま使う。
-// 900 には、ガイドブックの背景の Highlight（強調したい指標の背景）の色を当てた。灰色だけは 700（#4d4d4d）で、本文の黒と見分けられる
+// 明るい配色の値は、デザイントークン（reference/dads-tokens-2.1.0.css）の同じ系統の色を、同じ色になる OKLCH に書き直したもの。
+// 900 には、ガイドブックの背景の Highlight（強調したい指標の背景）の色を当てた。灰色だけは 700（oklch(42.02% 0 0)。#4d4d4d）で、本文の黒と見分けられる
 // 暗い配色の 800・900・1000 は、トークンの 400・300・200。暗い配色の背景（50・100・200）は、fromKey と同じ式で作った
-import { NEUTRAL_CHROMA, contrast, hexToRgb, isPrimaryLike, oklchToHex, rgbToOklch, untilContrast } from './theme-lib.mjs';
+import { NEUTRAL_CHROMA, WHITE, contrast, inSrgb, isColor, isPrimaryLike, oklch, rgbToOklch, toGamut, toOklch, toRgb, untilContrast } from './theme-lib.mjs';
 
 export const STEPS = ['50', '100', '200', '800', '900', '1000'];
 
 export const PRESETS = {
   'solid-gray': {
     about: 'Solid Gray（灰色）。色みを使わず、灰色の濃さだけで強調する項目を見せる',
-    light: { 50: '#f2f2f2', 100: '#e6e6e6', 200: '#cccccc', 800: '#666666', 900: '#4d4d4d', 1000: '#333333' },
-    dark: { 50: '#282828', 100: '#343434', 200: '#4c4c4c', 800: '#999999', 900: '#b3b3b3', 1000: '#cccccc' },
+    light: { 50: 'oklch(96.12% 0 0)', 100: 'oklch(92.49% 0 0)', 200: 'oklch(84.52% 0 0)', 800: 'oklch(51.03% 0 0)', 900: 'oklch(42.02% 0 0)', 1000: 'oklch(32.11% 0 0)' },
+    dark: { 50: 'oklch(27.68% 0 0)', 100: 'oklch(32.5% 0 0)', 200: 'oklch(41.65% 0 0)', 800: 'oklch(68.3% 0 0)', 900: 'oklch(76.68% 0 0)', 1000: 'oklch(84.52% 0 0)' },
   },
   blue: {
     about: 'Blue（青色）。標準の色と同じ',
-    light: { 50: '#e8f1fe', 100: '#d9e6ff', 200: '#c5d7fb', 800: '#0031d8', 900: '#0017c1', 1000: '#00118f' },
-    dark: { 50: '#17244f', 100: '#1e2f66', 200: '#2d4594', 800: '#7096f8', 900: '#9db7f9', 1000: '#c5d7fb' },
+    light: { 50: 'oklch(95.52% 0.02 257.47)', 100: 'oklch(92.29% 0.0369 263.62)', 200: 'oklch(87.73% 0.0536 264.25)', 800: 'oklch(43.7% 0.2507 263.95)', 900: 'oklch(38% 0.2449 264.21)', 1000: 'oklch(30.73% 0.1944 264.21)' },
+    dark: { 50: 'oklch(27.57% 0.0808 268.1)', 100: 'oklch(32.46% 0.0991 267.66)', 200: 'oklch(41.8% 0.1331 267.59)', 800: 'oklch(68.93% 0.1507 266.51)', 900: 'oklch(78.46% 0.0989 267.55)', 1000: 'oklch(87.73% 0.0536 264.25)' },
   },
   'light-blue': {
     about: 'Light Blue（薄い青色）',
-    light: { 50: '#f0f9ff', 100: '#dcf0ff', 200: '#c0e4ff', 800: '#0066be', 900: '#0055ad', 1000: '#00428c' },
-    dark: { 50: '#07274e', 100: '#093365', 200: '#0c4b93', 800: '#57b8ff', 900: '#97d3ff', 1000: '#c0e4ff' },
+    light: { 50: 'oklch(97.71% 0.0125 236.62)', 100: 'oklch(94.49% 0.0294 240.18)', 200: 'oklch(90.17% 0.053 240.61)', 800: 'oklch(51.17% 0.1591 253.27)', 900: 'oklch(46.06% 0.1573 256)', 1000: 'oklch(39.08% 0.1366 256.61)' },
+    dark: { 50: 'oklch(27.5% 0.0807 255.8)', 100: 'oklch(32.48% 0.0988 255.91)', 200: 'oklch(41.92% 0.1329 255.89)', 800: 'oklch(75.42% 0.1372 243.27)', 900: 'oklch(84.17% 0.0872 240.87)', 1000: 'oklch(90.17% 0.053 240.61)' },
   },
   cyan: {
     about: 'Cyan（シアン色）',
-    light: { 50: '#e9f7f9', 100: '#c8f8ff', 200: '#99f2ff', 800: '#008299', 900: '#006f83', 1000: '#006173' },
-    dark: { 50: '#022d37', 100: '#0a3b45', 200: '#075665', 800: '#2bc8e4', 900: '#79e2f2', 1000: '#99f2ff' },
+    light: { 50: 'oklch(96.63% 0.015 207.11)', 100: 'oklch(94.81% 0.0498 207.26)', 200: 'oklch(90.95% 0.0871 207.53)', 800: 'oklch(55.88% 0.0992 215.93)', 900: 'oklch(49.9% 0.0886 215.96)', 1000: 'oklch(45.39% 0.0807 216.22)' },
+    dark: { 50: 'oklch(27.48% 0.0477 217.76)', 100: 'oklch(32.62% 0.0522 214.92)', 200: 'oklch(41.8% 0.0716 215.35)', 800: 'oklch(76.82% 0.1269 213.38)', 900: 'oklch(85.55% 0.0998 208.37)', 1000: 'oklch(90.95% 0.0871 207.53)' },
   },
   green: {
     about: 'Green（緑色）',
-    light: { 50: '#e6f5ec', 100: '#c2e5d1', 200: '#9bd4b5', 800: '#197a4b', 900: '#115a36', 1000: '#0c472a' },
-    dark: { 50: '#01311a', 100: '#063f24', 200: '#125b37', 800: '#51b883', 900: '#71c598', 1000: '#9bd4b5' },
+    light: { 50: 'oklch(95.65% 0.0198 159.75)', 100: 'oklch(89.11% 0.0457 160.29)', 200: 'oklch(82.21% 0.0732 160.46)', 800: 'oklch(51.37% 0.1142 156.47)', 900: 'oklch(41.47% 0.0918 156.27)', 1000: 'oklch(35.32% 0.0774 156.49)' },
+    dark: { 50: 'oklch(27.59% 0.0653 156.51)', 100: 'oklch(32.53% 0.0737 156.57)', 200: 'oklch(41.82% 0.0919 156.39)', 800: 'oklch(70.74% 0.1246 158.33)', 900: 'oklch(75.76% 0.1056 159.07)', 1000: 'oklch(82.21% 0.0732 160.46)' },
   },
   orange: {
     about: 'Orange（オレンジ色）',
-    light: { 50: '#ffeee2', 100: '#ffdfca', 200: '#ffc199', 800: '#c74700', 900: '#ac3e00', 1000: '#8b3200' },
-    dark: { 50: '#471602', 100: '#5b1d00', 200: '#803009', 800: '#ff8d44', 900: '#ffa66d', 1000: '#ffc199' },
+    light: { 50: 'oklch(95.94% 0.0245 57.68)', 100: 'oklch(92.47% 0.0453 55.33)', 200: 'oklch(85.78% 0.089 54.03)', 800: 'oklch(56.86% 0.175 40.96)', 900: 'oklch(51.24% 0.1556 41.68)', 1000: 'oklch(44.03% 0.1318 42.44)' },
+    dark: { 50: 'oklch(27.61% 0.081 41.22)', 100: 'oklch(32.45% 0.0984 41.76)', 200: 'oklch(41.9% 0.1201 41.81)', 800: 'oklch(75.53% 0.1622 50.43)', 900: 'oklch(80.2% 0.1282 52.59)', 1000: 'oklch(85.78% 0.089 54.03)' },
   },
   red: {
     about: 'Red（赤色）',
-    light: { 50: '#fdeeee', 100: '#ffdada', 200: '#ffbbbb', 800: '#ec0000', 900: '#ce0000', 1000: '#a90000' },
-    dark: { 50: '#48140e', 100: '#5d1a13', 200: '#86251c', 800: '#ff7171', 900: '#ff9696', 1000: '#ffbbbb' },
+    light: { 50: 'oklch(96.09% 0.0163 17.44)', 100: 'oklch(91.93% 0.0413 17.93)', 200: 'oklch(85.46% 0.079 18.83)', 800: 'oklch(59.22% 0.243 29.23)', 900: 'oklch(53.47% 0.2194 29.23)', 1000: 'oklch(46.14% 0.1893 29.23)' },
+    dark: { 50: 'oklch(27.66% 0.0808 29.68)', 100: 'oklch(32.61% 0.0991 29.42)', 200: 'oklch(41.72% 0.1334 29.24)', 800: 'oklch(72.06% 0.1739 22.44)', 900: 'oklch(78.29% 0.1265 20.33)', 1000: 'oklch(85.46% 0.079 18.83)' },
   },
 };
 
 // カラーパレットを確かめるときの背景と文字。tokens.css・tokens-dark.css と、slide-html の標準のテーマ（dads）の値
-const LIGHT = { page: '#fafafa', surface: '#ffffff', ink: '#333333', onFill: '#ffffff' };
-const DARK = { page: '#141414', surface: '#1f1f1f', ink: '#f2f2f2', onFill: '#141414' };
+const LIGHT = { page: 'oklch(98.51% 0 0)', surface: 'oklch(100% 0 0)', ink: 'oklch(32.11% 0 0)', onFill: 'oklch(100% 0 0)' };
+// report-html の本文の黒（--gray-900）
+const INK_REPORT = 'oklch(21.78% 0 0)';
+const DARK = { page: 'oklch(19.13% 0 0)', surface: 'oklch(23.93% 0 0)', ink: 'oklch(96.12% 0 0)', onFill: 'oklch(19.13% 0 0)' };
 
 // 好きな 1 色（key）からカラーパレットを作る。明るさの段階は、標準の青（blue）の各番号の明るさ（OKLCH の L）にそろえ、色相は key のまま、
 // 彩度は key の彩度と、青のその番号の彩度の小さいほうにする（灰色に近い色は、背景も灰色に近くなる）。
 // 900 は key をそのまま使い、文字に薄すぎるときだけ、4.5:1 に届くまで暗くする（暗い配色では明るくする）
-export function fromKey(key) {
-  key = key.toLowerCase();
-  const [, C, H] = rgbToOklch(hexToRgb(key));
-  const at = (l, c) => oklchToHex([l, Math.min(C, c), H]);
+// key は #rrggbb か oklch(L% C H)。sRGB の色域の外の oklch() は、色相と明るさを保って彩度を下げた色にする
+export function fromKey(input) {
   const notes = [];
   const warnings = [];
+  const key = toGamut(input);
+  if (!inSrgb(input)) notes.push(`${input} は sRGB の色域の外なので、彩度を下げた ${key} をキーカラーにする`);
+  const [, C, H] = rgbToOklch(toRgb(key));
+  const at = (l, c) => oklch(l, Math.min(C, c), H);
   if (isPrimaryLike(key)) warnings.push(`${key} は原色に近い。彩度か明るさを少し下げた色にすると、目が疲れにくい`);
 
   const l50 = at(0.955, 0.020), l100 = at(0.923, 0.037), l200 = at(0.877, 0.054);
   const l900 = [LIGHT.page, l50].reduce((c, bg) => untilContrast(c, bg, 4.6), key);
   if (l900 !== key) notes.push(`${key} は文字には薄いので、明るい配色の 900（文字と濃い線）には、暗くした ${l900} を使う`);
-  const [L9, C9] = rgbToOklch(hexToRgb(l900));
+  const [L9, C9] = rgbToOklch(toRgb(l900));
   // 灰色に近いキーカラーは、明るさでしか本文の黒（report-html の --gray-900）と見分けられない。
-  // 灰色のカラーパレット（solid-gray）の 900 #4d4d4d と黒の比は 2.1:1 なので、それより小さい 1.5:1 を境にする
-  if (C9 < NEUTRAL_CHROMA && contrast(l900, '#1a1a1a') < 1.5) warnings.push(`${l900} は本文の黒（#1a1a1a）に近く、キーカラーで強調した所（目次の現在地・推奨のラベルなど）が本文と見分けにくい`);
+  // 灰色のカラーパレット（solid-gray）の 900 と黒の比は 2.1:1 なので、それより小さい 1.5:1 を境にする
+  if (C9 < NEUTRAL_CHROMA && contrast(l900, INK_REPORT) < 1.5) warnings.push(`${l900} は本文の黒（${INK_REPORT}）に近く、キーカラーで強調した所（目次の現在地・推奨のラベルなど）が本文と見分けにくい`);
   // 800 は slide-html の表紙のグラデーションの端にも使う。白い文字が 4.5:1 に届くまで暗くする
-  const l800 = untilContrast(oklchToHex([Math.min(L9 + 0.057, 0.95), C9, H]), '#ffffff', 4.6);
-  const l1000 = oklchToHex([Math.max(L9 - 0.073, 0.05), C9 * 0.8, H]);
+  const l800 = untilContrast(oklch(Math.min(L9 + 0.057, 0.95), C9, H), WHITE, 4.6);
+  const l1000 = oklch(Math.max(L9 - 0.073, 0.05), C9 * 0.8, H);
 
   const d50 = at(0.276, 0.081), d100 = at(0.325, 0.099), d200 = at(0.418, 0.133);
   const d900 = [DARK.page, d50].reduce((c, bg) => untilContrast(c, bg, 4.6), at(0.785, 0.13));
-  const Ld9 = rgbToOklch(hexToRgb(d900))[0];
+  const Ld9 = rgbToOklch(toRgb(d900))[0];
   const d800 = at(Ld9 - 0.096, 0.15);
   const d1000 = at(Math.min(Ld9 + 0.092, 0.95), 0.054);
 
@@ -92,17 +97,25 @@ export function fromKey(key) {
   };
 }
 
-// カラーパレットの形を確かめる。足りない番号や、#rrggbb でない値があれば、その一覧を返す
+// カラーパレットの形を確かめる。足りない番号や、色として読めない値、sRGB の色域の外の値があれば、その一覧を返す
 export function shapeProblems(p) {
   const out = [];
   for (const mode of ['light', 'dark']) {
     for (const s of STEPS) {
       const v = p?.[mode]?.[s];
-      if (!/^#[0-9a-f]{6}$/i.test(v ?? '')) out.push(`${mode}.${s} が #rrggbb の色でない（${v ?? 'ない'}）`);
+      if (!isColor(v)) out.push(`${mode}.${s} が oklch(L% C H) か #rrggbb の色でない（${v ?? 'ない'}）`);
+      else if (!inSrgb(v)) out.push(`${mode}.${s} が sRGB の色域の外（${v}）。コントラスト比が決まらない`);
     }
   }
   return out;
 }
+
+// カラーパレットの色を、すべて toOklch の書き方にそろえる（16 進数で書いた、前に作ったファイルも OKLCH で入れるため）
+export const toOklchPalette = p => ({
+  ...p,
+  light: Object.fromEntries(STEPS.map(s => [s, toOklch(p.light[s])])),
+  dark: Object.fromEntries(STEPS.map(s => [s, toOklch(p.dark[s])])),
+});
 
 // コントラスト比が 4.5:1 以上要る、文字と背景の組み合わせ。[名前, 文字, 背景]
 export function contrastPairs(p) {
@@ -147,10 +160,10 @@ ${dark}
 }`;
 }
 
-// slide-html でキーカラーの文字に使う濃さ（--primary-text）。カラーパレットの 900 は #fafafa の背景で確かめてあるが、テーマの少し暗い背景
-// （--paper-sub。soft-shadow は #e9ecf1）の上では足りないことがある。そのときだけ、4.5:1 に届くまで暗くする（make-theme.mjs と同じ）
+// slide-html でキーカラーの文字に使う濃さ（--primary-text）。カラーパレットの 900 はページの背景（LIGHT.page）で確かめてあるが、テーマの少し暗い背景
+// （--paper-sub。soft-shadow は oklch(94.22% 0.0075 260.73)）の上では足りないことがある。そのときだけ、4.5:1 に届くまで暗くする（make-theme.mjs と同じ）
 export function slideText(p, paperSub) {
-  const bgs = [paperSub, p.light[50]].filter(c => /^#[0-9a-f]{6}$/i.test(c ?? ''));
+  const bgs = [paperSub, p.light[50]].filter(isColor);
   return bgs.reduce((c, bg) => untilContrast(c, bg, 4.6), p.light[900]);
 }
 
@@ -169,7 +182,7 @@ ${block({
     '--primary-text': text,
     '--on-primary': LIGHT.onFill,
     '--mark': l[100],
-    '--cover-bg': `radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 40%), linear-gradient(135deg, ${l[1000]}, ${l[900]} 70%, ${l[800]})`,
+    '--cover-bg': `radial-gradient(circle at 85% 20%, oklch(100% 0 0 / 0.12), transparent 40%), linear-gradient(135deg, ${l[1000]}, ${l[900]} 70%, ${l[800]})`,
     '--cover-ink': LIGHT.onFill,
     '--cover-kicker': LIGHT.onFill,
     '--cover-band': 'transparent',

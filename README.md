@@ -101,11 +101,11 @@ Artifact にするときは、Gen Interface JP のうち、資料で使う字を
 
 ## キーカラー
 
-標準のキーカラーは、デジタル庁デザインシステムの青（#0017c1）。両方のスキルで、同じコマンドでキーカラーを替えられる。用意したカラーパレットは、デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。
+標準のキーカラーは、デジタル庁デザインシステムの青（`oklch(38% 0.2449 264.21)`。デザイントークンの #0017c1）。テーマ・カラーパレット・トークンの色は、どれも OKLCH で書く。両方のスキルで、同じコマンドでキーカラーを替えられる。用意したカラーパレットは、デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。
 
 ```bash
 node scripts/apply-colors.mjs <HTML> green          # 用意したカラーパレットを入れる（default で標準に戻す）
-node scripts/make-palette.mjs --name brand --key "#2e6b5e"   # 好きな 1 色からカラーパレットを作る
+node scripts/make-palette.mjs --name brand --key "oklch(48.35% 0.0669 177.29)"   # 好きな 1 色からカラーパレットを作る（#2e6b5e のような 16 進数でもよい）
 ```
 
 - report-html では、明るい配色と暗い配色の両方のキーカラー（`--key-*`）が替わる。slide-html では、テーマの書体とセカンダリカラーはそのままで、キーカラー・表紙・章の区切りが替わる

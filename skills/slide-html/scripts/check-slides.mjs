@@ -41,7 +41,7 @@ import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
 import { chartProblems } from './chart.mjs';
 import { findIconPlacement, iconProblems } from './icons.mjs';
-import { CONTRAST_PAIRS, NEUTRAL_CHROMA, THEME_VARS, contrast, hueDiff, hueOf, isPrimaryLike, rgbToHex } from './theme-lib.mjs';
+import { CONTRAST_PAIRS, NEUTRAL_CHROMA, THEME_VARS, contrast, hueDiff, hueOf, isPrimaryLike, toOklch } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -112,13 +112,15 @@ const { total, steps } = info;
 const theme = await page.evaluate(names => {
   const cs = getComputedStyle(document.documentElement);
   const vars = Object.fromEntries(names.map(n => [n, window.__toRgb(cs.getPropertyValue(n).trim())]));
-  const cover = cs.getPropertyValue('--cover-bg');
+  // 表紙の背景の色。画像（url(…)。soft-shadow の表紙の絵など）の中に書いた色は、背景の色ではないので除く
+  const cover = cs.getPropertyValue('--cover-bg').replace(/url\((["'])[\s\S]*?\1\)|url\([^)]*\)/g, '');
   const coverColors = (cover.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|oklch\([^)]*\)|color-mix\([^)]*\)\)?/gi) || []).map(window.__toRgb).filter(Boolean);
   const name = document.getElementById('theme')?.textContent.match(/@theme (\S+)/)?.[1] ?? null;
   const colors = document.getElementById('colors')?.textContent.match(/@colors (\S+)/)?.[1] ?? null;
   return { vars, coverColors, name, colors };
 }, THEME_VARS);
-const tv = Object.fromEntries(Object.entries(theme.vars).map(([k, v]) => [k, v && rgbToHex(v)]));
+// 色は、テーマのファイルと同じ OKLCH の書き方で知らせる
+const tv = Object.fromEntries(Object.entries(theme.vars).map(([k, v]) => [k, v && toOklch(v)]));
 const missing = THEME_VARS.filter(n => !tv[n]);
 if (!theme.name || missing.length) {
   problems.push(`テーマ: 入っていないか、足りない値がある（${missing.join('、') || '<style id="theme"> が空'}）。node scripts/apply-theme.mjs <HTML> <テーマ> で入れる`);
@@ -130,7 +132,7 @@ if (!theme.name || missing.length) {
   for (const c of theme.coverColors) {
     for (const fg of ['--cover-ink', '--cover-kicker']) {
       const r = contrast(tv[fg], c);
-      if (r < 4.5) problems.push(`テーマ: 表紙の文字（${fg}）のコントラスト比が ${r.toFixed(2)}:1（${tv[fg]} / ${rgbToHex(c)}）`);
+      if (r < 4.5) problems.push(`テーマ: 表紙の文字（${fg}）のコントラスト比が ${r.toFixed(2)}:1（${tv[fg]} / ${toOklch(c)}）`);
     }
   }
   for (const k of ['--primary', '--secondary']) if (isPrimaryLike(tv[k])) problems.push(`テーマ: ${k} の ${tv[k]} が原色に近い（How to Design Presentation「原色は控える」）`);
@@ -415,8 +417,8 @@ for (let i = 0; i < total; i++) {
     const [, C, H] = hueOf(c.rgb);
     if (C < NEUTRAL_CHROMA) continue;
     if (themeHues.some(t => hueDiff(t, H) <= 25)) continue;
-    const hex = rgbToHex(c.rgb);
-    if (!offColors.has(hex)) offColors.set(hex, `スライド ${i + 1} の ${c.where}`);
+    const color = toOklch(c.rgb);
+    if (!offColors.has(color)) offColors.set(color, `スライド ${i + 1} の ${c.where}`);
   }
   for (const p of r.out) problems.push(`スライド ${i + 1}: ${p}`);
   for (const c of r.codes) {
@@ -433,7 +435,7 @@ for (const t of iconPlaces.unpaired) problems.push(`アイコン: 文字と組�
 for (const t of iconPlaces.inHeading) problems.push(`アイコン: 見出しの中にある（見出しの飾りにしない）: ${t}`);
 for (const t of iconPlaces.outside) notices.push(`アイコン: 段組みの段（.col）と流れの手順（.flow > li）の外にある。要る場面かを見直す: ${t}`);
 
-for (const [hex, where] of offColors) problems.push(`色: テーマの2色と違う系統の色 ${hex} が使われている（${where}）。色は黒とテーマの2色だけにする（How to Design Presentation）`);
+for (const [color, where] of offColors) problems.push(`色: テーマの2色と違う系統の色 ${color} が使われている（${where}）。色は黒とテーマの2色だけにする（How to Design Presentation）`);
 for (const [part, fonts] of Object.entries(fontsUsed)) {
   if (part !== 'コード' && /Hiragino|ヒラギノ/.test(fonts)) problems.push(`書体: ${part}がヒラギノで表示されている（${fonts}）。テーマの書体を読み込めていない可能性がある`);
 }

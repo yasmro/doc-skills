@@ -4,6 +4,7 @@
      html に data-theme="light" があるときは、画面が暗い配色でも明るいままにする（配色の切り替えのボタンと、Claude の Artifact が付ける）
    - 印刷はいつも明るい配色にするので、画面（screen）のときだけ効かせる
    - 番号は、明るい配色と同じ役目で読む（900 は本文の文字と濃い線、50 は薄い背景）。暗い配色では、900 を明るく、50 を暗くする
+   - 色は OKLCH で書く（tokens.css と同じ書き方）
    - 文字の色は、組み合わせる背景に対してコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 と --gray-50 で 5.9:1）。
      文字と線の色はデジタル庁デザインシステムの色（reference/dads-tokens-2.1.0.css）から選び、背景の色（50 と灰色の背景）は暗い色を作った
    - 下の 2 つの塊は、同じ値にする（npm run build:check が食い違いを調べる）
@@ -11,86 +12,86 @@
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --key-50: #17244f;
-    --key-100: #1e2f66;
-    --key-200: #2d4594;
-    --key-800: #7096f8;   /* blue-400 */
-    --key-900: #9db7f9;   /* blue-300。--page-bg の上で 9.3:1、--key-50 の上で 7.5:1 */
-    --key-1000: #c5d7fb;  /* blue-200 */
-    --gray-50: #2a2a2a;
-    --gray-100: #303030;
-    --gray-200: #474747;
-    --gray-420: #7f7f7f;  /* solid-gray-500 */
-    --gray-600: #a6a6a6;  /* --surface の上で 6.8:1 */
-    --gray-700: #c4c4c4;
-    --gray-800: #e0e0e0;
-    --gray-900: #f2f2f2;  /* solid-gray-50。--page-bg の上で 16.5:1 */
-    --red-50: #3b1616;
-    --red-1000: #ff9696;  /* red-300。--red-50 の上で 7.7:1 */
-    --orange-50: #3b2312;
-    --orange-900: #ffa66d;/* orange-300。--orange-50 の上で 7.6:1 */
-    --yellow-50: #332a0b;
-    --yellow-100: #5c4800;/* 蛍光ペン。本文の文字は 7.9:1 */
-    --yellow-1100: #ffd43d;/* yellow-300。--yellow-50 の上で 10.0:1 */
-    --green-50: #10301f;
-    --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
-    --purple-50: #2a1a47;
-    --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
-    --link: #9db7f9;         /* blue-300 */
-    --link-hover: #c5d7fb;   /* blue-200 */
-    --link-visited: #ff8eff; /* magenta-300 */
-    --link-active: #ff8d44;  /* orange-400 */
-    --focus-ring: #ffffff;
-    --focus-glow: #ffd43d;
-    --on-fill: #141414;   /* 濃い色の塗りの上の文字。--key-900 の上で 9.3:1 */
-    --edge-shadow: rgba(0, 0, 0, 0.6);
-    --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
+    --key-50: oklch(27.57% 0.0808 268.1);
+    --key-100: oklch(32.46% 0.0991 267.66);
+    --key-200: oklch(41.8% 0.1331 267.59);
+    --key-800: oklch(68.93% 0.1507 266.51);  /* blue-400 */
+    --key-900: oklch(78.46% 0.0989 267.55);  /* blue-300。--page-bg の上で 9.3:1、--key-50 の上で 7.5:1 */
+    --key-1000: oklch(87.73% 0.0536 264.25); /* blue-200 */
+    --gray-50: oklch(28.5% 0 0);
+    --gray-100: oklch(30.92% 0 0);
+    --gray-200: oklch(39.79% 0 0);
+    --gray-420: oklch(59.65% 0 0); /* solid-gray-500 */
+    --gray-600: oklch(72.52% 0 0); /* --surface の上で 6.8:1 */
+    --gray-700: oklch(82.03% 0 0);
+    --gray-800: oklch(90.67% 0 0);
+    --gray-900: oklch(96.12% 0 0); /* solid-gray-50。--page-bg の上で 16.5:1 */
+    --red-50: oklch(25.7% 0.0588 22.07);
+    --red-1000: oklch(78.29% 0.1265 20.33); /* red-300。--red-50 の上で 7.7:1 */
+    --orange-50: oklch(28.27% 0.0461 54.97);
+    --orange-900: oklch(80.2% 0.1282 52.59); /* orange-300。--orange-50 の上で 7.6:1 */
+    --yellow-50: oklch(28.77% 0.048 92.85);
+    --yellow-100: oklch(41.1% 0.084 90.5);    /* 蛍光ペン。本文の文字は 7.9:1 */
+    --yellow-1100: oklch(88.27% 0.1638 92.1); /* yellow-300。--yellow-50 の上で 10.0:1 */
+    --green-50: oklch(27.95% 0.0495 157.61);
+    --green-900: oklch(75.76% 0.1056 159.07); /* green-300。--green-50 の上で 6.9:1 */
+    --purple-50: oklch(26.47% 0.081 296.91);
+    --purple-800: oklch(79.25% 0.1293 303.73);   /* purple-300。--purple-50 の上で 7.8:1 */
+    --link: oklch(78.46% 0.0989 267.55);         /* blue-300 */
+    --link-hover: oklch(87.73% 0.0536 264.25);   /* blue-200 */
+    --link-visited: oklch(80.59% 0.1925 327.18); /* magenta-300 */
+    --link-active: oklch(75.53% 0.1622 50.43);   /* orange-400 */
+    --focus-ring: oklch(100% 0 0);
+    --focus-glow: oklch(88.27% 0.1638 92.1);
+    --on-fill: oklch(19.13% 0 0); /* 濃い色の塗りの上の文字。--key-900 の上で 9.3:1 */
+    --edge-shadow: oklch(0% 0 0 / 0.6);
+    --aws-cloud: oklch(96.12% 0 0); /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
     --light-only: none;
     --dark-only: inline;
-    --page-bg: #141414;
-    --surface: #1f1f1f;
+    --page-bg: oklch(19.13% 0 0);
+    --surface: oklch(23.93% 0 0);
   }
 }
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --key-50: #17244f;
-    --key-100: #1e2f66;
-    --key-200: #2d4594;
-    --key-800: #7096f8;   /* blue-400 */
-    --key-900: #9db7f9;   /* blue-300。--page-bg の上で 9.3:1、--key-50 の上で 7.5:1 */
-    --key-1000: #c5d7fb;  /* blue-200 */
-    --gray-50: #2a2a2a;
-    --gray-100: #303030;
-    --gray-200: #474747;
-    --gray-420: #7f7f7f;  /* solid-gray-500 */
-    --gray-600: #a6a6a6;  /* --surface の上で 6.8:1 */
-    --gray-700: #c4c4c4;
-    --gray-800: #e0e0e0;
-    --gray-900: #f2f2f2;  /* solid-gray-50。--page-bg の上で 16.5:1 */
-    --red-50: #3b1616;
-    --red-1000: #ff9696;  /* red-300。--red-50 の上で 7.7:1 */
-    --orange-50: #3b2312;
-    --orange-900: #ffa66d;/* orange-300。--orange-50 の上で 7.6:1 */
-    --yellow-50: #332a0b;
-    --yellow-100: #5c4800;/* 蛍光ペン。本文の文字は 7.9:1 */
-    --yellow-1100: #ffd43d;/* yellow-300。--yellow-50 の上で 10.0:1 */
-    --green-50: #10301f;
-    --green-900: #71c598; /* green-300。--green-50 の上で 6.9:1 */
-    --purple-50: #2a1a47;
-    --purple-800: #cda6ff;/* purple-300。--purple-50 の上で 7.8:1 */
-    --link: #9db7f9;         /* blue-300 */
-    --link-hover: #c5d7fb;   /* blue-200 */
-    --link-visited: #ff8eff; /* magenta-300 */
-    --link-active: #ff8d44;  /* orange-400 */
-    --focus-ring: #ffffff;
-    --focus-glow: #ffd43d;
-    --on-fill: #141414;   /* 濃い色の塗りの上の文字。--key-900 の上で 9.3:1 */
-    --edge-shadow: rgba(0, 0, 0, 0.6);
-    --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
+    --key-50: oklch(27.57% 0.0808 268.1);
+    --key-100: oklch(32.46% 0.0991 267.66);
+    --key-200: oklch(41.8% 0.1331 267.59);
+    --key-800: oklch(68.93% 0.1507 266.51);  /* blue-400 */
+    --key-900: oklch(78.46% 0.0989 267.55);  /* blue-300。--page-bg の上で 9.3:1、--key-50 の上で 7.5:1 */
+    --key-1000: oklch(87.73% 0.0536 264.25); /* blue-200 */
+    --gray-50: oklch(28.5% 0 0);
+    --gray-100: oklch(30.92% 0 0);
+    --gray-200: oklch(39.79% 0 0);
+    --gray-420: oklch(59.65% 0 0); /* solid-gray-500 */
+    --gray-600: oklch(72.52% 0 0); /* --surface の上で 6.8:1 */
+    --gray-700: oklch(82.03% 0 0);
+    --gray-800: oklch(90.67% 0 0);
+    --gray-900: oklch(96.12% 0 0); /* solid-gray-50。--page-bg の上で 16.5:1 */
+    --red-50: oklch(25.7% 0.0588 22.07);
+    --red-1000: oklch(78.29% 0.1265 20.33); /* red-300。--red-50 の上で 7.7:1 */
+    --orange-50: oklch(28.27% 0.0461 54.97);
+    --orange-900: oklch(80.2% 0.1282 52.59); /* orange-300。--orange-50 の上で 7.6:1 */
+    --yellow-50: oklch(28.77% 0.048 92.85);
+    --yellow-100: oklch(41.1% 0.084 90.5);    /* 蛍光ペン。本文の文字は 7.9:1 */
+    --yellow-1100: oklch(88.27% 0.1638 92.1); /* yellow-300。--yellow-50 の上で 10.0:1 */
+    --green-50: oklch(27.95% 0.0495 157.61);
+    --green-900: oklch(75.76% 0.1056 159.07); /* green-300。--green-50 の上で 6.9:1 */
+    --purple-50: oklch(26.47% 0.081 296.91);
+    --purple-800: oklch(79.25% 0.1293 303.73);   /* purple-300。--purple-50 の上で 7.8:1 */
+    --link: oklch(78.46% 0.0989 267.55);         /* blue-300 */
+    --link-hover: oklch(87.73% 0.0536 264.25);   /* blue-200 */
+    --link-visited: oklch(80.59% 0.1925 327.18); /* magenta-300 */
+    --link-active: oklch(75.53% 0.1622 50.43);   /* orange-400 */
+    --focus-ring: oklch(100% 0 0);
+    --focus-glow: oklch(88.27% 0.1638 92.1);
+    --on-fill: oklch(19.13% 0 0); /* 濃い色の塗りの上の文字。--key-900 の上で 9.3:1 */
+    --edge-shadow: oklch(0% 0 0 / 0.6);
+    --aws-cloud: oklch(96.12% 0 0); /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
     --light-only: none;
     --dark-only: inline;
-    --page-bg: #141414;
-    --surface: #1f1f1f;
+    --page-bg: oklch(19.13% 0 0);
+    --surface: oklch(23.93% 0 0);
   }
 }

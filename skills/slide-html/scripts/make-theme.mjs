@@ -4,7 +4,9 @@
 // 2色それぞれの明るい色・暗い色・文字に使う濃さを計算し、コントラスト比を確かめる。
 //
 // 使い方:
-//   node scripts/make-theme.mjs --name <名前> --primary <#色> --secondary <#色> --font-ja "<日本語の書体>" [オプション]
+//   node scripts/make-theme.mjs --name <名前> --primary <色> --secondary <色> --font-ja "<日本語の書体>" [オプション]
+//   色は oklch(L% C H) か #rrggbb で書く。テーマのファイルには、どの色も OKLCH で書く。
+//   sRGB の色域の外の oklch() は、色相と明るさを保って彩度を下げて使う（そのことを知らせる）
 //
 // オプション:
 //   --font-latin "<英数字の書体>"     英数字だけ別の書体にする（例: "Inter"）。省くと日本語の書体の英数字を使う
@@ -12,8 +14,8 @@
 //   --font-mono "<コードの書体>"      既定は "Fira Mono"
 //   --weights "400;700"              Google Fonts から読む太さ。既定は 400;700（書体が持っていない太さを書くと読み込めない）
 //   --heading-weight 700             見出しの太さ。既定は 700
-//   --ink "#333333"                  文字の黒。既定は #333333
-//   --paper "#ffffff"                スライドの背景。既定は白
+//   --ink "oklch(32.11% 0 0)"        文字の黒。既定は oklch(32.11% 0 0)（#333333）
+//   --paper "oklch(100% 0 0)"        スライドの背景。既定は白
 //   --cover dark|primary|light       表紙の塗り方。dark: 2色のうち暗いほうの色相のとても暗い色、primary: キーカラー、light: 白に左の帯。既定は primary
 //   --section primary|dark|light     章の区切りの塗り方。既定は primary
 //   --radius 24                      角の丸み（px）。既定は 24
@@ -24,7 +26,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { CONTRAST_PAIRS, contrast, hexToRgb, hueDiff, hueOf, isPrimaryLike, mix, rgbToOklch, tone, untilContrast } from './theme-lib.mjs';
+import { CONTRAST_PAIRS, WHITE, contrast, hueDiff, hueOf, inSrgb, isColor, isPrimaryLike, mix, rgbToOklch, toGamut, toHex, toOklch, toRgb, tone, untilContrast } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -36,14 +38,14 @@ const primaryIn = opt('primary');
 const secondaryIn = opt('secondary');
 const fontJa = opt('font-ja');
 if (!name || !primaryIn || !secondaryIn || !fontJa) {
-  console.error('使い方: node scripts/make-theme.mjs --name <名前> --primary <#色> --secondary <#色> --font-ja "<日本語の書体>" [オプション]');
+  console.error('使い方: node scripts/make-theme.mjs --name <名前> --primary <色> --secondary <色> --font-ja "<日本語の書体>" [オプション]');
   console.error('オプションはこのファイルの頭の説明を見ること。');
   process.exit(2);
 }
 if (!/^[a-z0-9-]+$/.test(name)) { console.error('名前は、英小文字・数字・ハイフンだけにする（例: navy-gold）'); process.exit(2); }
-const isHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
-for (const [k, v] of [['primary', primaryIn], ['secondary', secondaryIn], ['ink', opt('ink', '#333333')], ['paper', opt('paper', '#ffffff')]]) {
-  if (!isHex(v)) { console.error(`--${k} は #rrggbb の形で書く（${v}）`); process.exit(2); }
+const colorArgs = [['primary', primaryIn], ['secondary', secondaryIn], ['ink', opt('ink', 'oklch(32.11% 0 0)')], ['paper', opt('paper', 'oklch(100% 0 0)')]];
+for (const [k, v] of colorArgs) {
+  if (!isColor(v)) { console.error(`--${k} は oklch(L% C H) か #rrggbb の形で書く（${v}）`); process.exit(2); }
 }
 
 const fontLatin = opt('font-latin');
@@ -51,8 +53,8 @@ const fontHeading = opt('font-heading');
 const fontMono = opt('font-mono', 'Fira Mono');
 const weights = opt('weights', '400;700');
 const headingWeight = opt('heading-weight', '700');
-const ink = opt('ink', '#333333').toLowerCase();
-const paper = opt('paper', '#ffffff').toLowerCase();
+const ink = toGamut(opt('ink', 'oklch(32.11% 0 0)'));
+const paper = toGamut(opt('paper', 'oklch(100% 0 0)'));
 const coverMode = opt('cover', 'primary');
 const sectionMode = opt('section', 'primary');
 const radius = Number(opt('radius', '24'));
@@ -61,10 +63,11 @@ const out = resolve(opt('out', join(skillRoot, 'themes', `${name}.css`)));
 
 const warnings = [];
 const notes = [];
+for (const [k, v] of colorArgs) if (!inSrgb(v)) notes.push(`--${k} の ${v} は sRGB の色域の外なので、彩度を下げた ${toGamut(v)} を使う`);
 
 // ---- 背景と黒 ----
-const paperL = rgbToOklch(hexToRgb(paper))[0];
-const paperSub = paper === '#ffffff' ? '#fafafa' : tone(paper, paperL - 0.02);
+const paperL = rgbToOklch(toRgb(paper))[0];
+const paperSub = toHex(paper) === '#ffffff' ? toOklch('#fafafa') : tone(paper, paperL - 0.02);
 const rule = mix(ink, paper, 0.25);
 const ruleStrong = mix(ink, paper, 0.53);
 const inkSub = mix(ink, paper, 0.87);
@@ -72,8 +75,8 @@ const inkMuted = untilContrast(mix(ink, paper, 0.75), paperSub, 4.6);
 
 // ---- 2色の段階 ----
 function family(base, label) {
-  base = base.toLowerCase();
-  const [L, C] = rgbToOklch(hexToRgb(base));
+  base = toGamut(base);
+  const [L, C] = rgbToOklch(toRgb(base));
   if (isPrimaryLike(base)) warnings.push(`${label}の色 ${base} は原色に近い（How to Design Presentation「原色は控える」）。彩度か明度を少し下げた色にすること`);
   const light = tone(base, 0.955, Math.min(C * 0.3, 0.035));
   // 文字に使う濃さ。白い背景と、キーカラーの薄い背景（推奨の段組みなど）の両方で 4.5:1 に届くようにする
@@ -81,11 +84,11 @@ function family(base, label) {
   if (text !== base) notes.push(`${label}の色 ${base} は白い背景の上の文字には薄いので、文字には ${text} を使う`);
   // 塗り（ラベル・番号の丸・章の区切り）の上の文字。白か黒のうち、4.5:1 に届く方。どちらも届かなければ、塗りを暗くする
   let fill = base, on;
-  if (contrast('#ffffff', base) >= 4.5) on = '#ffffff';
+  if (contrast(WHITE, base) >= 4.5) on = WHITE;
   else if (contrast(ink, base) >= 4.5) on = ink;
   else {
-    fill = untilContrast(base, '#ffffff', 4.6);
-    on = '#ffffff';
+    fill = untilContrast(base, WHITE, 4.6);
+    on = WHITE;
     notes.push(`${label}の色 ${base} は、白い文字も黒い文字も 4.5:1 に届かない。塗りには少し暗くした ${fill} を使う`);
   }
   const dark = untilContrast(tone(base, Math.min(L, 0.45)), paper, 9);
@@ -98,15 +101,15 @@ if (hp[1] > 0.03 && hs[1] > 0.03 && hueDiff(hp[2], hs[2]) < 30) warnings.push(`�
 
 // ---- 表紙と章の区切り ----
 // 暗い塗り（表紙・章の区切りの dark）は、2色のうち暗いほうの色相で作る（金色と紺なら紺）
-const darkBase = rgbToOklch(hexToRgb(s.base))[0] < rgbToOklch(hexToRgb(p.base))[0] ? s.base : p.base;
-const deep = tone(darkBase, 0.2, Math.min(rgbToOklch(hexToRgb(darkBase))[1], 0.06));
-const deep2 = tone(darkBase, 0.28, Math.min(rgbToOklch(hexToRgb(darkBase))[1], 0.08));
+const darkBase = rgbToOklch(toRgb(s.base))[0] < rgbToOklch(toRgb(p.base))[0] ? s.base : p.base;
+const deep = tone(darkBase, 0.2, Math.min(rgbToOklch(toRgb(darkBase))[1], 0.06));
+const deep2 = tone(darkBase, 0.28, Math.min(rgbToOklch(toRgb(darkBase))[1], 0.08));
 let cover;
-if (coverMode === 'dark') cover = { bg: `linear-gradient(135deg, ${deep}, ${deep2})`, ink: '#ffffff', kicker: contrast(p.base, deep2) >= 4.5 ? p.base : p.light, band: 'transparent', colors: [deep, deep2] };
+if (coverMode === 'dark') cover = { bg: `linear-gradient(135deg, ${deep}, ${deep2})`, ink: WHITE, kicker: contrast(p.base, deep2) >= 4.5 ? p.base : p.light, band: 'transparent', colors: [deep, deep2] };
 else if (coverMode === 'light') cover = { bg: paper, ink, kicker: p.text, band: p.fill, colors: [paper] };
 else cover = { bg: `linear-gradient(135deg, ${p.dark}, ${p.fill})`, ink: p.on, kicker: p.on, band: 'transparent', colors: [p.dark, p.fill] };
 let section;
-if (sectionMode === 'dark') section = { bg: deep, ink: '#ffffff' };
+if (sectionMode === 'dark') section = { bg: deep, ink: WHITE };
 else if (sectionMode === 'light') section = { bg: p.light, ink };
 else section = { bg: p.fill, ink: p.on };
 

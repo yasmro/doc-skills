@@ -11,7 +11,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { PRESETS, contrastPairs, reportCss, shapeProblems, slideCss, slideText } from './palette.mjs';
+import { PRESETS, contrastPairs, reportCss, shapeProblems, slideCss, slideText, toOklchPalette } from './palette.mjs';
 import { NEUTRAL_CHROMA, hueDiff, hueOf } from './theme-lib.mjs';
 
 const palettesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'palettes');
@@ -60,6 +60,8 @@ if (nameArg !== 'default') {
     console.error(`カラーパレット「${name}」の形が崩れている。make-palette.mjs で作り直すこと:\n${shape.map(s => `  - ${s}`).join('\n')}`);
     process.exit(1);
   }
+  // 前に作ったファイルの 16 進数の色も、OKLCH にそろえて入れる
+  palette = toOklchPalette(palette);
   const failed = contrastPairs(palette).filter(c => c.ratio < 4.5);
   if (failed.length) {
     console.error(`カラーパレット「${name}」は、コントラスト比が足りないので入れなかった。make-palette.mjs で作り直すこと:`);
@@ -70,9 +72,9 @@ if (nameArg !== 'default') {
 
 const html = readFileSync(target, 'utf8');
 const isSlide = /<style id="theme">/.test(html);
-// HTML の CSS に書いた色（#rrggbb）を読む。スライドの背景の色やテーマのセカンダリカラー、レポートの状態の色を、ここから取る
+// HTML の CSS に書いた色（oklch(L% C H) か #rrggbb）を読む。スライドの背景の色やテーマのセカンダリカラー、レポートの状態の色を、ここから取る
 const cssText = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n');
-const valueOf = v => cssText.match(new RegExp(`${v}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
+const valueOf = v => cssText.match(new RegExp(`${v}:\\s*(oklch\\([^)]*\\)|#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
 const notes = [];
 let css = '';
 if (palette && isSlide) {
