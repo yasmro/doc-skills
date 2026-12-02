@@ -277,7 +277,7 @@ for (const n of nodes) {
   }
 }
 
-// 線の名前（線の上に、枠のついた小さな札で書く）
+// 線の名前（線の上に、枠のついた小さなラベルで書く）
 for (const l of edges.filter(m => m.label)) {
   const b = l.labelBox, color = l.tone ? TONES[l.tone].line : LINE;
   out.push(`<rect x="${r1(b.x)}" y="${r1(b.y)}" width="${b.w}" height="${b.h}" rx="4" fill="var(--figure-bg, #ffffff)" stroke="${color}"/>`);

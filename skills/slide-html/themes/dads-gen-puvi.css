@@ -23,7 +23,7 @@
   --paper-sub: #fafafa;
   --rule: #cccccc;
   --rule-strong: #949494;
-  /* 主の色（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
+  /* キーカラー（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
   --primary-light: #e8f1fe;
   --primary: #0017c1;
   --primary-dark: #00118f;

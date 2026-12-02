@@ -61,7 +61,7 @@ body {
      report-html は、tokens-dark.css で暗い配色にも切り替える */
   color-scheme: light;
 
-  /* 主の色（青） */
+  /* キーカラー（青） */
   --key-50: #e8f1fe;
   --key-100: #d9e6ff;
   --key-200: #c5d7fb;
@@ -93,7 +93,7 @@ body {
   --purple-800: #5c10be; /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
 
   /* リンクとフォーカスの色（デジタル庁デザインシステムの指定）。
-     リンクは、主の色を替えても青のままにする（ダッシュボードのガイドブックのカラーパレットも、どの色の組でも Link は #0017C1） */
+     リンクは、キーカラーを替えても青のままにする（ダッシュボードのガイドブックも、どのカラーパレットでも Link は #0017C1） */
   --link: #0017c1;         /* blue-900。--page-bg の上で 10.6:1 */
   --link-hover: #00118f;   /* blue-1000 */
   --link-visited: #8b008b; /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
@@ -101,7 +101,7 @@ body {
   --focus-ring: #000000;
   --focus-glow: #ffd43d;   /* yellow-300 */
 
-  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」の札・選んだ文字など */
+  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」のラベル・選んだ文字など */
   --on-fill: #ffffff;
   /* 横に送れる所の端に付ける影 */
   --edge-shadow: rgba(0, 0, 0, 0.2);
@@ -145,7 +145,7 @@ body {
    - 自分で描いた形（24×24・線の太さ 2・塗りなし）。Material Symbols ではないので、ライセンスの全文は要らない
    - 使い方: ボタンの ::before などに mask で当て、色は currentColor で塗る（例: mask: var(--icon-copy) center / contain no-repeat）
    - ボタンはアイコンだけにし、意味は読み上げの名前（aria-label）と、マウスを乗せたときの説明（title）で伝える
-   - 本文に置くアイコン（補足と注意の札・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
+   - 本文に置くアイコン（補足と注意のラベル・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
      ここの形は使わない
    ============================================================ */
 :root {
@@ -507,7 +507,7 @@ body {
 .icon svg { width: 100%; height: 100%; }
 .col.is-weak { background: var(--paper-sub); }
 
-/* ラベル（丸い小さな札）。.col の頭や、図の中の名前に使う */
+/* ラベル（両端が丸い小さな枠）。.col の頭や、図の中の名前に使う */
 .label {
   align-self: flex-start;
   display: inline-block;
@@ -525,7 +525,7 @@ body {
 /* 4-6. 数を比べる横棒グラフ。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる
    （ground-rules.md の「AI が作りがちな形を避ける」）。.bars の --max に目盛りの最大、各行の --value に値を書く。
    ラベル・棒・値の 3 列に並べる。値の列は、いちばん長い値の幅だけ取るので、狭い場所でも値と棒が重ならない。
-   強める行は .is-key（主の色）。比べる相手は明るい灰色（--rule-strong）にし、白黒でも強める行と見分けやすくする。
+   強める行は .is-key（キーカラー）。比べる相手は明るい灰色（--rule-strong）にし、白黒でも強める行と見分けやすくする。
    棒の長さは、値を文字で添えて読み取らせる（棒の色だけに頼らない）。棒はどれも同じ左の端から伸ばす */
 .bars {
   display: grid;
@@ -867,7 +867,7 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
 .split-main > .figure, .split-main > .table-wrap { flex: 1; min-height: 0; }
 
 /* 4-14. 締めの一行。題名にない情報（次にすること・判断の基準・合計）を、下に1文で置く。
-   見出しの言い換えになるなら書かない。札（b）は短い名前にする */
+   見出しの言い換えになるなら書かない。ラベル（b）は短い名前にする */
 .takeaway {
   display: flex;
   gap: 32px;
@@ -979,7 +979,7 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーは主の色の文字、列は薄い面、数値は太字）。
+/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーはキーカラーの文字、列は薄い面、数値は太字）。
    合計の行は tr.is-total（上に濃い線を引き、太字にする） */
 table.data .is-key { background: var(--primary-light); font-weight: 700; }
 table.data thead th.is-key { color: var(--primary-text); }
@@ -988,7 +988,7 @@ table.data td.is-muted { color: var(--ink-sub); }
 table.data .nowrap { white-space: nowrap; }
 .table-wrap { min-height: 0; }
 
-/* 4-20. わからない値。〈n人〉〈年月〉のように、入る値の形を書いて空ける（numbers.md）。主の色の文字にし、埋める所だとわかるようにする */
+/* 4-20. わからない値。〈n人〉〈年月〉のように、入る値の形を書いて空ける（numbers.md）。キーカラーの文字にし、埋める所だとわかるようにする */
 .hold { color: var(--primary-text); font-weight: 700; white-space: nowrap; }
 
 /* 4-21. グラフ。scripts/chart.mjs が、データ（<script type="application/json">）の後ろに <svg class="chart"> を入れる */
@@ -997,9 +997,9 @@ table.data .nowrap { white-space: nowrap; }
 .figure.chart > script { display: none; }
 
 /* 4-22. ヒートマップ（表の濃淡）。table.data.heatmap の数のセルに、scripts/chart.mjs が濃さ（data-heat="0"〜"4"）を付ける。
-   濃さは主の色の 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。
-   薄い 2 段は黒の文字、濃い 2 段は主の色とそのダークの塗りに、塗りの上の文字（--on-primary）を置く。
-   主の色の 72% のような中ほどの塗りは、主の色が明るいテーマ（navy-gold）で、白い文字が 4.5:1 に届かないので使わない */
+   濃さはキーカラーの 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。
+   薄い 2 段は黒の文字、濃い 2 段はキーカラーとそのダークの塗りに、塗りの上の文字（--on-primary）を置く。
+   キーカラーの 72% のような中ほどの塗りは、キーカラーが明るいテーマ（navy-gold）で、白い文字が 4.5:1 に届かないので使わない */
 table.data.heatmap td, table.data.heatmap thead th:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
 table.data.heatmap td[data-heat="1"] { background: color-mix(in srgb, var(--primary) 12%, var(--paper)); }
 table.data.heatmap td[data-heat="2"] { background: color-mix(in srgb, var(--primary) 28%, var(--paper)); }
@@ -1046,7 +1046,7 @@ table.data td.is-total { font-weight: 700; }
 .matrix-x b { order: 1; }
 .matrix-x span:last-child { order: 2; }
 
-/* 4-24. ピラミッド・階層。上ほど重く、下ほど広い土台。各段の右に、その段の意味を書く。いちばん上の段を主の色で塗る */
+/* 4-24. ピラミッド・階層。上ほど重く、下ほど広い土台。各段の右に、その段の意味を書く。いちばん上の段をキーカラーで塗る */
 .pyramid { display: flex; flex-direction: column; gap: 12px; }
 .pyramid > li {
   display: grid;
@@ -1189,8 +1189,8 @@ table.data td.is-total { font-weight: 700; }
 .focus-group [data-focus] { transition: opacity var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
 /* 薄くした文字も 3:1 以上を保つ（スライドの文字は 28px＝21pt 以上なので、WCAG では大きな文字の基準 3:1）。
    80% の濃さなら、themes/ の 3 つのテーマのどの色の組み合わせでも 3:1 を保てる（いちばん低いのは navy-gold の 3.16:1）。
-   70% では、主の色が明るい navy-gold で、主の色の塗りの上の白い文字が 2.69:1 まで下がった。
-   差が小さいので、強調する側に主の色の枠（表は薄い面）を足す */
+   70% では、キーカラーが明るい navy-gold で、キーカラーの塗りの上の白い文字が 2.69:1 まで下がった。
+   差が小さいので、強調する側にキーカラーの枠（表は薄い面）を足す */
 .focus-group.is-focusing [data-focus]:not(.is-focus) { opacity: 0.8; }
 .focus-group.is-focusing .col.is-focus,
 .focus-group.is-focusing .tiles > li.is-focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
@@ -1336,7 +1336,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   --paper-sub: #fafafa;
   --rule: #cccccc;
   --rule-strong: #949494;
-  /* 主の色（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
+  /* キーカラー（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
   --primary-light: #e8f1fe;
   --primary: #0017c1;
   --primary-dark: #00118f;
@@ -1368,12 +1368,12 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 }
 </style>
 <!-- @theme-end -->
-<!-- 主の色の差し替え。空ならテーマの色で出る。テーマのあとに置き、主の色・蛍光ペン・表紙・章の区切りだけを替える。
-     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「主の色だけを替える」） -->
+<!-- キーカラーの差し替え。空ならテーマの色で出る。テーマのあとに置き、キーカラー・蛍光ペン・表紙・章の区切りだけを替える。
+     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「キーカラーだけを替える」） -->
 <style id="colors">
 /* @colors cyan
    Cyan（シアン色）
-   主の色・蛍光ペン・表紙・章の区切りだけを替える。書体・2つ目の色・角の丸みはテーマのまま。手で書き換えず、scripts/apply-colors.mjs で入れる */
+   キーカラー・蛍光ペン・表紙・章の区切りだけを替える。書体・2つ目の色・角の丸みはテーマのまま。手で書き換えず、scripts/apply-colors.mjs で入れる */
 :root {
   --primary-light: #e9f7f9;
   --primary: #006f83;
@@ -1464,7 +1464,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <p class="source">時間は見本のための仮の値</p>
   <aside class="notes">
     数字だけを大きく並べない。何と比べて多いのか少ないのかがわからず、意味はスライドの外で説明することになる。
-    意味は見出しで言い切り、比べる相手と並べる。強める1本だけを主の色にし、比べる相手は明るい灰色にする。
+    意味は見出しで言い切り、比べる相手と並べる。強める1本だけをキーカラーにし、比べる相手は明るい灰色にする。
   </aside>
 </section>
 

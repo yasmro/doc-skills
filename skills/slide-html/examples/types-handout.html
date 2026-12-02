@@ -61,7 +61,7 @@ body {
      report-html は、tokens-dark.css で暗い配色にも切り替える */
   color-scheme: light;
 
-  /* 主の色（青） */
+  /* キーカラー（青） */
   --key-50: #e8f1fe;
   --key-100: #d9e6ff;
   --key-200: #c5d7fb;
@@ -93,7 +93,7 @@ body {
   --purple-800: #5c10be; /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
 
   /* リンクとフォーカスの色（デジタル庁デザインシステムの指定）。
-     リンクは、主の色を替えても青のままにする（ダッシュボードのガイドブックのカラーパレットも、どの色の組でも Link は #0017C1） */
+     リンクは、キーカラーを替えても青のままにする（ダッシュボードのガイドブックも、どのカラーパレットでも Link は #0017C1） */
   --link: #0017c1;         /* blue-900。--page-bg の上で 10.6:1 */
   --link-hover: #00118f;   /* blue-1000 */
   --link-visited: #8b008b; /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
@@ -101,7 +101,7 @@ body {
   --focus-ring: #000000;
   --focus-glow: #ffd43d;   /* yellow-300 */
 
-  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」の札・選んだ文字など */
+  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」のラベル・選んだ文字など */
   --on-fill: #ffffff;
   /* 横に送れる所の端に付ける影 */
   --edge-shadow: rgba(0, 0, 0, 0.2);
@@ -145,7 +145,7 @@ body {
    - 自分で描いた形（24×24・線の太さ 2・塗りなし）。Material Symbols ではないので、ライセンスの全文は要らない
    - 使い方: ボタンの ::before などに mask で当て、色は currentColor で塗る（例: mask: var(--icon-copy) center / contain no-repeat）
    - ボタンはアイコンだけにし、意味は読み上げの名前（aria-label）と、マウスを乗せたときの説明（title）で伝える
-   - 本文に置くアイコン（補足と注意の札・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
+   - 本文に置くアイコン（補足と注意のラベル・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
      ここの形は使わない
    ============================================================ */
 :root {
@@ -507,7 +507,7 @@ body {
 .icon svg { width: 100%; height: 100%; }
 .col.is-weak { background: var(--paper-sub); }
 
-/* ラベル（丸い小さな札）。.col の頭や、図の中の名前に使う */
+/* ラベル（両端が丸い小さな枠）。.col の頭や、図の中の名前に使う */
 .label {
   align-self: flex-start;
   display: inline-block;
@@ -525,7 +525,7 @@ body {
 /* 4-6. 数を比べる横棒グラフ。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる
    （ground-rules.md の「AI が作りがちな形を避ける」）。.bars の --max に目盛りの最大、各行の --value に値を書く。
    ラベル・棒・値の 3 列に並べる。値の列は、いちばん長い値の幅だけ取るので、狭い場所でも値と棒が重ならない。
-   強める行は .is-key（主の色）。比べる相手は明るい灰色（--rule-strong）にし、白黒でも強める行と見分けやすくする。
+   強める行は .is-key（キーカラー）。比べる相手は明るい灰色（--rule-strong）にし、白黒でも強める行と見分けやすくする。
    棒の長さは、値を文字で添えて読み取らせる（棒の色だけに頼らない）。棒はどれも同じ左の端から伸ばす */
 .bars {
   display: grid;
@@ -867,7 +867,7 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
 .split-main > .figure, .split-main > .table-wrap { flex: 1; min-height: 0; }
 
 /* 4-14. 締めの一行。題名にない情報（次にすること・判断の基準・合計）を、下に1文で置く。
-   見出しの言い換えになるなら書かない。札（b）は短い名前にする */
+   見出しの言い換えになるなら書かない。ラベル（b）は短い名前にする */
 .takeaway {
   display: flex;
   gap: 32px;
@@ -979,7 +979,7 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーは主の色の文字、列は薄い面、数値は太字）。
+/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーはキーカラーの文字、列は薄い面、数値は太字）。
    合計の行は tr.is-total（上に濃い線を引き、太字にする） */
 table.data .is-key { background: var(--primary-light); font-weight: 700; }
 table.data thead th.is-key { color: var(--primary-text); }
@@ -988,7 +988,7 @@ table.data td.is-muted { color: var(--ink-sub); }
 table.data .nowrap { white-space: nowrap; }
 .table-wrap { min-height: 0; }
 
-/* 4-20. わからない値。〈n人〉〈年月〉のように、入る値の形を書いて空ける（numbers.md）。主の色の文字にし、埋める所だとわかるようにする */
+/* 4-20. わからない値。〈n人〉〈年月〉のように、入る値の形を書いて空ける（numbers.md）。キーカラーの文字にし、埋める所だとわかるようにする */
 .hold { color: var(--primary-text); font-weight: 700; white-space: nowrap; }
 
 /* 4-21. グラフ。scripts/chart.mjs が、データ（<script type="application/json">）の後ろに <svg class="chart"> を入れる */
@@ -997,9 +997,9 @@ table.data .nowrap { white-space: nowrap; }
 .figure.chart > script { display: none; }
 
 /* 4-22. ヒートマップ（表の濃淡）。table.data.heatmap の数のセルに、scripts/chart.mjs が濃さ（data-heat="0"〜"4"）を付ける。
-   濃さは主の色の 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。
-   薄い 2 段は黒の文字、濃い 2 段は主の色とそのダークの塗りに、塗りの上の文字（--on-primary）を置く。
-   主の色の 72% のような中ほどの塗りは、主の色が明るいテーマ（navy-gold）で、白い文字が 4.5:1 に届かないので使わない */
+   濃さはキーカラーの 1 色だけで、数もセルに書いたまま残す（色だけで区別しない）。
+   薄い 2 段は黒の文字、濃い 2 段はキーカラーとそのダークの塗りに、塗りの上の文字（--on-primary）を置く。
+   キーカラーの 72% のような中ほどの塗りは、キーカラーが明るいテーマ（navy-gold）で、白い文字が 4.5:1 に届かないので使わない */
 table.data.heatmap td, table.data.heatmap thead th:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
 table.data.heatmap td[data-heat="1"] { background: color-mix(in srgb, var(--primary) 12%, var(--paper)); }
 table.data.heatmap td[data-heat="2"] { background: color-mix(in srgb, var(--primary) 28%, var(--paper)); }
@@ -1046,7 +1046,7 @@ table.data td.is-total { font-weight: 700; }
 .matrix-x b { order: 1; }
 .matrix-x span:last-child { order: 2; }
 
-/* 4-24. ピラミッド・階層。上ほど重く、下ほど広い土台。各段の右に、その段の意味を書く。いちばん上の段を主の色で塗る */
+/* 4-24. ピラミッド・階層。上ほど重く、下ほど広い土台。各段の右に、その段の意味を書く。いちばん上の段をキーカラーで塗る */
 .pyramid { display: flex; flex-direction: column; gap: 12px; }
 .pyramid > li {
   display: grid;
@@ -1189,8 +1189,8 @@ table.data td.is-total { font-weight: 700; }
 .focus-group [data-focus] { transition: opacity var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
 /* 薄くした文字も 3:1 以上を保つ（スライドの文字は 28px＝21pt 以上なので、WCAG では大きな文字の基準 3:1）。
    80% の濃さなら、themes/ の 3 つのテーマのどの色の組み合わせでも 3:1 を保てる（いちばん低いのは navy-gold の 3.16:1）。
-   70% では、主の色が明るい navy-gold で、主の色の塗りの上の白い文字が 2.69:1 まで下がった。
-   差が小さいので、強調する側に主の色の枠（表は薄い面）を足す */
+   70% では、キーカラーが明るい navy-gold で、キーカラーの塗りの上の白い文字が 2.69:1 まで下がった。
+   差が小さいので、強調する側にキーカラーの枠（表は薄い面）を足す */
 .focus-group.is-focusing [data-focus]:not(.is-focus) { opacity: 0.8; }
 .focus-group.is-focusing .col.is-focus,
 .focus-group.is-focusing .tiles > li.is-focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
@@ -1340,7 +1340,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   --paper-sub: #fafafa;
   --rule: #cccccc;
   --rule-strong: #949494;
-  /* 主の色（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
+  /* キーカラー（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
   --primary-light: #e8f1fe;
   --primary: #0017c1;
   --primary-dark: #00118f;
@@ -1372,8 +1372,8 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 }
 </style>
 <!-- @theme-end -->
-<!-- 主の色の差し替え。空ならテーマの色で出る。テーマのあとに置き、主の色・蛍光ペン・表紙・章の区切りだけを替える。
-     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「主の色だけを替える」） -->
+<!-- キーカラーの差し替え。空ならテーマの色で出る。テーマのあとに置き、キーカラー・蛍光ペン・表紙・章の区切りだけを替える。
+     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「キーカラーだけを替える」） -->
 <style id="colors"></style>
 </head>
 <body>
@@ -1569,7 +1569,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
     </aside>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 1 データ＋示唆。部品: .split、.caption（対象・単位・期間）、.figure.chart（chart.mjs の col）、.split-side。グラフは主役（最新の年）だけを主の色にし、値は棒の上に書く。</aside>
+  <aside class="notes">型 1 データ＋示唆。部品: .split、.caption（対象・単位・期間）、.figure.chart（chart.mjs の col）、.split-side。グラフは主役（最新の年）だけをキーカラーにし、値は棒の上に書く。</aside>
 </section>
 
 <!-- ============ 重要数値＋推移グラフ（型 6） ============ -->
@@ -1629,7 +1629,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   </figure>
   <p class="takeaway"><b>読み方</b>ほかの理由は 1.2倍ほどで、増えた分の多くは取り消し忘れにあたる。</p>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 61 積み上げ推移。部品: .figure.chart（stacked）、.takeaway。主役の段だけを主の色にし、段の名前は右の棒の横に直接書く（凡例を使わない）。820÷480＝1.71。</aside>
+  <aside class="notes">型 61 積み上げ推移。部品: .figure.chart（stacked）、.takeaway。主役の段だけをキーカラーにし、段の名前は右の棒の横に直接書く（凡例を使わない）。820÷480＝1.71。</aside>
 </section>
 
 <!-- ============ ウォーターフォール（型 46） ============ -->
@@ -1643,7 +1643,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   </figure>
   <p class="takeaway"><b>2年目から</b>入れ替えの作業がなくなり、年 720万円になる。</p>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 46 ウォーターフォール・増減要因。部品: .figure.chart（waterfall）。減った値は「△」で書く。いちばん大きく減らす要因（追加の賃借）だけを主の色にする。1,560＋600＋240−480−240−720＝960。</aside>
+  <aside class="notes">型 46 ウォーターフォール・増減要因。部品: .figure.chart（waterfall）。減った値は「△」で書く。いちばん大きく減らす要因（追加の賃借）だけをキーカラーにする。1,560＋600＋240−480−240−720＝960。</aside>
 </section>
 
 <!-- ============ 表＋示唆（型 29） ============ -->
@@ -1859,7 +1859,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
     <li><div class="pyramid-level"><b>仕組み</b>予約の仕組みと入口の端末</div><p>確かめることと空けることを、人の手を使わずにする</p></li>
     <li><div class="pyramid-level"><b>土台</b>使い方の決まりと手引き</div><p>全社に配り、試す2部署から始める</p></li>
   </ol>
-  <aside class="notes">型 20 ピラミッド・階層。部品: ol.pyramid（上の段ほど狭く、いちばん上を主の色で塗る）。各段の右に、その段で何をするかを書く。</aside>
+  <aside class="notes">型 20 ピラミッド・階層。部品: ol.pyramid（上の段ほど狭く、いちばん上をキーカラーで塗る）。各段の右に、その段で何をするかを書く。</aside>
 </section>
 
 <!-- ============ 相関・関係図（型 25） ============ -->
@@ -1871,7 +1871,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 <svg class="chart" data-chart="b7a7a8d7" data-kind="hub" viewBox="0 0 1664 520" width="1664" height="520" role="img" aria-labelledby="chart-b7a7a8d7-7"><title id="chart-b7a7a8d7-7">予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる</title><line x1="699.5" y1="170.3" x2="576" y2="86.7" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="672" y1="260" x2="576" y2="260" style="stroke: var(--primary); stroke-width: 4px"/><line x1="699.5" y1="349.7" x2="576" y2="433.3" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="964.5" y1="170.3" x2="1088" y2="86.7" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="992" y1="260" x2="1088" y2="260" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="964.5" y1="349.7" x2="1088" y2="433.3" style="stroke: var(--ink-muted); stroke-width: 2px"/><circle cx="832" cy="260" r="160" style="fill: var(--primary)"/><g class="icon-svg" transform="translate(716 284) scale(0.05)" aria-hidden="true"><path d="M197.69-100q-23.53 0-40.61-17.08T140-157.69v-579.23q0-23.53 17.08-40.61t40.61-17.08h73.85v-70h50.38v70h317.69v-70h49.23v70h73.47q23.53 0 40.61 17.08T820-736.92v579.23q0 23.53-17.08 40.61T762.31-100H197.69Zm0-45.39h564.62q4.61 0 8.46-3.84 3.84-3.85 3.84-8.46V-555H185.39v397.31q0 4.61 3.84 8.46 3.85 3.84 8.46 3.84Zm-12.3-454.99h589.22v-136.54q0-4.62-3.84-8.46-3.85-3.85-8.46-3.85H197.69q-4.61 0-8.46 3.85-3.84 3.84-3.84 8.46v136.54Zm0 0v-148.85 148.85ZM480-396.92q-14.69 0-25.04-10.35-10.34-10.34-10.34-25.04 0-14.69 10.34-25.04 10.35-10.34 25.04-10.34t25.04 10.34q10.34 10.35 10.34 25.04 0 14.7-10.34 25.04-10.35 10.35-25.04 10.35Zm-185.04-10.35q-10.34-10.34-10.34-25.04 0-14.69 10.34-25.04 10.35-10.34 25.04-10.34t25.04 10.34q10.34 10.35 10.34 25.04 0 14.7-10.34 25.04-10.35 10.35-25.04 10.35t-25.04-10.35ZM640-396.92q-14.69 0-25.04-10.35-10.34-10.34-10.34-25.04 0-14.69 10.34-25.04 10.35-10.34 25.04-10.34t25.04 10.34q10.34 10.35 10.34 25.04 0 14.7-10.34 25.04-10.35 10.35-25.04 10.35ZM480-240q-14.69 0-25.04-10.35-10.34-10.34-10.34-25.03 0-14.7 10.34-25.04 10.35-10.35 25.04-10.35t25.04 10.35q10.34 10.34 10.34 25.04 0 14.69-10.34 25.03Q494.69-240 480-240Zm-185.04-10.35q-10.34-10.34-10.34-25.03 0-14.7 10.34-25.04 10.35-10.35 25.04-10.35t25.04 10.35q10.34 10.34 10.34 25.04 0 14.69-10.34 25.03Q334.69-240 320-240t-25.04-10.35ZM640-240q-14.69 0-25.04-10.35-10.34-10.34-10.34-25.03 0-14.7 10.34-25.04 10.35-10.35 25.04-10.35t25.04 10.35q10.34 10.34 10.34 25.04 0 14.69-10.34 25.03Q654.69-240 640-240Z" style="fill: var(--on-primary)"/></g><text x="864" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="260" dominant-baseline="middle">予約の仕組み</text><rect x="0" y="36.3" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(158 110.667) scale(0.05)" aria-hidden="true"><path d="M20-248.46v-41.46q0-36.65 39.77-60.29t103.68-23.64q10.25 0 21.09.7 10.85.69 21.85 2.34-6.85 16.2-10.47 32.47-3.61 16.28-3.61 33.34v56.54H20Zm240 0v-55q0-28.09 15.77-51.35 15.77-23.27 45.46-40.57 29.69-17.31 70.16-25.96 40.46-8.66 88.46-8.66 48.92 0 89.38 8.66 40.46 8.65 70.15 25.96 29.7 17.3 45.16 40.57Q700-331.55 700-303.46v55H260Zm507.69 0v-56.42q0-17.97-3.11-34.24-3.12-16.26-10.35-31.61 11.77-1.73 22.36-2.42 10.6-.7 20.72-.7 64.03 0 103.36 23.2Q940-327.46 940-289.92v41.46H767.69ZM305-293.85h350v-8.69q1.15-36.61-47.23-59.34-48.39-22.73-127.77-22.73-79 0-127.58 22.73-48.57 22.73-47.42 59.96v8.07ZM162.54-405.38q-25 0-42.81-17.95-17.81-17.94-17.81-43.21 0-25.15 17.95-42.96 17.94-17.81 43.21-17.81 25.15 0 43.15 17.81t18 43.51q0 24.61-17.79 42.61t-43.9 18Zm634.33 0q-24.72 0-42.72-18.07-18-18.06-18-42.97 0-25.27 18.07-43.08 18.06-17.81 43.16-17.81 25.46 0 43.27 17.81 17.81 17.81 17.81 43.4 0 24.96-17.76 42.84-17.76 17.88-43.83 17.88ZM480.14-460q-43.22 0-73.6-30.29-30.38-30.28-30.38-73.55 0-44.14 30.28-73.99 30.29-29.86 73.56-29.86 44.13 0 73.99 29.82 29.85 29.81 29.85 73.89 0 43.21-29.81 73.6Q524.21-460 480.14-460Zm.4-45.38q24.69 0 41.31-16.97 16.61-16.96 16.61-42.04 0-24.68-16.72-41.3-16.71-16.61-41.39-16.61-24.58 0-41.7 16.71-17.11 16.72-17.11 41.4 0 24.58 16.96 41.69 16.97 17.12 42.04 17.12ZM480-293.85Zm0-269.99Z" style="fill: var(--ink)"/></g><text x="320" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="68.5" dominant-baseline="middle">社員</text><text x="320" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="104.9" dominant-baseline="middle">予約と取り消し</text><rect x="0" y="209.6" width="576" height="100.8" rx="8" style="fill: var(--primary-light); stroke: var(--primary); stroke-width: 4px"/><g class="icon-svg" transform="translate(130 284) scale(0.05)" aria-hidden="true"><path d="M499.96-139.25q8.12-8.1 8.12-19.88t-8.3-19.98q-8.3-8.2-19.96-8.2-11.67 0-19.78 8.38-8.12 8.37-8.12 20.15t8.3 19.7q8.3 7.92 19.96 7.92 11.67 0 19.78-8.09ZM197.69-60q-23.59 0-40.64-17.05T140-117.69v-724.62q0-23.59 17.05-40.64T197.69-900h564.62q23.59 0 40.64 17.05T820-842.31v724.62q0 23.59-17.05 40.64T762.31-60H197.69Zm-12.3-152.69v95q0 5.38 3.46 8.84t8.84 3.46h564.62q5.38 0 8.84-3.46t3.46-8.84v-95H185.39Zm0-45.39h589.22v-508.46H185.39v508.46Zm0-553.84h589.22v-30.39q0-5.38-3.46-8.84t-8.84-3.46H197.69q-5.38 0-8.84 3.46t-3.46 8.84v30.39Zm0 0v-42.69 42.69Zm0 599.23v107.3-107.3Z" style="fill: var(--primary-text)"/></g><text x="320" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="241.8" dominant-baseline="middle">入口の端末</text><text x="320" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.2" dominant-baseline="middle">使い始めを知らせる</text><rect x="0" y="382.9" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(116 457.333) scale(0.05)" aria-hidden="true"><path d="M250-409.39h294.92v-45.38H250v45.38Zm0-127.3h460v-45.39H250v45.39ZM250-664h460v-45.38H250V-664ZM100-118.46v-683.85q0-23.53 17.08-40.61T157.69-860h644.62q23.53 0 40.61 17.08T860-802.31v484.62q0 23.53-17.08 40.61T802.31-260H241.54L100-118.46Zm121.69-186.93h580.62q4.61 0 8.46-3.84 3.84-3.85 3.84-8.46v-484.62q0-4.61-3.84-8.46-3.85-3.84-8.46-3.84H157.69q-4.61 0-8.46 3.84-3.84 3.85-3.84 8.46v577.69l76.3-80.77Zm-76.3 0v-509.22 509.22Z" style="fill: var(--ink)"/></g><text x="320" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="415.1" dominant-baseline="middle">チャット</text><text x="320" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="451.5" dominant-baseline="middle">空いた部屋を知らせる</text><rect x="1088" y="36.3" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(1190 110.667) scale(0.05)" aria-hidden="true"><path d="M94.62-136.92v-700h372.69v163.46h398.07v536.54H94.62ZM140-182.31h281.92v-118.46H140v118.46Zm0-163.84h281.92v-118.08H140v118.08Zm0-163.47h281.92v-118.46H140v118.46Zm0-163.84h281.92v-118.08H140v118.08Zm327.31 491.15H820v-445.77H467.31v445.77ZM555-464.23v-45.39h151.54v45.39H555Zm0 163.46v-45.38h151.54v45.38H555Z" style="fill: var(--ink)"/></g><text x="1408" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="68.5" dominant-baseline="middle">総務部</text><text x="1408" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="104.9" dominant-baseline="middle">使われ方の報告を受ける</text><rect x="1088" y="209.6" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(1246 284) scale(0.05)" aria-hidden="true"><path d="M59.31-136.16v-74.3q0-30.15 14.65-50.15 14.66-20 41.73-33.24 52.08-25.23 112.04-41.07 59.96-15.85 128.73-15.85 68.77 0 128.54 15.85 59.77 15.84 112.23 41.07 26.69 13.24 41.54 33.24 14.84 20 14.84 50.15v74.3H59.31Zm45.38-45.38h503.54v-28.92q0-16.54-9.65-26.81-9.66-10.27-23.2-16.42-41.84-19-95.8-35.35-53.97-16.34-123.12-16.34t-123.31 16.34q-54.15 16.35-95.61 35.35-13.54 6.15-23.19 16.42-9.66 10.27-9.66 26.81v28.92Zm156.08-286.08q-37-37.61-37-97.38h-9.23q-7.23 0-12.46-5.23t-5.23-12.27q0-7.04 5.23-12.46 5.23-5.42 12.46-5.42h9.23q.39-33.85 15.77-61.43 15.38-27.57 42.77-48.34v38.61q0 5.62 4.31 9.73 4.3 4.12 9.92 4.12 6.23 0 10.04-4.12 3.8-4.11 3.8-9.73v-51.61q8-2.39 21.24-4.27 13.23-1.89 25.46-1.89t25.46 1.89q13.23 1.88 21.23 4.27v51.61q0 5.62 3.81 9.73 3.8 4.12 10.03 4.12 5.62 0 9.93-4.12 4.31-4.11 4.31-9.73v-38.61q27.76 20.77 42.15 48.34 14.38 27.58 15.15 61.43h9.23q7.23 0 12.46 5.42 5.24 5.42 5.24 12.46 0 7.04-5.24 12.27-5.23 5.23-12.46 5.23h-9.23q0 59.77-37.19 97.38Q414.77-430 356.27-430t-95.5-37.62Zm159.38-31.99q23.62-24.24 23.62-63.08H269.15q0 38.84 23.62 63.08 23.61 24.23 63.69 24.23t63.69-24.23Zm238.31 135.92-1.23-28.62q-7.38-3.23-15.85-8.61-8.46-5.39-14.46-10.77l-26 13.61L582-426.62l25.62-17.46q-2-4.38-2.2-8.46-.19-4.08-.19-8.27 0-4.19.19-7.88.2-3.69 2.2-8.46L582-495l18.92-28.54 26 13.62q7-5.39 14.96-10.58 7.97-5.19 15.35-8.81l1.23-28.23h35.39l1.61 28.23q7.39 3.62 15.35 8.81t14.96 10.58l25.61-13.62L770.69-495l-25.61 17.85q2 4.77 2 8.46v16.15q0 4.08-2 8.46l25.61 17.46-19.31 28.54-25.61-13.61q-6 5.38-14.46 10.77-8.46 5.38-15.85 8.61l-1.61 28.62h-35.39Zm45.46-69.35q11.39-11.19 11.39-27.58 0-16.38-11.39-27.76-11.38-11.39-27.77-11.39-16.38 0-27.57 11.39-11.2 11.38-11.2 27.76 0 16.39 11.2 27.58 11.19 11.19 27.57 11.19 16.39 0 27.77-11.19Zm60.62-151.5-6.31-31.54q-10.77-3.23-23.19-11-12.43-7.77-19.43-16.92l-37.46 14.85-16.92-29.23 31.15-23.39q-2-5.38-3.5-11.96-1.5-6.58-1.5-12.77 0-6.19 1.5-12.96 1.5-6.77 3.5-12.16l-31.15-22.99 16.92-29.24 37.46 14.47q7-9.16 19.43-17.23 12.42-8.08 23.19-10.31l6.31-31.54h32.23l6.31 31.54q10.77 2.23 23.19 10.31 12.42 8.07 19.81 17.23l37.07-14.47 16.93 29.24-31.16 22.99q2 5.39 3.5 12.16 1.5 6.77 1.5 12.96 0 6.19-1.5 12.77-1.5 6.58-3.5 11.96l31.16 23.39-16.93 29.23L846.08-644q-7.39 9.15-19.81 16.92-12.42 7.77-23.19 11l-6.31 31.54h-32.23Zm57.81-80.27q16.5-16.5 16.5-41.69 0-25.19-16.5-41.69-16.5-16.5-41.7-16.5-25.19 0-41.69 16.5-16.5 16.5-16.5 41.69 0 25.19 16.5 41.69 16.5 16.5 41.69 16.5 25.2 0 41.7-16.5ZM356.46-181.54Z" style="fill: var(--ink)"/></g><text x="1408" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="241.8" dominant-baseline="middle">情報システム部</text><text x="1408" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.2" dominant-baseline="middle">設定と保守</text><rect x="1088" y="382.9" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(1274 457.333) scale(0.05)" aria-hidden="true"><path d="M535.38-436.92q-41.92 0-70.96-29.04-29.03-29.04-29.03-70.96 0-41.93 29.03-70.96 29.04-29.04 70.96-29.04 41.93 0 70.96 29.04 29.04 29.03 29.04 70.96 0 41.92-29.04 70.96-29.03 29.04-70.96 29.04ZM242.31-298.46q-23.5 0-40.6-17.1-17.09-17.1-17.09-40.6v-361.53q0-23.5 17.09-40.6 17.1-17.09 40.6-17.09h586.15q23.5 0 40.6 17.09 17.09 17.1 17.09 40.6v361.53q0 23.5-17.09 40.6-17.1 17.1-40.6 17.1H242.31Zm74.61-45.39h436.93q0-36.23 25.39-61.57 25.39-25.35 61.53-25.35v-212.31q-36.23 0-61.58-25.39-25.34-25.4-25.34-61.53H316.92q0 36.23-25.39 61.58-25.4 25.34-61.53 25.34v212.31q36.23 0 61.58 25.4 25.34 25.39 25.34 61.52Zm450 156.16H131.54q-23.5 0-40.6-17.1-17.09-17.1-17.09-40.6v-410.76h45.38v410.76q0 4.62 3.85 8.47 3.85 3.84 8.46 3.84h635.38v45.39ZM242.31-343.85H230V-730h12.31q-5 0-8.66 3.65-3.65 3.66-3.65 8.66v361.53q0 5.01 3.65 8.66 3.66 3.65 8.66 3.65Z" style="fill: var(--ink)"/></g><text x="1408" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="415.1" dominant-baseline="middle">経理部</text><text x="1408" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="451.5" dominant-baseline="middle">費用を払う</text></svg>
   </figure>
   <p class="takeaway"><b>要の所</b>入口の端末の確かめがないと、予約は15分で空く。</p>
-  <aside class="notes">型 25 相関・関係図。部品: .figure.chart（chart.mjs の hub。中央とまわり 2〜6 つを線でつなぐ）。見てほしい相手だけを emph にする。点の "icon" に Material Symbols の名前を書くと、名前の左にアイコンが入る（すべての点に付けるか、どれにも付けない）。</aside>
+  <aside class="notes">型 25 相関・関係図。部品: .figure.chart（chart.mjs の hub。中央とまわり 2〜6 つを線でつなぐ）。見てほしい相手だけを emph にする。ノードの "icon" に Material Symbols の名前を書くと、名前の左にアイコンが入る（すべてのノードに付けるか、どれにも付けない）。</aside>
 </section>
 
 <!-- ============ 同心円・対象範囲（型 38） ============ -->
@@ -1962,7 +1962,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 <svg class="chart" data-chart="72e36d91" data-kind="bizmodel" data-numeric viewBox="0 0 1664 620" width="1664" height="620" role="img" aria-labelledby="chart-72e36d91-10"><title id="chart-72e36d91-10">当社は予約の仕組みの会社に月50万円を払って仕組みと端末を借り、社員に空いた部屋を知らせる。ビルの会社への月60万円は9月末でなくなる</title><rect x="591.2" y="201.6" width="629.4" height="368" rx="8" style="fill: var(--primary-light); stroke: var(--primary); stroke-width: 2px"/><text x="905.9" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="303" dominant-baseline="middle">当社（総務部）</text><text x="905.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="339.4" dominant-baseline="middle">会議室の予約を受け持つ</text><rect x="615.2" y="377.6" width="581.4" height="52.4" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="905.9" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="403.8" dominant-baseline="middle">予約の決まりを決める</text><rect x="615.2" y="442" width="581.4" height="52.4" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="905.9" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 400" y="468.2" dominant-baseline="middle">使われ方を毎月見る</text><polyline points="300,359 575.2,359" style="fill: none; stroke: var(--rule-strong); stroke-width: 4px; stroke-linejoin: round"/><polygon points="591.2,359 575.2,368.6 575.2,349.4" style="fill: var(--rule-strong)"/><text x="445.6" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="345">仕組みと端末</text><polyline points="591.2,412.2 320,412.2" style="fill: none; stroke: var(--primary); stroke-width: 5px; stroke-linejoin: round"/><polygon points="300,412.2 320,400.2 320,424.2" style="fill: var(--primary)"/><text x="445.6" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="443">月 50万円</text><rect x="0" y="335.2" width="300" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="150" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="367.4" dominant-baseline="middle">予約の仕組みの会社</text><text x="150" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="403.8" dominant-baseline="middle">仕組みと端末を貸す</text><polyline points="1220.6,359 1495.8,359" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="1511.8,359 1495.8,368.6 1495.8,349.4" style="fill: var(--ink-muted)"/><text x="1366.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="345">空いた部屋の知らせ</text><polyline points="1511.8,412.2 1236.6,412.2" style="fill: none; stroke: var(--ink-muted); stroke-width: 3px; stroke-linejoin: round"/><polygon points="1220.6,412.2 1236.6,402.6 1236.6,421.8" style="fill: var(--ink-muted)"/><text x="1366.2" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="443">予約と使い始め</text><rect x="1511.8" y="335.2" width="152.2" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1587.9" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="367.4" dominant-baseline="middle">社員</text><text x="1587.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="403.8" dominant-baseline="middle">1,200人</text><polyline points="905.9,201.6 905.9,132.8" style="fill: none; stroke: var(--primary); stroke-width: 8px; stroke-linejoin: round"/><polygon points="905.9,100.8 925.1,132.8 886.7,132.8" style="fill: var(--primary)"/><text x="919.9" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="133.7" dominant-baseline="middle"><tspan x="919.9" dy="0">月 60万円</tspan><tspan x="919.9" dy="35">（9月末まで）</tspan></text><rect x="755.9" y="0" width="300" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="905.9" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="32.2" dominant-baseline="middle">ビルの会社</text><text x="905.9" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="68.6" dominant-baseline="middle">追加の会議室を貸す</text><text x="1524" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="604.6" dominant-baseline="middle">情報・依頼</text><line x1="1452" y1="604.6" x2="1512" y2="604.6" style="stroke: var(--ink-muted); stroke-width: 3px"/><text x="1368" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="604.6" dominant-baseline="middle">お金</text><line x1="1296" y1="604.6" x2="1356" y2="604.6" style="stroke: var(--primary); stroke-width: 5px"/><text x="1072" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="604.6" dominant-baseline="middle">モノ・サービス</text><line x1="1000" y1="604.6" x2="1060" y2="604.6" style="stroke: var(--rule-strong); stroke-width: 4px"/></svg>
   </figure>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 68 ビジネスモデル。部品: .figure.chart（chart.mjs の bizmodel。ir-onetone-deck の仲介の形）。自社は薄い主の色の面、相手は白い箱。お金は主の色の太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線。600÷12＝50、720÷12＝60。</aside>
+  <aside class="notes">型 68 ビジネスモデル。部品: .figure.chart（chart.mjs の bizmodel。ir-onetone-deck の仲介の形）。自社は薄いキーカラーの面、相手は白い箱。お金はキーカラーの太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線。600÷12＝50、720÷12＝60。</aside>
 </section>
 
 <!-- ============ 組織図・体制図（型 69） ============ -->
@@ -2011,7 +2011,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   </div>
   <p class="takeaway"><b>効き目</b>月の空予約は、1,984件から約 1,160件に減る見込み。</p>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 4 課題・原因・解決。部品: .cols.cols-3.is-plain と .label。3つの段の札は、それぞれ違う役目（起きていること・原因・打ち手）なので、くり返しにならない。1,984−820＝1,164。</aside>
+  <aside class="notes">型 4 課題・原因・解決。部品: .cols.cols-3.is-plain と .label。3つの段のラベルは、それぞれ違う役目（起きていること・原因・打ち手）なので、くり返しにならない。1,984−820＝1,164。</aside>
 </section>
 
 <!-- ============ 顧客の声→論点→施策（型 49） ============ -->
@@ -2127,7 +2127,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
     </tbody>
   </table>
   <p class="takeaway"><b>次の報告</b>2月末の部長会で、契約と端末の手配の結果を伝える。</p>
-  <aside class="notes">型 76 アクションプラン表。部品: table.data。状況は文字で書き、色の札にしない（言葉で言えることを色で言い直さない）。いま見てほしい行だけを .is-recommended で強める。</aside>
+  <aside class="notes">型 76 アクションプラン表。部品: table.data。状況は文字で書き、色分けしたラベルにしない（言葉で言えることを色で言い直さない）。いま見てほしい行だけを .is-recommended で強める。</aside>
 </section>
 
 <!-- ============ リスク＋対策（型 30） ============ -->
@@ -2193,7 +2193,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
       <tr><td>B案の費用はなぜ高いのか</td><td>8か月は追加の賃借が続くため。その分が 480万円</td><td>選択肢の比較</td></tr>
     </tbody>
   </table>
-  <aside class="notes">型 80 想定質問（FAQ）。部品: table.data。Q と A の札を行ごとにくり返さず、列の見出しで1回だけ言う。想定質問の洗い出し方は appendix.md。</aside>
+  <aside class="notes">型 80 想定質問（FAQ）。部品: table.data。Q と A のラベルを行ごとにくり返さず、列の見出しで1回だけ言う。想定質問の洗い出し方は appendix.md。</aside>
 </section>
 
 <!-- ============ 参考データ・出典一覧（型 81） ============ -->

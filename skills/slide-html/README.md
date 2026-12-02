@@ -2,7 +2,7 @@
 
 発表用のスライドを、HTML 1 ファイルに起こす Claude Code のスキル。見た目は2つの層に分けている。
 
-- **テーマ**（`themes/`）: 色（黒と2色）・書体・角の丸み。スライドごとに選ぶか、`make-theme.mjs` で作る。標準は report-html と同じデジタル庁デザインシステムの色と書体。主の色だけは、テーマとは別に色の組（`apply-colors.mjs`。report-html と同じ組）で替えられる
+- **テーマ**（`themes/`）: 色（黒と2色）・書体・角の丸み。スライドごとに選ぶか、`make-theme.mjs` で作る。標準は report-html と同じデジタル庁デザインシステムの色と書体。キーカラーだけは、テーマとは別にカラーパレット（`apply-colors.mjs`。report-html と同じもの）で替えられる
 - **グランドルール**（`ground-rules.md`）: 文字の大きさ・色の数・揃え・ステップの使い方など。利用者のガイド『How to Design Presentation』から。どのテーマでも変えない
 
 - 1枚は 1920×1080px（16:9）。開いた画面に合わせて全体を縮めるので、どの画面でも同じ見た目になる
@@ -13,8 +13,8 @@
 - 配る資料（事前に配る・オンラインで各自が読む）は、文字を小さくした「配る資料の大きさ」で作れる。それでも、どの文字も 28px（14pt）より小さくしない
 - 構成はピラミッドで組み、ストーリーボード（1 枚ずつの見出し・型・数値の表）にして見せてから作る（`structure.md`）。判断してもらう資料には、想定質問への答えを補足資料として付ける（`appendix.md`）
 - 1 枚の中身の組み立て方（型）を、ワイヤーフレームの 83 型から目的で選べる（`types.md`）。見本は `examples/types-handout.html`
-- グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）と、関係や流れの図（関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）は、スライドに書いたデータから、テーマの色の SVG で描く（`scripts/chart.mjs`）。主役だけを主の色にし、凡例を使わず名前を直接書く
-- 段組みの段・流れの手順の見出しの上と、関係図・循環・ビジネスモデルの点には、アイコン（Material Symbols）を置ける（`scripts/icons.mjs`）。色は隣の文字と同じになる。使えるアイコンは `examples/icons.html` で見られる
+- グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）と、関係や流れの図（関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）は、スライドに書いたデータから、テーマの色の SVG で描く（`scripts/chart.mjs`）。主役だけをキーカラーにし、凡例を使わず名前を直接書く
+- 段組みの段・流れの手順の見出しの上と、関係図・循環・ビジネスモデルのノードには、アイコン（Material Symbols）を置ける（`scripts/icons.mjs`）。色は隣の文字と同じになる。使えるアイコンは `examples/icons.html` で見られる
 - 最後に、全部のスライドを画像にして、崩れとグランドルールに反する所（小さい文字・テーマにない色・足りないコントラスト比・AI が作りがちな形など）を確かめる（`scripts/check-slides.mjs`）
 - 頼まれたら、Claude の Artifact で公開できる形に作り替え、リンクで共有する（`scripts/to-artifact.mjs`）。Artifact の中では、発表者の画面と印刷は使えない
 
@@ -63,7 +63,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `diagrams.md` | 図の部品（chart.mjs で描く関係や流れの図、ヒートマップ、CSS で組む図）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方 |
 | `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`） |
-| `examples/` | テーマごとの見本、色の組ごとの見本（`colors-` で始まるもの。テーマは dads）、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
+| `examples/` | テーマごとの見本、カラーパレットごとの見本（`colors-` で始まるもの。テーマは dads）、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `types/` | 型の見本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る |
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる。ヒートマップの表に濃さを付ける。report-html の graph.mjs もグラフを描くのに使う（`shared/` の写し） |
@@ -71,11 +71,11 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/icons-data.mjs` | icons.mjs と chart.mjs が使うアイコン（Material Symbols の Outlined・太さ 300 から 172 個）と、ライセンスの全文。リポジトリの `scripts/import-icons.mjs` が作る（`shared/` の写し） |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |
-| `scripts/apply-colors.mjs` | テーマはそのままで、主の色だけを色の組（デジタル庁のダッシュボードのガイドブックの 7 系統と、make-palette.mjs で作ったもの）に替える（`shared/` の写し） |
-| `scripts/make-palette.mjs` | 好きな 1 色から色の組を作り、コントラスト比を確かめる（`shared/` の写し） |
-| `scripts/palette.mjs` | 用意した色の組と、色の組の計算（`shared/` の写し） |
+| `scripts/apply-colors.mjs` | テーマはそのままで、キーカラーだけをカラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統と、make-palette.mjs で作ったもの）に替える（`shared/` の写し） |
+| `scripts/make-palette.mjs` | 好きな 1 色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |
+| `scripts/palette.mjs` | 用意したカラーパレットと、カラーパレットの計算（`shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
-| `palettes/` | make-palette.mjs で作った色の組。作るまではない |
+| `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
 | `scripts/check-slides.mjs` | スライドを 1 枚ずつ画像にし、はみ出し・文字の大きさ・AI が作りがちな形・グラフの描き直し忘れ・〈…〉・コードのコピーのボタン・操作・PDF を調べる |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
@@ -89,7 +89,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 |---|---|
 | 利用者が AI の作ったスライドに入れた赤ペンの指摘（2026年11月） | AI が作りがちな形を避ける決まり（見出しの名札・意味のないかぎかっこ・ラベルのくり返し・0 で埋めた番号・飾りの縦線・幅のずれ・長い注釈など）と、その自動の確かめ |
 | 『How to Design Presentation』（利用者のガイド） | 1 枚 1 メッセージ、文字の大きさ（24pt・最低 18pt）、黒と 2 色、要素ごとに動きを付けない、語の途中で改行しない、吹き出しと矢印の使い方 |
-| ir-onetone-deck（pptx を作るスキル） | ピラミッドとストーリーボードで構成を決める手順、想定質問と補足資料の手順、素材にない数値を作らない決まりと〈…〉、グラフの作法（主役だけ主の色・凡例なし・0 から伸ばす棒）、主の色の使いどころ |
+| ir-onetone-deck（pptx を作るスキル） | ピラミッドとストーリーボードで構成を決める手順、想定質問と補足資料の手順、素材にない数値を作らない決まりと〈…〉、グラフの作法（主役だけキーカラー・凡例なし・0 から伸ばす棒）、キーカラーの使いどころ |
 | デジタル庁の色で作ったスライドのワイヤーフレーム（83 型） | 型の索引（`types.md`）と、目的から型を選ぶ表。部品の形は、グランドルールに合わせて作り直した |
 | バーバラ・ミント『考える技術・書く技術』、山﨑康司『入門 考える技術・書く技術【スライド編】』 | ピラミッドの原則（ir-onetone-deck を通して。本の文は引用していない） |
 | Financial Times のグラフの選び方（Visual Vocabulary） | データの関係からグラフの型を選ぶ表（ir-onetone-deck を通して） |

@@ -67,7 +67,7 @@
   document.addEventListener('slide-html:change', update);
   update();
 
-  // 今のページ番号の色は、テーマの主の色の文字（--primary-text）。いちばん暗い背景（黒）の上に置いたパネル
+  // 今のページ番号の色は、テーマのキーカラーの文字（--primary-text）。いちばん暗い背景（黒）の上に置いたパネル
   // （style.css の面の白 80% で、明るさ 0.604）とのコントラスト比が 4.5:1 に届かないテーマでは、濃いほうの色にする。
   // 色は 1px のキャンバスに塗ってから RGB で読む。テーマが oklch などで書いてあると、getComputedStyle は
   // rgb() ではなくその書き方のまま返すため
