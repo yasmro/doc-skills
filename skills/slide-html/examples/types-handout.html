@@ -468,6 +468,9 @@ body {
   line-height: 1.35;
 }
 .col.is-recommended { border: 4px solid var(--primary); background: var(--primary-light); }
+/* アイコン（scripts/icons.mjs が SVG を入れる）。段組みの段（.col）と流れの手順（.flow > li）の、見出しの上だけに置く。色は隣の文字と同じ */
+.icon { display: inline-flex; flex: none; width: 64px; height: 64px; }
+.icon svg { width: 100%; height: 100%; }
 .col.is-weak { background: var(--paper-sub); }
 
 /* ラベル（丸い小さな札）。.col の頭や、図の中の名前に使う */
@@ -1382,23 +1385,26 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <h2>予約の仕組みを入れ替える A案が、費用・早さ・効き目で勝る</h2>
   <div class="cols cols-3 is-plain">
     <div class="col">
+      <span class="icon" data-icon="payments"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M535.38-436.92q-41.92 0-70.96-29.04-29.03-29.04-29.03-70.96 0-41.93 29.03-70.96 29.04-29.04 70.96-29.04 41.93 0 70.96 29.04 29.04 29.03 29.04 70.96 0 41.92-29.04 70.96-29.03 29.04-70.96 29.04ZM242.31-298.46q-23.5 0-40.6-17.1-17.09-17.1-17.09-40.6v-361.53q0-23.5 17.09-40.6 17.1-17.09 40.6-17.09h586.15q23.5 0 40.6 17.09 17.09 17.1 17.09 40.6v361.53q0 23.5-17.09 40.6-17.1 17.1-40.6 17.1H242.31Zm74.61-45.39h436.93q0-36.23 25.39-61.57 25.39-25.35 61.53-25.35v-212.31q-36.23 0-61.58-25.39-25.34-25.4-25.34-61.53H316.92q0 36.23-25.39 61.58-25.4 25.34-61.53 25.34v212.31q36.23 0 61.58 25.4 25.34 25.39 25.34 61.52Zm450 156.16H131.54q-23.5 0-40.6-17.1-17.09-17.1-17.09-40.6v-410.76h45.38v410.76q0 4.62 3.85 8.47 3.85 3.84 8.46 3.84h635.38v45.39ZM242.31-343.85H230V-730h12.31q-5 0-8.66 3.65-3.65 3.66-3.65 8.66v361.53q0 5.01 3.65 8.66 3.66 3.65 8.66 3.65Z"/></svg></span>
       <h3>初年度の費用が 600万円減る</h3>
       <div class="kpi is-key"><span class="kpi-label">A案の初年度の費用</span><span class="kpi-value">960<small>万円</small></span><span class="kpi-compare">今は年 1,560万円</span></div>
       <p>追加で借りている会議室を、9月末でやめられる。</p>
     </div>
     <div class="col">
+      <span class="icon" data-icon="schedule"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="m630.08-295.46 33.84-33.85-159-160.01v-200.22h-45.38v218.85l170.54 175.23ZM480.07-100q-78.22 0-147.4-29.92t-120.99-81.71q-51.81-51.79-81.75-120.94Q100-401.71 100-479.93q0-78.22 29.92-147.4t81.71-120.99q51.79-51.81 120.94-81.75Q401.71-860 479.93-860q78.22 0 147.4 29.92t120.99 81.71q51.81 51.79 81.75 120.94Q860-558.29 860-480.07q0 78.22-29.92 147.4t-81.71 120.99q-51.79 51.81-120.94 81.75Q558.29-100 480.07-100ZM480-480Zm0 334.61q138.08 0 236.35-98.26 98.26-98.27 98.26-236.35 0-138.08-98.26-236.35-98.27-98.26-236.35-98.26-138.08 0-236.35 98.26-98.26 98.27-98.26 236.35 0 138.08 98.26 236.35 98.27 98.26 236.35 98.26Z"/></svg></span>
       <h3>3か月で使い始められる</h3>
       <div class="kpi"><span class="kpi-label">契約から使い始めるまで</span><span class="kpi-value">3<small>か月</small></span><span class="kpi-compare">B案は 8か月</span></div>
       <p>B案では、9月末の解約に間に合わない。</p>
     </div>
     <div class="col">
+      <span class="icon" data-icon="meeting_room"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M150-140v-45.39h88.93V-820h352.68v43.46h130.46v591.15H810V-140H676.69v-591.15h-85.08V-140H150Zm134.31-634.61v589.22-589.22Zm198.84 319.65q10.16-10.35 10.16-25.04t-10.16-25.04q-10.15-10.34-25.03-10.34-14.89 0-25.23 10.34-10.35 10.35-10.35 25.04t10.35 25.04q10.34 10.34 25.23 10.34 14.88 0 25.03-10.34ZM284.31-185.39h261.92v-589.22H284.31v589.22Z"/></svg></span>
       <h3>空予約の7割を防げる</h3>
       <div class="kpi"><span class="kpi-label">15分で空ければ残らない空予約</span><span class="kpi-value">72<small>%</small></span><span class="kpi-compare">取り消し忘れ 41% と定例の止め忘れ 31%</span></div>
       <p>どちらも、使い始めの確かめがなければ空く。</p>
     </div>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 3 結論＋3つの根拠。部品: .cols.cols-3.is-plain（枠のない段組み）。3つ以上を並べるときは、枠の箱を横に並べない。結論は見出しで言い、段の題名は根拠そのものの文にする（「根拠1」のような名札にしない）。</aside>
+  <aside class="notes">型 3 結論＋3つの根拠。部品: .cols.cols-3.is-plain（枠のない段組み）。3つ以上を並べるときは、枠の箱を横に並べない。結論は見出しで言い、段の題名は根拠そのものの文にする（「根拠1」のような名札にしない）。段の見出しの上のアイコン（span.icon）は、3つの段のすべてに置く（scripts/icons.mjs が入れる）。</aside>
 </section>
 
 <!-- ============ 決裁・依頼事項（型 58） ============ -->
@@ -1776,11 +1782,11 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <span class="kicker">相関・関係図</span>
   <h2>予約の仕組みが、社員・部署・端末・チャットをつなぐ</h2>
   <figure class="figure chart">
-    <script type="application/json">{"type": "hub", "alt": "予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる", "width": 1664, "height": 520, "center": {"name": "予約の仕組み"}, "nodes": [{"name": "社員", "desc": "予約と取り消し"}, {"name": "入口の端末", "desc": "使い始めを知らせる"}, {"name": "チャット", "desc": "空いた部屋を知らせる"}, {"name": "総務部", "desc": "使われ方の報告を受ける"}, {"name": "情報システム部", "desc": "設定と保守"}, {"name": "経理部", "desc": "費用を払う"}], "emph": "入口の端末"}</script>
-<svg class="chart" data-chart="196cf0f2" data-kind="hub" viewBox="0 0 1664 520" width="1664" height="520" role="img" aria-labelledby="chart-196cf0f2-7"><title id="chart-196cf0f2-7">予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる</title><line x1="730.8" y1="181.7" x2="608" y2="86.7" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="704" y1="260" x2="608" y2="260" style="stroke: var(--primary); stroke-width: 4px"/><line x1="730.8" y1="338.3" x2="608" y2="433.3" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="933.2" y1="181.7" x2="1056" y2="86.7" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="960" y1="260" x2="1056" y2="260" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="933.2" y1="338.3" x2="1056" y2="433.3" style="stroke: var(--ink-muted); stroke-width: 2px"/><circle cx="832" cy="260" r="128" style="fill: var(--primary)"/><text x="832" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="260" dominant-baseline="middle">予約の仕組み</text><rect x="0" y="36.3" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="304" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="68.5" dominant-baseline="middle">社員</text><text x="304" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="104.9" dominant-baseline="middle">予約と取り消し</text><rect x="0" y="209.6" width="608" height="100.8" rx="8" style="fill: var(--primary-light); stroke: var(--primary); stroke-width: 4px"/><text x="304" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="241.8" dominant-baseline="middle">入口の端末</text><text x="304" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.2" dominant-baseline="middle">使い始めを知らせる</text><rect x="0" y="382.9" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="304" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="415.1" dominant-baseline="middle">チャット</text><text x="304" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="451.5" dominant-baseline="middle">空いた部屋を知らせる</text><rect x="1056" y="36.3" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1360" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="68.5" dominant-baseline="middle">総務部</text><text x="1360" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="104.9" dominant-baseline="middle">使われ方の報告を受ける</text><rect x="1056" y="209.6" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1360" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="241.8" dominant-baseline="middle">情報システム部</text><text x="1360" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.2" dominant-baseline="middle">設定と保守</text><rect x="1056" y="382.9" width="608" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><text x="1360" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="415.1" dominant-baseline="middle">経理部</text><text x="1360" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="451.5" dominant-baseline="middle">費用を払う</text></svg>
+    <script type="application/json">{"type": "hub", "alt": "予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる", "width": 1664, "height": 520, "center": {"name": "予約の仕組み", "icon": "calendar_month"}, "nodes": [{"name": "社員", "desc": "予約と取り消し", "icon": "groups"}, {"name": "入口の端末", "desc": "使い始めを知らせる", "icon": "tablet_mac"}, {"name": "チャット", "desc": "空いた部屋を知らせる", "icon": "chat"}, {"name": "総務部", "desc": "使われ方の報告を受ける", "icon": "corporate_fare"}, {"name": "情報システム部", "desc": "設定と保守", "icon": "engineering"}, {"name": "経理部", "desc": "費用を払う", "icon": "payments"}], "emph": "入口の端末"}</script>
+<svg class="chart" data-chart="b7a7a8d7" data-kind="hub" viewBox="0 0 1664 520" width="1664" height="520" role="img" aria-labelledby="chart-b7a7a8d7-7"><title id="chart-b7a7a8d7-7">予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる</title><line x1="699.5" y1="170.3" x2="576" y2="86.7" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="672" y1="260" x2="576" y2="260" style="stroke: var(--primary); stroke-width: 4px"/><line x1="699.5" y1="349.7" x2="576" y2="433.3" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="964.5" y1="170.3" x2="1088" y2="86.7" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="992" y1="260" x2="1088" y2="260" style="stroke: var(--ink-muted); stroke-width: 2px"/><line x1="964.5" y1="349.7" x2="1088" y2="433.3" style="stroke: var(--ink-muted); stroke-width: 2px"/><circle cx="832" cy="260" r="160" style="fill: var(--primary)"/><g class="icon-svg" transform="translate(716 284) scale(0.05)" aria-hidden="true"><path d="M197.69-100q-23.53 0-40.61-17.08T140-157.69v-579.23q0-23.53 17.08-40.61t40.61-17.08h73.85v-70h50.38v70h317.69v-70h49.23v70h73.47q23.53 0 40.61 17.08T820-736.92v579.23q0 23.53-17.08 40.61T762.31-100H197.69Zm0-45.39h564.62q4.61 0 8.46-3.84 3.84-3.85 3.84-8.46V-555H185.39v397.31q0 4.61 3.84 8.46 3.85 3.84 8.46 3.84Zm-12.3-454.99h589.22v-136.54q0-4.62-3.84-8.46-3.85-3.85-8.46-3.85H197.69q-4.61 0-8.46 3.85-3.84 3.84-3.84 8.46v136.54Zm0 0v-148.85 148.85ZM480-396.92q-14.69 0-25.04-10.35-10.34-10.34-10.34-25.04 0-14.69 10.34-25.04 10.35-10.34 25.04-10.34t25.04 10.34q10.34 10.35 10.34 25.04 0 14.7-10.34 25.04-10.35 10.35-25.04 10.35Zm-185.04-10.35q-10.34-10.34-10.34-25.04 0-14.69 10.34-25.04 10.35-10.34 25.04-10.34t25.04 10.34q10.34 10.35 10.34 25.04 0 14.7-10.34 25.04-10.35 10.35-25.04 10.35t-25.04-10.35ZM640-396.92q-14.69 0-25.04-10.35-10.34-10.34-10.34-25.04 0-14.69 10.34-25.04 10.35-10.34 25.04-10.34t25.04 10.34q10.34 10.35 10.34 25.04 0 14.7-10.34 25.04-10.35 10.35-25.04 10.35ZM480-240q-14.69 0-25.04-10.35-10.34-10.34-10.34-25.03 0-14.7 10.34-25.04 10.35-10.35 25.04-10.35t25.04 10.35q10.34 10.34 10.34 25.04 0 14.69-10.34 25.03Q494.69-240 480-240Zm-185.04-10.35q-10.34-10.34-10.34-25.03 0-14.7 10.34-25.04 10.35-10.35 25.04-10.35t25.04 10.35q10.34 10.34 10.34 25.04 0 14.69-10.34 25.03Q334.69-240 320-240t-25.04-10.35ZM640-240q-14.69 0-25.04-10.35-10.34-10.34-10.34-25.03 0-14.7 10.34-25.04 10.35-10.35 25.04-10.35t25.04 10.35q10.34 10.34 10.34 25.04 0 14.69-10.34 25.03Q654.69-240 640-240Z" style="fill: var(--on-primary)"/></g><text x="864" text-anchor="middle" style="fill: var(--on-primary); font-size: 28px; font-weight: 700" y="260" dominant-baseline="middle">予約の仕組み</text><rect x="0" y="36.3" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(158 110.667) scale(0.05)" aria-hidden="true"><path d="M20-248.46v-41.46q0-36.65 39.77-60.29t103.68-23.64q10.25 0 21.09.7 10.85.69 21.85 2.34-6.85 16.2-10.47 32.47-3.61 16.28-3.61 33.34v56.54H20Zm240 0v-55q0-28.09 15.77-51.35 15.77-23.27 45.46-40.57 29.69-17.31 70.16-25.96 40.46-8.66 88.46-8.66 48.92 0 89.38 8.66 40.46 8.65 70.15 25.96 29.7 17.3 45.16 40.57Q700-331.55 700-303.46v55H260Zm507.69 0v-56.42q0-17.97-3.11-34.24-3.12-16.26-10.35-31.61 11.77-1.73 22.36-2.42 10.6-.7 20.72-.7 64.03 0 103.36 23.2Q940-327.46 940-289.92v41.46H767.69ZM305-293.85h350v-8.69q1.15-36.61-47.23-59.34-48.39-22.73-127.77-22.73-79 0-127.58 22.73-48.57 22.73-47.42 59.96v8.07ZM162.54-405.38q-25 0-42.81-17.95-17.81-17.94-17.81-43.21 0-25.15 17.95-42.96 17.94-17.81 43.21-17.81 25.15 0 43.15 17.81t18 43.51q0 24.61-17.79 42.61t-43.9 18Zm634.33 0q-24.72 0-42.72-18.07-18-18.06-18-42.97 0-25.27 18.07-43.08 18.06-17.81 43.16-17.81 25.46 0 43.27 17.81 17.81 17.81 17.81 43.4 0 24.96-17.76 42.84-17.76 17.88-43.83 17.88ZM480.14-460q-43.22 0-73.6-30.29-30.38-30.28-30.38-73.55 0-44.14 30.28-73.99 30.29-29.86 73.56-29.86 44.13 0 73.99 29.82 29.85 29.81 29.85 73.89 0 43.21-29.81 73.6Q524.21-460 480.14-460Zm.4-45.38q24.69 0 41.31-16.97 16.61-16.96 16.61-42.04 0-24.68-16.72-41.3-16.71-16.61-41.39-16.61-24.58 0-41.7 16.71-17.11 16.72-17.11 41.4 0 24.58 16.96 41.69 16.97 17.12 42.04 17.12ZM480-293.85Zm0-269.99Z" style="fill: var(--ink)"/></g><text x="320" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="68.5" dominant-baseline="middle">社員</text><text x="320" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="104.9" dominant-baseline="middle">予約と取り消し</text><rect x="0" y="209.6" width="576" height="100.8" rx="8" style="fill: var(--primary-light); stroke: var(--primary); stroke-width: 4px"/><g class="icon-svg" transform="translate(130 284) scale(0.05)" aria-hidden="true"><path d="M499.96-139.25q8.12-8.1 8.12-19.88t-8.3-19.98q-8.3-8.2-19.96-8.2-11.67 0-19.78 8.38-8.12 8.37-8.12 20.15t8.3 19.7q8.3 7.92 19.96 7.92 11.67 0 19.78-8.09ZM197.69-60q-23.59 0-40.64-17.05T140-117.69v-724.62q0-23.59 17.05-40.64T197.69-900h564.62q23.59 0 40.64 17.05T820-842.31v724.62q0 23.59-17.05 40.64T762.31-60H197.69Zm-12.3-152.69v95q0 5.38 3.46 8.84t8.84 3.46h564.62q5.38 0 8.84-3.46t3.46-8.84v-95H185.39Zm0-45.39h589.22v-508.46H185.39v508.46Zm0-553.84h589.22v-30.39q0-5.38-3.46-8.84t-8.84-3.46H197.69q-5.38 0-8.84 3.46t-3.46 8.84v30.39Zm0 0v-42.69 42.69Zm0 599.23v107.3-107.3Z" style="fill: var(--primary-text)"/></g><text x="320" text-anchor="middle" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="241.8" dominant-baseline="middle">入口の端末</text><text x="320" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.2" dominant-baseline="middle">使い始めを知らせる</text><rect x="0" y="382.9" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(116 457.333) scale(0.05)" aria-hidden="true"><path d="M250-409.39h294.92v-45.38H250v45.38Zm0-127.3h460v-45.39H250v45.39ZM250-664h460v-45.38H250V-664ZM100-118.46v-683.85q0-23.53 17.08-40.61T157.69-860h644.62q23.53 0 40.61 17.08T860-802.31v484.62q0 23.53-17.08 40.61T802.31-260H241.54L100-118.46Zm121.69-186.93h580.62q4.61 0 8.46-3.84 3.84-3.85 3.84-8.46v-484.62q0-4.61-3.84-8.46-3.85-3.84-8.46-3.84H157.69q-4.61 0-8.46 3.84-3.84 3.85-3.84 8.46v577.69l76.3-80.77Zm-76.3 0v-509.22 509.22Z" style="fill: var(--ink)"/></g><text x="320" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="415.1" dominant-baseline="middle">チャット</text><text x="320" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="451.5" dominant-baseline="middle">空いた部屋を知らせる</text><rect x="1088" y="36.3" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(1190 110.667) scale(0.05)" aria-hidden="true"><path d="M94.62-136.92v-700h372.69v163.46h398.07v536.54H94.62ZM140-182.31h281.92v-118.46H140v118.46Zm0-163.84h281.92v-118.08H140v118.08Zm0-163.47h281.92v-118.46H140v118.46Zm0-163.84h281.92v-118.08H140v118.08Zm327.31 491.15H820v-445.77H467.31v445.77ZM555-464.23v-45.39h151.54v45.39H555Zm0 163.46v-45.38h151.54v45.38H555Z" style="fill: var(--ink)"/></g><text x="1408" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="68.5" dominant-baseline="middle">総務部</text><text x="1408" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="104.9" dominant-baseline="middle">使われ方の報告を受ける</text><rect x="1088" y="209.6" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(1246 284) scale(0.05)" aria-hidden="true"><path d="M59.31-136.16v-74.3q0-30.15 14.65-50.15 14.66-20 41.73-33.24 52.08-25.23 112.04-41.07 59.96-15.85 128.73-15.85 68.77 0 128.54 15.85 59.77 15.84 112.23 41.07 26.69 13.24 41.54 33.24 14.84 20 14.84 50.15v74.3H59.31Zm45.38-45.38h503.54v-28.92q0-16.54-9.65-26.81-9.66-10.27-23.2-16.42-41.84-19-95.8-35.35-53.97-16.34-123.12-16.34t-123.31 16.34q-54.15 16.35-95.61 35.35-13.54 6.15-23.19 16.42-9.66 10.27-9.66 26.81v28.92Zm156.08-286.08q-37-37.61-37-97.38h-9.23q-7.23 0-12.46-5.23t-5.23-12.27q0-7.04 5.23-12.46 5.23-5.42 12.46-5.42h9.23q.39-33.85 15.77-61.43 15.38-27.57 42.77-48.34v38.61q0 5.62 4.31 9.73 4.3 4.12 9.92 4.12 6.23 0 10.04-4.12 3.8-4.11 3.8-9.73v-51.61q8-2.39 21.24-4.27 13.23-1.89 25.46-1.89t25.46 1.89q13.23 1.88 21.23 4.27v51.61q0 5.62 3.81 9.73 3.8 4.12 10.03 4.12 5.62 0 9.93-4.12 4.31-4.11 4.31-9.73v-38.61q27.76 20.77 42.15 48.34 14.38 27.58 15.15 61.43h9.23q7.23 0 12.46 5.42 5.24 5.42 5.24 12.46 0 7.04-5.24 12.27-5.23 5.23-12.46 5.23h-9.23q0 59.77-37.19 97.38Q414.77-430 356.27-430t-95.5-37.62Zm159.38-31.99q23.62-24.24 23.62-63.08H269.15q0 38.84 23.62 63.08 23.61 24.23 63.69 24.23t63.69-24.23Zm238.31 135.92-1.23-28.62q-7.38-3.23-15.85-8.61-8.46-5.39-14.46-10.77l-26 13.61L582-426.62l25.62-17.46q-2-4.38-2.2-8.46-.19-4.08-.19-8.27 0-4.19.19-7.88.2-3.69 2.2-8.46L582-495l18.92-28.54 26 13.62q7-5.39 14.96-10.58 7.97-5.19 15.35-8.81l1.23-28.23h35.39l1.61 28.23q7.39 3.62 15.35 8.81t14.96 10.58l25.61-13.62L770.69-495l-25.61 17.85q2 4.77 2 8.46v16.15q0 4.08-2 8.46l25.61 17.46-19.31 28.54-25.61-13.61q-6 5.38-14.46 10.77-8.46 5.38-15.85 8.61l-1.61 28.62h-35.39Zm45.46-69.35q11.39-11.19 11.39-27.58 0-16.38-11.39-27.76-11.38-11.39-27.77-11.39-16.38 0-27.57 11.39-11.2 11.38-11.2 27.76 0 16.39 11.2 27.58 11.19 11.19 27.57 11.19 16.39 0 27.77-11.19Zm60.62-151.5-6.31-31.54q-10.77-3.23-23.19-11-12.43-7.77-19.43-16.92l-37.46 14.85-16.92-29.23 31.15-23.39q-2-5.38-3.5-11.96-1.5-6.58-1.5-12.77 0-6.19 1.5-12.96 1.5-6.77 3.5-12.16l-31.15-22.99 16.92-29.24 37.46 14.47q7-9.16 19.43-17.23 12.42-8.08 23.19-10.31l6.31-31.54h32.23l6.31 31.54q10.77 2.23 23.19 10.31 12.42 8.07 19.81 17.23l37.07-14.47 16.93 29.24-31.16 22.99q2 5.39 3.5 12.16 1.5 6.77 1.5 12.96 0 6.19-1.5 12.77-1.5 6.58-3.5 11.96l31.16 23.39-16.93 29.23L846.08-644q-7.39 9.15-19.81 16.92-12.42 7.77-23.19 11l-6.31 31.54h-32.23Zm57.81-80.27q16.5-16.5 16.5-41.69 0-25.19-16.5-41.69-16.5-16.5-41.7-16.5-25.19 0-41.69 16.5-16.5 16.5-16.5 41.69 0 25.19 16.5 41.69 16.5 16.5 41.69 16.5 25.2 0 41.7-16.5ZM356.46-181.54Z" style="fill: var(--ink)"/></g><text x="1408" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="241.8" dominant-baseline="middle">情報システム部</text><text x="1408" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="278.2" dominant-baseline="middle">設定と保守</text><rect x="1088" y="382.9" width="576" height="100.8" rx="8" style="fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2px"/><g class="icon-svg" transform="translate(1274 457.333) scale(0.05)" aria-hidden="true"><path d="M535.38-436.92q-41.92 0-70.96-29.04-29.03-29.04-29.03-70.96 0-41.93 29.03-70.96 29.04-29.04 70.96-29.04 41.93 0 70.96 29.04 29.04 29.03 29.04 70.96 0 41.92-29.04 70.96-29.03 29.04-70.96 29.04ZM242.31-298.46q-23.5 0-40.6-17.1-17.09-17.1-17.09-40.6v-361.53q0-23.5 17.09-40.6 17.1-17.09 40.6-17.09h586.15q23.5 0 40.6 17.09 17.09 17.1 17.09 40.6v361.53q0 23.5-17.09 40.6-17.1 17.1-40.6 17.1H242.31Zm74.61-45.39h436.93q0-36.23 25.39-61.57 25.39-25.35 61.53-25.35v-212.31q-36.23 0-61.58-25.39-25.34-25.4-25.34-61.53H316.92q0 36.23-25.39 61.58-25.4 25.34-61.53 25.34v212.31q36.23 0 61.58 25.4 25.34 25.39 25.34 61.52Zm450 156.16H131.54q-23.5 0-40.6-17.1-17.09-17.1-17.09-40.6v-410.76h45.38v410.76q0 4.62 3.85 8.47 3.85 3.84 8.46 3.84h635.38v45.39ZM242.31-343.85H230V-730h12.31q-5 0-8.66 3.65-3.65 3.66-3.65 8.66v361.53q0 5.01 3.65 8.66 3.66 3.65 8.66 3.65Z" style="fill: var(--ink)"/></g><text x="1408" text-anchor="middle" style="fill: var(--ink); font-size: 28px; font-weight: 700" y="415.1" dominant-baseline="middle">経理部</text><text x="1408" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="451.5" dominant-baseline="middle">費用を払う</text></svg>
   </figure>
   <p class="takeaway"><b>要の所</b>入口の端末の確かめがないと、予約は15分で空く。</p>
-  <aside class="notes">型 25 相関・関係図。部品: .figure.chart（chart.mjs の hub。中央とまわり 2〜6 つを線でつなぐ）。見てほしい相手だけを emph にする。</aside>
+  <aside class="notes">型 25 相関・関係図。部品: .figure.chart（chart.mjs の hub。中央とまわり 2〜6 つを線でつなぐ）。見てほしい相手だけを emph にする。点の "icon" に Material Symbols の名前を書くと、名前の左にアイコンが入る（すべての点に付けるか、どれにも付けない）。</aside>
 </section>
 
 <!-- ============ 同心円・対象範囲（型 38） ============ -->
@@ -1941,13 +1947,13 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   <span class="kicker">プロセス・手順</span>
   <h2>2月に契約し、4月に本社で試し、7月に全社で使い始める</h2>
   <ol class="flow">
-    <li><h3>仕組みを選んで契約する</h3><p>2月・総務部</p></li>
-    <li><h3>部屋と端末を設定する</h3><p>3月・情報システム部</p></li>
-    <li><h3>総務部と営業部で試す</h3><p>4〜6月・2部署</p></li>
-    <li><h3>本社の全部の部屋で使う</h3><p>7月から・全社</p></li>
+    <li><span class="icon" data-icon="handshake"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M471.54-146.54q6.92 0 14.77-3.08 7.84-3.07 12.61-8.23l326.62-327.23q14.15-14.15 21.81-30.82 7.65-16.66 7.65-34.87 0-18.54-7.65-36.5-7.66-17.96-21.81-32.12l-167.31-167.3q-14.15-14.16-30.96-21.23-16.81-7.08-35.35-7.08-18.2 0-35.06 7.08-16.86 7.07-30.63 21.23l-28 28L577.31-679q11.84 12.46 20.5 29.42 8.65 16.97 8.65 36.27 0 33.77-25.27 58.54Q555.92-530 522.54-530q-21.54 0-36.69-6.35-15.16-6.34-27.69-18.64l-74.47-74.7-178.3 178.3q-5.77 5.77-8.54 13.03-2.77 7.26-2.77 14.73 0 14.55 9.46 23.82t23.67 9.27q7.87 0 15.1-3.58 7.23-3.57 12-8.34l133-133 32 32-132.39 132q-5.77 6.15-8.54 13.5-2.76 7.34-2.76 14.88 0 13.54 9.96 23.5t23.5 9.96q7.54 0 14.77-3.07 7.23-3.08 12-8.23l137.61-137.62 32 32-137 136.62q-4.77 5.15-8.04 12.83-3.27 7.68-3.27 15.55 0 13.54 9.97 23.5 9.96 9.96 23.5 9.96 7.53 0 14.26-2.77 6.74-2.77 12.51-8.54L555-377l32 32-137.62 137.61q-5.77 5.77-8.53 13.5-2.77 7.74-2.77 14.27 0 15.16 9.34 24.12 9.35 8.96 24.12 8.96Zm.06 45.38q-31.14 0-54.45-23.34-23.3-23.35-24.46-58.31-34-1.81-56.8-23.65-22.81-21.85-24.74-57.77-35.53-2.31-57.46-24.66-21.92-22.34-23.46-56.88-34.69-1.92-58.11-23.46-23.43-21.54-23.43-55.39 0-15.84 6.34-31.74 6.34-15.89 17.74-27.64l210.92-210.92L485.61-593q7.62 7.62 17.34 12.31 9.72 4.69 20.2 4.69 14.16 0 26.04-11.69 11.89-11.69 11.89-26.39 0-7.77-4.08-16.03-4.08-8.27-11.69-16.27L405-786.69q-14.15-14.16-31.15-21.23-17-7.08-35.54-7.08-18.21 0-34.68 7.08-16.48 7.07-30.57 21.09L133.69-647.39q-14.77 14.77-21.42 32.01-6.65 17.23-6.88 38.65-.62 17.96 6.53 34.92 7.16 16.96 17.62 30.81l-33.39 33q-15.38-18.92-25.57-45.69Q60.39-550.46 60-578.23q-.38-29.23 10.54-55.58 10.92-26.34 31.15-46.57L240-818.69q20.85-20.85 46.14-30.96 25.29-10.12 52.96-10.12t52.67 10.12q25 10.11 45.84 30.96l28.01 28 28-28q20.84-20.85 45.94-30.96 25.1-10.12 52.77-10.12t52.86 10.12q25.19 10.11 46.04 30.96l166.31 166.31q20.84 20.84 31.84 47.53 11 26.68 11 54.11t-11 52.43q-11 25-31.84 45.85L530.92-125.85q-12.23 12.62-27.41 18.66-15.19 6.03-31.91 6.03ZM358.92-623.31Z"/></svg></span><h3>仕組みを選んで契約する</h3><p>2月・総務部</p></li>
+    <li><span class="icon" data-icon="settings"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="m400.69-100-18.07-120.23q-20.54-7-44.23-20.35-23.7-13.34-40.85-28.27l-111.85 50.93-79.92-141.31 101.08-74.38q-2-10.54-2.89-23.01-.88-12.46-.88-23 0-10.15.88-22.61.89-12.46 2.89-24.16l-101.08-74.76 79.92-140.16 111.46 50.16q18.31-14.93 41.24-28.08 22.92-13.15 43.84-19.54L400.69-860h158.62l18.07 120.62q22.08 8.15 44.16 20.23 22.07 12.07 39.77 28l113.38-50.16 79.54 140.16-102.62 74.3q2.77 11.93 3.47 24 .69 12.08.69 22.85 0 10.38-.89 22.15-.88 11.77-3.27 24.47l102.23 74.15-79.92 141.31-112.61-51.31q-18.7 15.69-40.35 28.96-21.65 13.27-43.58 19.65L559.31-100H400.69Zm36.46-45.39h85.31L536.85-257q31.84-8 59.42-23.85 27.58-15.84 52.73-40.23l104.46 45.23 40-70.84L701-414.92q4-17.77 6.31-33.5 2.3-15.73 2.3-31.58 0-16.62-2-31.96-2-15.35-6.61-32.35l93.23-69-40-70.84-105.62 45.23q-21.07-23.69-50.84-41.77Q568-698.77 536.46-703l-13.61-111.61h-85.7l-13.23 111.23q-33.23 6.61-61.19 22.65t-52.11 41.42l-104.85-44.84-40 70.84 92.46 67.85q-4.38 15.84-6.69 32.15-2.31 16.31-2.31 33.69 0 16.62 2.31 32.54 2.31 15.93 6.31 32.16l-92.08 68.23 40 70.84 104.46-44.84q24 24.38 52.15 40.23 28.16 15.84 61.16 23.84l13.61 111.23Zm41.7-221.92q47.07 0 79.88-32.81 32.81-32.8 32.81-79.88t-32.81-79.88q-32.81-32.81-79.88-32.81-46.7 0-79.7 32.81-32.99 32.8-32.99 79.88t32.99 79.88q33 32.81 79.7 32.81ZM480-480Z"/></svg></span><h3>部屋と端末を設定する</h3><p>3月・情報システム部</p></li>
+    <li><span class="icon" data-icon="science"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M179.69-140q-31.76 0-45.15-29.39-13.38-29.38 8.69-53.69l245.69-282.69v-268.84h-56.61q-9.65 0-16.17-6.59-6.52-6.58-6.52-16.3 0-9.73 6.52-16.11 6.52-6.39 16.17-6.39h295.38q9.65 0 16.17 6.58 6.52 6.58 6.52 16.31 0 9.73-6.52 16.11-6.52 6.39-16.17 6.39h-56.61v268.84l245.69 282.69q22.07 24.31 8.69 53.69Q812.07-140 780.31-140H179.69Zm-8.92-45.39h618.46L525.69-489.15v-285.46h-91.38v285.46L170.77-185.39ZM478.38-480Z"/></svg></span><h3>総務部と営業部で試す</h3><p>4〜6月・2部署</p></li>
+    <li><span class="icon" data-icon="apartment"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M130-136.92v-536.54h163.85v-163.46h372.69v327.3H830v372.7H539.54v-163.85H420.46v163.85H130Zm45.38-45.39h118.47v-118.46H175.38v118.46Zm0-163.84h118.47v-118.08H175.38v118.08Zm0-163.47h118.47v-118.46H175.38v118.46Zm163.85 163.47h118.08v-118.08H339.23v118.08Zm0-163.47h118.08v-118.46H339.23v118.46Zm0-163.84h118.08v-118.08H339.23v118.08Zm163.46 327.31h118.46v-118.08H502.69v118.08Zm0-163.47h118.46v-118.46H502.69v118.46Zm0-163.84h118.46v-118.08H502.69v118.08Zm163.85 491.15h118.08v-118.46H666.54v118.46Zm0-163.84h118.08v-118.08H666.54v118.08Z"/></svg></span><h3>本社の全部の部屋で使う</h3><p>7月から・全社</p></li>
   </ol>
   <p class="takeaway"><b>急ぐ理由</b>7月末までに解約を伝えないと、9月末で追加の賃借をやめられない。</p>
-  <aside class="notes">型 5 プロセス・手順。部品: ol.flow（番号と矢印は CSS が付ける）。手順の題名は、それだけで何をするかがわかる句にし、時期と担当は下の文に書く。</aside>
+  <aside class="notes">型 5 プロセス・手順。部品: ol.flow（番号と矢印は CSS が付ける）。手順の題名は、それだけで何をするかがわかる句にし、時期と担当は下の文に書く。手順の見出しの上のアイコン（span.icon）は、番号の代わりにしない。</aside>
 </section>
 
 <!-- ============ ロードマップ（型 22） ============ -->
@@ -2376,5 +2382,210 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   document.dispatchEvent(new CustomEvent('slide-html:ready'));
 })();
 </script>
+<!-- @icons-license begin
+この資料のアイコンは Material Symbols（Copyright Google LLC。@material-symbols/svg-300@0.49.0）で、Apache License 2.0 のもとで使っている。全文:
+
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+@icons-license end -->
 </body>
 </html>

@@ -33,6 +33,8 @@ const SKILLS = {
       'scripts/flow.mjs': 'scripts/flow.mjs',
       'scripts/timeline.mjs': 'scripts/timeline.mjs',
       'scripts/chart.mjs': 'scripts/chart.mjs',
+      'scripts/icons.mjs': 'scripts/icons.mjs',
+      'scripts/icons-data.mjs': 'scripts/icons-data.mjs',
       'scripts/graph.mjs': 'scripts/graph.mjs',
       'scripts/check.mjs': 'scripts/check.mjs',
       'scripts/browser.mjs': 'scripts/browser.mjs',
@@ -54,6 +56,8 @@ const SKILLS = {
     files: {
       'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
       'scripts/chart.mjs': 'scripts/chart.mjs',
+      'scripts/icons.mjs': 'scripts/icons.mjs',
+      'scripts/icons-data.mjs': 'scripts/icons-data.mjs',
       'scripts/browser.mjs': 'scripts/browser.mjs',
       'scripts/to-artifact.mjs': 'scripts/to-artifact.mjs',
       'scripts/code-colors.mjs': 'scripts/code-colors.mjs',

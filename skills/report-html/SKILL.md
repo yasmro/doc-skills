@@ -31,10 +31,12 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `scripts/chart.mjs` | graph.mjs が使う、グラフを描く本体。slide-html と同じもの。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs が共通に使う部品（文字の幅・線の道筋・出力の形）。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
+| `scripts/icons.mjs` | HTML の中のアイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols のアイコンの `<svg>` を入れる。使える名前は `node scripts/icons.mjs --list`（リポジトリの `shared/` の写し） |
+| `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols から取り出した 172 個）と、そのライセンスの全文。開いて読まなくてよい（リポジトリの `shared/` の写し） |
 | `scripts/check.mjs` | HTML を画像にして、はみ出し・図の文字どうしの重なり・外部への読み込み・実際に使われた書体・拡大表示が開くか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。日英を切り替える資料では、日本語と英語の数の食い違いと訳し忘れを調べ、もう一方の言語でも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd`・`bilingual-aws.json`・`bilingual-timeline.json` もある）。要素の見本の図の元は、AWS の構成図が `portal.json`、判断の流れが `flow-alert.json`、時間の流れが `timeline-release.json`、グラフが `graph-load-time.json`。デザインを直すときに、崩れていないかをここで見る |
-| `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る。書体ごとの見本（`elements-gen.html` など）と、色の組ごとの見本（`elements-colors-green.html` など）も作る |
+| `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る。書体ごとの見本（`elements-gen.html` など）と、色の組ごとの見本（`elements-colors-green.html` など）も作る。使えるアイコンの一覧のページ（`examples/icons.html`）も作る |
 | `reference/` | デジタル庁のデザイントークン（色・文字の値）の全体と、そのライセンス（リポジトリの `shared/` の写し） |
 
 ## 手順
@@ -108,6 +110,13 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
    node scripts/apply-colors.mjs <出力した HTML> green
    ```
 
+8. 補足と注意の札にアイコンを付けたときは、`icons.mjs` でアイコンを入れる（`svg-guidelines.md` の「アイコン」）。名前を直したら、もう一度実行する。
+
+   ```bash
+   cd <スキルのフォルダ>
+   node scripts/icons.mjs <出力した HTML>
+   ```
+
 決まり:
 
 - ページの最後にある `<script>`（図の拡大表示・見出しのリンク・本文の幅の切り替えなど）は消さない。図ごとの「拡大して見る」ボタンと、見出しの「#」のリンクはこのスクリプトが付けるので、HTML に書き足さなくてよい。
@@ -135,6 +144,7 @@ node scripts/check.mjs <出力した HTML>
 - やり取りの図があれば、場面ごとに全部の手順を出して写した画像（`seq-01-1.png` …）も開く。
 - ダークモードの画像（`dark-01.png` …。ページに分けた資料では `dark-page-01-<節の id>-01.png` …）も、すべて開く。見るところ: 図の文字と線が暗い面の上で読めるか、塗った札や押した状態のボタンの文字が読めるか。
 - 埋め込んだとき（Orca など）の画像 `embedded-01.png`・`embedded-02.png` も開く。2 枚目はスクロールしたあとで、目次が左上に残っていればよい。
+- 「注意（直さなくても終わる。見直す）」の一覧が出たら、そのアイコンが要る場面かを見直す（`svg-guidelines.md` の「アイコン」）。
 - 画像で見て直したら、もう一度実行して画像を見直す。
 
 ### Orca のチャットで見せるとき
@@ -290,8 +300,8 @@ node scripts/apply-colors.mjs <出力した HTML> brand
 | 丸数字の手順 | `<ol class="circled">` | リストの番号が ①②③ になる。図の中の線の名前に付けた ① などと合わせて読む手順を、図の下に書く。11 からは「11.」になる |
 | やり取りの図 | `.seq`（seq.mjs が作る） | シーケンス図を「次へ」で 1 手ずつ送って見せる。場面が 2 つ以上あればタブで切り替える。図の下に手順のリストが付き、印刷すると全部並ぶ（`svg-guidelines.md`） |
 | コード | `<pre><code class="language-…">` | `language-` のあとに言語の名前（`js`・`ts`・`html`・`css`・`json`・`yaml`・`bash`・`python`・`sql` など）を書き、`scripts/code-colors.mjs` で色を付ける。ログやコマンドの出力のように色の要らないものは、class を付けない。コードの中の `<` `>` `&` は `&lt;` `&gt;` `&amp;` で書く。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる（外したものはスクリプトが知らせる）。check.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す |
-| 補足 | `.note` | 本筋から外れる情報 |
-| 注意 | `.note.note-warning` | 読み手がやる前に知っておくべきこと |
+| 補足 | `.note` | 本筋から外れる情報。札（`.note-label`）の頭にアイコン `info` を置いてよい（`svg-guidelines.md` の「アイコン」） |
+| 注意 | `.note.note-warning` | 読み手がやる前に知っておくべきこと。札の頭にアイコン `warning` を置いてよい |
 | 表 | `.table-wrap` > `table.data` | 横に長い表は `.table-wrap` の中で横に送れる。「画面」「回帰」のような短い区分の列は、セルに `.nowrap` を付けて字の途中で折り返さないようにする |
 | 戻るリンク | `.backlink` | 1件分の節の先頭に置き、一覧へ戻す |
 | 言語の切り替え | `.lang-toggle`（スクリプトが作る） | 日英を切り替える資料だけに出る。目次の題名の下に並べ、目次のない資料では本文の上の右端に置く。文字は切り替えた先の言語の名前（English・日本語）で、押しても幅は変わらない（下の「日英を切り替えるとき」） |
@@ -407,7 +417,7 @@ node scripts/apply-colors.mjs <出力した HTML> brand
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、色の組（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す（README.md の「直すとき」）。
+   - 色・面・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、色の組（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意の札などに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html`、`blue` を除く色の組ごとに `examples/elements-colors-<組>.html` もできる）。

@@ -28,12 +28,14 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `diagrams.md` | 図の部品。関係や流れの図（chart.mjs の関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）、ヒートマップ、CSS で組む図（マトリクス・ピラミッド・組織図・レイヤー・数式・積んだ箱）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方。手順 8 で使う |
 | `themes/` | テーマ。`dads`（標準。デジタル庁の青と紫・LINE Seed JP）、`navy-gold`（ガイドの見た目に近い金色と紺・明朝の見出し）、`soft-shadow`（うすい青灰色の面と青。部品を影で浮かせる。書体は dads と同じで、題名は太さ 700）、`dads-gen`（dads と同じ色で、書体を Gen Interface JP にしたもの）、`dads-gen-puvi`（dads-gen の英数字を Zoho Puvi にしたもの。Puvi が手元になければ dads-gen と同じ見た目） |
-| `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`colors-` で始まるものは、dads に色の組を入れた見本（下の「主の色だけを替える」）。`exemplar-` で始まるものは手本（下の `exemplars/`）、`types-` で始まるものは型の見本（下の `types/`） |
+| `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`colors-` で始まるものは、dads に色の組を入れた見本（下の「主の色だけを替える」）。`exemplar-` で始まるものは手本（下の `exemplars/`）、`types-` で始まるものは型の見本（下の `types/`）。`icons.html` は、使えるアイコンを名前付きで並べた一覧 |
 | `types/` | 型の見本。types.md の型を、配る資料の大きさで1枚ずつ作ったものを、スライドだけで書いた。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る。いまは `handout`（44 の型） |
 | `exemplars/` | 手本。AI が作りがちな形を避けて作ったスライドを、スライドだけで書いたもの。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る。いまは `redo-ai-slide`（赤ペンで指摘されたスライドを3枚に作り直したもの） |
 | `README.md` | 人が読むセットアップと保守の手順 |
 | `scripts/check-slides.mjs` | スライドを1枚ずつ画像にし、はみ出し・小さすぎる文字・箇条書きの数・色と書体・AI が作りがちな形・グラフ・〈…〉・操作・PDF を調べる |
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図と、`diagrams.md` の図）。ヒートマップの表に濃さを付ける（リポジトリの `shared/` の写し。report-html もグラフを描くのに使う） |
+| `scripts/icons.mjs` | スライドの中のアイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols のアイコンの `<svg>` を入れる。使える名前は `node scripts/icons.mjs --list`（リポジトリの `shared/` の写し。chart.mjs も図の点のアイコンに使う） |
+| `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols から取り出した 172 個）と、そのライセンスの全文。開いて読まなくてよい（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | スライドを、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる（`<style id="theme">` の中身を差し替える） |
 | `scripts/make-theme.mjs` | 決めた2色と書体から、テーマを作る。ライト・ダークの色を計算し、コントラスト比を確かめる |
@@ -129,7 +131,8 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
    ```
 
 6. グラフがあれば描く（`node scripts/chart.mjs <出力した HTML>`）。データを直したら、もう一度実行する。
-7. 1 で入れると決めた追加機能があれば、その書き方で部品を書き、組み立てのスクリプトを実行する（下の「追加機能」）。
+7. アイコンを置いたら入れる（`node scripts/icons.mjs <出力した HTML>`。下の「アイコン」）。名前を直したら、もう一度実行する。図の点のアイコンは、6 の chart.mjs が入れる。
+8. 1 で入れると決めた追加機能があれば、その書き方で部品を書き、組み立てのスクリプトを実行する（下の「追加機能」）。
 
 決まり:
 
@@ -155,6 +158,7 @@ node scripts/check-slides.mjs <出力した HTML> --steps [--max-kb <上限>]
 - 一覧の画像を、`ground-rules.md` の「AI が作りがちな形を避ける」の表で見直す。表を1行ずつ読み、当てはまるスライドがないかを確かめる。見出しを言い換えた補足・意味のない仕切り線や色分け・1枚に盛った話は、自動では見つからない。作った本人の見直しは見逃しやすいので、表を飛ばさない。直し方に迷ったら、手本 `examples/exemplar-redo-ai-slide.html` を見る。
 - 次に、文字や図の多いスライドと、ステップの途中の画像（`slide-NN-sK.png`）を1枚ずつ開く。見るところ: 文字の重なり、語の途中での折り返し、吹き出しのつのが指す行、図の中の文字の大きさ。
 - `presenter.png`（発表者の画面）と `embedded.png`（埋め込んだとき）も開く。
+- 「注意（直さなくても終わる。見直す）」の一覧が出たら、そのアイコンが要る場面かを見直す（下の「アイコン」）。
 - 画像で見て直したら、もう一度実行して画像を見直す。
 - 〈…〉で空けた値の数が出たら、9 の報告に一覧を書く。
 - `structure.md` の「構成を確かめる」の表で、見出しを順に読み直す。配る資料なら、同じ文書の「構成の原則」の 5 と 6（1枚で意味が通るか、主の図表・補強・締めがあるか）も見る。
@@ -387,11 +391,11 @@ node addons/controls/build.mjs <出力した HTML>
 | 大きめの文 | `.lead` | 見出しの下で、見出しにない情報（数字・条件・理由）を1〜2文で言う。見出しを言い換えるだけなら書かない |
 | 箇条書き | `ul.points` | 3つまで。項目の下の補足は `<small>`。項目を言い換えるだけの補足は書かない |
 | 強調 | `em`・`mark` | `em` は主の色の太字、`mark` は蛍光ペン。1枚に1〜2か所まで。かぎかっこは強調に使わない |
-| 段組み | `.cols`（3つなら `.cols.cols-3`）＞ `.col` | 案や観点を並べて比べる。推奨は `.col.is-recommended` と「推奨」の文字、弱い方は `.col.is-weak` |
+| 段組み | `.cols`（3つなら `.cols.cols-3`）＞ `.col` | 案や観点を並べて比べる。推奨は `.col.is-recommended` と「推奨」の文字、弱い方は `.col.is-weak`。段の見出しの上に、アイコンを置いてよい（下の「アイコン」） |
 | ラベル | `.label`（`.label-sub` 2つ目の色・`.label-gray` 灰色） | 段組みの頭や表の中の短い札。色を変えるのは、見た人が説明なしで意味を読み取れるときだけ。「使わない」側だけを灰色にするような、言葉で言えることを色で言い直す使い方はしない。並んだ段組みで同じラベルをくり返さない |
 | 手順の番号 | `.step` ＞ `.step-no` ＋ 言葉 | 表の見出しなど、`.flow` の外で手順の番号を出すときに使う。`<span class="step"><span class="step-no">2</span>導入</span>` のように書く。形は `.flow` と目次の番号と同じ丸。番号と言葉が離れて見えるので、数字が続いても読み違えない。`.step` で包むと、言葉が折り返しても2行目が丸の下に回らない |
 | 数を比べる | `ul.bars`（`style="--max: 90"`）＞ `li`（`style="--value: 30"`。強める行は `.is-key`）＞ `.bars-label` ＋ `.bars-bar` ＋ `.bars-value` | 2〜4 行。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる。意味は見出しで言い切る。強める行だけ主の色にし、比べる相手は明るい灰色。値の単位は `.bars-value` の中の `<small>`。段組みの中には置かず、スライドの幅で使う（狭いと棒が短くなり、check-slides.mjs が問題として出す） |
-| 流れ | `ol.flow` ＞ `li` ＞ `h3`（＋ 文） | 手順。番号と矢印は CSS が付ける。3〜5 個。`h3` は、それだけで何をするかがわかる句にする（「構成」ではなく「見出しだけで話の筋を決める」）。文は、題名にない情報があるときだけ書く |
+| 流れ | `ol.flow` ＞ `li` ＞ `h3`（＋ 文） | 手順。番号と矢印は CSS が付ける。3〜5 個。`h3` は、それだけで何をするかがわかる句にする（「構成」ではなく「見出しだけで話の筋を決める」）。文は、題名にない情報があるときだけ書く。`h3` の上に、アイコンを置いてよい（下の「アイコン」） |
 | コード | `.code-area` ＞ `pre.code` ＋ `.callouts` | 12 行ほどまで。`<code class="language-html">` のように言語（`html`・`css`・`js`・`ts`・`json`・`bash` など）を書き、`scripts/code-colors.mjs` で色を付ける（テーマの2色と黒で付く。色の要らない出力には class を付けない）。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる。check-slides.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す。吹き出しを使わないときは `.code-area.is-wide` |
 | コードの行の強調 | `pre.code` の `data-hl="2\|4-6"` | ステップ1で2行目、ステップ2で4〜6行目を強調し、ほかの行を薄くする |
 | 吹き出し | `.callouts` ＞ `p.callout` | `style="--at: 5"` で、コードの5行目の高さに置く。コード以外の横に置くときは `.callouts.is-static`（上から並べる） |
@@ -421,6 +425,42 @@ node addons/controls/build.mjs <出力した HTML>
 | ステップ | `data-step="1"` | 付けた要素は、そのステップから見える。番号は 1 から。前のスライドに戻ると、全部出た状態で戻る |
 | 強調のステップ | `.focus-group` ＞ `data-focus="1"` | 最初は全部を見せ、押すたびに `data-focus` の番号の要素だけを強め（主の色の枠。表のセルは薄い面）、ほかを 80% の濃さに薄くする。薄くした文字も 3:1 以上を保つ。最後の1回で全体に戻る（押す回数は最大の番号 + 1）。同じ番号を複数の要素に付けてよい（表の列を強めるなら、その列のセルすべてに付ける）。SVG の `<g>` にも付けられる。PDF と一覧では薄くしない |
 
+## アイコン
+
+段組みの段と流れの手順の見出しの上、関係図・循環・ビジネスモデルの点に置く、小さな絵。並んだ項目を、文字を読む前に見分けやすくする。アイコンは Material Symbols（Google のアイコン。Outlined・太さ 300）から取り出した 172 個で、使える名前は `node scripts/icons.mjs --list` で出る。名前とアイコンを並べた一覧は `examples/icons.html`。
+
+追加機能にはせず、標準の部品として使う（利用者に聞かずに使ってよい）。ファイルは、使ったアイコン 1 つにつき約 0.8KB（0.2〜2.6KB）と、ライセンスの全文の約 11KB だけ大きくなる。
+
+段組みと流れでは、見出しの前に、名前だけを書いた空の要素を置く。
+
+```html
+<div class="col">
+  <span class="icon" data-icon="payments"></span>
+  <h3>初年度の費用が 600万円減る</h3>
+  …
+</div>
+
+<ol class="flow">
+  <li><span class="icon" data-icon="handshake"></span><h3>仕組みを選んで契約する</h3><p>2月・総務部</p></li>
+  …
+</ol>
+```
+
+書いたら `node scripts/icons.mjs <出力した HTML>` を実行する。空の要素の中に `<svg>` が入る。名前を直したら、もう一度実行する。関係図（hub）・循環（cycle）・ビジネスモデル（bizmodel）の点では、データに `"icon": "名前"` を書く。chart.mjs が名前の左にアイコンを置く（`diagrams.md`）。
+
+決まり:
+
+- 置くのは、段組みの段（`.col` の直下）と流れの手順（`.flow > li` の直下）の見出しの上と、hub・cycle・bizmodel の点だけ。ほかの部品（数の札・要点の行・木・マトリクスなど）・見出しの中・表・本文には置かない。
+- 使うのは、項目が具体的なもの（人・組織・機器・書類・時間・お金など）で、アイコンを見ただけで項目を思い浮かべられるときだけ。抽象的な考えに、当て推量の絵を付けない。
+- 1 つの部品の中では、すべての項目に付けるか、どれにも付けない。
+- アイコンは必ず文字と組にする。アイコンだけで意味を伝えない。流れの番号の代わりにもしない（番号は残す）。
+- 見出しの飾りにしない（グランドルールの「飾らない」）。状態（完了・問題・注意）は、いままでどおり文字で書く。
+- 色は、隣の文字と同じになる（`fill="currentColor"`。図の点では名前の文字の色）。アイコンだけの色は付けない。大きさは、段組みと流れでは 64px（template.html の `.icon`）、図の点では 48px。
+- `<svg>` には `aria-hidden="true"` が付き、読み上げソフトは読まない。意味は、組にした文字で伝える。
+- アイコンが 1 つでもあると、icons.mjs と chart.mjs が Material Symbols のライセンス（Apache License 2.0）の全文を、`</body>` の前にコメントで 1 回だけ入れる。このコメントは消さない。
+- check-slides.mjs は、次のものを問題として出す: 入れ忘れ・一覧にない名前・名前を直したあとの入れ直し忘れ・ライセンスの全文の入れ忘れ・文字と組になっていないアイコン・見出しの中のアイコン。段組みの段と流れの手順の外にあるアイコンは「注意」として出す（終了コードは変えない）。
+- 足りないアイコンは、リポジトリの `scripts/import-icons.mjs` に足して取り出し直す（report-html の README.md の「直すとき」）。
+
 ## 発表のときの操作
 
 | キー | 動き |
@@ -443,7 +483,7 @@ URL の `#5` や `#5.2`（5枚目のステップ2）で、開くスライドを�
 このスキルは、リポジトリ doc-skills の `skills/slide-html/` にある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`code-colors.mjs`・`reference/` と、色の組と色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`reference/` と、色の組と色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
    - スライドだけの値・型・部品・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行する。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる。

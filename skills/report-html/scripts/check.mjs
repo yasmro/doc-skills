@@ -18,6 +18,9 @@
 //         AWS の構成図（aws.mjs）の中の、AWS 公式のアイコンは除く（AWS の決まりで色を変えない）
 //       * 文字と背景のコントラスト比が 4.5:1（大きい文字は 3:1）に届かない所。明るい配色とダークモードの両方で調べる
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
+//       * アイコン（scripts/icons.mjs）: 入れ忘れ・一覧にない名前・名前を直したあとの入れ直し忘れ・ライセンスの全文の入れ忘れ・
+//         文字と組になっていないアイコン・見出しの中のアイコン
+//   - 補足と注意の札（.note-label）の外にあるアイコンは、問題にはせず「注意」として出す（終了コードは変えない）
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
 //   - 横に送って見る図（Mermaid の図と、aws.mjs・flow.mjs・timeline.mjs の図の .figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
@@ -38,11 +41,12 @@
 //
 // 動かすには、このスキルのフォルダで `npm install`（playwright-core が入る）と、Chrome か Edge が要る（README.md の「セットアップ」）。
 // どちらかが足りないときは、何をすればよいかを出して終了コード 3 で終わる（画像での確認はできていない）
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
+import { findIconPlacement, iconProblems } from './icons.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -304,6 +308,8 @@ for (const v of urls) if (!isFontRequest(v)) problems.push(`外部を読み込�
 problems.push(...await page.evaluate(findTextOverlaps));
 
 for (const url of external) problems.push(`外部へ通信しようとした（止めた）: ${url}`);
+// 直さなくても終わるが、見直してほしいもの（終了コードは変えない）
+const notices = [];
 
 // コードの色（scripts/code-colors.mjs）。付け忘れと、言語やコードを直したあとの付け直し忘れ
 const codes = await page.evaluate(() => [...document.querySelectorAll('pre > code[class*="language-"]')]
@@ -313,6 +319,13 @@ for (const c of codes) {
   const p = lang && colorProblem({ lang, colored: c.colored, text: c.text });
   if (p) problems.push(`${p}（node scripts/code-colors.mjs <HTML> を実行する）: 「${c.text.trim().replace(/\s+/g, ' ').slice(0, 30)}」`);
 }
+
+// アイコン（scripts/icons.mjs）。入れ忘れなどは HTML の文字で、置き場所はページで調べる。置いてよいのは、補足と注意の札の頭だけ
+for (const p of iconProblems(readFileSync(htmlPath, 'utf8'))) problems.push(`アイコン: ${p}（node scripts/icons.mjs <HTML> を実行する）`);
+const iconPlaces = await page.evaluate(findIconPlacement, ['.note-label > .icon']);
+for (const t of iconPlaces.unpaired) problems.push(`アイコン: 文字と組になっていない（アイコンだけで意味を伝えない）: ${t}`);
+for (const t of iconPlaces.inHeading) problems.push(`アイコン: 見出しの中にある（見出しの飾りにしない）: ${t}`);
+for (const t of iconPlaces.outside) notices.push(`アイコン: 補足と注意の札（.note-label）の外にある。要る場面かを見直す: ${t}`);
 
 // 見出しのリンク（「#」）。拡大表示は図を id ごと複製するので、それを試す前に調べる
 // 選ぶ見出しは、template.html の見出しのリンクのスクリプトと同じ（変えるときは両方を直す）
@@ -690,6 +703,10 @@ if (seqShots.length) {
 if (wideShots.length) {
   console.log(`\n横に送って見る図の全体（${wideShots.length} 枚）:`);
   for (const s of wideShots) console.log(`  ${s}`);
+}
+if (notices.length) {
+  console.log(`\n注意（直さなくても終わる。見直す）（${notices.length} 件）:`);
+  for (const n of notices) console.log(`  - ${n}`);
 }
 if (problems.length) {
   console.log(`\n見つかった問題（${problems.length} 件）:`);

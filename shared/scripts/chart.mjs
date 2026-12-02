@@ -27,9 +27,12 @@
 //   - 値の小数の桁は、利用者が書いた値の桁にそろえる（足し合わせた合計の誤差の桁は出さない）。折れ線の目盛りは、目盛りの間隔の桁も入れる
 // 色はテーマの CSS 変数（--primary・--rule-strong など）を style に書く。テーマを替えると、グラフの色も付いてくる。
 // 文字の書体は、スライドの書体を受け継ぐ。HTML にスクリプトは足さない（描くのはここ、Node.js）
+// hub・cycle・bizmodel の点には、"icon" に Material Symbols の名前を書くと、名前の左にアイコン（48px）を置く（icons.mjs）。
+// アイコンを置いたら、ライセンスの全文を HTML にコメントで 1 回だけ入れる
 import { createHash } from 'crypto';
 import { readFileSync, realpathSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
+import { iconInSvg, isIcon, withIconLicense } from './icons.mjs';
 
 // ---------- 色（テーマの変数） ----------
 const C = {
@@ -378,26 +381,35 @@ function boxEl(x, y, w, h, kind = 'plain', dashed = false) {
   return `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="8" style="${st}${dashed ? '; stroke-dasharray: 10 8' : ''}"/>`;
 }
 const LH = 1.3;   // 図の中の行の高さ（文字の大きさの倍）
+const ICON = 48, ICON_GAP = 16;   // 点のアイコンの一辺と、アイコンと名前の間
 // 名前（太字）と説明の行数と、いちばん長い行の幅
 function measure(name, desc, F) {
   const lines = [...String(name).split('\n'), ...(desc ? String(desc).split('\n') : [])];
   return { w: Math.max(...lines.map(l => textWidth(l, F))), n: lines.length };
 }
-// 箱の大きさ（中の余白を含む）
-function nodeSize(name, desc, F, padX = 24, padY = 14) {
+// 箱の大きさ（中の余白を含む）。icon があれば、名前の左にアイコンの幅を足す
+function nodeSize(name, desc, F, padX = 24, padY = 14, icon) {
   const m = measure(name, desc, F);
-  return { w: m.w + padX * 2, h: m.n * F * LH + padY * 2 };
+  return { w: m.w + (icon ? ICON + ICON_GAP : 0) + padX * 2, h: Math.max(m.n * F * LH, icon ? ICON : 0) + padY * 2 };
 }
-// 名前と説明を、(cx, cy) を中心に縦に並べて書く
-function nodeText(cx, cy, name, desc, F, { fill = C.ink, sub = C.sub, weight = 700 } = {}) {
+// 名前と説明を、(cx, cy) を中心に縦に並べて書く。icon があれば、名前と説明の左にアイコンを置き、全体を (cx, cy) の中心にそろえる。
+// アイコンの色は名前の色と同じにする
+function nodeText(cx, cy, name, desc, F, { fill = C.ink, sub = C.sub, weight = 700, icon } = {}) {
   const names = String(name).split('\n'), descs = desc ? String(desc).split('\n') : [];
   const n = names.length + descs.length, lh = F * LH;
-  let y = cy - ((n - 1) * lh) / 2;
   const out = [];
+  if (icon) {
+    const tw = measure(name, desc, F).w, left = cx - (ICON + ICON_GAP + tw) / 2;
+    out.push(iconInSvg(icon, left, cy - ICON / 2, ICON, fill));
+    cx = left + ICON + ICON_GAP + tw / 2;
+  }
+  let y = cy - ((n - 1) * lh) / 2;
   for (const l of names) { out.push(textEl(cx, y, l, { size: F, anchor: 'middle', fill, weight, baseline: 'middle' })); y += lh; }
   for (const l of descs) { out.push(textEl(cx, y, l, { size: F, anchor: 'middle', fill: sub, baseline: 'middle' })); y += lh; }
   return out.join('');
 }
+// 点の icon が一覧にある名前かを確かめる
+const needIcons = list => list.forEach(p => need(p.icon == null || isIcon(p.icon), `「${p.name}」の icon「${p.icon}」は、アイコンの一覧にない（node scripts/icons.mjs --list で名前を見る）`));
 // 矢印（線と、先の三角）。points は折れ線の点。最後の点に矢じりを付ける
 function arrowPath(points, color, width = 3, dash) {
   const [x2, y2] = points.at(-1), [x1, y1] = points.at(-2);
@@ -494,8 +506,9 @@ function scatter(spec, W, H, F) {
 function hub(spec, W, H, F) {
   const c = spec.center, nodes = spec.nodes;
   need(c?.name != null && Array.isArray(nodes) && nodes.length >= 2 && nodes.length <= 6 && nodes.every(n => n?.name != null), 'hub には、name を持つ center と、name を持つ nodes が2〜6つ要る');
+  needIcons([c, ...nodes]);
   const key = new Set(emphIndex(spec.emph, nodes.map(n => n.name), []));
-  const cm = nodeSize(c.name, c.desc, F, 32, 24);
+  const cm = nodeSize(c.name, c.desc, F, 32, 24, c.icon);
   const R = Math.min(Math.max(cm.w, cm.h) / 2 + 12, H / 2 - 4);
   fits('中央の名前', Math.hypot(cm.w, cm.h) / 2, R + 24);
   const gap = Math.max(96, F * 3);
@@ -505,7 +518,7 @@ function hub(spec, W, H, F) {
   const out = [];
   const boxes = [];
   sides.forEach((list, s) => list.forEach((n, k) => {
-    const m = nodeSize(n.name, n.desc, F);
+    const m = nodeSize(n.name, n.desc, F, 24, 14, n.icon);
     fits(`「${n.name}」の箱`, m.w, colW);
     const ny = H * (k + 0.5) / list.length;
     fits('箱の高さ', m.h * list.length, H);
@@ -518,10 +531,10 @@ function hub(spec, W, H, F) {
     out.push(line(cx + (R * ux) / len, cy + (R * uy) / len, b.edge, b.cy, k ? C.key : C.muted, k ? 4 : 2));
   }
   out.push(`<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(R)}" style="fill: ${C.key}"/>`);
-  out.push(nodeText(cx, cy, c.name, c.desc, F, { fill: C.onKey, sub: C.onKey }));
+  out.push(nodeText(cx, cy, c.name, c.desc, F, { fill: C.onKey, sub: C.onKey, icon: c.icon }));
   for (const b of boxes) {
     out.push(boxEl(b.x, b.y, b.w, b.h, key.has(b.i) ? 'key' : 'plain'));
-    out.push(nodeText(b.x + b.w / 2, b.cy, b.n.name, b.n.desc, F, { fill: key.has(b.i) ? C.keyText : C.ink }));
+    out.push(nodeText(b.x + b.w / 2, b.cy, b.n.name, b.n.desc, F, { fill: key.has(b.i) ? C.keyText : C.ink, icon: b.n.icon }));
   }
   return out;
 }
@@ -530,10 +543,11 @@ function hub(spec, W, H, F) {
 function cycle(spec, W, H, F) {
   const steps = spec.steps;
   need(Array.isArray(steps) && steps.length >= 3 && steps.length <= 6 && steps.every(s => s?.name != null), 'cycle には、name を持つ steps が3〜6つ要る');
+  needIcons(steps);
   const key = new Set(emphIndex(spec.emph, steps.map(s => s.name), []));
   const nr = F * 0.75;
   // 番号の丸は箱の上の縁に置くので、丸が箱に入る分だけ箱を高くし、文を下げる
-  const sizes = steps.map(s => { const m = nodeSize(s.name, s.desc, F); return { w: m.w, h: m.h + nr }; });
+  const sizes = steps.map(s => { const m = nodeSize(s.name, s.desc, F, 24, 14, s.icon); return { w: m.w, h: m.h + nr }; });
   const bw = Math.max(...sizes.map(s => s.w));
   const cx = W / 2, cy = H / 2 + nr / 2;
   const rx = W / 2 - bw / 2 - 4, ry = H / 2 - Math.max(...sizes.map(s => s.h)) / 2 - nr - 4;
@@ -553,7 +567,7 @@ function cycle(spec, W, H, F) {
   pos.forEach((p, i) => {
     const k = key.has(i);
     out.push(boxEl(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, k ? 'key' : 'plain'));
-    out.push(nodeText(p.x, p.y + nr / 2, steps[i].name, steps[i].desc, F, { fill: k ? C.keyText : C.ink }));
+    out.push(nodeText(p.x, p.y + nr / 2, steps[i].name, steps[i].desc, F, { fill: k ? C.keyText : C.ink, icon: steps[i].icon }));
     out.push(`<circle cx="${r1(p.x)}" cy="${r1(p.y - p.h / 2)}" r="${r1(nr)}" style="fill: ${C.key}"/>`);
     out.push(textEl(p.x, p.y - p.h / 2, String(i + 1), { size: F, anchor: 'middle', fill: C.onKey, weight: 700, baseline: 'middle' }));
   });
@@ -763,25 +777,26 @@ function bizmodel(spec, W, H, F) {
   const party = w => (typeof w !== 'string' || !/^(L[01]|R[01]|T)$/.test(w) ? null : w === 'T' ? T : (w[0] === 'L' ? L : R)[Number(w[1])]);
   need(flows.every(f => party(f.with) && FLOW[f.kind] && (f.dir === 'in' || f.dir === 'out') && f.label != null),
     'flows には、with（L0・L1・R0・R1・T）・dir（in＝自社へ・out＝自社から）・kind（money・info・thing）・label が要る');
+  needIcons([own, ...L, ...R, ...(T ? [T] : [])]);
   const emph = spec.emph;
   const out = [];
   const usedKinds = [...new Set(flows.map(f => f.kind))];
   const keyH = usedKinds.length ? F * 1.8 : 0;
   // 上の相手と、縦の線の長さ
-  const tm = T ? nodeSize(T.name, T.desc, F) : null;
+  const tm = T ? nodeSize(T.name, T.desc, F, 24, 14, T.icon) : null;
   const tFlows = flows.filter(f => f.with === 'T');
   need(tFlows.length <= 2, `「${T?.name}」との線は 2 本までにする（ラベルが重なるため）`);
   const vGap = T ? Math.max(F * 3, F * LH * Math.max(1, ...tFlows.map(f => linesOf(f.label))) + F) : 0;
   const topH = T ? tm.h + vGap : 0;
   const mainH = H - topH - keyH;
   // 左右の列の幅と、横の線の長さ（線のラベルが入る幅）
-  const sideW = list => (list.length ? Math.max(...list.map(p => nodeSize(p.name, p.desc, F).w)) : 0);
+  const sideW = list => (list.length ? Math.max(...list.map(p => nodeSize(p.name, p.desc, F, 24, 14, p.icon).w)) : 0);
   const hFlows = flows.filter(f => f.with !== 'T');
   const gap = Math.max(F * 6, ...hFlows.map(f => widestLine(f.label, F) + F * 1.4));
   const lw = L.length ? sideW(L) + gap : 0, rw = R.length ? sideW(R) + gap : 0;
   const ownW = W - lw - rw;
   const fnSizes = (own.functions ?? []).map(fn => nodeSize(fn, null, F, 20, 8));
-  const om = nodeSize(own.name, own.desc, F, 32, 20);
+  const om = nodeSize(own.name, own.desc, F, 32, 20, own.icon);
   fits('自社の面', Math.max(om.w, ...fnSizes.map(s => s.w + 48)), ownW);
   const ox = lw, oy = topH;
   fits('自社の面の高さ', om.h + fnSizes.reduce((a, s) => a + s.h + 12, 0) + 24, mainH);
@@ -789,7 +804,7 @@ function bizmodel(spec, W, H, F) {
   // 自社の名前と機能の一覧は、面の縦の真ん中に置く
   const contentH = om.h + fnSizes.reduce((a, s) => a + s.h + 12, 0);
   const cy0 = oy + Math.max(0, (mainH - contentH) / 2);
-  out.push(nodeText(ox + ownW / 2, cy0 + om.h / 2, own.name, own.desc, F, { fill: C.keyText }));
+  out.push(nodeText(ox + ownW / 2, cy0 + om.h / 2, own.name, own.desc, F, { fill: C.keyText, icon: own.icon }));
   let fy = cy0 + om.h;
   for (const [i, fn] of (own.functions ?? []).entries()) {
     out.push(boxEl(ox + 24, fy, ownW - 48, fnSizes[i].h, fn === emph ? 'key' : 'plain'));
@@ -798,7 +813,7 @@ function bizmodel(spec, W, H, F) {
   }
   // 左右の相手と、横の線
   const sideBoxes = (list, side) => list.map((p, k) => {
-    const m = nodeSize(p.name, p.desc, F);
+    const m = nodeSize(p.name, p.desc, F, 24, 14, p.icon);
     const w = sideW(list), cyy = oy + mainH * (k + 0.5) / list.length;
     fits(`「${p.name}」の箱の高さ`, m.h * list.length, mainH);
     return { p, id: `${side}${k}`, x: side === 'L' ? 0 : W - w, y: cyy - m.h / 2, w, h: m.h, cy: cyy };
@@ -822,7 +837,7 @@ function bizmodel(spec, W, H, F) {
       out.push(textEl(lx, ly, f.label, { size: F, anchor: 'middle', fill: isKey ? C.keyText : st.text, weight: isKey ? 700 : st.weight }));
     });
     out.push(boxEl(b.x, b.y, b.w, b.h, b.p.name === emph ? 'key' : 'plain'));
-    out.push(nodeText(b.x + b.w / 2, b.cy, b.p.name, b.p.desc, F));
+    out.push(nodeText(b.x + b.w / 2, b.cy, b.p.name, b.p.desc, F, { icon: b.p.icon }));
   }
   // 上の相手と、縦の線
   if (T) {
@@ -836,7 +851,7 @@ function bizmodel(spec, W, H, F) {
       out.push(textEl(xx + (right ? 14 : -14), tm.h + vGap / 2, f.label, { size: F, anchor: right ? 'start' : 'end', fill: isKey ? C.keyText : st.text, weight: isKey ? 700 : st.weight, baseline: 'middle' }));
     });
     out.push(boxEl(tx, 0, tm.w, tm.h, T.name === emph ? 'key' : 'plain'));
-    out.push(nodeText(tx + tm.w / 2, tm.h / 2, T.name, T.desc, F));
+    out.push(nodeText(tx + tm.w / 2, tm.h / 2, T.name, T.desc, F, { icon: T.icon }));
   }
   // 線の見本（使った種類だけ。右下）
   let kx = W;
@@ -990,7 +1005,8 @@ function main() {
     for (const e of errors) console.error(`  - ${e}`);
     process.exit(1);
   }
-  if (done !== html) writeFileSync(file, done);
+  const licensed = withIconLicense(done);
+  if (licensed !== html) writeFileSync(file, licensed);
   console.log(`グラフを ${n} つ描いた${heat ? `。ヒートマップの表 ${heat} つに濃さを付けた` : ''}: ${file}`);
 }
 
