@@ -101,7 +101,7 @@ export function wrap(text, size, bold, max) {
 
 // --- 線の道筋 ---
 export const ARROW = 8; // 矢印の頭の長さ
-export const LABEL_H = 20; // 線の名前の面の高さ
+export const LABEL_H = 20; // 線の名前の背景の高さ
 
 export const toSegs = pts => pts.slice(1).map((p, i) => ({ x1: pts[i].x, y1: pts[i].y, x2: p.x, y2: p.y }));
 export const segLen = s => Math.abs(s.x2 - s.x1) + Math.abs(s.y2 - s.y1);
@@ -352,13 +352,13 @@ export const shorten = (pts, atStart) => {
 };
 
 // --- 出力 ---
-// 図の面（.figure）の内側の幅。本文の幅 800px から、左右の余白 24px と枠線 1px を引いたもの（mermaid.mjs と同じ）
+// 図の枠（.figure）の内側の幅。本文の幅 800px から、左右の余白 24px と枠線 1px を引いたもの（mermaid.mjs と同じ）
 export const FIGURE_INNER_WIDTH = 750;
 // 知らせを標準エラーに出し、SVG を横に送れる枠（.figure-scroll）で包んで標準出力に出す。hint は、図が広すぎるときに先に試すこと
 export function output({ svg, width, alt, lang, warnings, hint }) {
   for (const w of warnings) console.error(w);
   if (width > FIGURE_INNER_WIDTH) {
-    console.error(`この図は幅 ${width}px で、図の面の内側の幅（${FIGURE_INNER_WIDTH}px）より広い。縮めずに横に送って見る図になる。`);
+    console.error(`この図は幅 ${width}px で、図の枠の内側の幅（${FIGURE_INNER_WIDTH}px）より広い。縮めずに横に送って見る図になる。`);
     console.error(hint);
     console.error(lang === 'en' ? 'figcaption に「(scroll sideways to see all)」と書くこと。' : 'figcaption に「（横に送って見られます）」と書くこと。');
   }

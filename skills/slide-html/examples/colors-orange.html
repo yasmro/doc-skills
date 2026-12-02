@@ -52,7 +52,7 @@ body {
 /* @shared-begin tokens.css
    ここから @shared-end までは shared/css/tokens.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
 /* ============================================================
-   色・面・余白のトークン（言語に依らない）
+   色・背景・余白のトークン（言語に依らない）
    デジタル庁デザインシステム design-tokens 2.1.0（MIT）から、使う分だけ写したもの。
    全体は reference/dads-tokens-2.1.0.css。ここにない色を使うときは、そこから写して足す。
    ============================================================ */
@@ -101,7 +101,7 @@ body {
   --focus-ring: #000000;
   --focus-glow: #ffd43d;   /* yellow-300 */
 
-  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」のラベル・選んだ文字など */
+  /* 濃い色（--key-900 など）の塗りの上の文字。オンの状態のボタン・「推奨」のラベル・選んだ文字など */
   --on-fill: #ffffff;
   /* 横に送れる所の端に付ける影 */
   --edge-shadow: rgba(0, 0, 0, 0.2);
@@ -121,7 +121,7 @@ body {
   --light-only: inline;
   --dark-only: none;
 
-  /* 面の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
+  /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
      上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
      --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
   --page-bg: #fafafa;
@@ -694,7 +694,7 @@ pre.code { position: relative; }
 }
 .code-copy[data-state="done"] { --icon: var(--icon-check); }
 .code-copy[data-state="failed"] { --icon: var(--icon-alert); }
-/* 配色を強制する設定（Windows のハイコントラストなど）では、切り抜いた面が背景と同じ色にされて見えなくなるので、ボタンの文字の色で塗る */
+/* 配色を強制する設定（Windows のハイコントラストなど）では、切り抜いた形が背景と同じ色にされて見えなくなるので、ボタンの文字の色で塗る */
 @media (forced-colors: active) { .code-copy::before { forced-color-adjust: none; background: ButtonText; } }
 pre.code:hover .code-copy,
 .code-copy:focus-visible { opacity: 1; }
@@ -753,7 +753,7 @@ html.is-frame .code-copy { display: none; }
   flex: 0 1 auto;
 }
 .figure > img, .figure > svg { max-height: 100%; height: auto; }
-/* Mermaid の図（mermaid.mjs --fit で作る .figure-fit）は、図の面に収まるように縮めて置く。
+/* Mermaid の図（mermaid.mjs --fit で作る .figure-fit）は、図の枠に収まるように縮めて置く。
    .figure-scroll は --fit を付け忘れた図。スライドでは横に送らず、同じように縮める */
 .figure > .figure-fit, .figure > .figure-scroll { display: flex; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
 .figure > .figure-fit > svg, .figure > .figure-scroll > svg { max-width: 100%; max-height: 100%; width: auto; height: auto; }
@@ -844,9 +844,9 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
 }
 .caption > small { font-size: inherit; font-weight: 400; color: var(--ink-sub); white-space: nowrap; }
 
-/* 4-13. 本論と補足を並べる。左に表・グラフ・図、右の面に読み取り・内訳・注記を置く。
-   補足は面（--paper-sub）に入れて、本論と分ける（仕切り線は引かない）。幅は既定で 2:1、.is-half で 1:1。
-   どちらも中身の高さにする（高さいっぱいに伸ばすと、中が空いた大きな面になる） */
+/* 4-13. 本論と補足を並べる。左に表・グラフ・図、右の枠に読み取り・内訳・注記を置く。
+   補足は背景（--paper-sub）の付いた枠に入れて、本論と分ける（仕切り線は引かない）。幅は既定で 2:1、.is-half で 1:1。
+   どちらも中身の高さにする（高さいっぱいに伸ばすと、中が空いた大きな枠になる） */
 .split {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -979,7 +979,7 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーはキーカラーの文字、列は薄い面、数値は太字）。
+/* 4-19. 表の続き。強める列は th・td に .is-key（ヘッダーはキーカラーの文字、列は薄い背景、数値は太字）。
    合計の行は tr.is-total（上に濃い線を引き、太字にする） */
 table.data .is-key { background: var(--primary-light); font-weight: 700; }
 table.data thead th.is-key { color: var(--primary-text); }
@@ -1190,7 +1190,7 @@ table.data td.is-total { font-weight: 700; }
 /* 薄くした文字も 3:1 以上を保つ（スライドの文字は 28px＝21pt 以上なので、WCAG では大きな文字の基準 3:1）。
    80% の濃さなら、themes/ の 3 つのテーマのどの色の組み合わせでも 3:1 を保てる（いちばん低いのは navy-gold の 3.16:1）。
    70% では、キーカラーが明るい navy-gold で、キーカラーの塗りの上の白い文字が 2.69:1 まで下がった。
-   差が小さいので、強調する側にキーカラーの枠（表は薄い面）を足す */
+   差が小さいので、強調する側にキーカラーの枠（表は薄い背景）を足す */
 .focus-group.is-focusing [data-focus]:not(.is-focus) { opacity: 0.8; }
 .focus-group.is-focusing .col.is-focus,
 .focus-group.is-focusing .tiles > li.is-focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
@@ -1331,7 +1331,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   --ink: #333333;
   --ink-sub: #4d4d4d;
   --ink-muted: #666666;
-  /* 面と線 */
+  /* 背景と線 */
   --paper: #ffffff;
   --paper-sub: #fafafa;
   --rule: #cccccc;
@@ -1342,7 +1342,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   --primary-dark: #00118f;
   --primary-text: #0017c1;
   --on-primary: #ffffff;
-  /* 2つ目の色 */
+  /* セカンダリカラー */
   --secondary-light: #f1eafa;
   --secondary: #5c10be;
   --secondary-dark: #41048e;
@@ -1373,7 +1373,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 <style id="colors">
 /* @colors orange
    Orange（オレンジ色）
-   キーカラー・蛍光ペン・表紙・章の区切りだけを替える。書体・2つ目の色・角の丸みはテーマのまま。手で書き換えず、scripts/apply-colors.mjs で入れる */
+   キーカラー・蛍光ペン・表紙・章の区切りだけを替える。書体・セカンダリカラー・角の丸みはテーマのまま。手で書き換えず、scripts/apply-colors.mjs で入れる */
 :root {
   --primary-light: #ffeee2;
   --primary: #ac3e00;

@@ -108,7 +108,7 @@ node scripts/apply-colors.mjs <HTML> green          # 用意したカラーパ�
 node scripts/make-palette.mjs --name brand --key "#2e6b5e"   # 好きな 1 色からカラーパレットを作る
 ```
 
-- report-html では、明るい配色と暗い配色の両方のキーカラー（`--key-*`）が替わる。slide-html では、テーマの書体と2つ目の色はそのままで、キーカラー・表紙・章の区切りが替わる
+- report-html では、明るい配色と暗い配色の両方のキーカラー（`--key-*`）が替わる。slide-html では、テーマの書体とセカンダリカラーはそのままで、キーカラー・表紙・章の区切りが替わる
 - 図とグラフは色をトークンで書いているので、描き直さなくてもキーカラーに替わる
 - リンクの色は、キーカラーを替えても青のまま
 - カラーパレットの値と計算は `shared/scripts/palette.mjs` にある
@@ -123,7 +123,7 @@ node scripts/make-palette.mjs --name brand --key "#2e6b5e"   # 好きな 1 色�
 doc-skills/
 ├── shared/              … スキルどうしで共通のもの。直すのはここ
 │   ├── css/
-│   │   ├── tokens.css   … 色・面・余白（言語に依らない）
+│   │   ├── tokens.css   … 色・背景・余白（言語に依らない）
 │   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
 │   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・theme-lib.mjs（色の計算）

@@ -24,10 +24,10 @@
 //   - 時点の印（mark）は dot（丸。省くとこれ）か diamond（ひし形）。名前は印の右に、図の右端を越えるときは左に書く
 //   - 期間の名前は、帯の中に収まれば帯の中に、収まらなければ帯の上に書く（"above": true で、いつも帯の上）
 //   - 同じ行の出来事どうしが重なるときは、行の中で段を分ける
-//   - 図の幅は、図の面の内側の幅（750px）。"width" で変えられる。軸の右端の矢印は "arrow": false で消せる
+//   - 図の幅は、図の枠の内側の幅（750px）。"width" で変えられる。軸の右端の矢印は "arrow": false で消せる
 import { FIGURE_INNER_WIDTH, cli, escAttr, output, r1, svgIdOf, text, textWidth, wrap } from './diagram.mjs';
 
-// 色。文字と線は、組み合わせる面（50）の上で 4.5:1 以上ある（tokens.css）
+// 色。文字と線は、組み合わせる背景（50）の上で 4.5:1 以上ある（tokens.css）
 const TONES = {
   ok: { fill: 'var(--green-50, #e6f5ec)', line: 'var(--green-900, #115a36)' },
   info: { fill: 'var(--key-50, #e8f1fe)', line: 'var(--key-900, #0017c1)' },

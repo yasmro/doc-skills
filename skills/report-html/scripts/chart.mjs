@@ -50,7 +50,7 @@ const C = {
   paper: 'var(--paper)',
 };
 // 積み上げの、主役でない段の灰色（薄い順）。段の中の値の文字が 4.5:1 を保てる濃さだけを使う。
-// 黒（#333333）と白の面のテーマでは、24%・40% は黒の文字で 5.6:1 以上、70%・84% は白の文字で 4.9:1 以上になる。
+// 黒（#333333）と白の背景のテーマでは、24%・40% は黒の文字で 5.6:1 以上、70%・84% は白の文字で 4.9:1 以上になる。
 // 56% のような中ほどの灰色は、黒でも白でも 4.5:1 に届かない（黒 3.8:1・白 3.3:1）ので使わない
 const GRAYS = [24, 40, 70, 84].map(p => `color-mix(in srgb, var(--ink) ${p}%, var(--paper))`);
 const DARK_GRAY = new Set([2, 3]);
@@ -371,7 +371,7 @@ function waterfall(spec, W, H, F) {
 
 // ---------- 図の部品（散布図のほかは、数ではなく関係と流れを見せる図） ----------
 
-// 箱。plain: 白地と灰色の枠 / key: 薄いキーカラーとキーカラーの太い枠 / fill: キーカラーの塗り / pane: 自社の面（薄いキーカラー）
+// 箱。plain: 白地と灰色の枠 / key: 薄いキーカラーとキーカラーの太い枠 / fill: キーカラーの塗り / pane: 自社の枠（薄いキーカラーの背景）
 function boxEl(x, y, w, h, kind = 'plain', dashed = false) {
   const st = {
     plain: `fill: ${C.paper}; stroke: ${C.bar}; stroke-width: 2px`,
@@ -760,7 +760,7 @@ function gantt(spec, W, H, F) {
   return out;
 }
 
-// ビジネスモデル（仲介の形）。中央に自社の面、左右に相手（各 2 つまで）、上に第三者（1 つまで）。
+// ビジネスモデル（仲介の形）。中央に自社の枠、左右に相手（各 2 つまで）、上に第三者（1 つまで）。
 // 線は水平と垂直だけ。お金はキーカラーの太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線（ir-onetone-deck の決まり）
 const FLOW = {
   money: { color: C.key, width: 5, text: C.keyText, weight: 700, name: 'お金' },
@@ -798,11 +798,11 @@ function bizmodel(spec, W, H, F) {
   const ownW = W - lw - rw;
   const fnSizes = (own.functions ?? []).map(fn => nodeSize(fn, null, F, 20, 8));
   const om = nodeSize(own.name, own.desc, F, 32, 20, own.icon);
-  fits('自社の面', Math.max(om.w, ...fnSizes.map(s => s.w + 48)), ownW);
+  fits('自社の枠', Math.max(om.w, ...fnSizes.map(s => s.w + 48)), ownW);
   const ox = lw, oy = topH;
-  fits('自社の面の高さ', om.h + fnSizes.reduce((a, s) => a + s.h + 12, 0) + 24, mainH);
+  fits('自社の枠の高さ', om.h + fnSizes.reduce((a, s) => a + s.h + 12, 0) + 24, mainH);
   out.push(boxEl(ox, oy, ownW, mainH, own.name === emph ? 'key' : 'pane'));
-  // 自社の名前と機能の一覧は、面の縦の真ん中に置く
+  // 自社の名前と機能の一覧は、枠の縦の真ん中に置く
   const contentH = om.h + fnSizes.reduce((a, s) => a + s.h + 12, 0);
   const cy0 = oy + Math.max(0, (mainH - contentH) / 2);
   out.push(nodeText(ox + ownW / 2, cy0 + om.h / 2, own.name, own.desc, F, { fill: C.keyText, icon: own.icon }));

@@ -57,7 +57,7 @@ body {
 /* @shared-begin tokens.css
    ここから @shared-end までは shared/css/tokens.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
 /* ============================================================
-   色・面・余白のトークン（言語に依らない）
+   色・背景・余白のトークン（言語に依らない）
    デジタル庁デザインシステム design-tokens 2.1.0（MIT）から、使う分だけ写したもの。
    全体は reference/dads-tokens-2.1.0.css。ここにない色を使うときは、そこから写して足す。
    ============================================================ */
@@ -106,7 +106,7 @@ body {
   --focus-ring: #000000;
   --focus-glow: #ffd43d;   /* yellow-300 */
 
-  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」のラベル・選んだ文字など */
+  /* 濃い色（--key-900 など）の塗りの上の文字。オンの状態のボタン・「推奨」のラベル・選んだ文字など */
   --on-fill: #ffffff;
   /* 横に送れる所の端に付ける影 */
   --edge-shadow: rgba(0, 0, 0, 0.2);
@@ -126,7 +126,7 @@ body {
   --light-only: inline;
   --dark-only: none;
 
-  /* 面の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
+  /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
      上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
      --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
   --page-bg: #fafafa;
@@ -150,9 +150,9 @@ body {
    - 読み手の画面が暗い配色（prefers-color-scheme: dark）のとき、または html に data-theme="dark" があるときに効く。
      html に data-theme="light" があるときは、画面が暗い配色でも明るいままにする（配色の切り替えのボタンと、Claude の Artifact が付ける）
    - 印刷はいつも明るい配色にするので、画面（screen）のときだけ効かせる
-   - 番号は、明るい配色と同じ役目で読む（900 は本文の文字・主の線、50 は薄い面）。暗い配色では、900 を明るく、50 を暗くする
+   - 番号は、明るい配色と同じ役目で読む（900 は本文の文字・主の線、50 は薄い背景）。暗い配色では、900 を明るく、50 を暗くする
    - 文字の色は、組み合わせる背景に対してコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 と --gray-50 で 5.9:1）。
-     文字と線の色はデジタル庁デザインシステムの色（reference/dads-tokens-2.1.0.css）から選び、面の色（50 と灰色の面）は暗い色を作った
+     文字と線の色はデジタル庁デザインシステムの色（reference/dads-tokens-2.1.0.css）から選び、背景の色（50 と灰色の背景）は暗い色を作った
    - 下の 2 つの塊は、同じ値にする（npm run build:check が食い違いを調べる）
    ============================================================ */
 @media screen and (prefers-color-scheme: dark) {
@@ -189,7 +189,7 @@ body {
     --link-active: #ff8d44;  /* orange-400 */
     --focus-ring: #ffffff;
     --focus-glow: #ffd43d;
-    --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
+    --on-fill: #141414;   /* 濃い色の塗りの上の文字。--key-900 の上で 9.3:1 */
     --edge-shadow: rgba(0, 0, 0, 0.6);
     --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
     --light-only: none;
@@ -232,7 +232,7 @@ body {
     --link-active: #ff8d44;  /* orange-400 */
     --focus-ring: #ffffff;
     --focus-glow: #ffd43d;
-    --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
+    --on-fill: #141414;   /* 濃い色の塗りの上の文字。--key-900 の上で 9.3:1 */
     --edge-shadow: rgba(0, 0, 0, 0.6);
     --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
     --light-only: none;
@@ -519,7 +519,7 @@ strong { font-weight: 700; }
 /* アイコンだけのボタン（目次の題名の下の切り替え・拡大して見る・拡大の枠・コードのコピー）。どれもスクリプトが作る。
    形は ui-icons.css の --icon-*。ボタンごとに --icon で選ぶ。ボタンの意味は、読み上げの名前（aria-label）と、
    マウスを乗せたときの説明（title）で伝える（スクリプトが日英で付ける）。大きさは 32px 四方（押せる大きさの目安の 24px より大きくする）。
-   配色を強制する設定（Windows のハイコントラストなど）では、切り抜いた面が背景と同じ色にされて見えなくなるので、ボタンの文字の色で塗る */
+   配色を強制する設定（Windows のハイコントラストなど）では、切り抜いた形が背景と同じ色にされて見えなくなるので、ボタンの文字の色で塗る */
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -553,7 +553,7 @@ strong { font-weight: 700; }
    none には動きを付けられないので、広げた幅は 100%（右の列いっぱい）で持つ。
    動きは最初の描画のあとに .width-anim を付けてから効かせる（開いた瞬間に動いて見せない）。
    配色の切り替えのボタンは、スクリプトが作り、本文の幅の切り替えと一緒に .sidebar-tools に並べる。
-   どちらも押した状態（aria-pressed）のときは、キーカラーで塗る */
+   どちらもオンの状態（aria-pressed）のときは、キーカラーで塗る */
 .width-toggle { --icon: var(--icon-width); margin: 0 0 var(--sp-3); }
 .theme-toggle { --icon: var(--icon-moon); }
 .sidebar-tools {
@@ -705,7 +705,7 @@ ol.circled { list-style-type: circled; }
 em { font-style: normal; text-emphasis: filled dot; -webkit-text-emphasis: filled dot; text-emphasis-position: over right; }
 /* 蛍光ペン（読み手に必ず見てほしい語句だけに使う） */
 mark { padding: 0 2px; background: var(--yellow-100); color: inherit; }
-/* 選んだ文字。主の青の面に白抜きで出す。図（SVG）の文字は color ではなく fill で塗るので、fill も白にする */
+/* 選んだ文字。キーカラーの背景に白抜きで出す。図（SVG）の文字は color ではなく fill で塗るので、fill も白にする */
 ::selection { background: var(--key-900); color: var(--on-fill); }
 svg text::selection, svg tspan::selection { fill: var(--on-fill); }
 /* キーボードのキー */
@@ -852,7 +852,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
    :root で決めるので、ダークモードの --surface に替わると、これも替わる */
 :root { --figure-bg: var(--surface); }
 .figure { margin: var(--sp-3) 0 var(--sp-4); }
-/* 図は白い面に載せる（ページの背景は灰色。ダークモードでは、ページより少し明るい面）。説明と「拡大して見る」も同じ面に入れる。
+/* 図は白い背景に載せる（ページの背景は灰色。ダークモードでは、ページより少し明るい背景）。説明と「拡大して見る」も同じ背景の中に入れる。
    図の色はトークン（var(--…)）で書くので、ダークモードでは図も暗い配色になる（svg-guidelines.md） */
 .figure {
   padding: var(--sp-3);
@@ -867,7 +867,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .figure-scroll {
   overflow-x: auto;
   border-radius: 8px;
-  /* 続きがある側にだけ影が出る（端まで送ると、背景色の帯が影を隠す）。帯の色は図の面（--surface）と同じにする */
+  /* 続きがある側にだけ影が出る（端まで送ると、背景色の帯が影を隠す）。帯の色は図の背景（--surface）と同じにする */
   background:
     linear-gradient(to right, var(--surface) 30%, transparent) left / 40px 100% no-repeat local,
     linear-gradient(to left, var(--surface) 30%, transparent) right / 40px 100% no-repeat local,
@@ -905,7 +905,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .seq-svg text { font-size: 13px; fill: var(--gray-900); }
 /* 矢印の上の文字は、線と重なっても読めるように白い縁を付ける */
 .seq-msg > text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-/* 選んだときは、縁を選択の面と同じ青にする（白い縁のままだと、白抜きの文字が縁に埋もれて読めない） */
+/* 選んだときは、縁を選択の背景と同じ青にする（白い縁のままだと、白抜きの文字が縁に埋もれて読めない） */
 .seq-msg > text::selection { stroke: var(--key-900); }
 .seq-group { fill: var(--gray-50); stroke: var(--gray-200); }
 .seq-svg .seq-group-label { font-size: 12px; fill: var(--gray-700); }
@@ -936,7 +936,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .seq.js-on .seq-panel.is-hidden { visibility: hidden; height: 0; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .seq.js-on .seq-msg { transition: none; } }
 
-/* --- 補足（中身を枠で囲むのは、これと開閉（.details）だけ。図とやり取りの図の枠は、白い面に載せるためのもの） --- */
+/* --- 補足（中身を枠で囲むのは、これと開閉（.details）だけ。図とやり取りの図の枠は、白い背景に載せるためのもの） --- */
 .note {
   margin: var(--sp-3) 0;
   padding: var(--sp-2) var(--sp-3);
@@ -1062,7 +1062,7 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
 
 /* --- 開閉（アコーディオン。長い根拠・ログ・再現手順・付録など、読み飛ばしてよいまとまりをたたんでおく）。
    デジタル庁デザインシステムのアコーディオンの形（左の丸い印・印の右にそろえた中身・「〜」の先頭に戻る）に、枠を足し、
-   見出しを太字の青にしたもの。枠と面の色は補足（.note）と同じ。枠の内側の余白は 24px（狭い画面では 16px） --- */
+   見出しを太字の青にしたもの。枠と背景の色は補足（.note）と同じ。枠の内側の余白は 24px（狭い画面では 16px） --- */
 .details {
   margin: var(--sp-2) 0;
   border: 1px solid var(--gray-200);
@@ -2284,7 +2284,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   if (!btn) return;
   const KEY = 'doc-skills:report-wide';
   const root = document.documentElement;
-  // アイコンだけのボタンにする（HTML に書いた文字は外す）。名前は変えず、広げているかは押した状態（aria-pressed）で示す
+  // アイコンだけのボタンにする（HTML に書いた文字は外す）。名前は変えず、広げているかはオンの状態（aria-pressed）で示す
   const i18n = window.docSkillsI18n;
   btn.classList.add('icon-button');
   btn.replaceChildren();
@@ -2310,7 +2310,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
    - ふだんは読み手の画面の設定（prefers-color-scheme）に合わせる。色は CSS の tokens-dark.css
    - ボタンを押すと、html に data-theme="light" か "dark" を付けて決め、ブラウザに覚える（描く前に当てるのは <head> のスクリプト）。
      画面の設定と同じ配色に戻したときは、印を外して設定に任せる
-   - アイコンだけのボタン（月の形）。名前は「暗い配色にする」のまま変えず、押した状態（aria-pressed）で、
+   - アイコンだけのボタン（月の形）。名前は「暗い配色にする」のまま変えず、オンの状態（aria-pressed）で、
      いまが暗い配色かを示す（本文の幅の切り替えと同じ） */
 (() => {
   const sidebar = document.querySelector('.sidebar');

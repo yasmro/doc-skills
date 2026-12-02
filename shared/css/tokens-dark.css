@@ -3,9 +3,9 @@
    - 読み手の画面が暗い配色（prefers-color-scheme: dark）のとき、または html に data-theme="dark" があるときに効く。
      html に data-theme="light" があるときは、画面が暗い配色でも明るいままにする（配色の切り替えのボタンと、Claude の Artifact が付ける）
    - 印刷はいつも明るい配色にするので、画面（screen）のときだけ効かせる
-   - 番号は、明るい配色と同じ役目で読む（900 は本文の文字・主の線、50 は薄い面）。暗い配色では、900 を明るく、50 を暗くする
+   - 番号は、明るい配色と同じ役目で読む（900 は本文の文字・主の線、50 は薄い背景）。暗い配色では、900 を明るく、50 を暗くする
    - 文字の色は、組み合わせる背景に対してコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 と --gray-50 で 5.9:1）。
-     文字と線の色はデジタル庁デザインシステムの色（reference/dads-tokens-2.1.0.css）から選び、面の色（50 と灰色の面）は暗い色を作った
+     文字と線の色はデジタル庁デザインシステムの色（reference/dads-tokens-2.1.0.css）から選び、背景の色（50 と灰色の背景）は暗い色を作った
    - 下の 2 つの塊は、同じ値にする（npm run build:check が食い違いを調べる）
    ============================================================ */
 @media screen and (prefers-color-scheme: dark) {
@@ -42,7 +42,7 @@
     --link-active: #ff8d44;  /* orange-400 */
     --focus-ring: #ffffff;
     --focus-glow: #ffd43d;
-    --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
+    --on-fill: #141414;   /* 濃い色の塗りの上の文字。--key-900 の上で 9.3:1 */
     --edge-shadow: rgba(0, 0, 0, 0.6);
     --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
     --light-only: none;
@@ -85,7 +85,7 @@
     --link-active: #ff8d44;  /* orange-400 */
     --focus-ring: #ffffff;
     --focus-glow: #ffd43d;
-    --on-fill: #141414;   /* 濃い色で塗った面の上の文字。--key-900 の上で 9.3:1 */
+    --on-fill: #141414;   /* 濃い色の塗りの上の文字。--key-900 の上で 9.3:1 */
     --edge-shadow: rgba(0, 0, 0, 0.6);
     --aws-cloud: #f2f2f2; /* AWS Cloud の枠。暗い背景用のロゴ（白い四角）に合わせる */
     --light-only: none;

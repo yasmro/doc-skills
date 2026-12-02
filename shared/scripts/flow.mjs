@@ -31,7 +31,7 @@ import {
   cli, escAttr, goodBreak, head, output, pathD, placeLabels, r1, routeLinks, shorten, spreadPorts, svgIdOf, text, textWidth, wrap,
 } from './diagram.mjs';
 
-// 行き着く先と線の色。文字と線は、組み合わせる面（50）の上で 4.5:1 以上ある（tokens.css）
+// 行き着く先と線の色。文字と線は、組み合わせる背景（50）の上で 4.5:1 以上ある（tokens.css）
 const TONES = {
   ok: { fill: 'var(--green-50, #e6f5ec)', line: 'var(--green-900, #115a36)' },
   bad: { fill: 'var(--red-50, #fdeeee)', line: 'var(--red-1000, #a90000)' },
@@ -42,7 +42,7 @@ const KINDS = ['start', 'step', 'decision', 'end'];
 const INK = 'var(--gray-900, #1a1a1a)';
 const LINE = 'var(--gray-700, #4d4d4d)'; // 色を付けない線
 const FRAME = 'var(--gray-420, #949494)'; // 始まり・処理・問いの枠
-const PALE = 'var(--gray-50, #f2f2f2)'; // 始まりと問いの面
+const PALE = 'var(--gray-50, #f2f2f2)'; // 始まりと問いの背景
 
 const { input, alt, lang, spec, fail, pick } = cli('flow.mjs');
 const warnings = [];
@@ -265,7 +265,7 @@ for (const n of nodes) {
     out.push(`<rect x="${r1(left)}" y="${r1(top)}" width="${n.w}" height="${n.h}" rx="8" fill="var(--figure-bg, #ffffff)" stroke="${FRAME}" stroke-width="1.5"/>`);
     out.push(...lines(n, n.cx, INK, ''));
   } else {
-    // 始まりは灰色の面に点、行き着く先は色の面に輪。文字は印の右に置く
+    // 始まりは灰色の円に点、行き着く先は色の円に輪。文字は印の右に置く
     const t = n.kind === 'end' ? TONES[n.tone] : null;
     out.push(`<rect x="${r1(left)}" y="${r1(top)}" width="${n.w}" height="${n.h}" rx="${Math.min(n.h / 2, 18)}" fill="${t ? t.fill : PALE}" stroke="${t ? t.line : FRAME}" stroke-width="1.5"/>`);
     const mx = left + PILL_PAD + MARK / 2;
