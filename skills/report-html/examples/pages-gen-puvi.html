@@ -243,6 +243,40 @@ body {
 }
 /* @shared-end tokens-dark.css */
 
+/* @shared-begin ui-icons.css
+   ここから @shared-end までは shared/css/ui-icons.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* ============================================================
+   ページを操作するボタンのアイコン（report-html と slide-html）
+   - 自分で描いた形（24×24・線の太さ 2・塗りなし）。Material Symbols ではないので、ライセンスの全文は要らない
+   - 使い方: ボタンの ::before などに mask で当て、色は currentColor で塗る（例: mask: var(--icon-copy) center / contain no-repeat）
+   - ボタンはアイコンだけにし、意味は読み上げの名前（aria-label）と、マウスを乗せたときの説明（title）で伝える
+   - 本文に置くアイコン（補足と注意の札・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
+     ここの形は使わない
+   ============================================================ */
+:root {
+  /* コピー（コードのコピー） */
+  --icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M4 16V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2'/%3E%3Crect x='8' y='8' width='12' height='13' rx='2'/%3E%3C/svg%3E");
+  /* 済んだ（コピーできた） */
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  /* できなかった（コピーできなかった） */
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6.5M12 15.5v2'/%3E%3C/svg%3E");
+  /* 拡大（拡大して見る・拡大の枠の拡大） */
+  --icon-zoom-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3L21 21M7.5 10.5h6M10.5 7.5v6'/%3E%3C/svg%3E");
+  /* 縮小 */
+  --icon-zoom-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3L21 21M7.5 10.5h6'/%3E%3C/svg%3E");
+  /* 全体を見せる */
+  --icon-fit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M3 8.5V3h5.5M15.5 3H21v5.5M21 15.5V21h-5.5M8.5 21H3v-5.5'/%3E%3C/svg%3E");
+  /* 閉じる */
+  --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E");
+  /* 本文の幅を広げる */
+  --icon-width: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2.5 12h19M6.5 8l-4 4 4 4M17.5 8l4 4-4 4'/%3E%3C/svg%3E");
+  /* 暗い配色 */
+  --icon-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M20 14.6A8.5 8.5 0 1 1 9.4 4a7 7 0 0 0 10.6 10.6z'/%3E%3C/svg%3E");
+  /* 言語の切り替え */
+  --icon-globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9s1.2-6.4 3.6-9z'/%3E%3C/svg%3E");
+}
+/* @shared-end ui-icons.css */
+
 /* ============================================================
    2. 土台
    ============================================================ */
@@ -324,31 +358,23 @@ pre .t-attr, pre .t-prop, pre .t-num { color: var(--purple-800); }
 pre .t-str { color: var(--green-900); }
 pre .t-com { color: var(--gray-600); }
 
-/* --- コードのコピー。ページの最後のスクリプトが、本文の pre を .code-block で包み、右上に「コピー」のボタンを置く ---
+/* --- コードのコピー。ページの最後のスクリプトが、本文の pre を .code-block で包み、右上にコピーのボタンを置く ---
    ボタンは pre の外（包みの中）に置く。pre の中に置くと、横に送ったときにボタンも一緒に動くため。
    pre の上下の余白は包みに移す（.details の「最後の子」の余白の決まりが、包みに当たるようにするため）。
    1 行目の文字がボタンの下に隠れないよう、pre の右の余白を、ボタンの分だけ広げる
-   （「コピー」でボタンの幅は 60px ほど。右の 14px と、文字とのすき間を足して 88px） */
+   （ボタンはアイコンだけの 32px 四方（.icon-button）。右の 12px と、文字とのすき間の 12px を足して 56px）。
+   押したあとは、2 秒だけアイコンを替える（コピーできた: チェック、できなかった: 「!」） */
 .code-block { position: relative; margin: var(--sp-3) 0; }
-.code-block > pre { margin: 0; padding-right: 88px; }
+.code-block > pre { margin: 0; padding-right: 56px; }
 .code-copy {
+  --icon: var(--icon-copy);
   position: absolute;
-  /* ボタンの文字を、コードの 1 行目にそろえる（pre の枠と上の余白の 17px から、ボタンの余白と枠の 3px を引く） */
-  top: 14px;
-  right: 14px;
-  padding: 2px var(--sp-1);
-  border: 1px solid var(--key-900);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--key-900);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.6;
-  cursor: pointer;
-  white-space: nowrap;
+  /* ボタンを、コードの 1 行目の高さの中央にそろえる（pre の枠 1px ＋ 上の余白 16px ＋ 行の半分 11.2px − ボタンの半分 16px） */
+  top: 12px;
+  right: 12px;
 }
-.code-copy:hover { background: var(--key-50); }
+.code-copy[data-state="done"] { --icon: var(--icon-check); }
+.code-copy[data-state="failed"] { --icon: var(--icon-alert); }
 /* 読み上げだけに、コピーの結果を知らせる枠。画面には出さない */
 .code-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* クリップボードの API が使えないときに、コピーする文字を一時的に入れる欄。画面には出さない */
@@ -490,25 +516,46 @@ strong { font-weight: 700; }
   padding: var(--sp-6) var(--sp-8) var(--sp-8);
 }
 
+/* アイコンだけのボタン（目次の題名の下の切り替え・拡大して見る・拡大の枠・コードのコピー）。どれもスクリプトが作る。
+   形は ui-icons.css の --icon-*。ボタンごとに --icon で選ぶ。ボタンの意味は、読み上げの名前（aria-label）と、
+   マウスを乗せたときの説明（title）で伝える（スクリプトが日英で付ける）。大きさは 32px 四方（押せる大きさの目安の 24px より大きくする）。
+   配色を強制する設定（Windows のハイコントラストなど）では、切り抜いた面が背景と同じ色にされて見えなくなるので、ボタンの文字の色で塗る */
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--key-900);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--key-900);
+  font: inherit;
+  cursor: pointer;
+}
+.icon-button::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.icon-button:hover { background: var(--key-50); }
+@media (forced-colors: active) {
+  .icon-button::before { forced-color-adjust: none; background: ButtonText; }
+  .icon-button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; }
+  .icon-button[aria-pressed="true"]::before { background: HighlightText; }
+}
+
 /* 本文の幅の切り替えと、配色（明るい・暗い）の切り替え（目次の題名の下のボタン）。
    none には動きを付けられないので、広げた幅は 100%（右の列いっぱい）で持つ。
    動きは最初の描画のあとに .width-anim を付けてから効かせる（開いた瞬間に動いて見せない）。
    配色の切り替えのボタンは、スクリプトが作り、本文の幅の切り替えと一緒に .sidebar-tools に並べる。
-   どちらも押すと文字が替わるので、押す前と押したあとの文字（.toggle-off・.toggle-on。スクリプトが作る）を同じ所に重ねて置き、
-   いまの状態でない方を見えなくする。ボタンの幅は長い方の文字で決まるので、押しても幅が変わらず、隣のボタンも動かない */
-.width-toggle,
-.theme-toggle {
-  display: inline-grid;
-  font: inherit;
-  font-size: 13px;
-  padding: 4px 12px;
-  margin: 0 0 var(--sp-3);
-  color: var(--key-900);
-  background: var(--surface);
-  border: 1px solid var(--key-900);
-  border-radius: 6px;
-  cursor: pointer;
-}
+   どちらも押した状態（aria-pressed）のときは、主の色で塗る */
+.width-toggle { --icon: var(--icon-width); margin: 0 0 var(--sp-3); }
+.theme-toggle { --icon: var(--icon-moon); }
 .sidebar-tools {
   display: flex;
   flex-wrap: wrap;
@@ -517,14 +564,6 @@ strong { font-weight: 700; }
 }
 .sidebar-tools > button { margin: 0; }
 .width-toggle[hidden] { display: none; }
-.width-toggle > span,
-.theme-toggle > span { grid-area: 1 / 1; }
-.width-toggle[aria-pressed="true"] > .toggle-off,
-.width-toggle:not([aria-pressed="true"]) > .toggle-on,
-.theme-toggle[aria-pressed="true"] > .toggle-off,
-.theme-toggle:not([aria-pressed="true"]) > .toggle-on { visibility: hidden; }
-.width-toggle:hover,
-.theme-toggle:hover { background: var(--key-50); }
 .width-toggle[aria-pressed="true"],
 .theme-toggle[aria-pressed="true"] { color: var(--on-fill); background: var(--key-900); }
 .is-wide .main { max-width: 100%; }
@@ -981,22 +1020,14 @@ table.data .is-recommended { background: var(--key-50); }
 /* --- 図の拡大表示。ボタンと拡大の枠はページの最後のスクリプトが作る --- */
 .figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-2); }
 
+/* 「拡大して見る」と、拡大の枠のボタンは、アイコンだけのボタン（.icon-button）。
+   「拡大して見る」は、図の説明の 1 行目の高さの中央にそろえる（（行の高さ 23.8px − ボタン 32px）÷ 2 ≒ −4px） */
+.zoom-open { align-self: flex-start; margin-top: -4px; }
 .zoom-open,
-.zoom-bar button {
-  padding: 2px var(--sp-1);
-  border: 1px solid var(--key-900);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--key-900);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.6;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.zoom-open:hover,
-.zoom-bar button:hover { background: var(--key-50); }
+.zoom-bar [data-act="in"] { --icon: var(--icon-zoom-in); }
+.zoom-bar [data-act="out"] { --icon: var(--icon-zoom-out); }
+.zoom-bar [data-act="fit"] { --icon: var(--icon-fit); }
+.zoom-bar [data-act="close"] { --icon: var(--icon-close); }
 
 dialog.zoom {
   width: min(1200px, calc(100vw - var(--sp-4)));
@@ -1248,23 +1279,9 @@ html[data-lang="en"] [data-i18n]:not(:lang(en)),
 html:not([data-lang]):lang(ja) [data-i18n]:not(:lang(ja)),
 html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !important; }
 
-/* 言語の切り替えのボタン（スクリプトが作り、目次の題名の下に並べる）。文字は、切り替えた先の言語の名前（English・日本語）。
-   両方の名前を重ねて置き、いまの言語の名前を見えなくする。押しても幅が変わらない */
-.lang-toggle {
-  display: inline-grid;
-  font: inherit;
-  font-size: 13px;
-  padding: 4px 12px;
-  color: var(--key-900);
-  background: var(--surface);
-  border: 1px solid var(--key-900);
-  border-radius: 6px;
-  cursor: pointer;
-}
-.lang-toggle:hover { background: var(--key-50); }
-.lang-toggle > span { grid-area: 1 / 1; }
-html[data-lang="en"] .lang-toggle > [lang="en"],
-html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
+/* 言語の切り替えのボタン（スクリプトが作り、目次の題名の下に並べる）。アイコンだけのボタン（.icon-button）で、
+   読み上げの名前とマウスを乗せたときの説明は、切り替えた先の言語の名前（English・日本語） */
+.lang-toggle { --icon: var(--icon-globe); }
 /* 目次のない資料では、本文の上の右端に置く */
 .page-tools { display: flex; justify-content: flex-end; gap: var(--sp-1); margin: 0 0 var(--sp-3); }
 @media print { .page-tools { display: none; } }
@@ -1845,7 +1862,8 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
    - スクリプトが作る文字は、ここの docSkillsI18n で日本語と英語の両方を用意する。
      text: 見える文字。日英の資料なら両方の言語の要素を置き、CSS が出し分ける（言語を替えても作り直さなくてよい）
      pick: 知らせなど、出すときの言語で決める文字
-     attr: 読み上げの名前などの属性。言語を替えたときに付け直す */
+     attr: 読み上げの名前などの属性。言語を替えたときに付け直す
+     label: アイコンだけのボタンの名前。読み上げの名前（aria-label）と、マウスを乗せたときの説明（title）に同じ文字を付ける */
 (() => {
   const root = document.documentElement;
   const norm = l => (String(l).toLowerCase().startsWith('en') ? 'en' : 'ja');
@@ -1877,6 +1895,10 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
       const set = () => el.setAttribute(name, current === 'en' ? en : ja);
       set();
       if (bilingual) listeners.push(set);
+    },
+    label(el, ja, en) {
+      this.attr(el, 'aria-label', ja, en);
+      this.attr(el, 'title', ja, en);
     },
     // 要素の文字を、言語ごとに取り出す（data-i18n の要素のうち、その言語でない方を除く）
     textIn(el, lang) {
@@ -1914,16 +1936,16 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
     <div class="zoom-bar">
       <span class="zoom-title"></span>
       <div class="zoom-actions">
-        <button type="button" data-act="out"></button>
-        <button type="button" data-act="fit"></button>
-        <button type="button" data-act="in"></button>
+        <button type="button" class="icon-button" data-act="out"></button>
+        <button type="button" class="icon-button" data-act="fit"></button>
+        <button type="button" class="icon-button" data-act="in"></button>
         <span class="zoom-level" aria-live="polite"></span>
-        <button type="button" data-act="close"></button>
+        <button type="button" class="icon-button" data-act="close"></button>
       </div>
     </div>
     <div class="zoom-stage"></div>`;
   for (const [act, ja, en] of [['out', '縮小', 'Zoom out'], ['fit', '全体', 'Fit'], ['in', '拡大', 'Zoom in'], ['close', '閉じる', 'Close']]) {
-    dialog.querySelector(`[data-act="${act}"]`).append(i18n.text(ja, en));
+    i18n.label(dialog.querySelector(`[data-act="${act}"]`), ja, en);
   }
   document.body.append(dialog);
 
@@ -1988,8 +2010,8 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
     if (!src) continue;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'zoom-open';
-    btn.append(i18n.text('拡大して見る', 'Enlarge'));
+    btn.className = 'zoom-open icon-button';
+    i18n.label(btn, '拡大して見る', 'Enlarge');
     btn.addEventListener('click', () => open(fig));
     let cap = fig.querySelector('figcaption');
     if (!cap) { cap = document.createElement('figcaption'); fig.append(cap); }
@@ -2182,8 +2204,8 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
 </script>
 <script>
 /* コードのコピー（見た目は CSS の .code-block・.code-copy）
-   - 本文のコード（pre）を .code-block で包み、右上に「コピー」のボタンを置く。押すと、コードの文字をクリップボードに入れる
-   - 結果は、ボタンの文字を 2 秒だけ替えて見せ、読み上げにも知らせる。見出しのリンクの、画面の下の知らせ（.copy-toast）は使わない。
+   - 本文のコード（pre）を .code-block で包み、右上にコピーのボタン（アイコンだけ）を置く。押すと、コードの文字をクリップボードに入れる
+   - 結果は、ボタンのアイコンを 2 秒だけ替えて見せ（data-state）、読み上げにも知らせる。見出しのリンクの、画面の下の知らせ（.copy-toast）は使わない。
      Orca など、ページの高さに合わせて枠を広げる表示先では、画面の下がページの下になり、知らせが見えないため
    - クリップボードの API が使えない・許されていないとき（Artifact や Orca などに埋め込まれたとき・古いブラウザ）は、
      document.execCommand('copy') で試す。それでもコピーできなければ、コードを選んだ状態にして、キーボードでコピーできるようにする
@@ -2234,9 +2256,8 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'code-copy';
-    const label = (ja, en) => btn.replaceChildren(i18n.text(ja, en));
-    label('コピー', 'Copy');
+    btn.className = 'code-copy icon-button';
+    i18n.label(btn, 'コードをコピー', 'Copy code');
     let timer;
     btn.addEventListener('click', async () => {
       const code = pre.querySelector(':scope > code') ?? pre;
@@ -2249,13 +2270,13 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
         getSelection().addRange(range);
       }
       const [ja, en] = ok ? ['コピーしました', 'Copied'] : ['コピーできませんでした', "Couldn't copy"];
-      label(ja, en);
+      btn.dataset.state = ok ? 'done' : 'failed';
       // 同じ文を続けて入れても読み上げられるよう、一度空にしてから入れる
       status.textContent = '';
       requestAnimationFrame(() => { status.textContent = i18n.pick(ja, en); });
       clearTimeout(timer);
       timer = setTimeout(() => {
-        label('コピー', 'Copy');
+        delete btn.dataset.state;
         status.textContent = '';
       }, 2000);
     });
@@ -2284,15 +2305,11 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
   if (!btn) return;
   const KEY = 'doc-skills:report-wide';
   const root = document.documentElement;
-  // 押す前と押したあとの文字を重ねて置く（見えない方は CSS が隠す。ボタンの幅が変わらないようにするため）
+  // アイコンだけのボタンにする（HTML に書いた文字は外す）。名前は変えず、広げているかは押した状態（aria-pressed）で示す
   const i18n = window.docSkillsI18n;
-  const label = (ja, en, cls) => {
-    const span = document.createElement('span');
-    span.className = cls;
-    span.append(i18n.text(ja, en));
-    return span;
-  };
-  btn.replaceChildren(label('本文を画面の幅に広げる', 'Use full width', 'toggle-off'), label('本文の幅を戻す', 'Restore width', 'toggle-on'));
+  btn.classList.add('icon-button');
+  btn.replaceChildren();
+  i18n.label(btn, '本文を画面の幅に広げる', 'Use full width');
   const apply = (wide) => {
     root.classList.toggle('is-wide', wide);
     btn.setAttribute('aria-pressed', String(wide));
@@ -2314,7 +2331,7 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
    - ふだんは読み手の画面の設定（prefers-color-scheme）に合わせる。色は CSS の tokens-dark.css
    - ボタンを押すと、html に data-theme="light" か "dark" を付けて決め、ブラウザに覚える（描く前に当てるのは <head> のスクリプト）。
      画面の設定と同じ配色に戻したときは、印を外して設定に任せる
-   - ボタンの文字は、押したときの動き（「暗い配色にする」「明るい配色にする」）にする。押した状態（aria-pressed）は、
+   - アイコンだけのボタン（月の形）。名前は「暗い配色にする」のまま変えず、押した状態（aria-pressed）で、
      いまが暗い配色かを示す（本文の幅の切り替えと同じ） */
 (() => {
   const sidebar = document.querySelector('.sidebar');
@@ -2326,16 +2343,9 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
 
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'theme-toggle';
-  // 押す前と押したあとの文字を重ねて置く（本文の幅の切り替えと同じ。見えない方は CSS が隠す）
+  btn.className = 'theme-toggle icon-button';
   const i18n = window.docSkillsI18n;
-  const label = (ja, en, cls) => {
-    const span = document.createElement('span');
-    span.className = cls;
-    span.append(i18n.text(ja, en));
-    return span;
-  };
-  btn.append(label('暗い配色にする', 'Use dark theme', 'toggle-off'), label('明るい配色にする', 'Use light theme', 'toggle-on'));
+  i18n.label(btn, '暗い配色にする', 'Use dark theme');
   const sync = () => btn.setAttribute('aria-pressed', String(isDark()));
   btn.addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
@@ -2376,7 +2386,8 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
 </script>
 <script>
 /* 言語の切り替え（日英を切り替える資料だけ。土台は本文の最初のスクリプト、見た目は CSS の「8.」）
-   - 目次の題名の下に、本文の幅・配色の切り替えと並べてボタンを置く。文字は、切り替えた先の言語の名前（English・日本語）
+   - 目次の題名の下に、本文の幅・配色の切り替えと並べてボタンを置く。アイコンだけのボタン（地球の形）で、
+     読み上げの名前とマウスを乗せたときの説明は、切り替えた先の言語の名前（English・日本語）
    - 選んだ言語はブラウザに覚える。URL に ?lang=en・?lang=ja を付けると、その言語で開く
    - 目次のない資料では、本文の上の右端に置く（.page-tools）
    - 目次の読み上げの名前（目次・Contents）も、言語に合わせる */
@@ -2389,13 +2400,12 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
 
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'lang-toggle';
-  for (const [lang, name] of [['en', 'English'], ['ja', '日本語']]) {
-    const span = document.createElement('span');
-    span.lang = lang;
-    span.textContent = name;
-    btn.append(span);
-  }
+  btn.className = 'lang-toggle icon-button';
+  // 名前は、切り替えた先の言語の名前。読み上げがその言語で読むよう、lang も切り替えた先の言語にする
+  i18n.label(btn, 'English', '日本語');
+  const setLang = () => { btn.lang = i18n.lang === 'en' ? 'ja' : 'en'; };
+  setLang();
+  i18n.onChange(setLang);
   btn.addEventListener('click', () => i18n.set(i18n.lang === 'en' ? 'ja' : 'en'));
 
   let tools = sidebar?.querySelector('.sidebar-tools');
