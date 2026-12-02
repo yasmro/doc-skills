@@ -66,7 +66,7 @@ body {
      report-html は、tokens-dark.css で暗い配色にも切り替える */
   color-scheme: light;
 
-  /* 主の色（青） */
+  /* キーカラー（青） */
   --key-50: #e8f1fe;
   --key-100: #d9e6ff;
   --key-200: #c5d7fb;
@@ -98,7 +98,7 @@ body {
   --purple-800: #5c10be; /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
 
   /* リンクとフォーカスの色（デジタル庁デザインシステムの指定）。
-     リンクは、主の色を替えても青のままにする（ダッシュボードのガイドブックのカラーパレットも、どの色の組でも Link は #0017C1） */
+     リンクは、キーカラーを替えても青のままにする（ダッシュボードのガイドブックも、どのカラーパレットでも Link は #0017C1） */
   --link: #0017c1;         /* blue-900。--page-bg の上で 10.6:1 */
   --link-hover: #00118f;   /* blue-1000 */
   --link-visited: #8b008b; /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
@@ -106,7 +106,7 @@ body {
   --focus-ring: #000000;
   --focus-glow: #ffd43d;   /* yellow-300 */
 
-  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」の札・選んだ文字など */
+  /* 濃い色（--key-900 など）で塗った面の上の文字。押した状態のボタン・「推奨」のラベル・選んだ文字など */
   --on-fill: #ffffff;
   /* 横に送れる所の端に付ける影 */
   --edge-shadow: rgba(0, 0, 0, 0.2);
@@ -250,7 +250,7 @@ body {
    - 自分で描いた形（24×24・線の太さ 2・塗りなし）。Material Symbols ではないので、ライセンスの全文は要らない
    - 使い方: ボタンの ::before などに mask で当て、色は currentColor で塗る（例: mask: var(--icon-copy) center / contain no-repeat）
    - ボタンはアイコンだけにし、意味は読み上げの名前（aria-label）と、マウスを乗せたときの説明（title）で伝える
-   - 本文に置くアイコン（補足と注意の札・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
+   - 本文に置くアイコン（補足と注意のラベル・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
      ここの形は使わない
    ============================================================ */
 :root {
@@ -497,7 +497,7 @@ strong { font-weight: 700; }
   text-decoration: none;
 }
 .nav-sub a:hover { background: var(--gray-100); color: var(--gray-900); }
-/* 読んでいる見出し。スクリプトが aria-current="location" を付ける。文字を主の色の太字にし、左の線をその行だけ主の色で太くする */
+/* 読んでいる見出し。スクリプトが aria-current="location" を付ける。文字をキーカラーの太字にし、左の線をその行だけキーカラーで太くする */
 .nav-sub a { position: relative; }
 .nav-sub a[aria-current] { color: var(--key-900); font-weight: 700; }
 .nav-sub a[aria-current]::before {
@@ -553,7 +553,7 @@ strong { font-weight: 700; }
    none には動きを付けられないので、広げた幅は 100%（右の列いっぱい）で持つ。
    動きは最初の描画のあとに .width-anim を付けてから効かせる（開いた瞬間に動いて見せない）。
    配色の切り替えのボタンは、スクリプトが作り、本文の幅の切り替えと一緒に .sidebar-tools に並べる。
-   どちらも押した状態（aria-pressed）のときは、主の色で塗る */
+   どちらも押した状態（aria-pressed）のときは、キーカラーで塗る */
 .width-toggle { --icon: var(--icon-width); margin: 0 0 var(--sp-3); }
 .theme-toggle { --icon: var(--icon-moon); }
 .sidebar-tools {
@@ -948,7 +948,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .note-label { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-weight: 700; color: var(--gray-700); }
 .note p:last-child, .note ul:last-child { margin-bottom: 0; }
 
-/* アイコン（scripts/icons.mjs が SVG を入れる）。補足と注意の札（.note-label）の頭だけに置く。色は隣の文字と同じ */
+/* アイコン（scripts/icons.mjs が SVG を入れる）。補足と注意のラベル（.note-label）の頭だけに置く。色は隣の文字と同じ */
 .icon { display: inline-flex; flex: none; width: 24px; height: 24px; }
 .icon svg { width: 100%; height: 100%; }
 
@@ -1286,12 +1286,12 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 .page-tools { display: flex; justify-content: flex-end; gap: var(--sp-1); margin: 0 0 var(--sp-3); }
 @media print { .page-tools { display: none; } }
 </style>
-<!-- 主の色の差し替え。空なら上の色（デジタル庁デザインシステムの青）で出る。
-     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「主の色を選ぶ」） -->
+<!-- キーカラーの差し替え。空なら上の色（デジタル庁デザインシステムの青）で出る。
+     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「キーカラーを選ぶ」） -->
 <style id="colors">
 /* @colors cyan
    Cyan（シアン色）
-   主の色（--key-*）だけを替える。手で書き換えず、scripts/apply-colors.mjs で入れる */
+   キーカラー（--key-*）だけを替える。手で書き換えず、scripts/apply-colors.mjs で入れる */
 :root {
   --key-50: #e9f7f9;
   --key-100: #c8f8ff;

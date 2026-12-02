@@ -13,7 +13,7 @@
   --paper-sub: #fafafa;
   --rule: #cccccc;
   --rule-strong: #939393;
-  /* 主の色（ライト・決めた色・ダーク）。決めた色は #917a39 */
+  /* キーカラー（ライト・決めた色・ダーク）。決めた色は #917a39 */
   --primary-light: #f7f0dc;
   --primary: #897331;
   --primary-dark: #594605;

@@ -20,14 +20,14 @@
 //   - <table class="data heatmap"> の数のセルには、値の大きさで濃さ（data-heat）を付ける（diagrams.md の「ヒートマップ」）
 //
 // グラフの作法（numbers.md）のうち、次のことはこのスクリプトが守る:
-//   - 主役（emph）だけを主の色にし、ほかは灰色にする。凡例は使わず、名前と値を直接書く
+//   - 主役（emph）だけをキーカラーにし、ほかは灰色にする。凡例は使わず、名前と値を直接書く
 //   - 棒は 0 から伸ばす。目盛り線は横だけ（折れ線だけに引く。棒は値を書くので引かない）
 //   - 横棒は、大きい順に並べる（"sort": false で元の順）
 //   - 減った値は「△8」のように書く（"negative": "-" で「-8」）
 //   - 値の小数の桁は、利用者が書いた値の桁にそろえる（足し合わせた合計の誤差の桁は出さない）。折れ線の目盛りは、目盛りの間隔の桁も入れる
 // 色はテーマの CSS 変数（--primary・--rule-strong など）を style に書く。テーマを替えると、グラフの色も付いてくる。
 // 文字の書体は、スライドの書体を受け継ぐ。HTML にスクリプトは足さない（描くのはここ、Node.js）
-// hub・cycle・bizmodel の点には、"icon" に Material Symbols の名前を書くと、名前の左にアイコン（48px）を置く（icons.mjs）。
+// hub・cycle・bizmodel のノードには、"icon" に Material Symbols の名前を書くと、名前の左にアイコン（48px）を置く（icons.mjs）。
 // アイコンを置いたら、ライセンスの全文を HTML にコメントで 1 回だけ入れる
 import { createHash } from 'crypto';
 import { readFileSync, realpathSync, writeFileSync } from 'fs';
@@ -219,7 +219,7 @@ function hbar(spec, W, H, F) {
   return out;
 }
 
-// 折れ線。時系列。主役の1本だけを主の色にし、名前と最後の値を線の右端に書く
+// 折れ線。時系列。主役の1本だけをキーカラーにし、名前と最後の値を線の右端に書く
 function lineChart(spec, W, H, F) {
   const cats = spec.categories, series = spec.series;
   needSeries('line', cats, series);
@@ -280,7 +280,7 @@ function lineChart(spec, W, H, F) {
   return out;
 }
 
-// 積み上げ縦棒。構成の変化。主役の段だけを主の色にし、段の名前は右端の棒の横に書く。"percent": true で 100% にそろえる
+// 積み上げ縦棒。構成の変化。主役の段だけをキーカラーにし、段の名前は右端の棒の横に書く。"percent": true で 100% にそろえる
 function stacked(spec, W, H, F) {
   const cats = spec.categories, series = spec.series;
   needSeries('stacked', cats, series);
@@ -370,7 +370,7 @@ function waterfall(spec, W, H, F) {
 
 // ---------- 図の部品（散布図のほかは、数ではなく関係と流れを見せる図） ----------
 
-// 箱。plain: 白地と灰色の枠 / key: 薄い主の色と主の色の太い枠 / fill: 主の色の塗り / pane: 自社の面（薄い主の色）
+// 箱。plain: 白地と灰色の枠 / key: 薄いキーカラーとキーカラーの太い枠 / fill: キーカラーの塗り / pane: 自社の面（薄いキーカラー）
 function boxEl(x, y, w, h, kind = 'plain', dashed = false) {
   const st = {
     plain: `fill: ${C.paper}; stroke: ${C.bar}; stroke-width: 2px`,
@@ -381,7 +381,7 @@ function boxEl(x, y, w, h, kind = 'plain', dashed = false) {
   return `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="8" style="${st}${dashed ? '; stroke-dasharray: 10 8' : ''}"/>`;
 }
 const LH = 1.3;   // 図の中の行の高さ（文字の大きさの倍）
-const ICON = 48, ICON_GAP = 16;   // 点のアイコンの一辺と、アイコンと名前の間
+const ICON = 48, ICON_GAP = 16;   // ノードのアイコンの一辺と、アイコンと名前の間
 // 名前（太字）と説明の行数と、いちばん長い行の幅
 function measure(name, desc, F) {
   const lines = [...String(name).split('\n'), ...(desc ? String(desc).split('\n') : [])];
@@ -435,7 +435,7 @@ function niceAxis(lo, hi, fixLo, fixHi, count = 4) {
   return { min, max, step, ticks };
 }
 
-// 散布図。2つの値の関係。主役の点だけを主の色にし、名前は点の横に直接書く。split で区切りの点線（平均など）
+// 散布図。2つの値の関係。主役の点だけをキーカラーにし、名前は点の横に直接書く。split で区切りの点線（平均など）
 function scatter(spec, W, H, F) {
   const pts = spec.points;
   need(Array.isArray(pts) && pts.length > 0 && pts.every(p => p && p.name != null && isNum(p.x) && isNum(p.y)), 'scatter には、name と x・y（数）を持つ points が要る（1つ以上）');
@@ -760,7 +760,7 @@ function gantt(spec, W, H, F) {
 }
 
 // ビジネスモデル（仲介の形）。中央に自社の面、左右に相手（各 2 つまで）、上に第三者（1 つまで）。
-// 線は水平と垂直だけ。お金は主の色の太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線（ir-onetone-deck の決まり）
+// 線は水平と垂直だけ。お金はキーカラーの太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線（ir-onetone-deck の決まり）
 const FLOW = {
   money: { color: C.key, width: 5, text: C.keyText, weight: 700, name: 'お金' },
   info: { color: C.muted, width: 3, text: C.sub, weight: 400, name: '情報・依頼' },

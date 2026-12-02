@@ -1,4 +1,4 @@
-// 色の計算。slide-html の make-theme.mjs・check-slides.mjs と、両方のスキルの palette.mjs（主の色の組）が使う
+// 色の計算。slide-html の make-theme.mjs・check-slides.mjs と、両方のスキルの palette.mjs（カラーパレット）が使う
 // - コントラスト比: WCAG 2 の式
 // - 明るさの段階（ライト・ダーク）: OKLCH（人の目の明るさにそろった色の表し方）で、色相を保ったまま明るさだけを変える
 // - 原色に近いか: HSV の彩度と明度がどちらも高い色
@@ -101,10 +101,10 @@ export const CONTRAST_PAIRS = [
   ['本文', '--ink', '--paper'],
   ['補助の文字', '--ink-sub', '--paper'],
   ['出典・ページ番号', '--ink-muted', '--paper-sub'],
-  ['主の色の文字', '--primary-text', '--paper-sub'],
-  ['主の色の文字（薄い面の上）', '--primary-text', '--primary-light'],
-  ['本文（主の色の薄い面の上）', '--ink', '--primary-light'],
-  ['主の色の塗りの上の文字', '--on-primary', '--primary'],
+  ['キーカラーの文字', '--primary-text', '--paper-sub'],
+  ['キーカラーの文字（薄い面の上）', '--primary-text', '--primary-light'],
+  ['本文（キーカラーの薄い面の上）', '--ink', '--primary-light'],
+  ['キーカラーの塗りの上の文字', '--on-primary', '--primary'],
   ['2つ目の色の文字', '--secondary-text', '--paper-sub'],
   ['2つ目の色の塗りの上の文字', '--on-secondary', '--secondary'],
   ['章の区切りの文字', '--section-ink', '--section-bg'],

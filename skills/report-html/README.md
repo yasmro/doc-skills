@@ -4,13 +4,13 @@
 
 - 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも、図の下の拡大のボタンで大きくできる
-- AWS の構成図は、AWS 公式のアイコン（AWS Architecture Icons）で描く（`scripts/aws.mjs`）。ノードとまとまり（アカウント・VPC など）の配置を JSON で書くと、線の道筋と枠の大きさを決めて SVG にする。新しく作るもの・変えるものは、色の面と札で目立たせる
+- AWS の構成図は、AWS 公式のアイコン（AWS Architecture Icons）で描く（`scripts/aws.mjs`）。ノードとまとまり（アカウント・VPC など）の配置を JSON で書くと、線の道筋と枠の大きさを決めて SVG にする。新しく作るもの・変えるものは、色の面とバッジで目立たせる
 - 判断の流れの図（`scripts/flow.mjs`）と時間の流れの図（`scripts/timeline.mjs`）も、JSON から描ける。判断の流れは、問いを縦に並べ、行き着く先を下の行にまとめる。時間の流れは、行ごとに期間の帯と時点の印を並べる（軸は時刻・日付・数）
-- グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）も、JSON から描ける（`scripts/graph.mjs`）。描くのは slide-html と同じ `chart.mjs` で、主役だけを主の色にし、凡例を使わず名前と値を直接書く。色はトークンで付くので、ダークモードでも色が替わる
+- グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）も、JSON から描ける（`scripts/graph.mjs`）。描くのは slide-html と同じ `chart.mjs` で、主役だけをキーカラーにし、凡例を使わず名前と値を直接書く。色はトークンで付くので、ダークモードでも色が替わる
 - 開閉（`<details class="details">`）は、デジタル庁デザインシステムのアコーディオンの形に枠を付けたもの。中身が長いときは、最後に「〜の先頭に戻る」のリンクを置ける
 - コードには、言語の文法どおりの色を付ける（`scripts/code-colors.mjs`）。色付けは作るときに済ませ、ページにスクリプトは足さない
 - コードの右上には、コピーのボタンが付く。押すと、コードをクリップボードに入れる。ほかの画面に埋め込まれて、クリップボードの API が許されていないときは、別のやり方（`document.execCommand('copy')`）でコピーする
-- 補足と注意の札の頭には、アイコン（Material Symbols）を置ける（`scripts/icons.mjs`）。名前を書いた空の要素に SVG を入れ、色は隣の文字と同じになる。使えるアイコンは `examples/icons.html` で見られる
+- 補足と注意のラベルの頭には、アイコン（Material Symbols）を置ける（`scripts/icons.mjs`）。名前を書いた空の要素に SVG を入れ、色は隣の文字と同じになる。使えるアイコンは `examples/icons.html` で見られる
 - ページを操作するボタン（本文の幅・配色・言語の切り替え、図の拡大、拡大の枠、コードのコピー）は、アイコンだけのボタンにする。アイコンは自分で描いた形で（`shared/css/ui-icons.css`）、Material Symbols ではない。意味は、読み上げの名前と、マウスを乗せたときの説明で伝える
 - 節の題名・h2・h3 には「#」のリンクが付く。Web に置いたページでは、押すとその見出しへの URL をコピーできる
 - 1 つの資料の中で、日本語と英語を切り替えて読める形も選べる。本文は日本語と英語を並べて書き（`data-i18n` と `lang`）、目次の上の言語の切り替えのボタン（地球のアイコン）で切り替える。図は `mermaid.mjs` と `seq.mjs` の `--lang en` で英語の図も作れる
@@ -75,7 +75,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
 5. コミットする。区切りのよいところで版の印（タグ）を付ける
 
-補足と注意の札などに使うアイコン（Material Symbols）を足すとき・新しい版に替えるとき:
+補足と注意のラベルなどに使うアイコン（Material Symbols）を足すとき・新しい版に替えるとき:
 
 1. 空のフォルダで `npm pack @material-symbols/svg-300` を実行し、できた `.tgz` を展開する（`package/` ができる）。このパッケージは Google ではなく有志が作っている（Google は npm での配布をやめている）
 2. 足すアイコンを、リポジトリの `scripts/import-icons.mjs` の `ICONS` に、Material Symbols の名前で書く。名前は https://fonts.google.com/icons で探せる
@@ -99,11 +99,11 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `template.html` | 見本のページ。CSS と部品とスクリプトが入っている。資料はこれをコピーして作る |
 | `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
-| `scripts/apply-colors.mjs` | 資料の主の色を、色の組（デジタル庁のダッシュボードのガイドブックの 7 系統と、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
-| `scripts/make-palette.mjs` | 好きな 1 色から色の組を作り、コントラスト比を確かめる（`shared/` の写し） |
-| `scripts/palette.mjs` | 用意した色の組と、色の組の計算（`shared/` の写し） |
+| `scripts/apply-colors.mjs` | 資料のキーカラーを、カラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統と、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
+| `scripts/make-palette.mjs` | 好きな 1 色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |
+| `scripts/palette.mjs` | 用意したカラーパレットと、カラーパレットの計算（`shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
-| `palettes/` | make-palette.mjs で作った色の組。作るまではない |
+| `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1 手ずつ送って見られる図にする（`shared/` の写し） |
@@ -119,7 +119,7 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols の Outlined・太さ 300 から 172 個）と、ライセンスの全文。リポジトリの `scripts/import-icons.mjs` が作る（`shared/` の写し） |
 | `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・コードのコピーのボタン・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まりと、読んでいる見出しの強調・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・アイコンの入れ忘れと置き場所・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
-| `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）と、色の組ごとの見本（`elements-colors-green.html` など。`blue` は標準と同じなので作らない）も作る |
+| `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）と、カラーパレットごとの見本（`elements-colors-green.html` など。`blue` は標準と同じなので作らない）も作る |
 | `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料。`icons.html` は使えるアイコンの一覧。図の元（`.mmd` と、AWS の構成図の `.json`）もある |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 

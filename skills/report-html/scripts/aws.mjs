@@ -8,7 +8,7 @@
 //   - アイコンは、AWS 公式のアイコン（scripts/aws-icons.mjs）を、色と形を変えずに埋め込む
 //   - まとまりの枠・線・文字の色はトークン（var(--…)）で書くので、ダークモードでは図も暗い配色になる。
 //     AWS の外のもの（利用者など）のアイコンと AWS Cloud のロゴは、明るい背景用と暗い背景用を重ねて置き、配色に合う方だけを出す
-//   - --lang en: 英語の図にする。名前を {"ja": "…", "en": "…"} で書いた所は en を使い、凡例・札・読み上げの名前も英語にする
+//   - --lang en: 英語の図にする。名前を {"ja": "…", "en": "…"} で書いた所は en を使い、凡例・バッジ・読み上げの名前も英語にする
 //   - 線がほかのノードの上を通る・文字が線の区間に収まらないなど、配置に無理があるときは、標準エラーに出す（図は出す）
 //
 // 入力の形（書き方は svg-guidelines.md の「AWS の構成図」）:
@@ -39,7 +39,7 @@ const KINDS = {
   external: { color: 'var(--gray-420, #949494)', dash: true },
   plain: { color: 'var(--gray-420, #949494)' }, // kind を省いたとき
 };
-// ノードの目立たせ方（nodes の tone）。色だけで伝えないよう、札の文字も付ける（focus は札なし。badge で文字を変えられる）
+// ノードの目立たせ方（nodes の tone）。色だけで伝えないよう、バッジの文字も付ける（focus はバッジなし。badge で文字を変えられる）
 const TONES = {
   new: { fill: 'var(--green-50, #e6f5ec)', line: 'var(--green-900, #115a36)', badge: { ja: '新規', en: 'New' } },
   change: { fill: 'var(--yellow-50, #fbf5e0)', line: 'var(--yellow-1100, #6e5600)', badge: { ja: '変更', en: 'Changed' } },
@@ -58,7 +58,7 @@ if (process.argv[2] === '--list') {
   console.log('アイコン（nodes の icon に書く名前）:');
   for (const [k, v] of names) console.log(`  ${k.padEnd(pad)}${v.title}${v.light ? '（明るい配色と暗い配色で別のアイコン）' : ''}`);
   console.log(`まとまり（groups の kind）: ${Object.keys(KINDS).filter(k => k !== 'plain').join('・')}（省くと灰色の枠だけ）`);
-  console.log(`目立たせ方（nodes の tone）: ${Object.entries(TONES).map(([k, t]) => `${k}（${t.badge ? `札「${t.badge.ja}」` : '札なし'}）`).join('・')}`);
+  console.log(`目立たせ方（nodes の tone）: ${Object.entries(TONES).map(([k, t]) => `${k}（${t.badge ? `バッジ「${t.badge.ja}」` : 'バッジなし'}）`).join('・')}`);
   console.log(`線（links の kind）: flow（${LINKS.flow.legend.ja}。実線。省くとこれ）・store（${LINKS.store.legend.ja}。破線）`);
   process.exit(0);
 }
@@ -132,7 +132,7 @@ const ICON = 48; // ノードのアイコン
 const GROUP_ICON = 24; // まとまりの名前の左のアイコン
 const LABEL = { size: 14, lh: 20 }; // ノードの名前（太字）
 const SUB = { size: 12, lh: 16 }; // ノードの説明
-const SMALL = 12; // 線の名前・凡例・札
+const SMALL = 12; // 線の名前・凡例・バッジ
 const TEXT_MAX = 152; // ノードの名前と説明を折り返す幅
 const CELL_PAD = 8; // ます目の左右の余白
 const COL_MIN = 96; // ます目の幅の最小
@@ -145,13 +145,13 @@ const PAD = 16; // まとまりの左右と下の余白（入れ子 1 段ごと�
 const MARGIN = 20; // 図の外周
 const TONE_PAD = 8; // 目立たせたノードの、色の面の余白
 const GAP = 4; // 線の端とアイコンの間
-const BADGE_H = 18; // 札の高さ
+const BADGE_H = 18; // バッジの高さ
 
 // --- ノードの大きさ ---
 for (const n of nodes) {
   n.lines = wrap(n.label, LABEL.size, true, TEXT_MAX);
   n.subLines = n.sub ? wrap(n.sub, SUB.size, false, TEXT_MAX) : [];
-  // 札は、名前と説明の下に置く（アイコンの横に置くと、ます目が広がるため）
+  // バッジは、名前と説明の下に置く（アイコンの横に置くと、ます目が広がるため）
   n.badgeW = n.badge ? Math.ceil(textWidth(n.badge, SMALL, true)) + 12 : 0;
   n.textW = Math.ceil(Math.max(n.badgeW, ...n.lines.map(l => textWidth(l, LABEL.size, true)), ...n.subLines.map(l => textWidth(l, SUB.size))));
   n.w = Math.max(ICON, n.textW);
@@ -220,7 +220,7 @@ function layout() {
     n.cy = n.iconY + ICON / 2;
     n.bottom = n.iconY + n.h;
     n.toneBox = { x: n.cx - n.w / 2 - TONE_PAD, y: n.iconY - TONE_PAD, w: n.w + 2 * TONE_PAD, h: n.h + 2 * TONE_PAD };
-    // 線と線の名前が避ける所。目立たせたノードは色の面、ほかはアイコンと文字（札を含む）をそれぞれ（アイコンの横の空いた所は通れる）
+    // 線と線の名前が避ける所。目立たせたノードは色の面、ほかはアイコンと文字（バッジを含む）をそれぞれ（アイコンの横の空いた所は通れる）
     n.boxes = n.tone ? [n.toneBox] : [
       { x: n.iconX - 4, y: n.iconY - 4, w: ICON + 8, h: ICON + 8 },
       { x: n.cx - n.textW / 2 - 4, y: n.iconY + ICON + 2, w: n.textW + 8, h: n.h - ICON + 2 },

@@ -5,7 +5,7 @@
 //   - examples/<名前>.body.html（本文だけ）を読み、template.html の <head> とページの最後のスクリプトで包んで
 //     examples/<名前>.html を書き出す
 //   - 書体（fonts/<書体>.css）ごとに、apply-fonts.mjs でその書体を入れた examples/<名前>-<書体>.html も書き出す
-//   - 用意した色の組（palette.mjs の PRESETS）ごとに、apply-colors.mjs でその組を入れた examples/<名前>-colors-<組>.html も書き出す。
+//   - 用意したカラーパレット（palette.mjs の PRESETS）ごとに、apply-colors.mjs でそのカラーパレットを入れた examples/<名前>-colors-<カラーパレット>.html も書き出す。
 //     blue は標準と同じ色なので作らない
 //   - template.html を直したら、これを実行して見本を作り直し、check.mjs で崩れていないかを確かめる
 //   - 見本の Mermaid の図を描き直すときは、examples/<名前>.mmd を mermaid.mjs にかけ、本文の <div class="figure-scroll"> を差し替える
@@ -45,7 +45,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
     execFileSync(process.execPath, [join(root, 'scripts/apply-fonts.mjs'), fontOut, font], { stdio: 'pipe' });
     console.log(fontOut);
   }
-  // 色の組ごとに、その組を入れた examples/<名前>-colors-<組>.html も作る
+  // カラーパレットごとに、そのカラーパレットを入れた examples/<名前>-colors-<カラーパレット>.html も作る
   for (const colors of Object.keys(PRESETS).filter(x => x !== 'blue')) {
     const colorsOut = out.replace(/\.html$/, `-colors-${colors}.html`);
     writeFileSync(colorsOut, readFileSync(out, 'utf8'));

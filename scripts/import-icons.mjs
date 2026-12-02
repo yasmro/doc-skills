@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Material Symbols（Google のアイコン。Apache License 2.0）のうち、資料でよく使うものだけを取り出し、shared/scripts/icons-data.mjs に書き出す。
-// icons.mjs（HTML にアイコンを入れる）と chart.mjs（図の点にアイコンを置く）は、このファイルからアイコンを読む。
+// icons.mjs（HTML にアイコンを入れる）と chart.mjs（図のノードにアイコンを置く）は、このファイルからアイコンを読む。
 // 形は Outlined・太さ 300・塗りなし（デジタル庁のアイコンの手引きが、Web で足りないアイコンに勧める形）。
 //
 // 使い方（リポジトリの直下で）:

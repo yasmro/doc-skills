@@ -14,7 +14,7 @@
 //   --heading-weight 700             見出しの太さ。既定は 700
 //   --ink "#333333"                  文字の黒。既定は #333333
 //   --paper "#ffffff"                スライドの面。既定は白
-//   --cover dark|primary|light       表紙の塗り方。dark: 2色のうち暗いほうの色相のとても暗い色、primary: 主の色、light: 白に左の帯。既定は primary
+//   --cover dark|primary|light       表紙の塗り方。dark: 2色のうち暗いほうの色相のとても暗い色、primary: キーカラー、light: 白に左の帯。既定は primary
 //   --section primary|dark|light     章の区切りの塗り方。既定は primary
 //   --radius 24                      角の丸み（px）。既定は 24
 //   --about "<説明>"                  テーマの説明（ファイルの頭に書く）
@@ -76,7 +76,7 @@ function family(base, label) {
   const [L, C] = rgbToOklch(hexToRgb(base));
   if (isPrimaryLike(base)) warnings.push(`${label}の色 ${base} は原色に近い（How to Design Presentation「原色は控える」）。彩度か明度を少し下げた色にすること`);
   const light = tone(base, 0.955, Math.min(C * 0.3, 0.035));
-  // 文字に使う濃さ。白い面と、主の色の薄い面（推奨の段組みなど）の両方で 4.5:1 に届くようにする
+  // 文字に使う濃さ。白い面と、キーカラーの薄い面（推奨の段組みなど）の両方で 4.5:1 に届くようにする
   const text = [paperSub, light].reduce((c, bg) => untilContrast(c, bg, 4.6), base);
   if (text !== base) notes.push(`${label}の色 ${base} は白い面の上の文字には薄いので、文字には ${text} を使う`);
   // 塗り（ラベル・番号の丸・章の区切り）の上の文字。白か黒のうち、4.5:1 に届く方。どちらも届かなければ、塗りを暗くする
@@ -94,7 +94,7 @@ function family(base, label) {
 const p = family(primaryIn, '主');
 const s = family(secondaryIn, '2つ目');
 const hp = hueOf(p.base), hs = hueOf(s.base);
-if (hp[1] > 0.03 && hs[1] > 0.03 && hueDiff(hp[2], hs[2]) < 30) warnings.push(`主の色と2つ目の色の色相が近い（差 ${Math.round(hueDiff(hp[2], hs[2]))}°）。A 案と B 案のように描き分けるとき、見分けにくい`);
+if (hp[1] > 0.03 && hs[1] > 0.03 && hueDiff(hp[2], hs[2]) < 30) warnings.push(`キーカラーと2つ目の色の色相が近い（差 ${Math.round(hueDiff(hp[2], hs[2]))}°）。A 案と B 案のように描き分けるとき、見分けにくい`);
 
 // ---- 表紙と章の区切り ----
 // 暗い塗り（表紙・章の区切りの dark）は、2色のうち暗いほうの色相で作る（金色と紺なら紺）
@@ -183,7 +183,7 @@ const css = `/* @theme ${name}
   --paper-sub: ${paperSub};
   --rule: ${rule};
   --rule-strong: ${ruleStrong};
-  /* 主の色（ライト・決めた色・ダーク）。決めた色は ${p.base} */
+  /* キーカラー（ライト・決めた色・ダーク）。決めた色は ${p.base} */
   --primary-light: ${p.light};
   --primary: ${p.fill};
   --primary-dark: ${p.dark};

@@ -279,7 +279,7 @@ for (let i = 0; i < total; i++) {
         ai.add(`左に飾りの縦線がある（見た人が説明なしで意味を読み取れない線は引かない）: ${label(el)}`);
       }
     }
-    // ラベルの候補。要素の先頭にある札と太字（.label・.kicker・dt・strong・b）と、小見出し（h3〜h5）の文字。
+    // ラベルの候補。要素の先頭にあるラベルと太字（.label・.kicker・dt・strong・b）と、小見出し（h3〜h5）の文字。
     // 「リスク：形骸化」のように「：」があれば、その前まで。文の途中の太字は数えない
     const LABEL_RE = /^([^：:]{1,12})[：:](?![0-9０-９])/;
     const leading = el => {
@@ -300,7 +300,7 @@ for (let i = 0; i < total; i++) {
       return found;
     };
     // 並んだ要素（同じ親の、同じタグと最初の class が同じ子）。ラベルのくり返しと、横に並んだ列の幅を見る。
-    // 表の行とセルは、同じ札がくり返されてよいので除く
+    // 表の行とセルは、同じラベルがくり返されてよいので除く
     const rows = [];
     const BOXES = new Set(['block', 'flex', 'grid', 'list-item', 'flow-root']);
     for (const parent of [slide, ...items]) {
@@ -317,7 +317,7 @@ for (let i = 0; i < total; i++) {
         for (const k of group) for (const key of labelsOf(k)) seen.set(key, (seen.get(key) ?? 0) + 1);
         for (const [key, n] of seen) if (n > 1) ai.add(`並んだ要素で、同じラベル「${key}」を ${n} 回くり返している（共通のラベルは、左に 1 回だけ出す）: ${label(parent)}`);
         // 列: grid の子か、flex で幅を分け合う子（flex-grow が 0 より大きいか、flex-basis を決めたもの）。
-        // 中身の幅で大きさが決まる札などは、列とみなさない
+        // 中身の幅で大きさが決まるラベルなどは、列とみなさない
         const pd = getComputedStyle(parent).display;
         const cols = group.filter(k => {
           const ks = getComputedStyle(k);
@@ -427,7 +427,7 @@ for (let i = 0; i < total; i++) {
   stats.push({ i: i + 1, chars: r.chars, steps: steps[i], holds: r.holds });
 }
 
-// アイコンの置き場所。置いてよいのは、段組みの段と流れの手順の、見出しの上だけ（図の点のアイコンは chart.mjs が名前と組にして置く）
+// アイコンの置き場所。置いてよいのは、段組みの段と流れの手順の、見出しの上だけ（図のノードのアイコンは chart.mjs が名前と組にして置く）
 const iconPlaces = await page.evaluate(findIconPlacement, ['.col > .icon', '.flow > li > .icon']);
 for (const t of iconPlaces.unpaired) problems.push(`アイコン: 文字と組になっていない（アイコンだけで意味を伝えない）: ${t}`);
 for (const t of iconPlaces.inHeading) problems.push(`アイコン: 見出しの中にある（見出しの飾りにしない）: ${t}`);
@@ -561,7 +561,7 @@ for (const p of iconProblems(htmlText)) problems.push(`アイコン: ${p}（node
 
 const addons = [...htmlText.matchAll(/<!-- @addon (\S+) begin -->/g)].map(m => m[1]);
 console.log(`テーマ: ${theme.name ?? '（なし）'}`);
-console.log(`主の色: ${theme.colors ?? 'テーマのまま'}`);
+console.log(`キーカラー: ${theme.colors ?? 'テーマのまま'}`);
 console.log(`追加機能: ${addons.join('、') || 'なし'}`);
 console.log(`ファイルの大きさ: ${fileKb.toFixed(1)}KB（書体は開いたときに Web から読むので含まない）`);
 console.log('使われた書体:');

@@ -28,22 +28,22 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `diagrams.md` | 図の部品。関係や流れの図（chart.mjs の関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）、ヒートマップ、CSS で組む図（マトリクス・ピラミッド・組織図・レイヤー・数式・積んだ箱）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方。手順 8 で使う |
 | `themes/` | テーマ。`dads`（標準。デジタル庁の青と紫・LINE Seed JP）、`navy-gold`（ガイドの見た目に近い金色と紺・明朝の見出し）、`soft-shadow`（うすい青灰色の面と青。部品を影で浮かせる。書体は dads と同じで、題名は太さ 700）、`dads-gen`（dads と同じ色で、書体を Gen Interface JP にしたもの）、`dads-gen-puvi`（dads-gen の英数字を Zoho Puvi にしたもの。Puvi が手元になければ dads-gen と同じ見た目） |
-| `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`colors-` で始まるものは、dads に色の組を入れた見本（下の「主の色だけを替える」）。`exemplar-` で始まるものは手本（下の `exemplars/`）、`types-` で始まるものは型の見本（下の `types/`）。`icons.html` は、使えるアイコンを名前付きで並べた一覧 |
+| `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`colors-` で始まるものは、dads にカラーパレットを入れた見本（下の「キーカラーだけを替える」）。`exemplar-` で始まるものは手本（下の `exemplars/`）、`types-` で始まるものは型の見本（下の `types/`）。`icons.html` は、使えるアイコンを名前付きで並べた一覧 |
 | `types/` | 型の見本。types.md の型を、配る資料の大きさで1枚ずつ作ったものを、スライドだけで書いた。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る。いまは `handout`（44 の型） |
 | `exemplars/` | 手本。AI が作りがちな形を避けて作ったスライドを、スライドだけで書いたもの。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る。いまは `redo-ai-slide`（赤ペンで指摘されたスライドを3枚に作り直したもの） |
 | `README.md` | 人が読むセットアップと保守の手順 |
 | `scripts/check-slides.mjs` | スライドを1枚ずつ画像にし、はみ出し・小さすぎる文字・箇条書きの数・色と書体・AI が作りがちな形・グラフ・〈…〉・コードのコピーのボタン・操作・PDF を調べる |
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図と、`diagrams.md` の図）。ヒートマップの表に濃さを付ける（リポジトリの `shared/` の写し。report-html もグラフを描くのに使う） |
-| `scripts/icons.mjs` | スライドの中のアイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols のアイコンの `<svg>` を入れる。使える名前は `node scripts/icons.mjs --list`（リポジトリの `shared/` の写し。chart.mjs も図の点のアイコンに使う） |
+| `scripts/icons.mjs` | スライドの中のアイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols のアイコンの `<svg>` を入れる。使える名前は `node scripts/icons.mjs --list`（リポジトリの `shared/` の写し。chart.mjs も図のノードのアイコンに使う） |
 | `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols から取り出した 172 個）と、そのライセンスの全文。開いて読まなくてよい（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | スライドを、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる（`<style id="theme">` の中身を差し替える） |
 | `scripts/make-theme.mjs` | 決めた2色と書体から、テーマを作る。ライト・ダークの色を計算し、コントラスト比を確かめる |
-| `scripts/apply-colors.mjs` | テーマはそのままで、主の色だけを色の組に替える（`<style id="colors">` の中身を差し替える）。下の「主の色だけを替える」（リポジトリの `shared/` の写し） |
-| `scripts/make-palette.mjs` | 好きな 1 色から、色の組（`palettes/<名前>.json`）を作り、コントラスト比を確かめる（リポジトリの `shared/` の写し） |
-| `scripts/palette.mjs` | 用意した 7 つの色の組と、色の組の計算。apply-colors.mjs と make-palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/apply-colors.mjs` | テーマはそのままで、キーカラーだけをカラーパレットに替える（`<style id="colors">` の中身を差し替える）。下の「キーカラーだけを替える」（リポジトリの `shared/` の写し） |
+| `scripts/make-palette.mjs` | 好きな 1 色から、カラーパレット（`palettes/<名前>.json`）を作り、コントラスト比を確かめる（リポジトリの `shared/` の写し） |
+| `scripts/palette.mjs` | 用意した 7 つのカラーパレットと、カラーパレットの計算。apply-colors.mjs と make-palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（make-theme.mjs・palette.mjs・check-slides.mjs が使う。リポジトリの `shared/` の写し） |
-| `palettes/` | make-palette.mjs で作った色の組。作るまではない |
+| `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `addons/` | 追加機能。入れたいときだけ足す（下の「追加機能」）。いまは `magic-move`（コードの書き換わりを動かして見せる）と `controls`（画面の下に操作パネルを出す）がある |
 | `scripts/code-colors.mjs` | スライドの中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にする（リポジトリの `shared/` の写し） |
@@ -113,13 +113,13 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 ```
 
 - 「どこが問題か」を指す説明の図は、手描きの SVG。文字は `font-size` 28 以上（`viewBox` の幅を 1664 にすると、画面の大きさとそろう）。色は `style="fill: var(--primary-light); stroke: var(--primary)"` のように、style でテーマの変数を使う（テーマを変えても図の色が付いてくる）。`fill="var(--primary)"` のような属性の書き方では変数が使えない
-- Mermaid の図の色は、`--palette theme` でテーマの色になる（箱は主の色のライト、枠は主の色）
+- Mermaid の図の色は、`--palette theme` でテーマの色になる（箱はキーカラーのライト、枠はキーカラー）
 - Mermaid の subgraph の見出しを日本語にするときは、英字の id を付けて `subgraph front [利用者の画面]` と書く。日本語の名前だけで書くと、2 つ目からの subgraph の見出しが、1 つ目の見出しと同じになる
 - 画面の説明は、写真を `.browser`（ブラウザの枠）に入れ、要点を吹き出し（`.callout`）で指す
 
 ### 6. HTML に流し込む
 
-1. `template.html` を出力先にコピーし、1 で決めたテーマを入れる（`node scripts/apply-theme.mjs <出力した HTML> <テーマ>`。dads なら要らない）。主の色だけを替えると決めたら、テーマのあとに色の組も入れる（`node scripts/apply-colors.mjs <出力した HTML> <色の組>`。下の「主の色だけを替える」）。配る資料なら、`<main class="deck">` を `<main class="deck is-handout">` にする（配る資料の大きさ）。
+1. `template.html` を出力先にコピーし、1 で決めたテーマを入れる（`node scripts/apply-theme.mjs <出力した HTML> <テーマ>`。dads なら要らない）。キーカラーだけを替えると決めたら、テーマのあとにカラーパレットも入れる（`node scripts/apply-colors.mjs <出力した HTML> <カラーパレット>`。下の「キーカラーだけを替える」）。配る資料なら、`<main class="deck">` を `<main class="deck is-handout">` にする（配る資料の大きさ）。
 2. `<main class="deck">` の中のスライド（`<section class="slide …">`）を、3〜5 の中身に差し替える。型は下の「スライドの型」から選ぶ。使わない型の見本は消す。
 3. 話す人のメモは、各スライドの最後に `<aside class="notes">…</aside>` で書く。発表者の画面（P キー）にだけ出る。
 4. 見本の画面（11枚目）の CSS とスクリプト（`<!-- 見本の画面…` のところ）は、使わなければ消す。
@@ -131,14 +131,14 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
    ```
 
 6. グラフがあれば描く（`node scripts/chart.mjs <出力した HTML>`）。データを直したら、もう一度実行する。
-7. アイコンを置いたら入れる（`node scripts/icons.mjs <出力した HTML>`。下の「アイコン」）。名前を直したら、もう一度実行する。図の点のアイコンは、6 の chart.mjs が入れる。
+7. アイコンを置いたら入れる（`node scripts/icons.mjs <出力した HTML>`。下の「アイコン」）。名前を直したら、もう一度実行する。図のノードのアイコンは、6 の chart.mjs が入れる。
 8. 1 で入れると決めた追加機能があれば、その書き方で部品を書き、組み立てのスクリプトを実行する（下の「追加機能」）。
 
 決まり:
 
 - 最後の `<script>`（スライドを動かすスクリプトと、コードのコピー）は消さない・書き換えない。ページ番号・章の番号・目次の中身と、コードのコピーのボタンは、このスクリプトが入れるので書かなくてよい。
 - `<style>` は書き換えない。足りない部品があるときだけ、最後の `<style>` に足す。色はテーマの変数（`--ink`・`--primary` など。下の「テーマの変数」）だけを使い、色の値（`#...`）を直接書かない。文字は `--fs-*` の大きさだけを使う。
-- `<style id="theme">` と `<style id="colors">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で、主の色だけを変えるときは apply-colors.mjs で入れ直す。テーマを入れ直しても色の組は残るが、apply-colors.mjs ももう一度実行する（主の色の文字の濃さを、新しいテーマの面に合わせて決め直すため）。
+- `<style id="theme">` と `<style id="colors">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で、キーカラーだけを変えるときは apply-colors.mjs で入れ直す。テーマを入れ直してもカラーパレットは残るが、apply-colors.mjs ももう一度実行する（キーカラーの文字の濃さを、新しいテーマの面に合わせて決め直すため）。
 - 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter、Google Fonts、テーマ dads-gen・dads-gen-puvi の jsDelivr の Gen Interface JP）。画像は同じフォルダに置くか、data URL で埋め込む。
 - API キー・トークン・パスワードなどの秘密の値は書かない。画面の写真に写っているときも伏せる。
 
@@ -257,12 +257,12 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 | 名前で指定された（「navy-gold で」） | そのテーマを使う。一覧は `node scripts/apply-theme.mjs --list` |
 | 書体だけ指定された（「Gen Interface JP で」「Noto Sans JP で」「デジタル庁の書体で」） | `dads-gen` を使う。dads と同じ色で、書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にしたテーマ。「Zoho Puvi と Gen Interface JP で」なら `dads-gen-puvi`（英数字だけ Puvi） |
 | 雰囲気だけ言われた（「落ち着いた感じで」） | 既にあるテーマの見本（`examples/<テーマ>.html`）を見せて選んでもらう。合うものがなければ、次の「テーマの作り方」で作る |
-| 主の色だけ決まっている（「緑で」「会社の色で」「デジタル庁のダッシュボードの色で」） | テーマは変えず（指定がなければ dads）、下の「主の色だけを替える」で色の組を入れる |
+| キーカラーだけ決まっている（「緑で」「会社の色で」「デジタル庁のダッシュボードの色で」） | テーマは変えず（指定がなければ dads）、下の「キーカラーだけを替える」でカラーパレットを入れる |
 | 2つ目の色や書体も決まっている（会社の色とイベントの色・会社の書体） | 次の「テーマの作り方」で作る |
 
 ### テーマの作り方
 
-1. 利用者に、主の色・2つ目の色・日本語の書体を聞く。英数字・見出しの書体は、指定があるときだけ使う。書体は Google Fonts にあるものにする（外部から読み込んでよいのは書体の配信元だけのため）。
+1. 利用者に、キーカラー・2つ目の色・日本語の書体を聞く。英数字・見出しの書体は、指定があるときだけ使う。書体は Google Fonts にあるものにする（外部から読み込んでよいのは書体の配信元だけのため）。
 2. `make-theme.mjs` を実行する。
 
 ```bash
@@ -279,23 +279,23 @@ node scripts/make-theme.mjs --name <名前> --primary "#色" --secondary "#色" 
 4. スライドに入れて（`apply-theme.mjs`）、7 の手順で画像を見る。
 5. くり返し使うテーマなら、リポジトリの `skills/slide-html/themes/` に置き、`npm run build` で見本を作る（下の「デザインを直すとき」）。1回だけのテーマなら、作業用のフォルダに `--out` で書き出せばよい。
 
-### 主の色だけを替える
+### キーカラーだけを替える
 
-テーマの書体・2つ目の色・角の丸みはそのままで、主の色だけを替えられる。色の組は report-html と同じもの。一覧は `node scripts/apply-colors.mjs --list` で出る。
+テーマの書体・2つ目の色・角の丸みはそのままで、キーカラーだけを替えられる。カラーパレットは report-html と同じもの。一覧は `node scripts/apply-colors.mjs --list` で出る。
 
 ```bash
 cd <スキルのフォルダ>
 node scripts/apply-colors.mjs <出力した HTML> green
 ```
 
-- 用意した組は 7 つ（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。デジタル庁の「ダッシュボードデザインの実践ガイドブック」のカラーパレットの 7 系統で、値はデザイントークン（`reference/`）の色。`blue` は dads と同じ青。
-- 替わるのは、主の色（`--primary-*`）・蛍光ペン・表紙・章の区切り。表紙と章の区切りは、主の色で塗る（テーマが表紙を暗い色や白にしていても替わる）。グラフと図も主の色に替わるので、描き直さなくてよい。
+- 用意したカラーパレットは 7 つ（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統で、値はデザイントークン（`reference/`）の色。`blue` は dads と同じ青。
+- 替わるのは、キーカラー（`--primary-*`）・蛍光ペン・表紙・章の区切り。表紙と章の区切りは、キーカラーで塗る（テーマが表紙を暗い色や白にしていても替わる）。グラフと図もキーカラーに替わるので、描き直さなくてよい。
 - 標準（テーマの色）に戻すときは `default` を渡す。
-- 色の組ごとの見本は `examples/colors-<組>.html`（テーマは dads）。色を選んでもらうときに見せる。`blue` は `examples/dads.html` と同じなので、作っていない。
-- `solid-gray` では、主の色（#4d4d4d）と文字の黒（#333333）の差が濃さだけになる。見出しの中の強調（`em`）や `.hold` の語は、黒とほとんど見分けられない。語を強調して見せるスライドがあれば、利用者に伝え、ほかの組にするかを聞く。
-- 主の色の文字（`--primary-text`）は、テーマの少し暗い面（`--paper-sub`）の上でも 4.5:1 に届くよう、足りなければ暗くする。暗くしたときは「自動で決めたこと」として知らせるので、9 の報告に書く。テーマを替えたら、apply-colors.mjs をもう一度実行する。
-- 主の色とテーマの2つ目の色の色相が近いと、apply-colors.mjs が知らせる（navy-gold の紺と `blue`、soft-shadow の茶と `orange` など）。A 案と B 案を2色で描き分けるスライドがあれば、利用者に伝え、色の組かテーマを替えるかを聞く。
-- 7 つにない色は、`node scripts/make-palette.mjs --name <名前> --key "#色"` で色の組を作ってから入れる。出てきた「自動で決めたこと」「気をつけること」の扱いは、上の「テーマの作り方」の 3 と同じ。report-html で作った組を使うときは、apply-colors.mjs にそのファイルのパスを渡す。
+- カラーパレットごとの見本は `examples/colors-<カラーパレット>.html`（テーマは dads）。色を選んでもらうときに見せる。`blue` は `examples/dads.html` と同じなので、作っていない。
+- `solid-gray` では、キーカラー（#4d4d4d）と文字の黒（#333333）の差が濃さだけになる。見出しの中の強調（`em`）や `.hold` の語は、黒とほとんど見分けられない。語を強調して見せるスライドがあれば、利用者に伝え、ほかのカラーパレットにするかを聞く。
+- キーカラーの文字（`--primary-text`）は、テーマの少し暗い面（`--paper-sub`）の上でも 4.5:1 に届くよう、足りなければ暗くする。暗くしたときは「自動で決めたこと」として知らせるので、9 の報告に書く。テーマを替えたら、apply-colors.mjs をもう一度実行する。
+- キーカラーとテーマの2つ目の色の色相が近いと、apply-colors.mjs が知らせる（navy-gold の紺と `blue`、soft-shadow の茶と `orange` など）。A 案と B 案を2色で描き分けるスライドがあれば、利用者に伝え、カラーパレットかテーマを替えるかを聞く。
+- 7 つにない色は、`node scripts/make-palette.mjs --name <名前> --key "#色"` でカラーパレットを作ってから入れる。出てきた「自動で決めたこと」「気をつけること」の扱いは、上の「テーマの作り方」の 3 と同じ。report-html で作ったカラーパレットを使うときは、apply-colors.mjs にそのファイルのパスを渡す。
 
 ### テーマの変数
 
@@ -305,8 +305,8 @@ node scripts/apply-colors.mjs <出力した HTML> green
 |---|---|
 | `--ink`・`--ink-sub`・`--ink-muted` | 文字の黒（本文・補助・出典とページ番号） |
 | `--paper`・`--paper-sub`・`--rule`・`--rule-strong` | スライドの面・少し暗い面（コード・弱い段組み）・線・濃い線 |
-| `--primary-light`・`--primary`・`--primary-dark` | 主の色のライト（薄い面）・決めた色（塗り・線）・ダーク |
-| `--primary-text`・`--on-primary` | 主の色で文字を書くときの色・主の色の塗りの上の文字 |
+| `--primary-light`・`--primary`・`--primary-dark` | キーカラーのライト（薄い面）・決めた色（塗り・線）・ダーク |
+| `--primary-text`・`--on-primary` | キーカラーで文字を書くときの色・キーカラーの塗りの上の文字 |
 | `--secondary-*`・`--on-secondary` | 2つ目の色（同じ5つ）。A 案と B 案のように、2つ目の主体を描き分けるときだけ使う |
 | `--mark` | 蛍光ペン（`mark`） |
 | `--cover-bg`・`--cover-ink`・`--cover-kicker`・`--cover-band` | 表紙の背景・文字・上のラベル・左の帯。左の帯は表紙の塗り方で、飾りの縦線の決まり（`ground-rules.md`）の外に置く |
@@ -366,7 +366,7 @@ node addons/controls/build.mjs <出力した HTML>
 - パネルは、ポインターを動かすか画面に触れると出て、3秒そのままにすると消える。開いた直後は出ない。キーでの操作は、入れる前と同じに使える。
 - 発表者の画面・印刷・PDF には出ない。check-slides.mjs の1枚ずつの画像にも写らない。パネルの見た目は、check-slides.mjs が作る `controls.png` で確かめる。
 - Artifact の中では、発表者の画面と印刷のボタンは出ない（Artifact が別の窓と印刷を止めるため）。全画面のボタンは、全画面が使える画面でだけ出る。
-- パネルの色は、どのテーマでも白い面と黒い文字。今のページ番号だけ、テーマの主の色（`--primary-text`）で出る。主の色が明るく、暗いスライドの上でコントラスト比が 4.5:1 に届かないテーマ（navy-gold など）では、自動で濃いほうの色（`--primary-dark`）になる。
+- パネルの色は、どのテーマでも白い面と黒い文字。今のページ番号だけ、テーマのキーカラー（`--primary-text`）で出る。キーカラーが明るく、暗いスライドの上でコントラスト比が 4.5:1 に届かないテーマ（navy-gold など）では、自動で濃いほうの色（`--primary-dark`）になる。
 - スライドを直しても、入れ直さなくてよい。magic-move と一緒に入れてよい（どちらを先に入れてもよい）。
 - 見本は `examples/addon-controls.html`（11枚目に、パネルの説明のスライドがある）。
 
@@ -387,14 +387,14 @@ node addons/controls/build.mjs <出力した HTML>
 
 | 部品 | クラス | 使い方 |
 |---|---|---|
-| 見出しの上のラベル | `.kicker` | どの章の話か。章の名前だけを書く。番号や話の種類（論点・基本方針など）の札と、見出しと同じことは書かない |
+| 見出しの上のラベル | `.kicker` | どの章の話か。章の名前だけを書く。番号や話の種類（論点・基本方針など）と、見出しと同じことは書かない |
 | 大きめの文 | `.lead` | 見出しの下で、見出しにない情報（数字・条件・理由）を1〜2文で言う。見出しを言い換えるだけなら書かない |
 | 箇条書き | `ul.points` | 3つまで。項目の下の補足は `<small>`。項目を言い換えるだけの補足は書かない |
-| 強調 | `em`・`mark` | `em` は主の色の太字、`mark` は蛍光ペン。1枚に1〜2か所まで。かぎかっこは強調に使わない |
+| 強調 | `em`・`mark` | `em` はキーカラーの太字、`mark` は蛍光ペン。1枚に1〜2か所まで。かぎかっこは強調に使わない |
 | 段組み | `.cols`（3つなら `.cols.cols-3`）＞ `.col` | 案や観点を並べて比べる。推奨は `.col.is-recommended` と「推奨」の文字、弱い方は `.col.is-weak`。段の見出しの上に、アイコンを置いてよい（下の「アイコン」） |
-| ラベル | `.label`（`.label-sub` 2つ目の色・`.label-gray` 灰色） | 段組みの頭や表の中の短い札。色を変えるのは、見た人が説明なしで意味を読み取れるときだけ。「使わない」側だけを灰色にするような、言葉で言えることを色で言い直す使い方はしない。並んだ段組みで同じラベルをくり返さない |
+| ラベル | `.label`（`.label-sub` 2つ目の色・`.label-gray` 灰色） | 段組みの頭や表の中に置く短い語句。色を変えるのは、見た人が説明なしで意味を読み取れるときだけ。「使わない」側だけを灰色にするような、言葉で言えることを色で言い直す使い方はしない。並んだ段組みで同じラベルをくり返さない |
 | 手順の番号 | `.step` ＞ `.step-no` ＋ 言葉 | 表の見出しなど、`.flow` の外で手順の番号を出すときに使う。`<span class="step"><span class="step-no">2</span>導入</span>` のように書く。形は `.flow` と目次の番号と同じ丸。番号と言葉が離れて見えるので、数字が続いても読み違えない。`.step` で包むと、言葉が折り返しても2行目が丸の下に回らない |
-| 数を比べる | `ul.bars`（`style="--max: 90"`）＞ `li`（`style="--value: 30"`。強める行は `.is-key`）＞ `.bars-label` ＋ `.bars-bar` ＋ `.bars-value` | 2〜4 行。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる。意味は見出しで言い切る。強める行だけ主の色にし、比べる相手は明るい灰色。値の単位は `.bars-value` の中の `<small>`。段組みの中には置かず、スライドの幅で使う（狭いと棒が短くなり、check-slides.mjs が問題として出す） |
+| 数を比べる | `ul.bars`（`style="--max: 90"`）＞ `li`（`style="--value: 30"`。強める行は `.is-key`）＞ `.bars-label` ＋ `.bars-bar` ＋ `.bars-value` | 2〜4 行。数字だけを大きく並べず、比べる相手（前の値・目標・ほかの案）と並べる。意味は見出しで言い切る。強める行だけキーカラーにし、比べる相手は明るい灰色。値の単位は `.bars-value` の中の `<small>`。段組みの中には置かず、スライドの幅で使う（狭いと棒が短くなり、check-slides.mjs が問題として出す） |
 | 流れ | `ol.flow` ＞ `li` ＞ `h3`（＋ 文） | 手順。番号と矢印は CSS が付ける。3〜5 個。`h3` は、それだけで何をするかがわかる句にする（「構成」ではなく「見出しだけで話の筋を決める」）。文は、題名にない情報があるときだけ書く。`h3` の上に、アイコンを置いてよい（下の「アイコン」） |
 | コード | `.code-area` ＞ `pre.code` ＋ `.callouts` | 12 行ほどまで。`<code class="language-html">` のように言語（`html`・`css`・`js`・`ts`・`json`・`bash` など）を書き、`scripts/code-colors.mjs` で色を付ける（テーマの2色と黒で付く。色の要らない出力には class を付けない）。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる。check-slides.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す。吹き出しを使わないときは `.code-area.is-wide`。右上にコピーのボタン（アイコンだけ。名前は「コードをコピー」）が付く（スクリプトが付けるので書かなくてよい）。映しているスライドに出し続けないよう、マウスを乗せたときとキーボードで選んだときだけ出る。マウスのない画面ではいつも出る。一覧・印刷・PDF には出ず、Magic Move のコードには付かない |
 | コードの行の強調 | `pre.code` の `data-hl="2\|4-6"` | ステップ1で2行目、ステップ2で4〜6行目を強調し、ほかの行を薄くする |
@@ -404,15 +404,15 @@ node addons/controls/build.mjs <出力した HTML>
 | 表 | `table.data` | 案を同じ観点で比べるとき。数値は `.num`、推奨の行は `.is-recommended` と「推奨」のラベル |
 | 図表の題 | `p.caption`（単位は中の `<small>`） | 表とグラフの上に置き、対象と期間を書く。単位は右に1回だけ出る |
 | 本論と補足 | `.split` ＞ `.split-main` ＋ `aside.split-side` | 左に表・グラフ・図、右の薄い面に読み取り・内訳・注記・数字を置く。幅は 2:1、`.split.is-half` で 1:1。右も本論にするなら、`.split-main` を2つ並べる |
-| 締めの一行 | `p.takeaway` ＞ `b`（短い札）＋ 文 | スライドの下に、見出しにない情報（次にすること・決め手・合計）を1文で書く。見出しの言い換えになるなら書かない。どのスライドにも付けない |
+| 締めの一行 | `p.takeaway` ＞ `b`（短いラベル）＋ 文 | スライドの下に、見出しにない情報（次にすること・決め手・合計）を1文で書く。見出しの言い換えになるなら書かない。どのスライドにも付けない |
 | 数字と比べる相手 | `.kpis` ＞ `.kpi` ＞ `.kpi-label` ＋ `.kpi-value`（単位は `<small>`）＋ `.kpi-compare` | 数字には、`.kpi-compare` に比べる相手（前の値・目標・ほかの案）を必ず書く（ないと check-slides.mjs が問題として出す）。強める数字は `.kpi.is-key`。横に並べる数は `style="--n: 4"`、縦に積むなら `.kpis.is-stack` |
 | 番号つきの要点 | `ol.keylines` ＞ `li` ＞ `h3`（＋ `p`） | 要旨（サマリ）・結論の根拠・まとめを 3〜4 つ並べる。番号は CSS が付ける |
 | 構造の分解 | `.tree` ＞ `.tree-node.is-root` ＋ `ul` ＞ `li` ＞ `.tree-node`（入れ子は `li` の中に `ul`） | 左の大本から右へ分ける。見てほしい箱は `.is-key`。箱の幅は `style="--node-w: 400px"` でそろえる |
-| 枠のない段組み | `.cols.cols-3.is-plain` | 3つ以上を並べるときに使う。枠の箱を横に3つ以上並べず、上の線だけで段の頭を示す。推奨は `.col.is-recommended`（上の線が主の色になる） |
+| 枠のない段組み | `.cols.cols-3.is-plain` | 3つ以上を並べるときに使う。枠の箱を横に3つ以上並べず、上の線だけで段の頭を示す。推奨は `.col.is-recommended`（上の線がキーカラーになる） |
 | 前と後 | `.cols.is-change` | 2つ（3つでもよい）の段の間に、変わる向きの矢印を置く。Before／After と、候補の絞り込みに使う |
 | 表の強調と合計 | `th`・`td` の `.is-key`（列）、`tr.is-total`（合計の行）、`.nowrap`（折り返さないセル） | 強める列は、その列のどのセルにも `.is-key` を付ける。強める行は、これまでどおり `tr.is-recommended` |
 | グラフ | `figure.figure.chart` ＞ `<script type="application/json">` | データを JSON で書き、`scripts/chart.mjs` で SVG を描く（`numbers.md`） |
-| わからない値 | `span.hold` | 〈n人〉〈年月〉のように、入る値の形を書いて空ける（`numbers.md`）。主の色の太字になる |
+| わからない値 | `span.hold` | 〈n人〉〈年月〉のように、入る値の形を書いて空ける（`numbers.md`）。キーカラーの太字になる |
 | ヒートマップ | `table.data.heatmap` | 数のセルに、chart.mjs が値の大きさで 5 段の濃さを付ける。数はセルに残す（`diagrams.md`） |
 | マトリクス | `.matrix` ＞ `.matrix-grid` ＞ `.matrix-cell` ×4 ＋ `p.matrix-y` ＋ `p.matrix-x` | 2つの軸で4つの区画に分ける。区画は上・左から順に書く。見てほしい区画は `.is-key` |
 | ピラミッド | `ol.pyramid` ＞ `li` ＞ `.pyramid-level` ＋ `p` | 段を上から順に書く。上の段ほど優先が高く、下の段ほど広い範囲にかかる。各段の右に、その段ですることを書く |
@@ -423,11 +423,11 @@ node addons/controls/build.mjs <出力した HTML>
 | 出典 | `p.source` | 左下に出る。引用・数値の出所を書く |
 | 話す人のメモ | `aside.notes` | スライドには出ない。発表者の画面に出る |
 | ステップ | `data-step="1"` | 付けた要素は、そのステップから見える。番号は 1 から。前のスライドに戻ると、全部出た状態で戻る |
-| 強調のステップ | `.focus-group` ＞ `data-focus="1"` | 最初は全部を見せ、押すたびに `data-focus` の番号の要素だけを強め（主の色の枠。表のセルは薄い面）、ほかを 80% の濃さに薄くする。薄くした文字も 3:1 以上を保つ。最後の1回で全体に戻る（押す回数は最大の番号 + 1）。同じ番号を複数の要素に付けてよい（表の列を強めるなら、その列のセルすべてに付ける）。SVG の `<g>` にも付けられる。PDF と一覧では薄くしない |
+| 強調のステップ | `.focus-group` ＞ `data-focus="1"` | 最初は全部を見せ、押すたびに `data-focus` の番号の要素だけを強め（キーカラーの枠。表のセルは薄い面）、ほかを 80% の濃さに薄くする。薄くした文字も 3:1 以上を保つ。最後の1回で全体に戻る（押す回数は最大の番号 + 1）。同じ番号を複数の要素に付けてよい（表の列を強めるなら、その列のセルすべてに付ける）。SVG の `<g>` にも付けられる。PDF と一覧では薄くしない |
 
 ## アイコン
 
-段組みの段と流れの手順の見出しの上、関係図・循環・ビジネスモデルの点に置く、小さな絵。並んだ項目を、文字を読む前に見分けやすくする。アイコンは Material Symbols（Google のアイコン。Outlined・太さ 300）から取り出した 172 個で、使える名前は `node scripts/icons.mjs --list` で出る。名前とアイコンを並べた一覧は `examples/icons.html`。
+段組みの段と流れの手順の見出しの上、関係図・循環・ビジネスモデルのノードに置く、小さな絵。並んだ項目を、文字を読む前に見分けやすくする。アイコンは Material Symbols（Google のアイコン。Outlined・太さ 300）から取り出した 172 個で、使える名前は `node scripts/icons.mjs --list` で出る。名前とアイコンを並べた一覧は `examples/icons.html`。
 
 追加機能にはせず、標準の部品として使う（利用者に聞かずに使ってよい）。ファイルは、使ったアイコン 1 つにつき約 0.8KB（0.2〜2.6KB）と、ライセンスの全文の約 11KB だけ大きくなる。
 
@@ -450,12 +450,12 @@ node addons/controls/build.mjs <出力した HTML>
 
 決まり:
 
-- 置くのは、段組みの段（`.col` の直下）と流れの手順（`.flow > li` の直下）の見出しの上と、hub・cycle・bizmodel の点だけ。ほかの部品（数の札・要点の行・木・マトリクスなど）・見出しの中・表・本文には置かない。
+- 置くのは、段組みの段（`.col` の直下）と流れの手順（`.flow > li` の直下）の見出しの上と、hub・cycle・bizmodel のノードだけ。ほかの部品（KPI の数字・要点の行・木・マトリクスなど）・見出しの中・表・本文には置かない。
 - 使うのは、項目が具体的なもの（人・組織・機器・書類・時間・お金など）で、アイコンを見ただけで項目を思い浮かべられるときだけ。抽象的な考えに、当て推量の絵を付けない。
 - 1 つの部品の中では、すべての項目に付けるか、どれにも付けない。
 - アイコンは必ず文字と組にする。アイコンだけで意味を伝えない。流れの番号の代わりにもしない（番号は残す）。
 - 見出しの飾りにしない（グランドルールの「飾らない」）。状態（完了・問題・注意）は、いままでどおり文字で書く。
-- 色は、隣の文字と同じになる（`fill="currentColor"`。図の点では名前の文字の色）。アイコンだけの色は付けない。大きさは、段組みと流れでは 64px（template.html の `.icon`）、図の点では 48px。
+- 色は、隣の文字と同じになる（`fill="currentColor"`。図のノードでは名前の文字の色）。アイコンだけの色は付けない。大きさは、段組みと流れでは 64px（template.html の `.icon`）、図のノードでは 48px。
 - `<svg>` には `aria-hidden="true"` が付き、読み上げソフトは読まない。意味は、組にした文字で伝える。
 - アイコンが 1 つでもあると、icons.mjs と chart.mjs が Material Symbols のライセンス（Apache License 2.0）の全文を、`</body>` の前にコメントで 1 回だけ入れる。このコメントは消さない。
 - check-slides.mjs は、次のものを問題として出す: 入れ忘れ・一覧にない名前・名前を直したあとの入れ直し忘れ・ライセンスの全文の入れ忘れ・文字と組になっていないアイコン・見出しの中のアイコン。段組みの段と流れの手順の外にあるアイコンは「注意」として出す（終了コードは変えない）。
@@ -483,7 +483,7 @@ URL の `#5` や `#5.2`（5枚目のステップ2）で、開くスライドを�
 このスキルは、リポジトリ doc-skills の `skills/slide-html/` にある。
 
 1. 直す場所を決める。
-   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`reference/` と、色の組と色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・面・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
    - スライドだけの値・型・部品・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行する。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる。

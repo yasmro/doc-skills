@@ -3,7 +3,7 @@
    - 自分で描いた形（24×24・線の太さ 2・塗りなし）。Material Symbols ではないので、ライセンスの全文は要らない
    - 使い方: ボタンの ::before などに mask で当て、色は currentColor で塗る（例: mask: var(--icon-copy) center / contain no-repeat）
    - ボタンはアイコンだけにし、意味は読み上げの名前（aria-label）と、マウスを乗せたときの説明（title）で伝える
-   - 本文に置くアイコン（補足と注意の札・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
+   - 本文に置くアイコン（補足と注意のラベル・段組みの見出しなど）は、Material Symbols（scripts/icons.mjs）を使い、文字と組にする。
      ここの形は使わない
    ============================================================ */
 :root {

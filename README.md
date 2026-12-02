@@ -99,19 +99,19 @@ report-html と slide-html で作った HTML は、Claude の Artifact（claude.
 
 Artifact にするときは、Gen Interface JP のうち、資料で使う字を含むファイルだけを埋め込む。
 
-## 主の色
+## キーカラー
 
-標準の主の色は、デジタル庁デザインシステムの青（#0017c1）。両方のスキルで、同じコマンドで主の色を替えられる。用意した色の組は、デジタル庁の「ダッシュボードデザインの実践ガイドブック」のカラーパレットの 7 系統（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。
+標準のキーカラーは、デジタル庁デザインシステムの青（#0017c1）。両方のスキルで、同じコマンドでキーカラーを替えられる。用意したカラーパレットは、デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。
 
 ```bash
-node scripts/apply-colors.mjs <HTML> green          # 用意した組を入れる（default で標準に戻す）
-node scripts/make-palette.mjs --name brand --key "#2e6b5e"   # 好きな 1 色から組を作る
+node scripts/apply-colors.mjs <HTML> green          # 用意したカラーパレットを入れる（default で標準に戻す）
+node scripts/make-palette.mjs --name brand --key "#2e6b5e"   # 好きな 1 色からカラーパレットを作る
 ```
 
-- report-html では、明るい配色と暗い配色の両方の主の色（`--key-*`）が替わる。slide-html では、テーマの書体と2つ目の色はそのままで、主の色・表紙・章の区切りが替わる
-- 図とグラフは色をトークンで書いているので、描き直さなくても主の色に替わる
-- リンクの色は、主の色を替えても青のまま
-- 色の組の値と計算は `shared/scripts/palette.mjs` にある
+- report-html では、明るい配色と暗い配色の両方のキーカラー（`--key-*`）が替わる。slide-html では、テーマの書体と2つ目の色はそのままで、キーカラー・表紙・章の区切りが替わる
+- 図とグラフは色をトークンで書いているので、描き直さなくてもキーカラーに替わる
+- リンクの色は、キーカラーを替えても青のまま
+- カラーパレットの値と計算は `shared/scripts/palette.mjs` にある
 
 ## 言語
 
@@ -126,7 +126,7 @@ doc-skills/
 │   │   ├── tokens.css   … 色・面・余白（言語に依らない）
 │   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足の札・段組み・図の点に置くアイコン）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（主の色の組）・theme-lib.mjs（色の計算）
+│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・theme-lib.mjs（色の計算）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）

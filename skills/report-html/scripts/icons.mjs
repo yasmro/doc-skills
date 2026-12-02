@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // このファイルは shared/scripts/icons.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
 // HTML の中のアイコンの置き場所（名前だけを書いた空の要素）に、Material Symbols の <svg> を入れる。
-// slide-html と report-html に写す。chart.mjs も、図の点にアイコンを置くときに、このファイルを使う。
+// slide-html と report-html に写す。chart.mjs も、図のノードにアイコンを置くときに、このファイルを使う。
 //
 // 使い方（スキルのフォルダで）:
 //   node scripts/icons.mjs <HTML>             … アイコンを入れる。名前を直したら、もう一度実行する（前の SVG は消して入れ直す）

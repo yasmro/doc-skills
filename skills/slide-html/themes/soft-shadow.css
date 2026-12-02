@@ -15,7 +15,7 @@
   --paper-sub: #e9ecf1;
   --rule: #c1c4c7;
   --rule-strong: #8c8e90;
-  /* 主の色（ライト・決めた色・ダーク） */
+  /* キーカラー（ライト・決めた色・ダーク） */
   --primary-light: #e4ebfe;
   --primary: #3322ff;
   --primary-dark: #1f17aa;
@@ -85,7 +85,7 @@
 pre.code { border-color: transparent; background: var(--sink-bg); box-shadow: var(--sink); }
 .browser-url { background: var(--sink-bg); box-shadow: var(--sink-1); }
 
-/* ラベルは、角の小さい札にする */
+/* ラベルの角の丸みを小さくする */
 .label { border-radius: 6px; }
 
 /* 章の区切りの大きな番号は、青の面の上で影を付ける。ページ番号に重ならない位置に置く */
