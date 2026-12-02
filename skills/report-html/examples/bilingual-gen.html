@@ -324,6 +324,36 @@ pre .t-attr, pre .t-prop, pre .t-num { color: var(--purple-800); }
 pre .t-str { color: var(--green-900); }
 pre .t-com { color: var(--gray-600); }
 
+/* --- コードのコピー。ページの最後のスクリプトが、本文の pre を .code-block で包み、右上に「コピー」のボタンを置く ---
+   ボタンは pre の外（包みの中）に置く。pre の中に置くと、横に送ったときにボタンも一緒に動くため。
+   pre の上下の余白は包みに移す（.details の「最後の子」の余白の決まりが、包みに当たるようにするため）。
+   1 行目の文字がボタンの下に隠れないよう、pre の右の余白を、ボタンの分だけ広げる
+   （「コピー」でボタンの幅は 60px ほど。右の 14px と、文字とのすき間を足して 88px） */
+.code-block { position: relative; margin: var(--sp-3) 0; }
+.code-block > pre { margin: 0; padding-right: 88px; }
+.code-copy {
+  position: absolute;
+  /* ボタンの文字を、コードの 1 行目にそろえる（pre の枠と上の余白の 17px から、ボタンの余白と枠の 3px を引く） */
+  top: 14px;
+  right: 14px;
+  padding: 2px var(--sp-1);
+  border: 1px solid var(--key-900);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--key-900);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.code-copy:hover { background: var(--key-50); }
+/* 読み上げだけに、コピーの結果を知らせる枠。画面には出さない */
+.code-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* クリップボードの API が使えないときに、コピーする文字を一時的に入れる欄。画面には出さない */
+.code-copy-area { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
 strong { font-weight: 700; }
 
 /* ============================================================
@@ -1094,7 +1124,8 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   /* 紙では背景の灰色を刷らない */
   body, .sidebar { background: #ffffff; }
   .layout { display: block; }
-  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast, .details-back { display: none; }
+  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast, .details-back, .code-copy { display: none; }
+  .code-block > pre { padding-right: var(--sp-3); }
   /* 開閉（.details）は、印刷の直前にページの最後のスクリプトがすべて開く */
   .main { max-width: none; padding: 0; }
   .section + .section { break-before: page; border-top: 0; margin-top: 0; padding-top: 0; }
@@ -2184,6 +2215,89 @@ html:not([data-lang="en"]) .lang-toggle > [lang="ja"] { visibility: hidden; }
     wrap.className = 'heading-wrap';
     h.before(wrap);
     wrap.append(h, a);
+  }
+})();
+</script>
+<script>
+/* コードのコピー（見た目は CSS の .code-block・.code-copy）
+   - 本文のコード（pre）を .code-block で包み、右上に「コピー」のボタンを置く。押すと、コードの文字をクリップボードに入れる
+   - 結果は、ボタンの文字を 2 秒だけ替えて見せ、読み上げにも知らせる。見出しのリンクの、画面の下の知らせ（.copy-toast）は使わない。
+     Orca など、ページの高さに合わせて枠を広げる表示先では、画面の下がページの下になり、知らせが見えないため
+   - クリップボードの API が使えない・許されていないとき（Artifact や Orca などに埋め込まれたとき・古いブラウザ）は、
+     document.execCommand('copy') で試す。それでもコピーできなければ、コードを選んだ状態にして、キーボードでコピーできるようにする
+   - 図・拡大の枠・やり取りの図の中のコードには付けない */
+(() => {
+  const blocks = [...document.querySelectorAll('.main pre')].filter(pre => !pre.closest('figure, dialog, .seq'));
+  if (!blocks.length) return;
+  const i18n = window.docSkillsI18n;
+
+  // 読み上げに知らせるため、知らせの枠は先に置いておく
+  const status = document.createElement('div');
+  status.className = 'code-copy-status';
+  status.setAttribute('role', 'status');
+  document.body.append(status);
+
+  const write = async (text, box) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // 包みの中に欄を置いて選ぶ（ページの先頭などに置くと、選んだときに画面が送られることがある）
+      const area = document.createElement('textarea');
+      area.className = 'code-copy-area';
+      area.value = text;
+      area.readOnly = true;
+      box.append(area);
+      area.focus({ preventScroll: true });
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { /* 使えないブラウザでは、コピーできなかったことにする */ }
+      area.remove();
+      return ok;
+    }
+  };
+
+  for (const pre of blocks) {
+    const box = document.createElement('div');
+    box.className = 'code-block';
+    // 日英の資料で言語ごとに分けたコードは、包みごと出し分ける（pre だけを隠すと、ボタンが残る）
+    if (pre.hasAttribute('data-i18n')) {
+      box.setAttribute('data-i18n', '');
+      box.lang = pre.lang;
+      pre.removeAttribute('data-i18n');
+      pre.removeAttribute('lang');
+    }
+    pre.before(box);
+    box.append(pre);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy';
+    const label = (ja, en) => btn.replaceChildren(i18n.text(ja, en));
+    label('コピー', 'Copy');
+    let timer;
+    btn.addEventListener('click', async () => {
+      const code = pre.querySelector(':scope > code') ?? pre;
+      const ok = await write(code.textContent.replace(/\n$/, ''), box);
+      btn.focus({ preventScroll: true });
+      if (!ok) {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+      }
+      const [ja, en] = ok ? ['コピーしました', 'Copied'] : ['コピーできませんでした', "Couldn't copy"];
+      label(ja, en);
+      // 同じ文を続けて入れても読み上げられるよう、一度空にしてから入れる
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = i18n.pick(ja, en); });
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        label('コピー', 'Copy');
+        status.textContent = '';
+      }, 2000);
+    });
+    box.append(btn);
   }
 })();
 </script>
