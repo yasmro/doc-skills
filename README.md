@@ -106,7 +106,7 @@ doc-skills/
 │   │   ├── tokens.css   … 色・面・余白（言語に依らない）
 │   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（主の色の組）・theme-lib.mjs（色の計算）
+│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足の札・段組み・図の点に置くアイコン）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（主の色の組）・theme-lib.mjs（色の計算）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
@@ -115,7 +115,8 @@ doc-skills/
 │   └── writing/
 └── scripts/
     ├── build.mjs        … shared/ を各スキルに写す
-    └── import-aws-icons.mjs … AWS 公式のアイコンのパッケージから、使うものを shared/scripts/aws-icons.mjs に取り出す
+    ├── import-aws-icons.mjs … AWS 公式のアイコンのパッケージから、使うものを shared/scripts/aws-icons.mjs に取り出す
+    └── import-icons.mjs … Material Symbols のパッケージ（@material-symbols/svg-300）から、使うものを shared/scripts/icons-data.mjs に取り出す
 ```
 
 スキルは 1 つのフォルダで完結している必要がある（Claude Code はスキルのフォルダを 1 つずつ読み、claude.ai には ZIP で 1 フォルダずつ入れる）。そこで、共通のものは `shared/` だけを直し、`npm run build` で各スキルに写す。スキルの中の写しを直しても、次に build したときに上書きされる。

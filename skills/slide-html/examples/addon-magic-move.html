@@ -468,6 +468,9 @@ body {
   line-height: 1.35;
 }
 .col.is-recommended { border: 4px solid var(--primary); background: var(--primary-light); }
+/* アイコン（scripts/icons.mjs が SVG を入れる）。段組みの段（.col）と流れの手順（.flow > li）の、見出しの上だけに置く。色は隣の文字と同じ */
+.icon { display: inline-flex; flex: none; width: 64px; height: 64px; }
+.icon svg { width: 100%; height: 100%; }
 .col.is-weak { background: var(--paper-sub); }
 
 /* ラベル（丸い小さな札）。.col の頭や、図の中の名前に使う */

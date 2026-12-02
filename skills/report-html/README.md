@@ -9,6 +9,7 @@
 - グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）も、JSON から描ける（`scripts/graph.mjs`）。描くのは slide-html と同じ `chart.mjs` で、主役だけを主の色にし、凡例を使わず名前と値を直接書く。色はトークンで付くので、ダークモードでも色が替わる
 - 開閉（`<details class="details">`）は、デジタル庁デザインシステムのアコーディオンの形に枠を付けたもの。中身が長いときは、最後に「〜の先頭に戻る」のリンクを置ける
 - コードには、言語の文法どおりの色を付ける（`scripts/code-colors.mjs`）。色付けは作るときに済ませ、ページにスクリプトは足さない
+- 補足と注意の札の頭には、アイコン（Material Symbols）を置ける（`scripts/icons.mjs`）。名前を書いた空の要素に SVG を入れ、色は隣の文字と同じになる。使えるアイコンは `examples/icons.html` で見られる
 - 節の題名・h2・h3 には「#」のリンクが付く。Web に置いたページでは、押すとその見出しへの URL をコピーできる
 - 1 つの資料の中で、日本語と英語を切り替えて読める形も選べる。本文は日本語と英語を並べて書き（`data-i18n` と `lang`）、目次の「English」「日本語」のボタンで切り替える。図は `mermaid.mjs` と `seq.mjs` の `--lang en` で英語の図も作れる
 - 読み手の画面が暗い配色なら、ダークモードで表示する。目次のボタン（「暗い配色にする」「明るい配色にする」）でも切り替えられる。図も同じ配色で暗くなり、印刷はいつも明るい配色になる
@@ -72,6 +73,13 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
 5. コミットする。区切りのよいところで版の印（タグ）を付ける
 
+補足と注意の札などに使うアイコン（Material Symbols）を足すとき・新しい版に替えるとき:
+
+1. 空のフォルダで `npm pack @material-symbols/svg-300` を実行し、できた `.tgz` を展開する（`package/` ができる）。このパッケージは Google ではなく有志が作っている（Google は npm での配布をやめている）
+2. 足すアイコンを、リポジトリの `scripts/import-icons.mjs` の `ICONS` に、Material Symbols の名前で書く。名前は https://fonts.google.com/icons で探せる
+3. リポジトリの直下で `node scripts/import-icons.mjs <展開した package フォルダ>` を実行する。`shared/scripts/icons-data.mjs` が作り直される（手では直さない）
+4. `npm run build` で各スキルに写す。見本と一覧のページ（`examples/icons.html`）も作り直される
+
 AWS のアイコンを足すとき・新しい版のアイコンに替えるとき:
 
 1. https://aws.amazon.com/architecture/icons/ から、アイコンのパッケージ（zip）を取り寄せ、空のフォルダに展開する
@@ -105,10 +113,12 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs が共通に使う部品（文字の幅の見積もりと折り返し・線の道筋・線の名前の置き場所・出力の形）（`shared/` の写し） |
 | `scripts/aws-icons.mjs` | aws.mjs が使う AWS 公式のアイコン（構成図でよく使う 109 個と、まとまりの 8 個）。リポジトリの `scripts/import-aws-icons.mjs` が作る（`shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
-| `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
+| `scripts/icons.mjs` | アイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols の SVG を入れる。アイコンがあれば、ライセンスの全文をコメントで入れる。`--list` で名前を出し、`--catalog` で一覧のページを作る。slide-html の chart.mjs も使う（`shared/` の写し） |
+| `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols の Outlined・太さ 300 から 172 個）と、ライセンスの全文。リポジトリの `scripts/import-icons.mjs` が作る（`shared/` の写し） |
+| `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まり・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・アイコンの入れ忘れと置き場所・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）と、色の組ごとの見本（`elements-colors-green.html` など。`blue` は標準と同じなので作らない）も作る |
-| `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料。図の元（`.mmd` と、AWS の構成図の `.json`）もある |
+| `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料。`icons.html` は使えるアイコンの一覧。図の元（`.mmd` と、AWS の構成図の `.json`）もある |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 
 ## 使っているもの
@@ -116,6 +126,7 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | もの | ライセンス | 使い方 |
 |---|---|---|
 | デジタル庁デザインシステム design-tokens 2.1.0 | MIT | 色や文字の値を写して使っている（`reference/` に全体とライセンス） |
+| Material Symbols（npm の `@material-symbols/svg-300` 0.49.0） | Apache-2.0（Google LLC） | 資料でよく使うものだけを `scripts/icons-data.mjs` に入れ、使ったアイコンの SVG だけを HTML に埋め込む。アイコンを入れた HTML には、ライセンスの全文をコメントで入れる |
 | AWS Architecture Icons（2026 年 1 月 30 日のパッケージ） | AWS の利用条件（AWS のお客様とパートナーが、アーキテクチャ図を作るために使ってよい。アイコンの色と形は変えない） | 構成図でよく使うものだけを `scripts/aws-icons.mjs` に入れ、図の中に色と形を変えずに埋め込む |
 | beautiful-mermaid | MIT | npm で入れる |
 | playwright-core | Apache-2.0 | npm で入れる |

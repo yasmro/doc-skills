@@ -6,7 +6,8 @@
 //     blue は dads と同じ色なので作らない
 //   - 追加機能（addons/<名前>/）ごとに、見本のスライド（example-slide.html）を差し込んだ examples/addon-<名前>.html を作る
 //   - 手本（exemplars/<名前>.html）ごとに、そのスライドを template.html で包んだ examples/exemplar-<名前>.html を作る
-//   - 型の見本（types/<名前>.html）ごとに、同じように包んでテーマを入れ、グラフを描いた examples/types-<名前>.html を作る
+//   - 型の見本（types/<名前>.html）ごとに、同じように包んでテーマを入れ、アイコンを入れてグラフを描いた examples/types-<名前>.html を作る
+//   - 使えるアイコンを並べた一覧のページ examples/icons.html を作る（icons.mjs --catalog）
 // テーマを足したり直したりしたら、npm run build を実行し、examples/ の見本を check-slides.mjs で画像にして見る
 import { execFileSync } from 'child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
@@ -90,7 +91,7 @@ if (existsSync(exemplarDir)) {
 
 // 型の見本。types/<名前>.html にはスライドだけを書く。頭の注釈に「<!-- title: 題名 -->」と「<!-- theme: テーマ -->」、
 // 配る資料の大きさで見せるなら「<!-- handout -->」を書く（<main class="deck is-handout"> になる）。
-// 手本と同じく template.html で包み、テーマを入れ、scripts/chart.mjs でグラフを描く
+// 手本と同じく template.html で包み、テーマを入れ、scripts/icons.mjs でアイコンを入れ、scripts/chart.mjs でグラフを描く
 const typesDir = join(root, 'types');
 if (existsSync(typesDir)) {
   for (const f of readdirSync(typesDir).filter(f => f.endsWith('.html'))) {
@@ -107,7 +108,12 @@ if (existsSync(typesDir)) {
     const out = join(outDir, `types-${f}`);
     writeFileSync(out, html);
     if (theme !== 'dads') apply(out, theme);
+    execFileSync(process.execPath, [join(root, 'scripts/icons.mjs'), out], { stdio: 'pipe' });
     execFileSync(process.execPath, [join(root, 'scripts/chart.mjs'), out], { stdio: 'pipe' });
     console.log(`型の見本: skills/slide-html/examples/types-${f}（テーマ ${theme}${handout ? '・配る資料の大きさ' : ''}）`);
   }
 }
+
+// 使えるアイコンの一覧のページ
+execFileSync(process.execPath, [join(root, 'scripts/icons.mjs'), '--catalog', join(outDir, 'icons.html')], { stdio: 'pipe' });
+console.log('アイコンの一覧: skills/slide-html/examples/icons.html');

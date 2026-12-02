@@ -19,10 +19,13 @@
 //         上下に重ねた段の列の端のずれ・幅が 0 か短すぎる横棒グラフ・3 行以上ある出典の欄
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
 //       * データがあるのに描いていないグラフ。データを直したあと、描き直していないグラフ（scripts/chart.mjs）。出典（.source）のない、数を書いた図のスライド（関係や流れの図は除く）
+//       * アイコン（scripts/icons.mjs）: 入れ忘れ・一覧にない名前・名前を直したあとの入れ直し忘れ・ライセンスの全文の入れ忘れ・
+//         文字と組になっていないアイコン・見出しの中のアイコン
 //       * 比べる相手（.kpi-compare）のない数字（.kpi）。値を「TBD」「要確認」だけで空けている所（〈n人〉のように、入る値の形を書く）。
 //         値を〈…〉で空けたのに、数を書いた図を置いたスライド
 //       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
+//   - 段組みの段（.col）と流れの手順（.flow > li）の外にあるアイコンは、問題にはせず「注意」として出す（終了コードは変えない）
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
 //     Orca のように埋め込んだときに 16:9 で収まるか（presenter.png・overview.png・embedded.png）
 //   - 追加機能 controls（操作パネル）が入っていれば、ポインターを動かすと出るか、Next で進むかも試す（controls.png）
@@ -36,6 +39,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
 import { chartProblems } from './chart.mjs';
+import { findIconPlacement, iconProblems } from './icons.mjs';
 import { CONTRAST_PAIRS, NEUTRAL_CHROMA, THEME_VARS, contrast, hueDiff, hueOf, isPrimaryLike, rgbToHex } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,6 +66,8 @@ for (const f of readdirSync(outDir)) if (/\.(png|pdf)$/.test(f) || f.endsWith('.
 const browser = await launchBrowser(skillRoot);
 
 const problems = [];
+// 直さなくても終わるが、見直してほしいもの（終了コードは変えない）
+const notices = [];
 const external = new Set();
 const pageErrors = [];
 
@@ -416,6 +422,12 @@ for (let i = 0; i < total; i++) {
   stats.push({ i: i + 1, chars: r.chars, steps: steps[i], holds: r.holds });
 }
 
+// アイコンの置き場所。置いてよいのは、段組みの段と流れの手順の、見出しの上だけ（図の点のアイコンは chart.mjs が名前と組にして置く）
+const iconPlaces = await page.evaluate(findIconPlacement, ['.col > .icon', '.flow > li > .icon']);
+for (const t of iconPlaces.unpaired) problems.push(`アイコン: 文字と組になっていない（アイコンだけで意味を伝えない）: ${t}`);
+for (const t of iconPlaces.inHeading) problems.push(`アイコン: 見出しの中にある（見出しの飾りにしない）: ${t}`);
+for (const t of iconPlaces.outside) notices.push(`アイコン: 段組みの段（.col）と流れの手順（.flow > li）の外にある。要る場面かを見直す: ${t}`);
+
 for (const [hex, where] of offColors) problems.push(`色: テーマの2色と違う系統の色 ${hex} が使われている（${where}）。色は黒とテーマの2色だけにする（How to Design Presentation）`);
 for (const [part, fonts] of Object.entries(fontsUsed)) {
   if (part !== 'コード' && /Hiragino|ヒラギノ/.test(fonts)) problems.push(`書体: ${part}がヒラギノで表示されている（${fonts}）。テーマの書体を読み込めていない可能性がある`);
@@ -540,6 +552,7 @@ if (maxKbArg && fileKb > Number(maxKbArg)) problems.push(`ファイルの大き�
 for (const u of external) problems.push(`外部へ通信しようとした（止めた）: ${u}`);
 for (const e of pageErrors) problems.push(`スクリプトのエラー: ${e}`);
 for (const p of chartProblems(htmlText)) problems.push(`グラフ: ${p}（node scripts/chart.mjs <HTML> を実行する）`);
+for (const p of iconProblems(htmlText)) problems.push(`アイコン: ${p}（node scripts/icons.mjs <HTML> を実行する）`);
 
 const addons = [...htmlText.matchAll(/<!-- @addon (\S+) begin -->/g)].map(m => m[1]);
 console.log(`テーマ: ${theme.name ?? '（なし）'}`);
@@ -556,6 +569,10 @@ console.log(`\n一覧の画像（まずこれを見る）: ${join(outDir, 'sheet
 console.log(`1枚ずつの画像: ${join(outDir, 'slide-01.png')} 〜 slide-${pad(total)}.png`);
 console.log(`操作の画像: overview.png（一覧）・presenter.png（発表者の画面）・embedded.png（埋め込み）${hasControls ? '・controls.png（操作パネル）' : ''}`);
 if (pdfArg) console.log(`PDF: ${resolve(pdfArg)}（${pdfPages} ページ）`);
+if (notices.length) {
+  console.log(`\n注意（直さなくても終わる。見直す）（${notices.length} 件）:`);
+  for (const n of notices) console.log(`  - ${n}`);
+}
 if (problems.length) {
   console.log(`\n見つかった問題（${problems.length} 件）:`);
   for (const p of problems) console.log(`  - ${p}`);

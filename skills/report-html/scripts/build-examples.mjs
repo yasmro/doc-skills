@@ -9,6 +9,8 @@
 //     blue は標準と同じ色なので作らない
 //   - template.html を直したら、これを実行して見本を作り直し、check.mjs で崩れていないかを確かめる
 //   - 見本の Mermaid の図を描き直すときは、examples/<名前>.mmd を mermaid.mjs にかけ、本文の <div class="figure-scroll"> を差し替える
+//   - 本文のアイコンの置き場所（<span class="icon" data-icon="…">）には、icons.mjs でアイコンを入れる（本文の .body.html は空のまま）
+//   - 使えるアイコンを並べた一覧のページ examples/icons.html も作る（icons.mjs --catalog）
 import { execFileSync } from 'child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
@@ -34,6 +36,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
   const title = body.match(/<h1[^>]*>\s*([^<]+?)\s*</)?.[1] ?? '見本';
   const out = join(dir, f.replace(/\.body\.html$/, '.html'));
   writeFileSync(out, head.replace(/<title>.*?<\/title>/, `<title>${title}（見本）</title>`) + body.trim() + tail);
+  execFileSync(process.execPath, [join(root, 'scripts/icons.mjs'), out], { stdio: 'pipe' });
   console.log(out);
   // 書体（fonts/<書体>.css）ごとに、その書体を入れた examples/<名前>-<書体>.html も作る
   for (const font of readdirSync(join(root, 'fonts')).filter(x => x.endsWith('.css')).map(x => x.replace(/\.css$/, ''))) {
@@ -50,3 +53,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
     console.log(colorsOut);
   }
 }
+
+// 使えるアイコンの一覧のページ
+execFileSync(process.execPath, [join(root, 'scripts/icons.mjs'), '--catalog', join(dir, 'icons.html')], { stdio: 'pipe' });
+console.log(join(dir, 'icons.html'));
