@@ -86,7 +86,7 @@ const TEXT_MAX = 168; // 始まり・処理・行き着く先の名前を折り�
 const ASK_MAX = 196; // 問いの名前を折り返す幅
 const PILL_PAD = 14; // 始まりと行き着く先の、左右の余白
 const MARK = 10; // 始まりの点・行き着く先の輪の幅
-const CELL_PAD = 8; // ます目の左右の余白
+const CELL_PAD = 8; // セルの左右の余白
 const COL_GAP = 48; // 列の間（「いいえ」の名前と、まとめた線を通す）
 const ROW_GAP = 48; // 行の間（「はい」の名前と矢印の頭が入る）
 const MARGIN = 20; // 図の外周
@@ -186,7 +186,7 @@ if (nodes.every(n => n.at)) {
 }
 for (const n of nodes) {
   const other = nodes.find(m => m !== n && m.r === n.r && m.c === n.c);
-  if (other) fail(`ノード「${n.id}」と「${other.id}」が、同じます目（${n.r} 行 ${n.c} 列）にある`);
+  if (other) fail(`ノード「${n.id}」と「${other.id}」が、同じセル（${n.r} 行 ${n.c} 列）にある`);
 }
 
 const R = Math.max(...nodes.map(n => n.r));

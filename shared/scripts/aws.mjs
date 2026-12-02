@@ -90,7 +90,7 @@ for (const n of nodes) {
   if (byId.has(n.id)) fail(`id「${n.id}」のノードが 2 つある`);
   byId.set(n.id, n);
   const other = nodes.find(m => m !== n && m.r === n.r && m.c === n.c);
-  if (other) fail(`ノード「${n.id}」と「${other.id}」が、同じます目（${n.r} 行 ${n.c} 列）にある`);
+  if (other) fail(`ノード「${n.id}」と「${other.id}」が、同じセル（${n.r} 行 ${n.c} 列）にある`);
 }
 
 const groups = (spec.groups ?? []).map((g, i) => {
@@ -133,10 +133,10 @@ const LABEL = { size: 14, lh: 20 }; // ノードの名前（太字）
 const SUB = { size: 12, lh: 16 }; // ノードの説明
 const SMALL = 12; // 線の名前・凡例・バッジ
 const TEXT_MAX = 152; // ノードの名前と説明を折り返す幅
-const CELL_PAD = 8; // ます目の左右の余白
-const COL_MIN = 96; // ます目の幅の最小
+const CELL_PAD = 8; // セルの左右の余白
+const COL_MIN = 96; // 列の幅の最小
 const ROW_MIN = ICON + 6 + LABEL.lh;
-const COL_GAP = 40; // ます目の間（まとまりの枠がないとき）
+const COL_GAP = 40; // 列の間（まとまりの枠がないとき）
 const ROW_GAP = 40;
 const LANE = 24; // まとまりの枠と枠の間に空ける、線を通す道
 const HEADER = 40; // まとまりの上の、名前を書く帯
@@ -150,7 +150,7 @@ const BADGE_H = 18; // バッジの高さ
 for (const n of nodes) {
   n.lines = wrap(n.label, LABEL.size, true, TEXT_MAX);
   n.subLines = n.sub ? wrap(n.sub, SUB.size, false, TEXT_MAX) : [];
-  // バッジは、名前と説明の下に置く（アイコンの横に置くと、ます目が広がるため）
+  // バッジは、名前と説明の下に置く（アイコンの横に置くと、セルが広がるため）
   n.badgeW = n.badge ? Math.ceil(textWidth(n.badge, SMALL, true)) + 12 : 0;
   n.textW = Math.ceil(Math.max(n.badgeW, ...n.lines.map(l => textWidth(l, LABEL.size, true)), ...n.subLines.map(l => textWidth(l, SUB.size))));
   n.w = Math.max(ICON, n.textW);
@@ -178,7 +178,7 @@ const rowExtra = Array(R + 2).fill(0);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 for (const g of groups) {
   const inner = groups.filter(h => inside(h, g));
-  // 辺に沿ったます目ごとに、その辺にそろった内側のまとまりを数え、いちばん多い所に合わせる
+  // 辺に沿ったセルごとに、その辺にそろった内側のまとまりを数え、いちばん多い所に合わせる
   const stacked = (cells, pred) => Math.max(0, ...cells.map(k => inner.filter(h => pred(h, k)).length));
   g.top = 1 + stacked(range(g.c1, g.c2), (h, c) => h.r1 === g.r1 && h.c1 <= c && c <= h.c2);
   g.bottom = 1 + stacked(range(g.c1, g.c2), (h, c) => h.r2 === g.r2 && h.c1 <= c && c <= h.c2);
@@ -205,7 +205,7 @@ function layout() {
   for (let c = 2; c <= C; c++) x[c] = x[c - 1] + colW[c - 1] + Math.max(COL_GAP, endRight(c - 1) + LANE + startLeft(c)) + colExtra[c - 1];
   W = Math.ceil(x[C] + colW[C] + endRight(C) + MARGIN);
   H = Math.ceil(y[R] + rowH[R] + endBottom(R) + MARGIN);
-  // 線を通す道。ます目の間の、まとまりの枠のない所の真ん中（0 は 1 行目・1 列目の外、R・C は最後の行・列の外）
+  // 線を通す道。セルの間の、まとまりの枠のない所の真ん中（0 は 1 行目・1 列目の外、R・C は最後の行・列の外）
   rowLane[0] = y[1] - startTop(1) - MARGIN / 2;
   for (let r = 1; r < R; r++) rowLane[r] = (y[r] + rowH[r] + endBottom(r) + y[r + 1] - startTop(r + 1)) / 2;
   rowLane[R] = y[R] + rowH[R] + endBottom(R) + MARGIN / 2;
@@ -243,7 +243,7 @@ const end = (n, d) => {
   const [t, b] = n.tone ? [n.toneBox.y, n.toneBox.y + n.toneBox.h] : [n.iconY, n.bottom];
   return { x: n.cx, y: d > 0 ? b + GAP : t - GAP };
 };
-// まとまりの名前と、隣のます目を結ぶ線の名前が収まるまで、列と行を広げる
+// まとまりの名前と、隣のセルを結ぶ線の名前が収まるまで、列と行を広げる
 for (let pass = 0; pass < 10; pass++) {
   layout();
   let changed = false;

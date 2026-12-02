@@ -21,7 +21,7 @@
 //   - <table class="data heatmap"> の数のセルには、値の大きさで濃さ（data-heat）を付ける（diagrams.md の「ヒートマップ」）
 //
 // グラフの作法（numbers.md）のうち、次のことはこのスクリプトが守る:
-//   - 主役（emph）だけをキーカラーにし、ほかは灰色にする。凡例は使わず、名前と値を直接書く
+//   - 強調する項目（emph）だけをキーカラーにし、ほかは灰色にする。凡例は使わず、名前と値を直接書く
 //   - 棒は 0 から伸ばす。目盛り線は横だけ（折れ線だけに引く。棒は値を書くので引かない）
 //   - 横棒は、大きい順に並べる（"sort": false で元の順）
 //   - 減った値は「△8」のように書く（"negative": "-" で「-8」）
@@ -40,7 +40,7 @@ const C = {
   key: 'var(--primary)',
   keyText: 'var(--primary-text)',
   onKey: 'var(--on-primary)',
-  bar: 'var(--rule-strong)',      // 主役でない棒・線（白の上で 3:1）
+  bar: 'var(--rule-strong)',      // 強調しない棒・線（白の上で 3:1）
   total: 'var(--ink-sub)',        // ウォーターフォールの始まりと終わり
   grid: 'var(--rule)',
   axis: 'var(--ink)',
@@ -49,7 +49,7 @@ const C = {
   muted: 'var(--ink-muted)',
   paper: 'var(--paper)',
 };
-// 積み上げの、主役でない段の灰色（薄い順）。段の中の値の文字が 4.5:1 を保てる濃さだけを使う。
+// 積み上げの、強調しない段の灰色（薄い順）。段の中の値の文字が 4.5:1 を保てる濃さだけを使う。
 // 黒（#333333）と白の背景のテーマでは、24%・40% は黒の文字で 5.6:1 以上、70%・84% は白の文字で 4.9:1 以上になる。
 // 56% のような中ほどの灰色は、黒でも白でも 4.5:1 に届かない（黒 3.8:1・白 3.3:1）ので使わない
 const GRAYS = [24, 40, 70, 84].map(p => `color-mix(in srgb, var(--ink) ${p}%, var(--paper))`);
@@ -98,7 +98,7 @@ function niceStep(range, count) {
   return Number(((f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag).toPrecision(12));
 }
 
-// 主役の番号を決める。数（負なら後ろから）・名前・その配列を受け付ける
+// 強調する項目の番号を決める。数（負なら後ろから）・名前・その配列を受け付ける
 function emphIndex(emph, names, fallback) {
   if (emph === undefined) return fallback;
   if (emph === null || emph === false) return [];
@@ -193,7 +193,7 @@ function col(spec, W, H, F) {
 }
 
 // 横棒。順位と大きさ。大きい順に並べ、名前は左、値は右に書く。
-// 主役を省いたときは、並べ方に関わらず、値がいちばん大きい行を主役にする
+// emph を省いたときは、並べ方に関わらず、値がいちばん大きい行を強調する
 function hbar(spec, W, H, F) {
   needPairs('hbar', spec.categories, spec.values);
   const rows = spec.categories.map((c, i) => ({ c, v: spec.values[i], i }));
@@ -220,7 +220,7 @@ function hbar(spec, W, H, F) {
   return out;
 }
 
-// 折れ線。時系列。主役の1本だけをキーカラーにし、名前と最後の値を線の右端に書く
+// 折れ線。時系列。強調する1本だけをキーカラーにし、名前と最後の値を線の右端に書く
 function lineChart(spec, W, H, F) {
   const cats = spec.categories, series = spec.series;
   needSeries('line', cats, series);
@@ -281,7 +281,7 @@ function lineChart(spec, W, H, F) {
   return out;
 }
 
-// 積み上げ縦棒。構成の変化。主役の段だけをキーカラーにし、段の名前は右端の棒の横に書く。"percent": true で 100% にそろえる
+// 積み上げ縦棒。構成の変化。強調する段だけをキーカラーにし、段の名前は右端の棒の横に書く。"percent": true で 100% にそろえる
 function stacked(spec, W, H, F) {
   const cats = spec.categories, series = spec.series;
   needSeries('stacked', cats, series);
@@ -371,7 +371,7 @@ function waterfall(spec, W, H, F) {
 
 // ---------- 図の部品（散布図のほかは、数ではなく関係と流れを見せる図） ----------
 
-// 箱。plain: 白地と灰色の枠 / key: 薄いキーカラーとキーカラーの太い枠 / fill: キーカラーの塗り / pane: 自社の枠（薄いキーカラーの背景）
+// 箱。plain: 白い背景と灰色の枠 / key: 薄いキーカラーとキーカラーの太い枠 / fill: キーカラーの塗り / pane: 自社の枠（薄いキーカラーの背景）
 function boxEl(x, y, w, h, kind = 'plain', dashed = false) {
   const st = {
     plain: `fill: ${C.paper}; stroke: ${C.bar}; stroke-width: 2px`,
@@ -436,7 +436,7 @@ function niceAxis(lo, hi, fixLo, fixHi, count = 4) {
   return { min, max, step, ticks };
 }
 
-// 散布図。2つの値の関係。主役の点だけをキーカラーにし、名前は点の横に直接書く。split で区切りの点線（平均など）
+// 散布図。2つの値の関係。強調する点だけをキーカラーにし、名前は点の横に直接書く。split で区切りの点線（平均など）
 function scatter(spec, W, H, F) {
   const pts = spec.points;
   need(Array.isArray(pts) && pts.length > 0 && pts.every(p => p && p.name != null && isNum(p.x) && isNum(p.y)), 'scatter には、name と x・y（数）を持つ points が要る（1つ以上）');
@@ -476,11 +476,11 @@ function scatter(spec, W, H, F) {
     out.push(line(left, y(spec.split.y), left + plotW, y(spec.split.y), C.muted, 2, '8 8'));
     if (sl) out.push(textEl(left + plotW, y(spec.split.y) - 10, `${sl} ${sy.value(spec.split.y)}`, { size: F, anchor: 'end', fill: C.muted }));
   }
-  // 点。主役でない点を先に描き、主役を上に重ねる
+  // 点。強調しない点を先に描き、強調する点を上に重ねる
   const order = pts.map((p, i) => i).sort((a, b) => key.has(a) - key.has(b));
   for (const i of order) out.push(`<circle cx="${r1(x(pts[i].x))}" cy="${r1(y(pts[i].y))}" r="${key.has(i) ? 12 : 9}" style="fill: ${key.has(i) ? C.key : C.bar}"/>`);
-  // 名前。主役は必ず書き、ほかは点が 8 つまでか "labels": "all" のときだけ書く（"labels": "emph" で主役だけ）。
-  // 置く所は、点の右・左・上・下、次に右と左を上下にずらした所の順に試す。主役でない点で置ける所がなければ、名前を書かない
+  // 名前。強調する点は必ず書き、ほかは点が 8 つまでか "labels": "all" のときだけ書く（"labels": "emph" で強調する点だけ）。
+  // 置く所は、点の右・左・上・下、次に右と左を上下にずらした所の順に試す。強調しない点で置ける所がなければ、名前を書かない
   const showAll = spec.labels === 'all' || (spec.labels !== 'emph' && pts.length <= 8);
   const placed = pts.map(p => ({ x1: x(p.x) - 14, x2: x(p.x) + 14, y1: y(p.y) - 14, y2: y(p.y) + 14 }));
   const hit = (a, b) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
