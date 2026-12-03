@@ -55,6 +55,8 @@ body {
    色・背景・余白のトークン（言語に依らない）
    デジタル庁デザインシステム design-tokens 2.1.0（MIT）から、使う分だけ写したもの。
    全体は reference/dads-tokens-2.1.0.css。ここにない色を使うときは、そこから写して足す。
+   色は OKLCH（oklch(L% C H)）で書く。トークンの 16 進数の色を、同じ 8 ビットの色に戻る桁で書き直したもの
+   （L は小数 2 桁の %、C は小数 4 桁、H は小数 2 桁。scripts/theme-lib.mjs の toOklch で書き直せる）
    ============================================================ */
 :root {
   /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない）。
@@ -62,60 +64,60 @@ body {
   color-scheme: light;
 
   /* キーカラー（青） */
-  --key-50: #e8f1fe;
-  --key-100: #d9e6ff;
-  --key-200: #c5d7fb;
-  --key-800: #0031d8;
-  --key-900: #0017c1;
-  --key-1000: #00118f;
+  --key-50: oklch(95.52% 0.02 257.47);
+  --key-100: oklch(92.29% 0.0369 263.62);
+  --key-200: oklch(87.73% 0.0536 264.25);
+  --key-800: oklch(43.7% 0.2507 263.95);
+  --key-900: oklch(38% 0.2449 264.21);
+  --key-1000: oklch(30.73% 0.1944 264.21);
 
   /* 灰色 */
-  --gray-50: #f2f2f2;
-  --gray-100: #e6e6e6;
-  --gray-200: #cccccc;
-  --gray-420: #949494;
-  --gray-600: #666666;
-  --gray-700: #4d4d4d;
-  --gray-800: #333333;
-  --gray-900: #1a1a1a;
+  --gray-50: oklch(96.12% 0 0);
+  --gray-100: oklch(92.49% 0 0);
+  --gray-200: oklch(84.52% 0 0);
+  --gray-420: oklch(66.65% 0 0);
+  --gray-600: oklch(51.03% 0 0);
+  --gray-700: oklch(42.02% 0 0);
+  --gray-800: oklch(32.11% 0 0);
+  --gray-900: oklch(21.78% 0 0);
 
   /* 意味のある色。文字色は、組み合わせる背景に対してコントラスト比 4.5:1 以上のものを選んである */
-  --red-50: #fdeeee;     /* P0・問題の背景 */
-  --red-1000: #a90000;   /* P0・問題の文字と線（red-50 の上で 6.9:1） */
-  --orange-50: #ffeee2;  /* P1 の背景 */
-  --orange-900: #ac3e00; /* P1 の文字と線（orange-50 の上で 5.4:1） */
-  --yellow-50: #fbf5e0;  /* 注意の背景 */
-  --yellow-100: #fff0b3; /* 蛍光ペン（mark）の背景。本文の文字は 15:1 以上 */
-  --yellow-1100: #6e5600;/* 注意の文字と線（yellow-50 の上で 6.4:1） */
-  --green-50: #e6f5ec;   /* 完了の背景 */
-  --green-900: #115a36;  /* 完了の文字と線（green-50 の上で 7.3:1） */
-  --purple-50: #f1eafa;  /* 2つ目の主体（相手）の背景。図で自社と他社、A 案と B 案などを描き分けるときの B */
-  --purple-800: #5c10be; /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
+  --red-50: oklch(96.09% 0.0163 17.44);      /* P0・問題の背景 */
+  --red-1000: oklch(46.14% 0.1893 29.23);    /* P0・問題の文字と線（red-50 の上で 6.9:1） */
+  --orange-50: oklch(95.94% 0.0245 57.68);   /* P1 の背景 */
+  --orange-900: oklch(51.24% 0.1556 41.68);  /* P1 の文字と線（orange-50 の上で 5.4:1） */
+  --yellow-50: oklch(96.92% 0.0283 93.75);   /* 注意の背景 */
+  --yellow-100: oklch(95.27% 0.0792 95.94);  /* 蛍光ペン（mark）の背景。本文の文字は 15:1 以上 */
+  --yellow-1100: oklch(46.46% 0.0949 89.88); /* 注意の文字と線（yellow-50 の上で 6.4:1） */
+  --green-50: oklch(95.65% 0.0198 159.75);   /* 完了の背景 */
+  --green-900: oklch(41.47% 0.0918 156.27);  /* 完了の文字と線（green-50 の上で 7.3:1） */
+  --purple-50: oklch(94.72% 0.0225 305.6);   /* 2つ目の主体（相手）の背景。図で自社と他社、A 案と B 案などを描き分けるときの B */
+  --purple-800: oklch(42.94% 0.2292 292.63); /* 2つ目の主体の文字と線（purple-50 の上で 7.9:1） */
 
   /* リンクとフォーカスの色（デジタル庁デザインシステムの指定）。
      リンクは、キーカラーを替えても青のままにする（ダッシュボードのガイドブックも、どのカラーパレットでも Link は #0017C1） */
-  --link: #0017c1;         /* blue-900。--page-bg の上で 10.6:1 */
-  --link-hover: #00118f;   /* blue-1000 */
-  --link-visited: #8b008b; /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
-  --link-active: #c74700;  /* 押している間（orange-800。--page-bg の上で 4.7:1） */
-  --focus-ring: #000000;
-  --focus-glow: #ffd43d;   /* yellow-300 */
+  --link: oklch(38% 0.2449 264.21);            /* blue-900。--page-bg の上で 10.6:1 */
+  --link-hover: oklch(30.73% 0.1944 264.21);   /* blue-1000 */
+  --link-visited: oklch(44.68% 0.2053 328.36); /* 訪問済み（magenta-900。--page-bg の上で 8.1:1） */
+  --link-active: oklch(56.86% 0.175 40.96);    /* 押している間（orange-800。--page-bg の上で 4.7:1） */
+  --focus-ring: oklch(0% 0 0);
+  --focus-glow: oklch(88.27% 0.1638 92.1); /* yellow-300 */
 
   /* 濃い色（--key-900 など）の塗りの上の文字。オンの状態のボタン・「推奨」のラベル・選んだ文字など */
-  --on-fill: #ffffff;
+  --on-fill: oklch(100% 0 0);
   /* 横に送れる所の端に付ける影 */
-  --edge-shadow: rgba(0, 0, 0, 0.2);
+  --edge-shadow: oklch(0% 0 0 / 0.2);
 
   /* AWS の構成図（report-html の scripts/aws.mjs）の、まとまりの枠の色。AWS のアイコンの決まり（AWS Architecture Icons）の色。
      どれも、明るい配色と暗い配色の図の地の上で 3:1 以上ある。AWS Cloud の濃紺だけは暗い配色で見えないので、tokens-dark.css で替える */
-  --aws-cloud: #242f3e;
-  --aws-account: #e7157b;
-  --aws-region: #00a4a6;
-  --aws-vpc: #8c4fff;
-  --aws-public: #7aa116;
-  --aws-private: #00a4a6;
-  --aws-asg: #ed7100;
-  --aws-datacenter: #7d8998;
+  --aws-cloud: oklch(30.19% 0.0312 256.26);
+  --aws-account: oklch(60.58% 0.2378 0.41);
+  --aws-region: oklch(65.14% 0.111 196.31);
+  --aws-vpc: oklch(59.61% 0.2446 293.44);
+  --aws-public: oklch(65.64% 0.1595 125.45);
+  --aws-private: oklch(65.14% 0.111 196.31);
+  --aws-asg: oklch(68.42% 0.1794 50.59);
+  --aws-datacenter: oklch(62.54% 0.0266 254.03);
   /* 図の中で、明るい配色のときだけ出すものと、暗い配色のときだけ出すものの display。
      AWS の公式のアイコンは色を変えられないので、明るい背景用と暗い背景用を重ねて置き、片方だけを出す（aws.mjs） */
   --light-only: inline;
@@ -124,8 +126,8 @@ body {
   /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
      上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
      --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
-  --page-bg: #fafafa;
-  --surface: #ffffff;
+  --page-bg: oklch(98.51% 0 0);
+  --surface: oklch(100% 0 0);
 
   /* 余白は 8 の倍数だけ使う */
   --sp-1: 8px;
@@ -1323,40 +1325,40 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 <style id="theme">
 /* @theme dads
    標準のテーマ。デジタル庁デザインシステムの青と紫、書体は report-html と同じ LINE Seed JP と Zoho Puvi / Inter
-   色の値は design-tokens 2.1.0 から写したもの。コードは Fira Mono。
+   色の値は design-tokens 2.1.0 から写し、同じ色になる OKLCH に書き直したもの。コードは Fira Mono。
    英数字の書体（Report Puvi / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
 @import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
-  --ink: #333333;
-  --ink-sub: #4d4d4d;
-  --ink-muted: #666666;
+  --ink: oklch(32.11% 0 0);
+  --ink-sub: oklch(42.02% 0 0);
+  --ink-muted: oklch(51.03% 0 0);
   /* 背景と線 */
-  --paper: #ffffff;
-  --paper-sub: #fafafa;
-  --rule: #cccccc;
-  --rule-strong: #949494;
+  --paper: oklch(100% 0 0);
+  --paper-sub: oklch(98.51% 0 0);
+  --rule: oklch(84.52% 0 0);
+  --rule-strong: oklch(66.65% 0 0);
   /* キーカラー（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
-  --primary-light: #e8f1fe;
-  --primary: #0017c1;
-  --primary-dark: #00118f;
-  --primary-text: #0017c1;
-  --on-primary: #ffffff;
+  --primary-light: oklch(95.52% 0.02 257.47);
+  --primary: oklch(38% 0.2449 264.21);
+  --primary-dark: oklch(30.73% 0.1944 264.21);
+  --primary-text: oklch(38% 0.2449 264.21);
+  --on-primary: oklch(100% 0 0);
   /* セカンダリカラー */
-  --secondary-light: #f1eafa;
-  --secondary: #5c10be;
-  --secondary-dark: #41048e;
-  --secondary-text: #5c10be;
-  --on-secondary: #ffffff;
+  --secondary-light: oklch(94.72% 0.0225 305.6);
+  --secondary: oklch(42.94% 0.2292 292.63);
+  --secondary-dark: oklch(34.13% 0.1874 291.78);
+  --secondary-text: oklch(42.94% 0.2292 292.63);
+  --on-secondary: oklch(100% 0 0);
   /* 蛍光ペン（mark） */
-  --mark: #d9e6ff;
+  --mark: oklch(92.29% 0.0369 263.62);
   /* 表紙と章の区切り */
-  --cover-bg: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 40%), linear-gradient(135deg, #00118f, #0017c1 70%, #0031d8);
-  --cover-ink: #ffffff;
-  --cover-kicker: #ffffff;
+  --cover-bg: radial-gradient(circle at 85% 20%, oklch(100% 0 0 / 0.12), transparent 40%), linear-gradient(135deg, oklch(30.73% 0.1944 264.21), oklch(38% 0.2449 264.21) 70%, oklch(43.7% 0.2507 263.95));
+  --cover-ink: oklch(100% 0 0);
+  --cover-kicker: oklch(100% 0 0);
   --cover-band: transparent;
-  --section-bg: #0017c1;
-  --section-ink: #ffffff;
+  --section-bg: oklch(38% 0.2449 264.21);
+  --section-ink: oklch(100% 0 0);
   /* 書体 */
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
@@ -1375,18 +1377,18 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
    Orange（オレンジ色）
    キーカラー・蛍光ペン・表紙・章の区切りだけを替える。書体・セカンダリカラー・角の丸みはテーマのまま。手で書き換えず、scripts/apply-colors.mjs で入れる */
 :root {
-  --primary-light: #ffeee2;
-  --primary: #ac3e00;
-  --primary-dark: #8b3200;
-  --primary-text: #ac3e00;
-  --on-primary: #ffffff;
-  --mark: #ffdfca;
-  --cover-bg: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 40%), linear-gradient(135deg, #8b3200, #ac3e00 70%, #c74700);
-  --cover-ink: #ffffff;
-  --cover-kicker: #ffffff;
+  --primary-light: oklch(95.94% 0.0245 57.68);
+  --primary: oklch(51.24% 0.1556 41.68);
+  --primary-dark: oklch(44.03% 0.1318 42.44);
+  --primary-text: oklch(51.24% 0.1556 41.68);
+  --on-primary: oklch(100% 0 0);
+  --mark: oklch(92.47% 0.0453 55.33);
+  --cover-bg: radial-gradient(circle at 85% 20%, oklch(100% 0 0 / 0.12), transparent 40%), linear-gradient(135deg, oklch(44.03% 0.1318 42.44), oklch(51.24% 0.1556 41.68) 70%, oklch(56.86% 0.175 40.96));
+  --cover-ink: oklch(100% 0 0);
+  --cover-kicker: oklch(100% 0 0);
   --cover-band: transparent;
-  --section-bg: #ac3e00;
-  --section-ink: #ffffff;
+  --section-bg: oklch(51.24% 0.1556 41.68);
+  --section-ink: oklch(100% 0 0);
 }
 </style>
 </head>

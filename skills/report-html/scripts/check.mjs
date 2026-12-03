@@ -15,7 +15,7 @@
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
 //       * 目次の見出しの一覧（.nav-sub）で、読んでいる見出しが強調されない（見出しへ移って試す）
 //       * 目次の決まり（SKILL.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
-//       * 決まった値（#e8f1fe など）で色を書いた図。ダークモードで色が変わらない（svg-guidelines.md のトークンで書く）。
+//       * 決まった値（#e8f1fe・oklch(95.52% 0.02 257.47) など）で色を書いた図。ダークモードで色が変わらない（svg-guidelines.md のトークンで書く）。
 //         AWS の構成図（aws.mjs）の中の、AWS 公式のアイコンは除く（AWS の決まりで色を変えない）
 //       * 文字と背景のコントラスト比が 4.5:1（大きい文字は 3:1）に届かない所。明るい配色とダークモードの両方で調べる
 //       * 言語を書いたのに、色を付けていないコード。言語やコードを直したあと、色を付け直していないコード（scripts/code-colors.mjs）
@@ -49,6 +49,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
 import { findIconPlacement, iconProblems } from './icons.mjs';
+import { rgbToHex, toOklch } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -70,10 +71,23 @@ for (const f of readdirSync(outDir)) if (/^(shot-\d+|page-\d+-.+|dark-.+|(?:ja|e
 // 文字を直に持つ要素ごとに、文字の色と、後ろに重なる背景の色（透けている背景は重ねて計算する）を比べる。
 // 図（SVG）の中、透明度を下げた所（まだの手順・マウスを乗せると出る「#」など）、背景が画像やグラデーションの所は調べない
 function findLowContrast() {
+  // 色を { r, g, b, a } にする。rgb() 以外の書き方（oklch() など。getComputedStyle はトークンの書き方のまま返す）は、
+  // 透明度を外して 1px のキャンバスに塗り、読み戻す
+  const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
   const parse = c => {
     const m = /^rgba?\(([^)]+)\)$/.exec(c);
-    if (!m) return null;
-    const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    if (m) {
+      const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      return { r, g, b, a };
+    }
+    if (!c || c === 'transparent' || c === 'none') return null;
+    const am = /\/\s*([\d.]+)(%?)\s*\)$/.exec(c);
+    const a = am ? (am[2] ? am[1] / 100 : Number(am[1])) : 1;
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000000';
+    ctx.fillStyle = c.replace(/\s*\/\s*[\d.]+%?\s*\)$/, ')');
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
     return { r, g, b, a };
   };
   const lum = ({ r, g, b }) => {
@@ -83,7 +97,7 @@ function findLowContrast() {
   const over = (top, under) => ({
     r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1,
   });
-  const hex = ({ r, g, b }) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const rgb = ({ r, g, b }) => [r, g, b].map(Math.round);
   const found = new Map();
   for (const el of document.querySelectorAll('body *')) {
     if (el.closest('svg, script, style, template')) continue;
@@ -112,11 +126,13 @@ function findLowContrast() {
     const size = parseFloat(cs.fontSize);
     const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
     if (ratio >= (large ? 3 : 4.5)) continue;
-    const key = `${hex(fg)} / ${hex(bg)}`;
-    if (!found.has(key)) found.set(key, { ratio: ratio.toFixed(1), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 20) });
+    const key = `${rgb(fg)} / ${rgb(bg)}`;
+    if (!found.has(key)) found.set(key, { fg: rgb(fg), bg: rgb(bg), ratio: ratio.toFixed(1), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 20) });
   }
-  return [...found].map(([key, v]) => `文字と背景 ${key} が ${v.ratio}:1（「${v.text}」）`);
+  return [...found.values()];
 }
+// 色は、トークンと同じ OKLCH の書き方で知らせる
+const lowContrast = async () => (await page.evaluate(findLowContrast)).map(v => `文字と背景 ${toOklch(v.fg)} / ${toOklch(v.bg)} が ${v.ratio}:1（「${v.text}」）`);
 
 // SVG の中で、文字どうしが重なっている所を探す（ページの中で動かす）。同じ図の中の文字を 2 つずつ比べ、
 // 縦に小さい方の高さの半分以上重なる（同じ行にある）のに、横にも重なっている組を出す。縦に少しだけ重なる組（上下に並べた行・
@@ -153,11 +169,11 @@ function findTextOverlaps() {
   return out;
 }
 
-// 決まった値（#e8f1fe など）で色を書いた図の色を集める（ページの中で動かす）。やり取りの図（.seq）は CSS で色を付けるので除く。
+// 決まった値（#e8f1fe・oklch(…) など）で色を書いた図の色を集める（ページの中で動かす）。やり取りの図（.seq）は CSS で色を付けるので除く。
 // AWS の構成図（aws.mjs）に埋め込んだ AWS 公式のアイコン（.aws-icon）も、AWS の決まりで色を変えないので除く
 function findFixedFigureColors() {
-  const COLOR = /^(#[0-9a-f]{3,8}|rgba?\(.*\))$/i;
-  const IN_STYLE = /(?:^|;)\s*(?:fill|stroke|stop-color|color|--bg|--fg|--line|--accent|--muted|--surface|--border)\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\))/gi;
+  const COLOR = /^(#[0-9a-f]{3,8}|(?:rgba?|oklch|oklab)\(.*\))$/i;
+  const IN_STYLE = /(?:^|;)\s*(?:fill|stroke|stop-color|color|--bg|--fg|--line|--accent|--muted|--surface|--border)\s*:\s*(#[0-9a-f]{3,8}|(?:rgba?|oklch|oklab)\([^)]*\))/gi;
   const out = new Set();
   for (const el of document.querySelectorAll('.figure svg, .figure svg *')) {
     if (el.closest('.seq-svg, .aws-icon')) continue;
@@ -393,7 +409,7 @@ const fixedColors = await page.evaluate(findFixedFigureColors);
 if (fixedColors.length) {
   problems.push(`決まった値で色を書いた図がある（ダークモードで色が変わらない。svg-guidelines.md の表のトークン var(--…) で書く。Mermaid の図は mermaid.mjs で描き直す）: ${fixedColors.slice(0, 8).join('・')}`);
 }
-for (const c of await page.evaluate(findLowContrast)) problems.push(`コントラストが足りない: ${c}`);
+for (const c of await lowContrast()) problems.push(`コントラストが足りない: ${c}`);
 
 // ページに分けた資料では、リンク先の id がないと、押してもページが切り替わらない
 if (pageIds.length) {
@@ -614,7 +630,7 @@ for (const lang of langs.filter(l => l !== primaryLang)) {
   });
   for (const l of layout) problems.push(`${tag}${l}`);
   for (const o of await page.evaluate(findTextOverlaps)) problems.push(`${tag}${o}`);
-  for (const c of await page.evaluate(findLowContrast)) problems.push(`${tag}コントラストが足りない: ${c}`);
+  for (const c of await lowContrast()) problems.push(`${tag}コントラストが足りない: ${c}`);
   await testZoom(tag);
   await testSeq(`${lang}-`, tag);
   if (pageIds.length) {
@@ -645,10 +661,16 @@ const darkShots = [];
   await page.goto('about:blank');
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  if (bg === 'rgb(250, 250, 250)' || bg === 'rgb(255, 255, 255)') problems.push(`ダークモード: 画面が暗い配色でも、ページの背景が明るいまま（${bg}）。tokens-dark.css の写しがないか、古い template.html で作った資料`);
+  // 背景の色は、1px のキャンバスに塗って [r, g, b] で読む（トークンは oklch() で書いてあり、getComputedStyle もその書き方で返す）
+  const bg = await page.evaluate(() => {
+    const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = getComputedStyle(document.body).backgroundColor;
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+  });
+  if (['#fafafa', '#ffffff'].includes(rgbToHex(bg))) problems.push(`ダークモード: 画面が暗い配色でも、ページの背景が明るいまま（${toOklch(bg)}）。tokens-dark.css の写しがないか、古い template.html で作った資料`);
   if (pageIds.length) await page.evaluate(() => document.querySelectorAll('.main.is-paged > .section[hidden]').forEach(s => s.removeAttribute('hidden')));
-  for (const c of await page.evaluate(findLowContrast)) problems.push(`ダークモード: コントラストが足りない: ${c}`);
+  for (const c of await lowContrast()) problems.push(`ダークモード: コントラストが足りない: ${c}`);
   if (pageIds.length) {
     for (const [i, id] of pageIds.entries()) {
       await page.goto('about:blank');

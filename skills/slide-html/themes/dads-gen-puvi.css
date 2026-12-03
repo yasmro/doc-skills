@@ -15,35 +15,35 @@
 @font-face { font-family: 'Gen Puvi'; font-weight: 700; src: local('ZohoPuvi-Bold'), local('Zoho Puvi Bold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 :root {
   /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
-  --ink: #333333;
-  --ink-sub: #4d4d4d;
-  --ink-muted: #666666;
+  --ink: oklch(32.11% 0 0);
+  --ink-sub: oklch(42.02% 0 0);
+  --ink-muted: oklch(51.03% 0 0);
   /* 背景と線 */
-  --paper: #ffffff;
-  --paper-sub: #fafafa;
-  --rule: #cccccc;
-  --rule-strong: #949494;
+  --paper: oklch(100% 0 0);
+  --paper-sub: oklch(98.51% 0 0);
+  --rule: oklch(84.52% 0 0);
+  --rule-strong: oklch(66.65% 0 0);
   /* キーカラー（ライト・決めた色・ダーク）。--primary-text は文字に使う濃さ、--on-primary は塗りの上の文字 */
-  --primary-light: #e8f1fe;
-  --primary: #0017c1;
-  --primary-dark: #00118f;
-  --primary-text: #0017c1;
-  --on-primary: #ffffff;
+  --primary-light: oklch(95.52% 0.02 257.47);
+  --primary: oklch(38% 0.2449 264.21);
+  --primary-dark: oklch(30.73% 0.1944 264.21);
+  --primary-text: oklch(38% 0.2449 264.21);
+  --on-primary: oklch(100% 0 0);
   /* セカンダリカラー */
-  --secondary-light: #f1eafa;
-  --secondary: #5c10be;
-  --secondary-dark: #41048e;
-  --secondary-text: #5c10be;
-  --on-secondary: #ffffff;
+  --secondary-light: oklch(94.72% 0.0225 305.6);
+  --secondary: oklch(42.94% 0.2292 292.63);
+  --secondary-dark: oklch(34.13% 0.1874 291.78);
+  --secondary-text: oklch(42.94% 0.2292 292.63);
+  --on-secondary: oklch(100% 0 0);
   /* 蛍光ペン（mark） */
-  --mark: #d9e6ff;
+  --mark: oklch(92.29% 0.0369 263.62);
   /* 表紙と章の区切り */
-  --cover-bg: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 40%), linear-gradient(135deg, #00118f, #0017c1 70%, #0031d8);
-  --cover-ink: #ffffff;
-  --cover-kicker: #ffffff;
+  --cover-bg: radial-gradient(circle at 85% 20%, oklch(100% 0 0 / 0.12), transparent 40%), linear-gradient(135deg, oklch(30.73% 0.1944 264.21), oklch(38% 0.2449 264.21) 70%, oklch(43.7% 0.2507 263.95));
+  --cover-ink: oklch(100% 0 0);
+  --cover-kicker: oklch(100% 0 0);
   --cover-band: transparent;
-  --section-bg: #0017c1;
-  --section-ink: #ffffff;
+  --section-bg: oklch(38% 0.2449 264.21);
+  --section-ink: oklch(100% 0 0);
   /* 書体 */
   --font-body: 'Gen Puvi', 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-heading: 'Gen Puvi', 'Gen Interface JP Display', 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;

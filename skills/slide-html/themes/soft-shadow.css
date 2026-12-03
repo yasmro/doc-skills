@@ -7,35 +7,35 @@
 @import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
-  --ink: #333333;
-  --ink-sub: #4c4c4d;
-  --ink-muted: #626364;
+  --ink: oklch(32.11% 0 0);
+  --ink-sub: oklch(41.69% 0.0016 286.33);
+  --ink-muted: oklch(49.91% 0.002 247.86);
   /* 背景と線 */
-  --paper: #f0f4f8;
-  --paper-sub: #e9ecf1;
-  --rule: #c1c4c7;
-  --rule-strong: #8c8e90;
+  --paper: oklch(96.53% 0.0069 247.9);
+  --paper-sub: oklch(94.22% 0.0075 260.73);
+  --rule: oklch(81.88% 0.0054 247.89);
+  --rule-strong: oklch(64.57% 0.0038 247.88);
   /* キーカラー（ライト・決めた色・ダーク） */
-  --primary-light: #e4ebfe;
-  --primary: #3322ff;
-  --primary-dark: #1f17aa;
-  --primary-text: #3322ff;
-  --on-primary: #ffffff;
+  --primary-light: oklch(94.04% 0.0268 269.67);
+  --primary: oklch(48.18% 0.2934 270.34);
+  --primary-dark: oklch(35.95% 0.2139 270.36);
+  --primary-text: oklch(48.18% 0.2934 270.34);
+  --on-primary: oklch(100% 0 0);
   /* セカンダリカラー（赤茶） */
-  --secondary-light: #feece4;
-  --secondary: #b16139;
-  --secondary-dark: #712f05;
-  --secondary-text: #a2542b;
-  --on-secondary: #ffffff;
+  --secondary-light: oklch(95.52% 0.0224 45.61);
+  --secondary: oklch(57.75% 0.117 46.01);
+  --secondary-dark: oklch(39.17% 0.1053 46.46);
+  --secondary-text: oklch(53.25% 0.1166 46.44);
+  --on-secondary: oklch(100% 0 0);
   /* 蛍光ペン（mark） */
-  --mark: #d2ddfe;
+  --mark: oklch(89.96% 0.0469 270.85);
   /* 表紙（背景の色に、影を付けた部品の絵を右に置く）と章の区切り（青の塗り） */
-  --cover-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 1080'%3E%3Cdefs%3E%3Cfilter id='lo' x='-70%25' y='-70%25' width='240%25' height='240%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='12'/%3E%3CfeOffset dx='-12' dy='-12' result='o0'/%3E%3CfeFlood flood-color='%23ffffff' flood-opacity='1'/%3E%3CfeComposite in2='o0' operator='in' result='s0'/%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='12'/%3E%3CfeOffset dx='12' dy='12' result='o1'/%3E%3CfeFlood flood-color='%23cfd6e1' flood-opacity='1'/%3E%3CfeComposite in2='o1' operator='in' result='s1'/%3E%3CfeMerge%3E%3CfeMergeNode in='s0'/%3E%3CfeMergeNode in='s1'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cfilter id='hi' x='-70%25' y='-70%25' width='240%25' height='240%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='20'/%3E%3CfeOffset dx='-22' dy='-22' result='o0'/%3E%3CfeFlood flood-color='%23ffffff' flood-opacity='1'/%3E%3CfeComposite in2='o0' operator='in' result='s0'/%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='22'/%3E%3CfeOffset dx='24' dy='24' result='o1'/%3E%3CfeFlood flood-color='%23c6cedb' flood-opacity='1'/%3E%3CfeComposite in2='o1' operator='in' result='s1'/%3E%3CfeMerge%3E%3CfeMergeNode in='s0'/%3E%3CfeMergeNode in='s1'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cfilter id='in' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeOffset dx='8' dy='8'/%3E%3CfeGaussianBlur stdDeviation='8' result='b'/%3E%3CfeComposite in='SourceGraphic' in2='b' operator='out' result='c'/%3E%3CfeFlood flood-color='%23cfd6e1' flood-opacity='1'/%3E%3CfeComposite in2='c' operator='in'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cg fill='%23f0f4f8'%3E%3Cg filter='url(%23hi)'%3E%3Crect x='300' y='150' width='300' height='300' rx='52'/%3E%3C/g%3E%3Cg filter='url(%23hi)'%3E%3Crect x='560' y='820' width='240' height='240' rx='42'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Crect x='660' y='200' width='200' height='200' rx='36'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Crect x='130' y='560' width='200' height='200' rx='36'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Ccircle cx='300' cy='920' r='44'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23f0f4f8'%3E%3Crect x='390' y='590' width='330' height='140' rx='70'/%3E%3C/g%3E%3Cg fill='%23f0f4f8'%3E%3Crect x='390' y='590' width='330' height='140' rx='70' filter='url(%23in)'/%3E%3C/g%3E%3Cg fill='%23f0f4f8' filter='url(%23lo)'%3E%3Ccircle cx='650' cy='660' r='58'/%3E%3C/g%3E%3Cg fill='none' stroke='%233322ff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M420 300h60M450 270v60'/%3E%3Cpath d='M735 300l25 25 40-50'/%3E%3C/g%3E%3C/svg%3E") right 40px center / auto 100% no-repeat, #f0f4f8;
-  --cover-ink: #333333;
-  --cover-kicker: #3322ff;
+  --cover-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 1080'%3E%3Cdefs%3E%3Cfilter id='lo' x='-70%25' y='-70%25' width='240%25' height='240%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='12'/%3E%3CfeOffset dx='-12' dy='-12' result='o0'/%3E%3CfeFlood flood-color='oklch(100%25 0 0)' flood-opacity='1'/%3E%3CfeComposite in2='o0' operator='in' result='s0'/%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='12'/%3E%3CfeOffset dx='12' dy='12' result='o1'/%3E%3CfeFlood flood-color='oklch(87.4%25 0.017 259.42)' flood-opacity='1'/%3E%3CfeComposite in2='o1' operator='in' result='s1'/%3E%3CfeMerge%3E%3CfeMergeNode in='s0'/%3E%3CfeMergeNode in='s1'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cfilter id='hi' x='-70%25' y='-70%25' width='240%25' height='240%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='20'/%3E%3CfeOffset dx='-22' dy='-22' result='o0'/%3E%3CfeFlood flood-color='oklch(100%25 0 0)' flood-opacity='1'/%3E%3CfeComposite in2='o0' operator='in' result='s0'/%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='22'/%3E%3CfeOffset dx='24' dy='24' result='o1'/%3E%3CfeFlood flood-color='oklch(84.92%25 0.0201 260.17)' flood-opacity='1'/%3E%3CfeComposite in2='o1' operator='in' result='s1'/%3E%3CfeMerge%3E%3CfeMergeNode in='s0'/%3E%3CfeMergeNode in='s1'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cfilter id='in' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeOffset dx='8' dy='8'/%3E%3CfeGaussianBlur stdDeviation='8' result='b'/%3E%3CfeComposite in='SourceGraphic' in2='b' operator='out' result='c'/%3E%3CfeFlood flood-color='oklch(87.4%25 0.017 259.42)' flood-opacity='1'/%3E%3CfeComposite in2='c' operator='in'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cg fill='oklch(96.53%25 0.0069 247.9)'%3E%3Cg filter='url(%23hi)'%3E%3Crect x='300' y='150' width='300' height='300' rx='52'/%3E%3C/g%3E%3Cg filter='url(%23hi)'%3E%3Crect x='560' y='820' width='240' height='240' rx='42'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Crect x='660' y='200' width='200' height='200' rx='36'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Crect x='130' y='560' width='200' height='200' rx='36'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Ccircle cx='300' cy='920' r='44'/%3E%3C/g%3E%3C/g%3E%3Cg fill='oklch(96.53%25 0.0069 247.9)'%3E%3Crect x='390' y='590' width='330' height='140' rx='70'/%3E%3C/g%3E%3Cg fill='oklch(96.53%25 0.0069 247.9)'%3E%3Crect x='390' y='590' width='330' height='140' rx='70' filter='url(%23in)'/%3E%3C/g%3E%3Cg fill='oklch(96.53%25 0.0069 247.9)' filter='url(%23lo)'%3E%3Ccircle cx='650' cy='660' r='58'/%3E%3C/g%3E%3Cg fill='none' stroke='oklch(48.18%25 0.2934 270.34)' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M420 300h60M450 270v60'/%3E%3Cpath d='M735 300l25 25 40-50'/%3E%3C/g%3E%3C/svg%3E") right 40px center / auto 100% no-repeat, oklch(96.53% 0.0069 247.9);
+  --cover-ink: oklch(32.11% 0 0);
+  --cover-kicker: oklch(48.18% 0.2934 270.34);
   --cover-band: transparent;
-  --section-bg: #3322ff;
-  --section-ink: #ffffff;
+  --section-bg: oklch(48.18% 0.2934 270.34);
+  --section-ink: oklch(100% 0 0);
   /* 書体。標準のテーマ（dads）と同じ。題名と見出しは、ふつうの太字（700） */
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
@@ -47,16 +47,16 @@
 
   /* ---- ここから下は、このテーマが足した値（影の付け方） ---- */
   /* 浮いた部品。背景の色と、影の大きさ 3 つ（小: 吹き出し・キー、中: 段組み・流れ、大: 推奨の段組み・ブラウザの枠） */
-  --raised-bg: #f0f4f8;
-  --raise-1: -8px -8px 16px #ffffff, 8px 8px 16px #d3dae4;
-  --raise-2: -16px -16px 32px #ffffff, 16px 16px 32px #cfd6e1;
-  --raise-3: -24px -24px 48px #ffffff, 28px 28px 56px #c6cedb;
-  --callout-shadow: -8px -8px 16px #ffffff, 8px 8px 16px #d3dae4;
-  --kbd-shadow: -4px -4px 8px #ffffff, 4px 4px 8px #cfd6e1;
+  --raised-bg: oklch(96.53% 0.0069 247.9);
+  --raise-1: -8px -8px 16px oklch(100% 0 0), 8px 8px 16px oklch(88.6% 0.0157 257.2);
+  --raise-2: -16px -16px 32px oklch(100% 0 0), 16px 16px 32px oklch(87.4% 0.017 259.42);
+  --raise-3: -24px -24px 48px oklch(100% 0 0), 28px 28px 56px oklch(84.92% 0.0201 260.17);
+  --callout-shadow: -8px -8px 16px oklch(100% 0 0), 8px 8px 16px oklch(88.6% 0.0157 257.2);
+  --kbd-shadow: -4px -4px 8px oklch(100% 0 0), 4px 4px 8px oklch(87.4% 0.017 259.42);
   /* へこんだ部品（コード）。--sink-1 は小さい部品（ブラウザの URL の欄）用 */
-  --sink-bg: #f0f4f8;
-  --sink: inset 10px 10px 20px #cfd6e1, inset -10px -10px 20px #ffffff;
-  --sink-1: inset 4px 4px 8px #cfd6e1, inset -4px -4px 8px #ffffff;
+  --sink-bg: oklch(96.53% 0.0069 247.9);
+  --sink: inset 10px 10px 20px oklch(87.4% 0.017 259.42), inset -10px -10px 20px oklch(100% 0 0);
+  --sink-1: inset 4px 4px 8px oklch(87.4% 0.017 259.42), inset -4px -4px 8px oklch(100% 0 0);
   /* 役目ごとの割り当て。ふつうの部品（段組み・流れ・次にしてほしいこと）と、弱い方の段組み */
   --panel-bg: var(--raised-bg);
   --panel-shadow: var(--raise-2);
@@ -64,7 +64,7 @@
   --weak-shadow: var(--sink);
   /* 章の区切りの大きな番号（青の背景の上）の、字の色と影 */
   --numeral-color: var(--section-bg);
-  --numeral-shadow: -12px -12px 28px #5a4dff, 16px 16px 32px #2114c9;
+  --numeral-shadow: -12px -12px 28px oklch(55.17% 0.2513 277.5), 16px 16px 32px oklch(39.73% 0.2487 269.18);
 }
 
 /* 表紙の文字は、右の絵に重ならない幅で折り返す */

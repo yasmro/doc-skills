@@ -267,11 +267,12 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 
 ```bash
 cd <スキルのフォルダ>
-node scripts/make-theme.mjs --name <名前> --primary "#色" --secondary "#色" --font-ja "<日本語の書体>" \
+node scripts/make-theme.mjs --name <名前> --primary "<色>" --secondary "<色>" --font-ja "<日本語の書体>" \
   [--font-latin "<英数字の書体>"] [--font-heading "<見出しの書体>"] [--cover dark|primary|light] [--section primary|dark|light] \
   [--radius 24] [--about "<テーマの説明>"]
 ```
 
+   色は OKLCH（`"oklch(48.18% 0.2934 270.34)"`）か 16 進数（`"#3322ff"`）で渡す。テーマのファイルには、どの色も OKLCH で書く。
 3. 出てきた一覧を読む。
    - 「コントラスト比が足りない」で止まったら、どの組み合わせかを利用者に伝え、色を変えてよいかを聞く。勝手に別の色に変えない。
    - 「自動で決めたこと」（文字に使う色を少し暗くした、など）は、9 の報告に書く。
@@ -288,18 +289,18 @@ cd <スキルのフォルダ>
 node scripts/apply-colors.mjs <出力した HTML> green
 ```
 
-- 用意したカラーパレットは 7 つ（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統で、値はデザイントークン（`reference/`）の色。`blue` は dads と同じ青。
+- 用意したカラーパレットは 7 つ（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統で、値はデザイントークン（`reference/`）の色を、同じ色になる OKLCH に書き直したもの。`blue` は dads と同じ青。
 - 替わるのは、キーカラー（`--primary-*`）・蛍光ペン・表紙・章の区切り。表紙と章の区切りは、キーカラーで塗る（テーマが表紙を暗い色や白にしていても替わる）。グラフと図もキーカラーに替わるので、描き直さなくてよい。
 - 標準（テーマの色）に戻すときは `default` を渡す。
 - カラーパレットごとの見本は `examples/colors-<カラーパレット>.html`（テーマは dads）。色を選んでもらうときに見せる。`blue` は `examples/dads.html` と同じなので、作っていない。
-- `solid-gray` では、キーカラー（#4d4d4d）と文字の黒（#333333）の差が濃さだけになる。見出しの中の強調（`em`）や `.hold` の語は、黒とほとんど見分けられない。語を強調して見せるスライドがあれば、利用者に伝え、ほかのカラーパレットにするかを聞く。
+- `solid-gray` では、キーカラー（`oklch(42.02% 0 0)`）と文字の黒（`oklch(32.11% 0 0)`）の差が濃さだけになる。見出しの中の強調（`em`）や `.hold` の語は、黒とほとんど見分けられない。語を強調して見せるスライドがあれば、利用者に伝え、ほかのカラーパレットにするかを聞く。
 - キーカラーの文字（`--primary-text`）は、テーマの少し暗い背景（`--paper-sub`）の上でも 4.5:1 に届くよう、足りなければ暗くする。暗くしたときは「自動で決めたこと」として知らせるので、9 の報告に書く。テーマを替えたら、apply-colors.mjs をもう一度実行する。
 - キーカラーとテーマのセカンダリカラーの色相が近いと、apply-colors.mjs が知らせる（navy-gold の紺と `blue`、soft-shadow の茶と `orange` など）。A 案と B 案を2色で描き分けるスライドがあれば、利用者に伝え、カラーパレットかテーマを替えるかを聞く。
-- 7 つにない色は、`node scripts/make-palette.mjs --name <名前> --key "#色"` でカラーパレットを作ってから入れる。出てきた「自動で決めたこと」「気をつけること」の扱いは、上の「テーマの作り方」の 3 と同じ。report-html で作ったカラーパレットを使うときは、apply-colors.mjs にそのファイルのパスを渡す。
+- 7 つにない色は、`node scripts/make-palette.mjs --name <名前> --key "<色>"` でカラーパレットを作ってから入れる。色は OKLCH か 16 進数で渡す。出てきた「自動で決めたこと」「気をつけること」の扱いは、上の「テーマの作り方」の 3 と同じ。report-html で作ったカラーパレットを使うときは、apply-colors.mjs にそのファイルのパスを渡す。
 
 ### テーマの変数
 
-テーマが決める値。template.html の CSS と、足した部品は、これだけを使って色を付ける。
+テーマが決める値。template.html の CSS と、足した部品は、これだけを使って色を付ける。色の値は OKLCH（`oklch(L% C H)`）で書く。
 
 | 変数 | 意味 |
 |---|---|
@@ -483,7 +484,7 @@ URL の `#5` や `#5.2`（5枚目のステップ2）で、開くスライドを�
 このスキルは、リポジトリ doc-skills の `skills/slide-html/` にある。
 
 1. 直す場所を決める。
-   - 色・背景・余白（`shared/css/tokens.css`）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
    - スライドだけの値・型・部品・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行する。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる。

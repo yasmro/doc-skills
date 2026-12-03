@@ -5,35 +5,35 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Zen+Old+Mincho:wght@400;700&family=Fira+Mono:wght@400;700&display=swap');
 :root {
   /* 黒（文字） */
-  --ink: #333333;
-  --ink-sub: #4e4e4e;
-  --ink-muted: #666666;
+  --ink: oklch(32.11% 0 0);
+  --ink-sub: oklch(42.39% 0 0);
+  --ink-muted: oklch(51.03% 0 0);
   /* 背景と線 */
-  --paper: #ffffff;
-  --paper-sub: #fafafa;
-  --rule: #cccccc;
-  --rule-strong: #939393;
-  /* キーカラー（ライト・決めた色・ダーク）。決めた色は #917a39 */
-  --primary-light: #f7f0dc;
-  --primary: #897331;
-  --primary-dark: #594605;
-  --primary-text: #806a28;
-  --on-primary: #ffffff;
-  /* セカンダリカラー。決めた色は #1f3a5f */
-  --secondary-light: #e8f1fe;
-  --secondary: #1f3a5f;
-  --secondary-dark: #1f3a5f;
-  --secondary-text: #1f3a5f;
-  --on-secondary: #ffffff;
+  --paper: oklch(100% 0 0);
+  --paper-sub: oklch(98.51% 0 0);
+  --rule: oklch(84.52% 0 0);
+  --rule-strong: oklch(66.33% 0 0);
+  /* キーカラー（ライト・決めた色・ダーク）。決めた色は oklch(58.74% 0.0888 89.98) */
+  --primary-light: oklch(95.53% 0.0274 90.91);
+  --primary: oklch(56.28% 0.0892 90.81);
+  --primary-dark: oklch(40.3% 0.0797 90.29);
+  --primary-text: oklch(53.23% 0.0886 90.49);
+  --on-primary: oklch(100% 0 0);
+  /* セカンダリカラー。決めた色は oklch(34.67% 0.0731 256.69) */
+  --secondary-light: oklch(95.52% 0.02 257.47);
+  --secondary: oklch(34.67% 0.0731 256.69);
+  --secondary-dark: oklch(34.67% 0.0731 256.69);
+  --secondary-text: oklch(34.67% 0.0731 256.69);
+  --on-secondary: oklch(100% 0 0);
   /* 蛍光ペン（mark） */
-  --mark: #e9ddbd;
+  --mark: oklch(89.89% 0.0443 89.9);
   /* 表紙（dark）と章の区切り（primary） */
-  --cover-bg: linear-gradient(135deg, #031530, #0e294c);
-  --cover-ink: #ffffff;
-  --cover-kicker: #f7f0dc;
+  --cover-bg: linear-gradient(135deg, oklch(19.87% 0.0597 257.07), oklch(28.13% 0.0724 256.17));
+  --cover-ink: oklch(100% 0 0);
+  --cover-kicker: oklch(95.53% 0.0274 90.91);
   --cover-band: transparent;
-  --section-bg: #897331;
-  --section-ink: #ffffff;
+  --section-bg: oklch(56.28% 0.0892 90.81);
+  --section-ink: oklch(100% 0 0);
   /* 書体 */
   --font-body: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-heading: 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
