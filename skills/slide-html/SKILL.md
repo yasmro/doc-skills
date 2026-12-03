@@ -295,6 +295,7 @@ node scripts/apply-colors.mjs <出力した HTML> green
 
 - 用意したカラーパレットは 7 つ（`solid-gray`・`blue`・`light-blue`・`cyan`・`green`・`orange`・`red`）。デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統で、値はデザイントークン（`reference/`）の色を、同じ色になる OKLCH に書き直したもの。`blue` は dads と同じ青。
 - 替わるのは、キーカラー（`--primary-*`）・蛍光ペン・表紙・章の区切り。表紙と章の区切りは、キーカラーで塗る（テーマが表紙を暗い色や白にしていても替わる）。グラフと図もキーカラーに替わるので、描き直さなくてよい。
+- テーマ glass だけは、表紙と章の区切りをテーマのまま塗る（テーマが `--palette-cover: keep` を決めている）。替わるのはキーカラーと蛍光ペンで、表紙と章の区切りの光のにじみと表紙の上のラベルも、新しいキーカラーになる。apply-colors.mjs は、そのことを「自動で決めたこと」として知らせる。
 - 標準（テーマの色）に戻すときは `default` を渡す。
 - カラーパレットごとの見本は `examples/colors-<カラーパレット>.html`（テーマは dads）。色を選んでもらうときに見せる。`blue` は `examples/dads.html` と同じなので、作っていない。
 - `solid-gray` では、キーカラー（`oklch(42.02% 0 0)`）と文字の黒（`oklch(32.11% 0 0)`）の差が濃さだけになる。見出しの中の強調（`em`）や `.hold` の語は、黒とほとんど見分けられない。語を強調して見せるスライドがあれば、利用者に伝え、ほかのカラーパレットにするかを聞く。
@@ -355,13 +356,14 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 | `--cover-bg`・`--cover-ink`・`--cover-kicker`・`--cover-band` | 表紙の背景・文字・上のラベル・左の帯。左の帯は表紙の塗り方で、飾りの縦線の決まり（`ground-rules.md`）の外に置く |
 | `--section-bg`・`--section-ink` | 章の区切りの背景・文字 |
 | `--section-ink-sub` | 章の現在地（`.section-tabs`）の、ほかの章の題名の文字。なくてもよい（文字と背景の色を 82:18 で混ぜた色になる）。混ぜた色が `--section-bg` の上で 4.5:1 に届かないテーマ（navy-gold）は、`--section-ink` と同じ色を決める。make-theme.mjs は自動で決める |
+| `--palette-cover` | `keep` にすると、apply-colors.mjs でキーカラーを替えても、表紙と章の区切りの値（`--cover-*`・`--section-*`）を替えない（glass）。テーマが表紙と章の区切りをキーカラーから作るときに使う。なくてもよい |
 | `--section-tabs` | `on` にすると、どの章の区切りにも章の現在地を出す（glass）。なくてもよい（章の区切りに空の `ol.section-tabs` を置いたときだけ出る） |
 | `--cover-blend`・`--section-image`・`--section-blend` | 表紙の背景の重ね方（background-blend-mode）、章の区切りの背景の上に重ねる画像とその重ね方。テーマでは決めない（グレイングラデーションが使う） |
 | `--font-body`・`--font-heading`・`--font-mono` | 本文・見出し（表紙・1つのメッセージ・数字も）・コードの書体 |
 | `--heading-weight`・`--heading-tracking` | 見出しの太さと字の間 |
 | `--radius` | 段組み・コード・吹き出し・ブラウザの枠の角の丸み |
 
-テーマは、`:root` の値のあとに、部品の見た目の決まりを足してよい。`soft-shadow` は、影の値（浮いた部品の `--raised-bg`・`--raise-1`〜`--raise-3`、へこんだ部品の `--sink-bg`・`--sink` など）を足し、段組み・流れ・コードなどの枠線を影に置き換えている。`glass` は、背景のグラデーション（`--glass-bg`）・すりガラスのカード（`--glass-panel`・`--glass-line`・`--glass-shadow`）・現在地の紺（`--current`・`--on-current`）・斜線の模様（`--hatch-lines`・`--hatch-fade`）を足し、段組み・流れ・コード・表・数字をカードにしている。決まりを足したテーマは make-theme.mjs では作れないので、手で書く。足した決まりも、グランドルール（文字の最小の大きさ・スライドの余白・コントラスト比）を守る。
+テーマは、`:root` の値のあとに、部品の見た目の決まりを足してよい。`soft-shadow` は、影の値（浮いた部品の `--raised-bg`・`--raise-1`〜`--raise-3`、へこんだ部品の `--sink-bg`・`--sink` など）を足し、段組み・流れ・コードなどの枠線を影に置き換えている。`glass` は、キーカラーから作る表紙と章の区切りの光のにじみ（`--section-glow` と `--cover-bg` の中）・背景のグラデーション（`--glass-bg`）・すりガラスのカード（`--glass-panel`・`--glass-line`・`--glass-shadow`）・現在地の紺（`--current`・`--on-current`）・斜線の模様（`--hatch-lines`・`--hatch-fade`）を足し、段組み・流れ・コード・表・数字をカードにしている。決まりを足したテーマは make-theme.mjs では作れないので、手で書く。足した決まりも、グランドルール（文字の最小の大きさ・スライドの余白・コントラスト比）を守る。
 
 ## 追加機能
 

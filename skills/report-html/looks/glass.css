@@ -9,6 +9,7 @@
    - 目次の現在地（いまの節）は、黒に近い紺（--current）で塗る。数字（.kpis）は、細い字（300）のカードにし、強める数字は紺のカードにする
    - 表の推奨の行は、左の端に細い斜線の模様（--hatch-lines）を置き、右へ消す（本文の後ろに線を通さない）
    - 暗い配色では、背景を暗い青灰にし、現在地は明るい色で塗る
+   - 目次のカードの青いにじみは、キーカラー（--key-200）から作る。apply-colors.mjs でキーカラーを替えると、にじみも新しいキーカラーになる（利用者の指示）
    - 背景は止めた絵（グラデーション）なので、すりガラスのぼかし（backdrop-filter）は使わない。印刷では、標準の見た目に戻す（画面のときだけ効かせる）
    - ページの背景のグラデーションは body::before に描き、body には単色の --page-bg（グラデーションのいちばん暗い色）を残す。check.mjs のコントラストの検査は、
      背景に画像やグラデーションのある要素の中を調べないので、文字の後ろには画像を置かない（斜線の行も、文字のある所では色を重ねるだけ）
@@ -25,8 +26,8 @@
     --glass-edge: oklch(92% 0.008 252);
     --glass-shadow: 0 32px 64px -32px oklch(42% 0.06 255 / 0.32), 0 2px 10px -4px oklch(42% 0.06 255 / 0.12);
     --glass-shadow-sm: 0 12px 24px -16px oklch(42% 0.06 255 / 0.3), 0 1px 4px -2px oklch(42% 0.06 255 / 0.1);
-    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, oklch(82% 0.08 258 / 0.55), transparent 72%);
-    --current: oklch(25% 0.04 265);
+    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, color-mix(in oklab, var(--key-200) 80%, transparent), transparent 72%);
+    --current: oklch(25% 0.028 265);
     --on-current: oklch(100% 0 0);
     --on-current-sub: oklch(86% 0.02 260);
     --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(55% 0.03 255 / 0.1) 8px 9.5px);
@@ -42,7 +43,7 @@
     --glass-edge: oklch(100% 0 0 / 0.1);
     --glass-shadow: 0 32px 64px -32px oklch(0% 0 0 / 0.6), 0 2px 10px -4px oklch(0% 0 0 / 0.4);
     --glass-shadow-sm: 0 12px 24px -16px oklch(0% 0 0 / 0.6), 0 1px 4px -2px oklch(0% 0 0 / 0.4);
-    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, oklch(45% 0.1 262 / 0.4), transparent 72%);
+    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, color-mix(in oklab, var(--key-200) 40%, transparent), transparent 72%);
     --current: oklch(92% 0.012 255);
     --on-current: oklch(22% 0.03 265);
     --on-current-sub: oklch(40% 0.02 262);
@@ -59,7 +60,7 @@
     --glass-edge: oklch(100% 0 0 / 0.1);
     --glass-shadow: 0 32px 64px -32px oklch(0% 0 0 / 0.6), 0 2px 10px -4px oklch(0% 0 0 / 0.4);
     --glass-shadow-sm: 0 12px 24px -16px oklch(0% 0 0 / 0.6), 0 1px 4px -2px oklch(0% 0 0 / 0.4);
-    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, oklch(45% 0.1 262 / 0.4), transparent 72%);
+    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, color-mix(in oklab, var(--key-200) 40%, transparent), transparent 72%);
     --current: oklch(92% 0.012 255);
     --on-current: oklch(22% 0.03 265);
     --on-current-sub: oklch(40% 0.02 262);

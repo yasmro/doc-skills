@@ -87,7 +87,8 @@ const page = await context.newPage();
 page.on('pageerror', e => pageErrors.push(e.message));
 await page.goto(url, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
-// どんな書き方の色でも [r, g, b] にする（キャンバスに塗って読み戻す）。透けている色は null
+// どんな書き方の色でも [r, g, b] にする（キャンバスに塗って読み戻す）。透けている色と、ブラウザが読めない書き方は null
+// （読めない書き方を黒と読み違えないよう、先にふだん使わない色を入れておき、替わらなければ読めなかったとみなす）
 await page.evaluate(() => {
   const cv = document.createElement('canvas');
   cv.width = cv.height = 1;
@@ -95,8 +96,9 @@ await page.evaluate(() => {
   window.__toRgb = str => {
     if (!str || str === 'none' || str === 'transparent') return null;
     ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = '#000000';
+    ctx.fillStyle = '#010203';
     ctx.fillStyle = str;
+    if (ctx.fillStyle === '#010203' && !/^#010203$/i.test(str.trim())) return null;
     ctx.fillRect(0, 0, 1, 1);
     const d = ctx.getImageData(0, 0, 1, 1).data;
     return d[3] < 250 ? null : [d[0], d[1], d[2]];
@@ -117,7 +119,8 @@ const theme = await page.evaluate(names => {
   const vars = Object.fromEntries(names.map(n => [n, window.__toRgb(cs.getPropertyValue(n).trim())]));
   // 表紙の背景の色。画像（url(…)。soft-shadow の表紙の絵など）の中に書いた色は、背景の色ではないので除く
   const cover = cs.getPropertyValue('--cover-bg').replace(/url\((["'])[\s\S]*?\1\)|url\([^)]*\)/g, '');
-  const coverColors = (cover.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|oklch\([^)]*\)|color-mix\([^)]*\)\)?/gi) || []).map(window.__toRgb).filter(Boolean);
+  // color-mix() は、中の色のかっこを 1 段まで含めて取る（glass の光のにじみは、キーカラーを透明と混ぜた色。透けているので数えない）
+  const coverColors = (cover.match(/color-mix\((?:[^()]|\([^()]*\))*\)|#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|oklch\([^)]*\)/gi) || []).map(window.__toRgb).filter(Boolean);
   const name = document.getElementById('theme')?.textContent.match(/@theme (\S+)/)?.[1] ?? null;
   const colors = document.getElementById('colors')?.textContent.match(/@colors (\S+)/)?.[1] ?? null;
   const grain = document.getElementById('grain')?.textContent.match(/@grain (\S+)/)?.[1] ?? null;

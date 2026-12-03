@@ -1474,6 +1474,8 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
    - 数字（.kpi-value）は細い字（300）で大きく出し、単位は灰色にする
    - 章の区切りは淡い背景に、全部の章の題名を並べ、今の章だけを濃く太く出す（--section-tabs: on。template.html の 4-31）
    - 背景は止めた絵（グラデーション）なので、すりガラスのぼかし（backdrop-filter）は使わない。画面・PDF・印刷で同じ見た目になる
+   - 表紙と章の区切りの光のにじみは、キーカラー（--primary）から作る。apply-colors.mjs でキーカラーを替えても、表紙と章の区切りは
+     この淡い背景のまま塗り（--palette-cover: keep）、にじみだけが新しいキーカラーになる。表紙の絵は、紺・白・灰色だけで描く
    手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、部品の見た目の決まりを足している。
    色を直したら、check-slides.mjs でコントラスト比を確かめる。
    英数字の書体（Report Puvi / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
@@ -1503,9 +1505,9 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   /* 蛍光ペン（mark） */
   --mark: oklch(89% 0.05 258);
   /* 表紙（淡い背景の上の中央に青いにじみ、右にすりガラスのカードの絵）と章の区切り（淡い背景） */
-  --cover-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 1080'%3E%3Cdefs%3E%3Cfilter id='s' x='-40%25' y='-40%25' width='180%25' height='190%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='26'/%3E%3CfeOffset dy='34' result='b'/%3E%3CfeFlood flood-color='oklch(42%25 0.06 255)' flood-opacity='0.26'/%3E%3CfeComposite in2='b' operator='in'/%3E%3CfeMerge%3E%3CfeMergeNode/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cpattern id='h' width='14' height='14' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='2.5' height='14' fill='oklch(60%25 0.03 255)' fill-opacity='0.2'/%3E%3C/pattern%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='oklch(100%25 0 0)'/%3E%3Cstop offset='0.6' stop-color='oklch(0%25 0 0)'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect x='96' y='640' width='340' height='230' fill='url(%23f)'/%3E%3C/mask%3E%3C/defs%3E%3Cg filter='url(%23s)'%3E%3Crect x='240' y='170' width='440' height='500' rx='56' fill='oklch(100%25 0 0)' fill-opacity='0.66' stroke='oklch(100%25 0 0)' stroke-opacity='0.9' stroke-width='3'/%3E%3C/g%3E%3Crect x='292' y='222' width='120' height='120' rx='32' fill='oklch(25%25 0.04 265)'/%3E%3Cpath d='M326 306v-24M352 306v-46M378 306v-14' fill='none' stroke='oklch(100%25 0 0)' stroke-width='9' stroke-linecap='round'/%3E%3Cg fill='oklch(66%25 0.018 254)' fill-opacity='0.55'%3E%3Crect x='292' y='400' width='220' height='18' rx='9'/%3E%3Crect x='292' y='440' width='150' height='18' rx='9'/%3E%3C/g%3E%3Cg stroke='oklch(84%25 0.014 252)' stroke-width='3'%3E%3Cpath d='M292 560v32M312 560v32M332 560v32M352 560v32M372 560v32M392 560v32M412 560v32M432 560v32M452 560v32M472 560v32M492 560v32M512 560v32M532 560v32M552 560v32M572 560v32M592 560v32M612 560v32M628 560v32'/%3E%3C/g%3E%3Crect x='292' y='552' width='230' height='48' rx='10' fill='oklch(50%25 0.19 260)' fill-opacity='0.2'/%3E%3Crect x='516' y='546' width='9' height='60' rx='4' fill='oklch(50%25 0.19 260)'/%3E%3Cg filter='url(%23s)'%3E%3Crect x='96' y='640' width='340' height='230' rx='46' fill='oklch(100%25 0 0)' fill-opacity='0.82' stroke='oklch(100%25 0 0)' stroke-width='3'/%3E%3C/g%3E%3Crect x='96' y='640' width='340' height='230' rx='46' fill='url(%23h)' mask='url(%23m)'/%3E%3Cg filter='url(%23s)'%3E%3Crect x='476' y='770' width='300' height='104' rx='52' fill='oklch(25%25 0.04 265)'/%3E%3C/g%3E%3Cpath d='M716 822h-28M702 808v28' stroke='oklch(100%25 0 0)' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='528' y='814' width='120' height='16' rx='8' fill='oklch(100%25 0 0)' fill-opacity='0.85'/%3E%3C/svg%3E") right 24px center / auto 100% no-repeat, radial-gradient(ellipse 52% 60% at 70% 0%, oklch(80% 0.09 258 / 0.55), transparent 72%), linear-gradient(160deg, oklch(98.5% 0.004 250), oklch(94.5% 0.011 250) 55%, oklch(92.5% 0.014 252));
+  --cover-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 1080'%3E%3Cdefs%3E%3Cfilter id='s' x='-40%25' y='-40%25' width='180%25' height='190%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='26'/%3E%3CfeOffset dy='34' result='b'/%3E%3CfeFlood flood-color='oklch(42%25 0.06 255)' flood-opacity='0.26'/%3E%3CfeComposite in2='b' operator='in'/%3E%3CfeMerge%3E%3CfeMergeNode/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cpattern id='h' width='14' height='14' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='2.5' height='14' fill='oklch(60%25 0.03 255)' fill-opacity='0.2'/%3E%3C/pattern%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='oklch(100%25 0 0)'/%3E%3Cstop offset='0.6' stop-color='oklch(0%25 0 0)'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect x='96' y='640' width='340' height='230' fill='url(%23f)'/%3E%3C/mask%3E%3C/defs%3E%3Cg filter='url(%23s)'%3E%3Crect x='240' y='170' width='440' height='500' rx='56' fill='oklch(100%25 0 0)' fill-opacity='0.66' stroke='oklch(100%25 0 0)' stroke-opacity='0.9' stroke-width='3'/%3E%3C/g%3E%3Crect x='292' y='222' width='120' height='120' rx='32' fill='oklch(25%25 0.028 265)'/%3E%3Cpath d='M326 306v-24M352 306v-46M378 306v-14' fill='none' stroke='oklch(100%25 0 0)' stroke-width='9' stroke-linecap='round'/%3E%3Cg fill='oklch(66%25 0.018 254)' fill-opacity='0.55'%3E%3Crect x='292' y='400' width='220' height='18' rx='9'/%3E%3Crect x='292' y='440' width='150' height='18' rx='9'/%3E%3C/g%3E%3Cg stroke='oklch(84%25 0.014 252)' stroke-width='3'%3E%3Cpath d='M292 560v32M312 560v32M332 560v32M352 560v32M372 560v32M392 560v32M412 560v32M432 560v32M452 560v32M472 560v32M492 560v32M512 560v32M532 560v32M552 560v32M572 560v32M592 560v32M612 560v32M628 560v32'/%3E%3C/g%3E%3Crect x='292' y='552' width='230' height='48' rx='10' fill='oklch(25%25 0.028 265)' fill-opacity='0.14'/%3E%3Crect x='516' y='546' width='9' height='60' rx='4' fill='oklch(25%25 0.028 265)'/%3E%3Cg filter='url(%23s)'%3E%3Crect x='96' y='640' width='340' height='230' rx='46' fill='oklch(100%25 0 0)' fill-opacity='0.82' stroke='oklch(100%25 0 0)' stroke-width='3'/%3E%3C/g%3E%3Crect x='96' y='640' width='340' height='230' rx='46' fill='url(%23h)' mask='url(%23m)'/%3E%3Cg filter='url(%23s)'%3E%3Crect x='476' y='770' width='300' height='104' rx='52' fill='oklch(25%25 0.028 265)'/%3E%3C/g%3E%3Cpath d='M716 822h-28M702 808v28' stroke='oklch(100%25 0 0)' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='528' y='814' width='120' height='16' rx='8' fill='oklch(100%25 0 0)' fill-opacity='0.85'/%3E%3C/svg%3E") right 24px center / auto 100% no-repeat, radial-gradient(ellipse 52% 60% at 70% 0%, color-mix(in oklab, var(--primary) 30%, transparent), transparent 72%), linear-gradient(160deg, oklch(98.5% 0.004 250), oklch(94.5% 0.011 250) 55%, oklch(92.5% 0.014 252));
   --cover-ink: oklch(29% 0.02 262);
-  --cover-kicker: oklch(50% 0.19 260);
+  --cover-kicker: var(--primary-text);
   --cover-band: transparent;
   --section-bg: oklch(94.5% 0.011 250);
   --section-ink: oklch(29% 0.02 262);
@@ -1527,8 +1529,8 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   --glass-line: oklch(100% 0 0 / 0.9);
   --glass-shadow: 0 40px 72px -32px oklch(42% 0.06 255 / 0.34), 0 4px 14px -6px oklch(42% 0.06 255 / 0.14);
   --glass-shadow-sm: 0 20px 36px -20px oklch(42% 0.06 255 / 0.34), 0 2px 8px -4px oklch(42% 0.06 255 / 0.12);
-  /* 現在地。黒に近い紺と、その上の文字 */
-  --current: oklch(25% 0.04 265);
+  /* 現在地。黒に近い紺と、その上の文字。彩度は 0.03 より低くし、色みのない黒として数える（どのキーカラーでも、テーマの2色の外の色にならない） */
+  --current: oklch(25% 0.028 265);
   --on-current: oklch(100% 0 0);
   --on-current-sub: oklch(86% 0.02 260);
   /* 斜線の模様（ハッチング）。推奨と強める箱の背景に重ねる。線は薄いので、上の文字のコントラスト比はほとんど変わらない。
@@ -1537,8 +1539,10 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   --hatch-fade: min(240px, 50%);
   /* 章の区切りの、ほかの章の題名（--paper の上で 5.2:1）。章の区切りの背景（上の中央に青いにじみ）。章の現在地を作る */
   --section-ink-sub: oklch(48% 0.02 258);
-  --section-glow: radial-gradient(ellipse 60% 70% at 50% 0%, oklch(80% 0.09 258 / 0.5), transparent 72%);
+  --section-glow: radial-gradient(ellipse 60% 70% at 50% 0%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 72%);
   --section-tabs: on;
+  /* apply-colors.mjs でキーカラーを替えても、表紙と章の区切りはこのテーマのまま塗る */
+  --palette-cover: keep;
 }
 
 /* スライドの背景。表紙と章の区切りは、上の --cover-bg・--section-bg で塗る */

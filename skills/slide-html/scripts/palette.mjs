@@ -169,12 +169,21 @@ export function slideText(p, paperSub) {
 }
 
 // slide-html の <style id="colors"> の中身。テーマ（<style id="theme">）のあとに置き、キーカラー・蛍光ペン・表紙・章の区切りを替える。
-// 表紙と章の区切りは、キーカラーで塗る（テーマが表紙を暗い色や白にしていても、キーカラーに替わる）。text は slideText で決めた文字の濃さ
-export function slideCss(name, p, text = p.light[900]) {
+// 表紙と章の区切りは、キーカラーで塗る（テーマが表紙を暗い色や白にしていても、キーカラーに替わる）。text は slideText で決めた文字の濃さ。
+// keepCover は、テーマが --palette-cover: keep を決めているとき（glass）。表紙と章の区切りはテーマのまま塗り、キーカラーと蛍光ペンだけを替える
+export function slideCss(name, p, text = p.light[900], { keepCover = false } = {}) {
   const l = p.light;
+  const cover = keepCover ? {} : {
+    '--cover-bg': `radial-gradient(circle at 85% 20%, oklch(100% 0 0 / 0.12), transparent 40%), linear-gradient(135deg, ${l[1000]}, ${l[900]} 70%, ${l[800]})`,
+    '--cover-ink': LIGHT.onFill,
+    '--cover-kicker': LIGHT.onFill,
+    '--cover-band': 'transparent',
+    '--section-bg': l[900],
+    '--section-ink': LIGHT.onFill,
+  };
   return `/* @colors ${name}
    ${p.about ?? ''}
-   キーカラー・蛍光ペン・表紙・章の区切りだけを替える。書体・セカンダリカラー・角の丸みはテーマのまま。手で書き換えず、scripts/apply-colors.mjs で入れる */
+   ${keepCover ? 'キーカラーと蛍光ペンだけを替える。表紙と章の区切りは、テーマ（--palette-cover: keep）のまま塗る' : 'キーカラー・蛍光ペン・表紙・章の区切りだけを替える'}。書体・セカンダリカラー・角の丸みはテーマのまま。手で書き換えず、scripts/apply-colors.mjs で入れる */
 :root {
 ${block({
     '--primary-light': l[50],
@@ -183,12 +192,7 @@ ${block({
     '--primary-text': text,
     '--on-primary': LIGHT.onFill,
     '--mark': l[100],
-    '--cover-bg': `radial-gradient(circle at 85% 20%, oklch(100% 0 0 / 0.12), transparent 40%), linear-gradient(135deg, ${l[1000]}, ${l[900]} 70%, ${l[800]})`,
-    '--cover-ink': LIGHT.onFill,
-    '--cover-kicker': LIGHT.onFill,
-    '--cover-band': 'transparent',
-    '--section-bg': l[900],
-    '--section-ink': LIGHT.onFill,
+    ...cover,
   }, '  ')}
 }`;
 }

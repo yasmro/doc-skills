@@ -80,7 +80,11 @@ let css = '';
 if (palette && isSlide) {
   const text = slideText(palette, valueOf('--paper-sub'));
   if (text !== palette.light[900]) notes.push(`テーマの少し暗い背景（--paper-sub ${valueOf('--paper-sub')}）の上では ${palette.light[900]} が文字に薄いので、キーカラーの文字（--primary-text）には ${text} を使う`);
-  css = `\n${slideCss(name, palette, text)}\n`;
+  // テーマが表紙と章の区切りを自分で塗ると決めていれば（glass の --palette-cover: keep）、そこは替えない
+  const themeCss = html.match(/<style id="theme">([\s\S]*?)<\/style>/)?.[1] ?? '';
+  const keepCover = /--palette-cover:\s*keep\b/.test(themeCss);
+  if (keepCover) notes.push('テーマが表紙と章の区切りを自分で塗る（--palette-cover: keep）ので、キーカラーと蛍光ペンだけを替えた。表紙と章の区切りの光のにじみは、テーマがキーカラーから作る');
+  css = `\n${slideCss(name, palette, text, { keepCover })}\n`;
 } else if (palette) css = `\n${reportCss(name, palette)}\n`;
 const re = /(<style id="colors">)[\s\S]*?(<\/style>)/;
 let next;
