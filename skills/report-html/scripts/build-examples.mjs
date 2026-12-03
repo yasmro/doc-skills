@@ -7,6 +7,9 @@
 //   - 書体（fonts/<書体>.css）ごとに、apply-fonts.mjs でその書体を入れた examples/<名前>-<書体>.html も書き出す
 //   - 用意したカラーパレット（palette.mjs の PRESETS）ごとに、apply-colors.mjs でそのカラーパレットを入れた examples/<名前>-colors-<カラーパレット>.html も書き出す。
 //     blue は標準と同じ色なので作らない
+//   - apply-grain.mjs で、キーカラーから作ったグレイングラデーション（key）を入れた examples/<名前>-grain-key.html も書き出す（題名の帯が塗られる）。
+//     要素の見本だけは、暗い背景（--dark）の examples/elements-grain-key-dark.html も書き出す
+//   - グレイングラデーションの一覧のページ examples/grain.html も作る（key と用意した 10 組の題名の帯を、淡い背景で並べる。暗い配色では暗い帯になる）
 //   - template.html を直したら、これを実行して見本を作り直し、check.mjs で崩れていないかを確かめる
 //   - 見本の Mermaid の図を描き直すときは、examples/<名前>.mmd を mermaid.mjs にかけ、本文の <div class="figure-scroll"> を差し替える
 //   - 本文のアイコンの置き場所（<span class="icon" data-icon="…">）には、icons.mjs でアイコンを入れる（本文の .body.html は空のまま）
@@ -16,6 +19,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { PRESETS } from './palette.mjs';
+import { PRESETS as GRAINS, fromKey, grainLayers, hueFamilies, keyColorOf } from './grain.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const template = readFileSync(join(root, 'template.html'), 'utf8');
@@ -52,6 +56,66 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
     execFileSync(process.execPath, [join(root, 'scripts/apply-colors.mjs'), colorsOut, colors], { stdio: 'pipe' });
     console.log(colorsOut);
   }
+  // キーカラーから作ったグレイングラデーションを入れた examples/<名前>-grain-key.html
+  for (const flags of f.startsWith('elements.') ? [[], ['--dark']] : [[]]) {
+    const grainOut = out.replace(/\.html$/, `-grain-key${flags.length ? '-dark' : ''}.html`);
+    writeFileSync(grainOut, readFileSync(out, 'utf8'));
+    execFileSync(process.execPath, [join(root, 'scripts/apply-grain.mjs'), grainOut, 'key', ...flags], { stdio: 'pipe' });
+    console.log(grainOut);
+  }
+}
+
+// グレイングラデーションの一覧のページ。節ごとに、<style id="grain-catalog"> で --title-band-* を替える。暗い配色の値も、節ごとに替える
+// （ふつうの資料では、apply-grain.mjs で資料全体に 1 つだけ入れる）
+{
+  const options = [['key', { about: '標準。資料のキーカラーから作る', colors: fromKey(keyColorOf(template)) }], ...Object.entries(GRAINS)];
+  const families = p => (hueFamilies(p.colors) ? `色相 ${hueFamilies(p.colors)} 系統` : '灰色だけ');
+  const nav = options.map(([name, p]) => `        <li><a href="#grain-${name}"><span class="nav-name">${name}</span><span class="nav-status">${families(p)}</span></a></li>`).join('\n');
+  const decls = (p, tone) => {
+    const b = grainLayers(p.colors, 'band', tone), n = grainLayers(p.colors, 'narrow', tone);
+    return `--title-band-bg: ${b.bg}; --title-band-blend: ${b.blend}; --title-band-bg-narrow: ${n.bg}; --title-band-blend-narrow: ${n.blend};`;
+  };
+  const catalogCss = options.map(([name, p]) => [
+    `#grain-${name} { ${decls(p, 'light')} }`,
+    `@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #grain-${name} { ${decls(p, 'dark')} } }`,
+    `@media screen { :root[data-theme="dark"] #grain-${name} { ${decls(p, 'dark')} } }`,
+  ].join('\n')).join('\n').replace(/\s*\n\s*(?=[^#@])/g, ' ');
+  const sections = options.map(([name, p]) => {
+    return `    <section class="section" id="grain-${name}" aria-labelledby="grain-${name}-title">
+      <header class="title-band">
+        <h1 class="page-title" id="grain-${name}-title">${name}</h1>
+        <ul class="meta">
+          <li><span class="meta-label">中身:</span> ${p.about}</li>
+          <li><span class="meta-label">色相:</span> ${families(p)}</li>
+        </ul>
+      </header>
+      <p>入れ方: <code>node scripts/apply-grain.mjs &lt;資料の HTML&gt; ${name}</code>（どちらの配色でも暗い帯にするときは <code>--dark</code> を付ける）</p>
+      <p>色（ハイライト・明るい色・中間の色・暗い色・背景の色）: ${p.colors.map(c => `<code>${c}</code>`).join('・')}</p>
+    </section>`;
+  }).join('\n\n');
+  const body = `<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title">グレイングラデーションの一覧</p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
+    <div class="nav-group">
+      <ul class="nav-list">
+${nav}
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+${sections}
+
+  </main>
+</div>`;
+  const out = join(dir, 'grain.html');
+  writeFileSync(out, head.replace(/<title>.*?<\/title>/, '<title>グレイングラデーションの一覧（見本）</title>') + body + tail);
+  execFileSync(process.execPath, [join(root, 'scripts/apply-grain.mjs'), out, 'key'], { stdio: 'pipe' });
+  writeFileSync(out, readFileSync(out, 'utf8').replace(/^(<style id="grain">[\s\S]*?<\/style>)/m, m => `${m}\n<style id="grain-catalog">\n${catalogCss}\n</style>`));
+  console.log(out);
 }
 
 // 使えるアイコンの一覧のページ

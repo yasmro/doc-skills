@@ -15,6 +15,7 @@
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
 //       * 目次の見出しの一覧（.nav-sub）で、読んでいる見出しが強調されない（見出しへ移って試す）
 //       * 目次の決まり（SKILL.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
+//       * グレイングラデーション（apply-grain.mjs）の題名の帯で、文字の後ろの背景とのコントラスト比が 4.5:1 に届かない文字（画像の明るさで測る）
 //       * 決まった値（#e8f1fe・oklch(95.52% 0.02 257.47) など）で色を書いた図。ダークモードで色が変わらない（svg-guidelines.md のトークンで書く）。
 //         AWS の構成図（aws.mjs）の中の、AWS 公式のアイコンは除く（AWS の決まりで色を変えない）
 //       * 文字と背景のコントラスト比が 4.5:1（大きい文字は 3:1）に届かない所。明るい配色とダークモードの両方で調べる
@@ -49,6 +50,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
 import { findIconPlacement, iconProblems } from './icons.mjs';
+import { contrastOverImage } from './bg-contrast.mjs';
 import { rgbToHex, toOklch } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -133,6 +135,20 @@ function findLowContrast() {
 }
 // 色は、トークンと同じ OKLCH の書き方で知らせる
 const lowContrast = async () => (await page.evaluate(findLowContrast)).map(v => `文字と背景 ${toOklch(v.fg)} / ${toOklch(v.bg)} が ${v.ratio}:1（「${v.text}」）`);
+// グレイングラデーション（<style id="grain">）の題名の帯。背景が画像なので findLowContrast では調べない。
+// 文字を消して写した画像で、文字の後ろで最も見分けにくい所とのコントラスト比を測る（bg-contrast.mjs）
+async function grainBandContrast() {
+  const n = await page.evaluate(() => (/@grain /.test(document.getElementById('grain')?.textContent ?? '')
+    ? [...document.querySelectorAll('.title-band')].map((b, i) => { b.dataset.bgContrast = i; return i; }).length : 0));
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    for (const m of await contrastOverImage(page, `.title-band[data-bg-contrast="${i}"]`)) {
+      if (m.ratio < 4.5) out.push(`題名の帯の文字のコントラスト比が ${m.ratio.toFixed(2)}:1（${toOklch(m.fg)} / 文字の後ろで最も見分けにくい所 ${toOklch(m.bg)}）。文字を短くして、帯の左の 6 割に収める:「${m.text}」`);
+    }
+  }
+  await page.evaluate(() => document.querySelectorAll('[data-bg-contrast]').forEach(b => b.removeAttribute('data-bg-contrast')));
+  return out;
+}
 
 // SVG の中で、文字どうしが重なっている所を探す（ページの中で動かす）。同じ図の中の文字を 2 つずつ比べ、
 // 縦に小さい方の高さの半分以上重なる（同じ行にある）のに、横にも重なっている組を出す。縦に少しだけ重なる組（上下に並べた行・
@@ -410,6 +426,7 @@ if (fixedColors.length) {
   problems.push(`決まった値で色を書いた図がある（ダークモードで色が変わらない。svg-guidelines.md の表のトークン var(--…) で書く。Mermaid の図は mermaid.mjs で描き直す）: ${fixedColors.slice(0, 8).join('・')}`);
 }
 for (const c of await lowContrast()) problems.push(`コントラストが足りない: ${c}`);
+for (const c of await grainBandContrast()) problems.push(c);
 
 // ページに分けた資料では、リンク先の id がないと、押してもページが切り替わらない
 if (pageIds.length) {
@@ -671,6 +688,7 @@ const darkShots = [];
   if (['#fafafa', '#ffffff'].includes(rgbToHex(bg))) problems.push(`ダークモード: 画面が暗い配色でも、ページの背景が明るいまま（${toOklch(bg)}）。tokens-dark.css の写しがないか、古い template.html で作った資料`);
   if (pageIds.length) await page.evaluate(() => document.querySelectorAll('.main.is-paged > .section[hidden]').forEach(s => s.removeAttribute('hidden')));
   for (const c of await lowContrast()) problems.push(`ダークモード: コントラストが足りない: ${c}`);
+  for (const c of await grainBandContrast()) problems.push(`ダークモード: ${c}`);
   if (pageIds.length) {
     for (const [i, id] of pageIds.entries()) {
       await page.goto('about:blank');

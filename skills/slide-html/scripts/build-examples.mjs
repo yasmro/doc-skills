@@ -4,6 +4,8 @@
 //   - themes/ のテーマごとに、template.html にそのテーマを入れた examples/<テーマ>.html を作る
 //   - 用意したカラーパレット（palette.mjs の PRESETS）ごとに、標準のテーマ（dads）にそのカラーパレットを入れた examples/colors-<カラーパレット>.html を作る。
 //     blue は dads と同じ色なので作らない
+//   - グレイングラデーション（grain.mjs）の見本を作る。標準のテーマに、キーカラーから作ったもの（key）を入れた examples/grain-key.html
+//     （淡い背景）と examples/grain-key-dark.html（暗い背景）と、key と用意した 10 組の表紙を、淡い背景と暗い背景で 1 枚ずつ並べた一覧 examples/grain.html
 //   - 追加機能（addons/<名前>/）ごとに、見本のスライド（example-slide.html）を差し込んだ examples/addon-<名前>.html を作る
 //   - 手本（exemplars/<名前>.html）ごとに、そのスライドを template.html で包んだ examples/exemplar-<名前>.html を作る
 //   - 型の見本（types/<名前>.html）ごとに、同じように包んでテーマを入れ、アイコンを入れてグラフを描いた examples/types-<名前>.html を作る
@@ -14,6 +16,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { PRESETS } from './palette.mjs';
+import { PRESETS as GRAINS, fromKey, grainLayers, hueFamilies, keyColorOf } from './grain.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const apply = (html, theme) => execFileSync(process.execPath, [join(root, 'scripts/apply-theme.mjs'), html, theme], { stdio: 'pipe' });
@@ -36,6 +39,14 @@ for (const colors of Object.keys(PRESETS).filter(x => x !== 'blue')) {
   copyFileSync(join(root, 'template.html'), out);
   execFileSync(process.execPath, [join(root, 'scripts/apply-colors.mjs'), out, colors], { stdio: 'pipe' });
   console.log(`カラーパレットの見本: skills/slide-html/examples/colors-${colors}.html`);
+}
+
+// グレイングラデーションの見本。表紙と章の区切りの背景だけが替わる
+for (const [file, flags] of [['grain-key.html', []], ['grain-key-dark.html', ['--dark']]]) {
+  const out = join(outDir, file);
+  copyFileSync(join(root, 'template.html'), out);
+  execFileSync(process.execPath, [join(root, 'scripts/apply-grain.mjs'), out, 'key', ...flags], { stdio: 'pipe' });
+  console.log(`グレイングラデーションの見本: skills/slide-html/examples/${file}`);
 }
 
 // 追加機能の見本。コードのスライド（10枚目）のあとに見本のスライドを差し込み、追加機能を組み立てる。
@@ -87,6 +98,33 @@ if (existsSync(exemplarDir)) {
     writeFileSync(join(outDir, `exemplar-${f}`), html);
     console.log(`手本: skills/slide-html/examples/exemplar-${f}`);
   }
+}
+
+// グレイングラデーションの一覧。key（標準のテーマのキーカラーから作ったもの）と用意した組の表紙を、淡い背景と暗い背景で 1 枚ずつ並べる。
+// 表紙ごとに、style で --cover-bg・--cover-blend と文字の色を替える（ふつうの資料では、apply-grain.mjs で資料全体に 1 つだけ入れる）
+{
+  const key = keyColorOf(template);
+  const options = [['key', { about: '標準。資料のキーカラーから作る', colors: fromKey(key) }], ...Object.entries(GRAINS)];
+  const attr = v => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/\s*\n\s*/g, ' ');
+  const covers = ['light', 'dark'].flatMap(tone => options.map(([name, p]) => ({ name, p, tone })));
+  const slides = covers.map(({ name, p, tone }, i) => {
+    const l = grainLayers(p.colors, 'slide', tone);
+    const ink = tone === 'dark' ? '; --cover-ink: oklch(100% 0 0); --cover-kicker: oklch(100% 0 0)' : '';
+    return `<!-- ============ ${i + 1}. ${name}（${tone}） ============ -->
+<section class="slide slide-cover" style="--cover-bg: ${attr(l.bg)}; --cover-blend: ${l.blend}${ink}">
+  <span class="kicker">グレイングラデーション ${i + 1} / ${covers.length}・${tone === 'light' ? '淡い背景' : '暗い背景'}</span>
+  <h1>${name}</h1>
+  <p class="cover-sub">${p.about}</p>
+  <p class="cover-meta"><strong>apply-grain.mjs &lt;HTML&gt; ${name}${tone === 'dark' ? ' --dark' : ''}</strong>${hueFamilies(p.colors) ? `色相 ${hueFamilies(p.colors)} 系統` : '灰色だけ'}</p>
+</section>`;
+  }).join('\n\n');
+  const out = join(outDir, 'grain.html');
+  writeFileSync(out, template
+    .replace(DECK_RE, (_, open, close) => `${open}${slides}\n\n${close}`)
+    .replace(DEMO_RE, '')
+    .replace(/<title>[\s\S]*?<\/title>/, () => '<title>グレイングラデーションの一覧</title>'));
+  execFileSync(process.execPath, [join(root, 'scripts/apply-grain.mjs'), out, 'key'], { stdio: 'pipe' });
+  console.log('グレイングラデーションの一覧: skills/slide-html/examples/grain.html');
 }
 
 // 型の見本。types/<名前>.html にはスライドだけを書く。頭の注釈に「<!-- title: 題名 -->」と「<!-- theme: テーマ -->」、

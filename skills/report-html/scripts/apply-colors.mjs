@@ -12,6 +12,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { PRESETS, contrastPairs, reportCss, shapeProblems, slideCss, slideText, toOklchPalette } from './palette.mjs';
+import { refreshGrain } from './grain.mjs';
 import { NEUTRAL_CHROMA, hueDiff, hueOf } from './theme-lib.mjs';
 
 const palettesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'palettes');
@@ -93,6 +94,10 @@ if (next === html && !re.test(html)) {
   console.error(`${target} に色を入れる場所が見つからない（</head> がない）。template.html から作り直したものか確かめること。`);
   process.exit(1);
 }
+// キーカラーから作ったグレイングラデーション（apply-grain.mjs の key）が入っていれば、新しいキーカラーで作り直す
+const grain = refreshGrain(next);
+next = grain.html;
+if (grain.changed) notes.push(`グレイングラデーション（key）を、新しいキーカラー ${grain.key} で作り直した`);
 if (next !== html) writeFileSync(target, next);
 console.log(`カラーパレット ${palette ? name : 'default（標準）'} を入れた: ${target}`);
 if (notes.length) {

@@ -113,6 +113,18 @@ node scripts/make-palette.mjs --name brand --key "oklch(48.35% 0.0669 177.29)"  
 - リンクの色は、キーカラーを替えても青のまま
 - カラーパレットの値と計算は `shared/scripts/palette.mjs` にある
 
+## グレイングラデーション
+
+両方のスキルで、背景に、ぼかした色の玉を重ね、粒子の質感を乗せた背景（グレイングラデーション）を入れられる。slide-html では表紙と章の区切り、report-html では題名の帯（`<header class="title-band">`）が替わる。標準は淡い背景（report-html の暗い配色では暗い背景）で、`--dark` で暗い背景にできる。止めた絵で、画面・PDF・印刷で同じ見た目になる（report-html の印刷では、帯を刷らない）。
+
+```bash
+node scripts/apply-grain.mjs <HTML> key           # キーカラーから作る（標準。淡い背景）
+node scripts/apply-grain.mjs <HTML> ruby --dark   # 用意した 10 組から選ぶ（--list で一覧）。--dark で暗い背景
+```
+
+- 用意した 10 組は、利用者が見本として見せた Grain Orbs の色を OKLCH で書いたもの。値と計算は `shared/scripts/grain.mjs` にある
+- 文字の後ろのコントラスト比は、check.mjs と check-slides.mjs が、文字を消して写した画像の明るさで確かめる（`shared/scripts/bg-contrast.mjs`）
+
 ## 言語
 
 資料は日本語で書く。report-html は、1 つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の SKILL.md の「日英を切り替えるとき」）。英語の文の書き方は、いまはその節の短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
@@ -126,7 +138,7 @@ doc-skills/
 │   │   ├── tokens.css   … 色・背景・余白（言語に依らない）
 │   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・theme-lib.mjs（色の計算）
+│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・grain.mjs と apply-grain.mjs（グレイングラデーション）・bg-contrast.mjs（画像の上の文字のコントラスト比）・theme-lib.mjs（色の計算）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）

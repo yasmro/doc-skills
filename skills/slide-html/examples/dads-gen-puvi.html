@@ -387,6 +387,8 @@ body {
   padding-right: 160px;
   color: var(--cover-ink);
   background: var(--cover-bg);
+  /* 背景を重ねる方法。グレイングラデーション（scripts/apply-grain.mjs）は、いちばん上の粒子の質感を overlay で重ねる */
+  background-blend-mode: var(--cover-blend, normal);
   /* 左の縁の帯（テーマが --cover-band に色を入れたときだけ見える） */
   box-shadow: inset 24px 0 0 var(--cover-band, transparent);
 }
@@ -420,7 +422,9 @@ body {
 .slide-section {
   justify-content: center;
   color: var(--section-ink);
-  background: var(--section-bg);
+  /* --section-image は、グレイングラデーションの光の玉と粒子の質感。--section-bg の色の上に重ねる */
+  background: var(--section-image, none), var(--section-bg);
+  background-blend-mode: var(--section-blend, normal);
 }
 .slide-section .section-no {
   display: block;
@@ -1383,6 +1387,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 <!-- キーカラーの差し替え。空ならテーマの色で出る。テーマのあとに置き、キーカラー・蛍光ペン・表紙・章の区切りだけを替える。
      手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「キーカラーだけを替える」） -->
 <style id="colors"></style>
+<style id="grain"></style>
 </head>
 <body>
 <main class="deck" aria-roledescription="スライド">
