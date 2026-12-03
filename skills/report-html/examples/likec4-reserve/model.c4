@@ -1,0 +1,62 @@
+// 会議室予約システムの構成（見本）。node scripts/likec4.mjs examples/likec4-reserve <ビューの id> "<代替テキスト>" で図にする
+specification {
+  element actor {
+    style { shape person }
+  }
+  element system
+  element external {
+    style { color muted }
+  }
+  element webapp {
+    style { shape browser }
+  }
+  element service
+  element database {
+    style { shape storage }
+  }
+}
+
+model {
+  employee = actor '社員' '会議室を予約する'
+  admin = actor '総務の担当者' '会議室を登録する'
+  hr = external '人事システム' '社員の情報を持つ'
+  calendar = external '予定表のサービス' '社員の予定を持つ'
+
+  reserve = system '会議室予約システム' '会議室の空きと予約を扱う' {
+    web = webapp '予約の画面' {
+      technology 'React'
+    }
+    api = service '予約の API' {
+      technology 'Node.js'
+    }
+    db = database '予約のデータベース' {
+      technology 'PostgreSQL'
+    }
+    web -> api '予約を送る'
+    api -> db '読み書きする'
+  }
+
+  employee -> web '予約する'
+  admin -> web '会議室を登録する'
+  api -> hr '社員を調べる'
+  api -> calendar '予定を送る'
+}
+
+views {
+  view index {
+    title 'システムの全体'
+    include employee, admin, reserve, hr, calendar
+  }
+  view inside of reserve {
+    title '会議室予約システムの中'
+    include *
+  }
+  dynamic view booking {
+    title '会議室を予約する流れ'
+    autoLayout TopBottom
+    employee -> reserve.web '予約する'
+    reserve.web -> reserve.api '予約を送る'
+    reserve.api -> reserve.db '予約を登録する'
+    reserve.api -> calendar '予定を送る'
+  }
+}

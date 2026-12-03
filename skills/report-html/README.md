@@ -5,6 +5,7 @@
 - 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも、図の下の拡大のボタンで大きくできる
 - AWS の構成図は、AWS 公式のアイコン（AWS Architecture Icons）で描く（`scripts/aws.mjs`）。ノードとまとまり（アカウント・VPC など）の配置を JSON で書くと、線の道筋と枠の大きさを決めて SVG にする。新しく作るもの・変えるものは、色の背景とバッジで目立たせる
+- システムの構成図は、LikeC4 のモデル（`.c4`）からも描ける（`scripts/likec4.mjs`）。システムを 1 回書けば、全体の図・中の図・流れの図を同じモデルから出せる。箱の位置と線は LikeC4 が決め、色と形はこのスキルの決まりで描き直す。読む人は、箱を押して説明とつながりを見たり、全体の図から中の図へ切り替えたりできる（動きはページの最後のスクリプトが付ける）。今までの描き方（Mermaid・aws.mjs）とどちらで描くかは、資料ごとに選ぶ
 - 判断の流れの図（`scripts/flow.mjs`）と時間の流れの図（`scripts/timeline.mjs`）も、JSON から描ける。判断の流れは、問いを縦に並べ、行き着く先を下の行にまとめる。時間の流れは、行ごとに期間の帯と時点の印を並べる（軸は時刻・日付・数）
 - グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）も、JSON から描ける（`scripts/graph.mjs`）。描くのは slide-html と同じ `chart.mjs` で、強調する項目だけをキーカラーにし、凡例を使わず名前と値を直接書く。色はトークンで付くので、ダークモードでも色が替わる
 - 開閉（`<details class="details">`）は、デジタル庁デザインシステムのアコーディオンの形に枠を付けたもの。中身が長いときは、最後に「〜の先頭に戻る」のリンクを置ける
@@ -47,6 +48,7 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | もの | ないとき |
 |---|---|
 | 書体 Zoho Puvi・LINE Seed JP（手元に入れる） | Web から Inter・LINE Seed JP を読む。ネットにつながっていなければヒラギノなどで表示される |
+| LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm の置き場に入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、今までの描き方（Mermaid・aws.mjs）で描く |
 | スキル writing | natural-japanese で書き、yomiyasu で推敲する |
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲は飛ばす |
 | スキル adhd | 構成の案は Claude が 2〜3 個出す |
@@ -71,7 +73,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 
 1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す
-3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。日英の切り替えにかかわる所を直したら `examples/bilingual.html` も見る。`aws.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs` を直したら、見本の図（`examples/*.json`）を描き直して本文に貼り直す（本文の中のコメントに、描いたコマンドを書いてある）。書体にかかわる所を直したら `examples/elements-gen.html` も、目次とページの切り替えにかかわる所を直したら `examples/pages.html` も見る
+3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。日英の切り替えにかかわる所を直したら `examples/bilingual.html` も見る。`aws.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`likec4.mjs` を直したら、見本の図（`examples/*.json` と `examples/likec4-reserve/`）を描き直して本文に貼り直す（本文の中のコメントに、描いたコマンドを書いてある）。書体にかかわる所を直したら `examples/elements-gen.html` も、目次とページの切り替えにかかわる所を直したら `examples/pages.html` も見る
 4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
 5. コミットする。区切りのよいところで版の印（タグ）を付ける
 
@@ -112,9 +114,10 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `scripts/aws.mjs` | JSON で書いた配置から、AWS 公式のアイコンを使った構成図の SVG を作る。`--list` で使えるアイコンの名前を出す（`shared/` の写し） |
 | `scripts/flow.mjs` | JSON で書いたノードと線から、判断の流れの図の SVG を作る（`shared/` の写し） |
 | `scripts/timeline.mjs` | JSON で書いた行と出来事から、時間の流れの図の SVG を作る（`shared/` の写し） |
+| `scripts/likec4.mjs` | LikeC4 のモデル（`.c4`）のビューを、デジタル庁の色の構成図の SVG にする。`--list` でビューの id を出す。配置は LikeC4（`likec4 export json`）が決める（`shared/` の写し） |
 | `scripts/graph.mjs` | JSON で書いたデータから、グラフの SVG を作る。描くのは chart.mjs（`shared/` の写し） |
 | `scripts/chart.mjs` | グラフを描く本体。slide-html と同じもの（`shared/` の写し） |
-| `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs が共通に使う部品（文字の幅の見積もりと折り返し・線の道筋・線の名前の置き場所・出力の形）（`shared/` の写し） |
+| `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs・likec4.mjs が共通に使う部品（文字の幅の見積もりと折り返し・線の道筋・線の名前の置き場所・出力の形）（`shared/` の写し） |
 | `scripts/aws-icons.mjs` | aws.mjs が使う AWS 公式のアイコン（構成図でよく使う 109 個と、まとまりの 8 個）。リポジトリの `scripts/import-aws-icons.mjs` が作る（`shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/icons.mjs` | アイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols の SVG を入れる。アイコンがあれば、ライセンスの全文をコメントで入れる。`--list` で名前を出し、`--catalog` で一覧のページを作る。slide-html の chart.mjs も使う（`shared/` の写し） |
@@ -122,7 +125,7 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・コードのコピーのボタン・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まりと、読んでいる見出しの強調・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・アイコンの入れ忘れと置き場所・埋め込んだときの表示を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）と、`looks/` の見た目ごとの見本（`elements-glass.html` など）と、カラーパレットごとの見本（`elements-colors-green.html` など。`blue` は標準と同じなので作らない）も作る |
-| `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料。`icons.html` は使えるアイコンの一覧。図の元（`.mmd` と、AWS の構成図の `.json`）もある |
+| `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料、`structure` は構成図の 2 つの描き方（Mermaid と LikeC4）。`icons.html` は使えるアイコンの一覧。図の元（`.mmd`、AWS の構成図の `.json`、LikeC4 のモデル `likec4-reserve/`）もある |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 
 ## 使っているもの
@@ -133,6 +136,7 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 | Material Symbols（npm の `@material-symbols/svg-300` 0.49.0） | Apache-2.0（Google LLC） | 資料でよく使うものだけを `scripts/icons-data.mjs` に入れ、使ったアイコンの SVG だけを HTML に埋め込む。アイコンを入れた HTML には、ライセンスの全文をコメントで入れる |
 | AWS Architecture Icons（2026 年 1 月 30 日のパッケージ） | AWS の利用条件（AWS のお客様とパートナーが、アーキテクチャ図を作るために使ってよい。アイコンの色と形は変えない） | 構成図でよく使うものだけを `scripts/aws-icons.mjs` に入れ、図の中に色と形を変えずに埋め込む |
 | beautiful-mermaid | MIT | npm で入れる |
+| LikeC4（npm の `likec4` 1.61.1） | MIT | likec4.mjs が `npm exec` で動かし、配置（`likec4 export json`）だけを受け取る。作るときだけ使い、ページには入れない |
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。作るときだけ使い、ページには入れない |
 | entities | BSD-2-Clause | npm で入れる。作るときだけ使い、ページには入れない |

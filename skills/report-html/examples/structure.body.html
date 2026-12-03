@@ -1,0 +1,474 @@
+<!-- 構成図の見本の本文。CSS とスクリプトは scripts/build-examples.mjs が template.html から取って組み立てる -->
+<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title">構成図の見本</p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
+    <div class="nav-group">
+      <ul class="nav-list">
+        <li><a href="#top"><span class="nav-name">要点</span><span class="nav-status">2 つの描き方</span></a></li>
+        <li><a href="#mermaid"><span class="nav-name">1. Mermaid</span><span class="nav-status">今までの描き方</span></a></li>
+        <li><a href="#likec4"><span class="nav-name">2. LikeC4</span><span class="nav-status">モデルから描く</span></a></li>
+        <li><a href="#compare"><span class="nav-name">3. 違い</span><span class="nav-status">選び方</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <section class="section" id="top" aria-labelledby="top-title">
+      <header class="title-band">
+        <h1 class="page-title" id="top-title">サンプル: 会議室予約システムの構成図</h1>
+        <ul class="meta">
+          <li><span class="meta-label">対象:</span> 会議室予約システム</li>
+          <li><span class="meta-label">作成日:</span> <time datetime="2026-12-04">2026-12-04</time></li>
+        </ul>
+      </header>
+
+      <div class="summary">
+        <span class="summary-label">要点</span>
+        <p>同じシステムの構成を、2 つの描き方で描いた。Mermaid は図ごとに書き、LikeC4 はシステムを 1 回書いて、そこから何枚もの図を出す。LikeC4 の図は、箱を押すと詳細が出て、全体の図から中の図へ移れる。図が 1〜2 枚なら Mermaid、同じシステムの図を何枚も描くなら LikeC4 が合う。</p>
+      </div>
+    </section>
+
+    <section class="section" id="mermaid" aria-labelledby="mermaid-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="mermaid-title">1. Mermaid</h2>
+      <p>今までの描き方。図 1 枚ごとに、<code>.mmd</code> のファイルを 1 つ書く。システムの境目は <code>subgraph</code> で囲み、データベースは円柱の形（<code>[( )]</code>）にした。</p>
+      <!-- node scripts/mermaid.mjs examples/structure.mmd "<代替テキスト>" の出力 -->
+      <figure class="figure">
+<div class="figure-scroll" tabindex="0" role="region" aria-label="会議室予約システムの中の構成。社員と総務の担当者は、予約の画面を使う。画面は予約の API に予約を送り、API は予約のデータベースを読み書きする。API は人事システムで社員を調べ、予定表のサービスに予定を送る（横に送って見られます）">
+<svg id="mmd-structure" class="mermaid" width="534" height="1002" role="img" aria-label="会議室予約システムの中の構成。社員と総務の担当者は、予約の画面を使う。画面は予約の API に予約を送り、API は予約のデータベースを読み書きする。API は人事システムで社員を調べ、予定表のサービスに予定を送る" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410.6963125 770.4" style="--bg:var(--figure-bg, #ffffff);--fg:var(--gray-900, #1a1a1a);--line:var(--gray-600, #666666);--accent:var(--gray-800, #333333);--muted:var(--gray-700, #4d4d4d);--surface:var(--key-50, #e8f1fe);--border:var(--key-900, #0017c1)">
+<style>
+
+  #mmd-structure {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="mmd-structure-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="mmd-structure-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="reserve" data-label="会議室予約システム">
+  <rect x="132.8538125" y="167.2" width="253.84249999999997" height="436.00000000000006" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="132.8538125" y="167.2" width="253.84249999999997" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="144.8538125" y="181.2" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">会議室予約システム</text>
+</g>
+<polyline class="edge" data-from="employee" data-to="web" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="予約する" points="144.2638125,60.900000000000006 144.2638125,149.2 187.53714583333334,149.2 187.53714583333334,211.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-structure-arrowhead)" />
+<polyline class="edge" data-from="admin" data-to="web" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="会議室を登録する" points="269.4938125,60.900000000000006 269.4938125,149.2 226.22047916666668,149.2 226.22047916666668,211.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-structure-arrowhead)" />
+<polyline class="edge" data-from="api" data-to="hr" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="社員を調べる" points="179.53356250000002,419.1 179.53356250000002,431.1 164.1936875,431.1 164.1936875,637.2 89.435,637.2 89.435,709.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-structure-arrowhead)" />
+<polyline class="edge" data-from="api" data-to="calendar" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="予定を送る" points="206.8788125,419.1 206.8788125,443.1 184.3663125,443.1 184.3663125,637.2 259.125,637.2 259.125,709.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-structure-arrowhead)" />
+<polyline class="edge" data-from="web" data-to="api" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="予約を送る" points="206.8788125,265 206.8788125,365.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-structure-arrowhead)" />
+<polyline class="edge" data-from="api" data-to="db" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="読み書きする" points="234.2240625,419.1 234.2240625,431.1 283.0313125,431.1 283.0313125,519.4000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-structure-arrowhead)" />
+<g class="edge-label" data-from="employee" data-to="web" data-label="予約する">
+  <rect x="111.2638125" y="95.9" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="143.8488125" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">予約する</text>
+</g>
+<g class="edge-label" data-from="admin" data-to="web" data-label="会議室を登録する">
+  <rect x="212.99381250000002" y="95.9" width="112.69000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="269.3388125" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">会議室を登録する</text>
+</g>
+<g class="edge-label" data-from="api" data-to="hr" data-label="社員を調べる">
+  <rect x="44.935" y="644.2" width="88.93" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="89.4" y="659.35" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">社員を調べる</text>
+</g>
+<g class="edge-label" data-from="api" data-to="calendar" data-label="予定を送る">
+  <rect x="220.12499999999997" y="644.2" width="77.05000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="258.65" y="659.35" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">予定を送る</text>
+</g>
+<g class="edge-label" data-from="web" data-to="api" data-label="予約を送る">
+  <rect x="167.8788125" y="300" width="77.05000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="206.40381250000002" y="315.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">予約を送る</text>
+</g>
+<g class="edge-label" data-from="api" data-to="db" data-label="読み書きする">
+  <rect x="238.53131249999998" y="454.1" width="88.93" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="282.9963125" y="469.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">読み書きする</text>
+</g>
+<g class="node" data-id="employee" data-label="社員" data-shape="stadium">
+  <rect x="108.4688125" y="24" width="71.59" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="144.2638125" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">社員</text>
+</g>
+<g class="node" data-id="admin" data-label="総務の担当者" data-shape="stadium">
+  <rect x="204.05881250000002" y="24" width="130.87" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="269.4938125" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">総務の担当者</text>
+</g>
+<g class="node" data-id="hr" data-label="人事システム" data-shape="rectangle">
+  <rect x="24" y="709.5" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="0.75" />
+  <text x="89.435" y="727.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--gray-900, #1a1a1a)" dy="4.55">人事システム</text>
+</g>
+<g class="node" data-id="calendar" data-label="予定表のサービス" data-shape="rectangle">
+  <rect x="178.87" y="709.5" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="0.75" />
+  <text x="259.125" y="727.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--gray-900, #1a1a1a)" dy="4.55">予定表のサービス</text>
+</g>
+<g class="node" data-id="web" data-label="予約の画面
+React" data-shape="rectangle">
+  <rect x="148.8538125" y="211.2" width="116.05" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="206.8788125" y="238.1" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="206.8788125" dy="-3.9000000000000012">予約の画面</tspan><tspan x="206.8788125" dy="16.900000000000002">React</tspan></text>
+</g>
+<g class="node" data-id="api" data-label="予約の API
+Node.js" data-shape="rectangle">
+  <rect x="152.1883125" y="365.3" width="109.381" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="206.87881249999998" y="392.2" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="206.87881249999998" dy="-3.9000000000000012">予約の API</tspan><tspan x="206.87881249999998" dy="16.900000000000002">Node.js</tspan></text>
+</g>
+<g class="node" data-id="db" data-label="予約のデータベース
+PostgreSQL" data-shape="cylinder">
+  <rect x="195.3663125" y="526.4000000000001" width="175.32999999999998" height="53.80000000000001" fill="var(--_node-fill)" stroke="none" />
+  <line x1="195.3663125" y1="526.4000000000001" x2="195.3663125" y2="580.2" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="370.6963125" y1="526.4000000000001" x2="370.6963125" y2="580.2" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="283.0313125" cy="580.2" rx="87.66499999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="283.0313125" cy="526.4000000000001" rx="87.66499999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="283.0313125" y="553.3000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="283.0313125" dy="-3.9000000000000012">予約のデータベース</tspan><tspan x="283.0313125" dy="16.900000000000002">PostgreSQL</tspan></text>
+</g>
+</svg>
+</div>
+        <figcaption>図1　会議室予約システムの中（Mermaid）</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="likec4" aria-labelledby="likec4-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="likec4-title">2. LikeC4</h2>
+      <p>システムの登場人物と部品、そのつながりを、モデル（<code>examples/likec4-reserve/model.c4</code>）に 1 回だけ書く。図にする範囲は、モデルの中のビューで選ぶ。図 2 と図 3 は、同じモデルの 3 つのビュー。</p>
+
+      <h3 id="likec4-overview">2.1 システムの全体と中</h3>
+      <p>図 2 は、はじめにシステムの全体を出す。箱を押すと、図の下にその箱の説明とつながりが出る。右上に印がある「会議室予約システム」の箱は、詳細の「中の図を見る」で、中の画面・API・データベースの図に切り替わる。中の図は、図 1 と同じ範囲。</p>
+      <!-- node scripts/likec4.mjs examples/likec4-reserve index "<全体の代替テキスト>" inside "<中の代替テキスト>" の出力 -->
+      <figure class="figure">
+<div class="c4-bar" data-c4-back="「%s」に戻る" hidden><button type="button" class="c4-back"></button><span class="c4-where" aria-live="polite"></span></div>
+<div class="figure-scroll" tabindex="0" role="region" aria-label="会議室予約システムの全体。社員は会議室を予約し、総務の担当者は会議室を登録する。システムは人事システムで社員を調べ、予定表のサービスに予定を送る（横に送って見られます）">
+<svg id="c4-reserve-index" class="likec4" width="482" height="530" viewBox="0 0 482 530" role="img" aria-label="会議室予約システムの全体。社員は会議室を予約し、総務の担当者は会議室を登録する。システムは人事システムで社員を調べ、予定表のサービスに予定を送る" data-c4-view="index" data-c4-title="システムの全体" xmlns="http://www.w3.org/2000/svg">
+<g class="c4-node" data-c4-id="employee" tabindex="0" role="button" aria-label="社員（詳細を見る）"><rect class="c4-ring" x="12" y="12" width="200" height="116" rx="10" fill="none"/>
+<rect x="16" y="38.4" width="192" height="85.6" rx="14" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<circle cx="112" cy="32" r="16" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="112" y="79" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">社員</text>
+<text x="112" y="100" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">会議室を予約する</text>
+</g>
+<g class="c4-node" data-c4-id="admin" tabindex="0" role="button" aria-label="総務の担当者（詳細を見る）"><rect class="c4-ring" x="270" y="12" width="200" height="116" rx="10" fill="none"/>
+<rect x="274" y="38.4" width="192" height="85.6" rx="14" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<circle cx="370" cy="32" r="16" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="370" y="79" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">総務の担当者</text>
+<text x="370" y="100" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">会議室を登録する</text>
+</g>
+<g class="c4-node" data-c4-id="reserve" tabindex="0" role="button" aria-label="会議室予約システム（詳細を見る）"><rect class="c4-ring" x="141" y="207" width="200" height="116" rx="10" fill="none"/>
+<rect x="145" y="211" width="192" height="108" rx="6" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<path class="c4-nav-icon" d="M325,217 L321,217 L321,227 L331,227 L331,223 M326,222 L331,217 M328,217 L331,217 L331,220" fill="none" stroke="var(--key-900, #0017c1)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="241" y="260" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">会議室予約システム</text>
+<text x="241" y="281" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">会議室の空きと予約を扱う</text>
+</g>
+<g class="c4-node" data-c4-id="hr" tabindex="0" role="button" aria-label="人事システム（詳細を見る）"><rect class="c4-ring" x="12" y="402" width="200" height="116" rx="10" fill="none"/>
+<rect x="16" y="406" width="192" height="108" rx="6" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="112" y="455" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">人事システム</text>
+<text x="112" y="476" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">社員の情報を持つ</text>
+</g>
+<g class="c4-node" data-c4-id="calendar" tabindex="0" role="button" aria-label="予定表のサービス（詳細を見る）"><rect class="c4-ring" x="270" y="402" width="200" height="116" rx="10" fill="none"/>
+<rect x="274" y="406" width="192" height="108" rx="6" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="370" y="455" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予定表のサービス</text>
+<text x="370" y="476" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">社員の予定を持つ</text>
+</g>
+<g class="c4-edge" data-c4-from="employee" data-c4-to="reserve">
+<path d="M147.4,124 C164.2,149.2 184.6,179.8 201.4,205.4" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M205.3,211.2 L197.1,207 L204.7,202.1 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="admin" data-c4-to="reserve">
+<path d="M334.6,124 C317.8,149.2 297.4,179.8 280.6,205.4" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M276.7,211.2 L277.3,202.1 L284.9,207 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve" data-c4-to="hr">
+<path d="M205.6,319 C188.8,344.2 168.4,374.8 151.6,400.4" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M147.7,406.2 L148.3,397.1 L155.9,402 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve" data-c4-to="calendar">
+<path d="M276.4,319 C293.2,344.2 313.6,374.8 330.4,400.4" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M334.3,406.2 L326.1,402 L333.7,397.1 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-label" data-c4-from="employee" data-c4-to="reserve">
+<rect x="177.6" y="150.7" width="60" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="207.6" y="165.7" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">予約する</text>
+</g>
+<g class="c4-label" data-c4-from="admin" data-c4-to="reserve">
+<rect x="305.6" y="167.4" width="108" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="359.6" y="182.4" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">会議室を登録する</text>
+</g>
+<g class="c4-label" data-c4-from="reserve" data-c4-to="hr">
+<rect x="181.8" y="359.8" width="84" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="223.8" y="374.8" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">社員を調べる</text>
+</g>
+<g class="c4-label" data-c4-from="reserve" data-c4-to="calendar">
+<rect x="307.2" y="345.4" width="72" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="343.2" y="360.4" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">予定を送る</text>
+</g>
+</svg>
+<svg id="c4-reserve-inside" class="likec4" width="750" height="656" viewBox="0 0 750 656" role="img" aria-label="会議室予約システムの中の構成。社員と総務の担当者は、予約の画面を使う。画面は予約の API に予約を送り、API は予約のデータベースを読み書きする。API は人事システムで社員を調べ、予定表のサービスに予定を送る" data-c4-view="inside" data-c4-title="会議室予約システムの中" xmlns="http://www.w3.org/2000/svg">
+<rect x="106.1" y="156.5" width="205.9" height="479.2" rx="8" fill="none" stroke="var(--key-900, #0017c1)" stroke-width="1.5" stroke-dasharray="6 4"/>
+<g class="c4-node" data-c4-id="employee" tabindex="0" role="button" aria-label="社員（詳細を見る）"><rect class="c4-ring" x="12" y="12" width="172.7" height="100.6" rx="10" fill="none"/>
+<rect x="16" y="36.8" width="164.7" height="71.9" rx="14" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<circle cx="98.4" cy="30.8" r="14.8" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="98.4" y="70.1" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">社員</text>
+<text x="98.4" y="91.1" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">会議室を予約する</text>
+</g>
+<g class="c4-node" data-c4-id="admin" tabindex="0" role="button" aria-label="総務の担当者（詳細を見る）"><rect class="c4-ring" x="233.3" y="12" width="172.7" height="100.6" rx="10" fill="none"/>
+<rect x="237.3" y="36.8" width="164.7" height="71.9" rx="14" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<circle cx="319.7" cy="30.8" r="14.8" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="319.7" y="70.1" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">総務の担当者</text>
+<text x="319.7" y="91.1" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">会議室を登録する</text>
+</g>
+<g class="c4-node" data-c4-id="reserve.web" tabindex="0" role="button" aria-label="予約の画面（詳細を見る）"><rect class="c4-ring" x="122.7" y="183.9" width="172.7" height="100.6" rx="10" fill="none"/>
+<rect x="126.7" y="187.9" width="164.7" height="92.6" rx="6" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<path d="M126.7,203.9 L291.4,203.9" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/><circle cx="136.7" cy="195.9" r="2.5" fill="var(--key-900, #0017c1)"/><circle cx="145.7" cy="195.9" r="2.5" fill="var(--key-900, #0017c1)"/><circle cx="154.7" cy="195.9" r="2.5" fill="var(--key-900, #0017c1)"/>
+<text x="209" y="238.2" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予約の画面</text>
+<text x="209" y="257.2" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">React</text>
+</g>
+<g class="c4-node" data-c4-id="reserve.api" tabindex="0" role="button" aria-label="予約の API（詳細を見る）"><rect class="c4-ring" x="122.7" y="351.2" width="172.7" height="100.6" rx="10" fill="none"/>
+<rect x="126.7" y="355.2" width="164.7" height="92.6" rx="6" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="209" y="397.5" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予約の API</text>
+<text x="209" y="416.5" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">Node.js</text>
+</g>
+<g class="c4-node" data-c4-id="reserve.db" tabindex="0" role="button" aria-label="予約のデータベース（詳細を見る）"><rect class="c4-ring" x="122.7" y="518.5" width="172.7" height="100.6" rx="10" fill="none"/>
+<path d="M126.7,531.5 A82.4,9 0 0 1 291.4,531.5 L291.4,606.1 A82.4,9 0 0 1 126.7,606.1 Z" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<path d="M126.7,531.5 A82.4,9 0 0 0 291.4,531.5" fill="none" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="209" y="569.3" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予約のデータベース</text>
+<text x="209" y="588.3" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">PostgreSQL</text>
+</g>
+<g class="c4-node" data-c4-id="hr" tabindex="0" role="button" aria-label="人事システム（詳細を見る）"><rect class="c4-ring" x="344" y="518.5" width="172.7" height="100.6" rx="10" fill="none"/>
+<rect x="348" y="522.5" width="164.7" height="92.6" rx="6" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="430.3" y="563.8" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">人事システム</text>
+<text x="430.3" y="584.8" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">社員の情報を持つ</text>
+</g>
+<g class="c4-node" data-c4-id="calendar" tabindex="0" role="button" aria-label="予定表のサービス（詳細を見る）"><rect class="c4-ring" x="565.3" y="518.5" width="172.7" height="100.6" rx="10" fill="none"/>
+<rect x="569.3" y="522.5" width="164.7" height="92.6" rx="6" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="651.6" y="563.8" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予定表のサービス</text>
+<text x="651.6" y="584.8" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">社員の予定を持つ</text>
+</g>
+<g class="c4-edge" data-c4-from="employee" data-c4-to="reserve.web">
+<path d="M127.7,108.6 C142.6,131.8 161.1,159.6 175.6,181.7" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M179.4,187.6 L171.3,183.3 L178.8,178.4 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="admin" data-c4-to="reserve.web">
+<path d="M290.3,108.6 C275.4,131.8 256.9,159.6 242.4,181.7" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M238.6,187.6 L239.2,178.4 L246.8,183.3 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve.web" data-c4-to="reserve.api">
+<path d="M209,280.6 C209,302.2 209,327.9 209,348.2" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M209,355.2 L204.5,347.2 L213.5,347.2 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve.api" data-c4-to="reserve.db">
+<path d="M209,447.8 C209,468.9 209,494.7 209,514.9" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M209,521.9 L204.5,513.9 L213.5,513.9 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve.api" data-c4-to="hr">
+<path d="M269.7,447.8 C299.6,470 335.1,496.7 363.5,518.3" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M369.1,522.5 L360,521.2 L365.4,514.1 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve.api" data-c4-to="calendar">
+<path d="M291.4,430.8 C358.8,454.5 456.6,489.5 541,522.5 C548.7,525.5 556.4,528.6 562.9,531.1" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M569.5,533.5 L560.4,534.9 L563.6,526.5 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-node" data-c4-id="reserve" tabindex="0" role="button" aria-label="会議室予約システム（詳細を見る）"><rect class="c4-ring" x="110.1" y="158.5" width="138" height="28" rx="10" fill="none"/>
+<rect x="114.1" y="162.5" width="130" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="118.1" y="177.5" font-size="13" font-weight="700" fill="var(--key-900, #0017c1)">会議室予約システム</text>
+</g>
+<g class="c4-label" data-c4-from="employee" data-c4-to="reserve.web">
+<rect x="155.3" y="128.5" width="60" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="185.3" y="143.5" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">予約する</text>
+</g>
+<g class="c4-label" data-c4-from="admin" data-c4-to="reserve.web">
+<rect x="263.9" y="148.8" width="108" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="317.9" y="163.8" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">会議室を登録する</text>
+</g>
+<g class="c4-label" data-c4-from="reserve.web" data-c4-to="reserve.api">
+<rect x="212" y="310.6" width="72" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="248" y="325.6" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">予約を送る</text>
+</g>
+<g class="c4-label" data-c4-from="reserve.api" data-c4-to="reserve.db">
+<rect x="211.6" y="478.1" width="84" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="253.6" y="493.1" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">読み書きする</text>
+</g>
+<g class="c4-label" data-c4-from="reserve.api" data-c4-to="hr">
+<rect x="320.1" y="464" width="84" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="362.1" y="479" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">社員を調べる</text>
+</g>
+<g class="c4-label" data-c4-from="reserve.api" data-c4-to="calendar">
+<rect x="442.1" y="470.3" width="72" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="478.1" y="485.3" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">予定を送る</text>
+</g>
+</svg>
+</div>
+<div class="c4-info" aria-live="polite">
+<p class="c4-hint" hidden>箱を押すと、説明とつながりが出ます。</p>
+<div class="c4-detail" data-c4-view="index" data-c4-id="employee" hidden><p class="c4-detail-title">社員</p><dl class="c4-detail-list"><dt>説明</dt><dd>会議室を予約する</dd><dt>出ていく線</dt><dd><ul><li>「会議室予約システム」へ：予約する</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="index" data-c4-id="admin" hidden><p class="c4-detail-title">総務の担当者</p><dl class="c4-detail-list"><dt>説明</dt><dd>会議室を登録する</dd><dt>出ていく線</dt><dd><ul><li>「会議室予約システム」へ：会議室を登録する</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="index" data-c4-id="reserve" hidden><p class="c4-detail-title">会議室予約システム</p><dl class="c4-detail-list"><dt>説明</dt><dd>会議室の空きと予約を扱う</dd><dt>入ってくる線</dt><dd><ul><li>「社員」から：予約する</li><li>「総務の担当者」から：会議室を登録する</li></ul></dd><dt>出ていく線</dt><dd><ul><li>「人事システム」へ：社員を調べる</li><li>「予定表のサービス」へ：予定を送る</li></ul></dd></dl><p class="c4-detail-actions"><button type="button" class="c4-open" data-c4-nav="inside">中の図を見る（会議室予約システムの中）</button></p></div>
+<div class="c4-detail" data-c4-view="index" data-c4-id="hr" hidden><p class="c4-detail-title">人事システム</p><dl class="c4-detail-list"><dt>説明</dt><dd>社員の情報を持つ</dd><dt>入ってくる線</dt><dd><ul><li>「会議室予約システム」から：社員を調べる</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="index" data-c4-id="calendar" hidden><p class="c4-detail-title">予定表のサービス</p><dl class="c4-detail-list"><dt>説明</dt><dd>社員の予定を持つ</dd><dt>入ってくる線</dt><dd><ul><li>「会議室予約システム」から：予定を送る</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="inside" data-c4-id="employee" hidden><p class="c4-detail-title">社員</p><dl class="c4-detail-list"><dt>説明</dt><dd>会議室を予約する</dd><dt>出ていく線</dt><dd><ul><li>「予約の画面」へ：予約する</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="inside" data-c4-id="admin" hidden><p class="c4-detail-title">総務の担当者</p><dl class="c4-detail-list"><dt>説明</dt><dd>会議室を登録する</dd><dt>出ていく線</dt><dd><ul><li>「予約の画面」へ：会議室を登録する</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="inside" data-c4-id="reserve" hidden><p class="c4-detail-title">会議室予約システム</p><dl class="c4-detail-list"><dt>説明</dt><dd>会議室の空きと予約を扱う</dd><dt>入ってくる線</dt><dd><ul><li>「社員」から「予約の画面」へ：予約する</li><li>「総務の担当者」から「予約の画面」へ：会議室を登録する</li></ul></dd><dt>出ていく線</dt><dd><ul><li>「予約の API」から「人事システム」へ：社員を調べる</li><li>「予約の API」から「予定表のサービス」へ：予定を送る</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="inside" data-c4-id="reserve.web" hidden><p class="c4-detail-title">予約の画面</p><dl class="c4-detail-list"><dt>技術</dt><dd>React</dd><dt>入ってくる線</dt><dd><ul><li>「社員」から：予約する</li><li>「総務の担当者」から：会議室を登録する</li></ul></dd><dt>出ていく線</dt><dd><ul><li>「予約の API」へ：予約を送る</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="inside" data-c4-id="reserve.api" hidden><p class="c4-detail-title">予約の API</p><dl class="c4-detail-list"><dt>技術</dt><dd>Node.js</dd><dt>入ってくる線</dt><dd><ul><li>「予約の画面」から：予約を送る</li></ul></dd><dt>出ていく線</dt><dd><ul><li>「予約のデータベース」へ：読み書きする</li><li>「人事システム」へ：社員を調べる</li><li>「予定表のサービス」へ：予定を送る</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="inside" data-c4-id="reserve.db" hidden><p class="c4-detail-title">予約のデータベース</p><dl class="c4-detail-list"><dt>技術</dt><dd>PostgreSQL</dd><dt>入ってくる線</dt><dd><ul><li>「予約の API」から：読み書きする</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="inside" data-c4-id="hr" hidden><p class="c4-detail-title">人事システム</p><dl class="c4-detail-list"><dt>説明</dt><dd>社員の情報を持つ</dd><dt>入ってくる線</dt><dd><ul><li>「予約の API」から：社員を調べる</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="inside" data-c4-id="calendar" hidden><p class="c4-detail-title">予定表のサービス</p><dl class="c4-detail-list"><dt>説明</dt><dd>社員の予定を持つ</dd><dt>入ってくる線</dt><dd><ul><li>「予約の API」から：予定を送る</li></ul></dd></dl></div>
+</div>
+        <figcaption>図2　会議室予約システムの全体と中（LikeC4 のビュー index と inside。箱を押すと詳細が出る）</figcaption>
+      </figure>
+
+      <h3 id="likec4-booking">2.2 会議室を予約する流れ</h3>
+      <p>動的ビューでは、やり取りを順番に書く。線の名前の頭に、手順の番号が付く。</p>
+      <!-- node scripts/likec4.mjs examples/likec4-reserve booking "<代替テキスト>" の出力 -->
+      <figure class="figure">
+<div class="figure-scroll" tabindex="0" role="region" aria-label="会議室を予約する流れ。① 社員が予約の画面で予約する。② 画面が予約の API に予約を送る。③ API が予約のデータベースに予約を登録する。④ API が予定表のサービスに予定を送る（横に送って見られます）">
+<svg id="c4-reserve-booking" class="likec4" width="482" height="750" viewBox="0 0 482 750" role="img" aria-label="会議室を予約する流れ。① 社員が予約の画面で予約する。② 画面が予約の API に予約を送る。③ API が予約のデータベースに予約を登録する。④ API が予定表のサービスに予定を送る" data-c4-view="booking" data-c4-title="会議室を予約する流れ" xmlns="http://www.w3.org/2000/svg">
+<g class="c4-node" data-c4-id="employee" tabindex="0" role="button" aria-label="社員（詳細を見る）"><rect class="c4-ring" x="141" y="12" width="200" height="116" rx="10" fill="none"/>
+<rect x="145" y="38.4" width="192" height="85.6" rx="14" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<circle cx="241" cy="32" r="16" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="241" y="79" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">社員</text>
+<text x="241" y="100" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">会議室を予約する</text>
+</g>
+<g class="c4-node" data-c4-id="reserve.web" tabindex="0" role="button" aria-label="予約の画面（詳細を見る）"><rect class="c4-ring" x="141" y="215.4" width="200" height="116" rx="10" fill="none"/>
+<rect x="145" y="219.4" width="192" height="108" rx="6" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<path d="M145,235.4 L337,235.4" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/><circle cx="155" cy="227.4" r="2.5" fill="var(--key-900, #0017c1)"/><circle cx="164" cy="227.4" r="2.5" fill="var(--key-900, #0017c1)"/><circle cx="173" cy="227.4" r="2.5" fill="var(--key-900, #0017c1)"/>
+<text x="241" y="277.4" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予約の画面</text>
+<text x="241" y="296.4" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">React</text>
+</g>
+<g class="c4-node" data-c4-id="reserve.api" tabindex="0" role="button" aria-label="予約の API（詳細を見る）"><rect class="c4-ring" x="141" y="418.8" width="200" height="116" rx="10" fill="none"/>
+<rect x="145" y="422.8" width="192" height="108" rx="6" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="241" y="472.8" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予約の API</text>
+<text x="241" y="491.8" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">Node.js</text>
+</g>
+<g class="c4-node" data-c4-id="reserve.db" tabindex="0" role="button" aria-label="予約のデータベース（詳細を見る）"><rect class="c4-ring" x="12" y="621.6" width="200" height="116" rx="10" fill="none"/>
+<path d="M16,634.6 A96,9 0 0 1 208,634.6 L208,724.6 A96,9 0 0 1 16,724.6 Z" fill="var(--key-50, #e8f1fe)" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<path d="M16,634.6 A96,9 0 0 0 208,634.6" fill="none" stroke="var(--key-900, #0017c1)" stroke-width="1.5"/>
+<text x="112" y="680.1" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予約のデータベース</text>
+<text x="112" y="699.1" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">PostgreSQL</text>
+</g>
+<g class="c4-node" data-c4-id="calendar" tabindex="0" role="button" aria-label="予定表のサービス（詳細を見る）"><rect class="c4-ring" x="270" y="621.6" width="200" height="116" rx="10" fill="none"/>
+<rect x="274" y="625.6" width="192" height="108" rx="6" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="370" y="674.6" font-size="14" text-anchor="middle" font-weight="700" fill="var(--gray-900, #1a1a1a)">予定表のサービス</text>
+<text x="370" y="695.6" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">社員の予定を持つ</text>
+</g>
+<g class="c4-edge" data-c4-from="employee" data-c4-to="reserve.web">
+<path d="M241,124 C241,151.6 241,184.6 241,211.8" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M241,218.8 L236.5,210.8 L245.5,210.8 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve.web" data-c4-to="reserve.api">
+<path d="M241,327.4 C241,354.4 241,388 241,415.2" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M241,422.2 L236.5,414.2 L245.5,414.2 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve.api" data-c4-to="reserve.db">
+<path d="M206.8,530.8 C189.4,557.8 167.8,592 150.3,619.4" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M146.6,625.3 L147.1,616.1 L154.7,620.9 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-edge" data-c4-from="reserve.api" data-c4-to="calendar">
+<path d="M275.2,530.8 C292.6,558.4 314.2,592 332.3,620" fill="none" stroke="var(--gray-800, #333333)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M336.1,625.8 L327.9,621.6 L335.5,616.7 Z" fill="var(--gray-800, #333333)"/>
+</g>
+<g class="c4-label" data-c4-from="employee" data-c4-to="reserve.web">
+<rect x="244.3" y="160.9" width="76" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="282.3" y="175.9" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">① 予約する</text>
+</g>
+<g class="c4-label" data-c4-from="reserve.web" data-c4-to="reserve.api">
+<rect x="243.6" y="363.9" width="88" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="287.6" y="378.9" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">② 予約を送る</text>
+</g>
+<g class="c4-label" data-c4-from="reserve.api" data-c4-to="reserve.db">
+<rect x="178.5" y="578.3" width="112" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="234.5" y="593.3" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">③ 予約を登録する</text>
+</g>
+<g class="c4-label" data-c4-from="reserve.api" data-c4-to="calendar">
+<rect x="306.9" y="557.9" width="88" height="20" rx="4" fill="var(--figure-bg, #ffffff)"/>
+<text x="350.9" y="572.9" font-size="12" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">④ 予定を送る</text>
+</g>
+</svg>
+</div>
+<div class="c4-info" aria-live="polite">
+<p class="c4-hint" hidden>箱を押すと、説明とつながりが出ます。</p>
+<div class="c4-detail" data-c4-view="booking" data-c4-id="employee" hidden><p class="c4-detail-title">社員</p><dl class="c4-detail-list"><dt>説明</dt><dd>会議室を予約する</dd><dt>出ていく線</dt><dd><ul><li>「予約の画面」へ：① 予約する</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="booking" data-c4-id="reserve.web" hidden><p class="c4-detail-title">予約の画面</p><dl class="c4-detail-list"><dt>技術</dt><dd>React</dd><dt>入ってくる線</dt><dd><ul><li>「社員」から：① 予約する</li></ul></dd><dt>出ていく線</dt><dd><ul><li>「予約の API」へ：② 予約を送る</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="booking" data-c4-id="reserve.api" hidden><p class="c4-detail-title">予約の API</p><dl class="c4-detail-list"><dt>技術</dt><dd>Node.js</dd><dt>入ってくる線</dt><dd><ul><li>「予約の画面」から：② 予約を送る</li></ul></dd><dt>出ていく線</dt><dd><ul><li>「予約のデータベース」へ：③ 予約を登録する</li><li>「予定表のサービス」へ：④ 予定を送る</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="booking" data-c4-id="reserve.db" hidden><p class="c4-detail-title">予約のデータベース</p><dl class="c4-detail-list"><dt>技術</dt><dd>PostgreSQL</dd><dt>入ってくる線</dt><dd><ul><li>「予約の API」から：③ 予約を登録する</li></ul></dd></dl></div>
+<div class="c4-detail" data-c4-view="booking" data-c4-id="calendar" hidden><p class="c4-detail-title">予定表のサービス</p><dl class="c4-detail-list"><dt>説明</dt><dd>社員の予定を持つ</dd><dt>入ってくる線</dt><dd><ul><li>「予約の API」から：④ 予定を送る</li></ul></dd></dl></div>
+</div>
+        <figcaption>図3　会議室を予約する流れ（LikeC4 の動的ビュー booking）</figcaption>
+      </figure>
+      <ol class="circled">
+        <li>社員が、予約の画面で会議室を予約する。</li>
+        <li>画面が、予約の API に予約を送る。</li>
+        <li>API が、予約のデータベースに予約を登録する。</li>
+        <li>API が、予定表のサービスに予定を送る。</li>
+      </ol>
+    </section>
+
+    <section class="section" id="compare" aria-labelledby="compare-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="compare-title">3. 違い</h2>
+      <p>2 つの描き方の違いは、書く単位にある。Mermaid は図を書き、LikeC4 はシステムを書く。</p>
+
+      <div class="table-wrap">
+        <table class="data">
+          <caption>表1　Mermaid と LikeC4 の違い</caption>
+          <thead>
+            <tr>
+              <th scope="col">観点</th>
+              <th scope="col">Mermaid</th>
+              <th scope="col">LikeC4</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">書くもの</th>
+              <td>図 1 枚ごとに <code>.mmd</code> を 1 つ</td>
+              <td>システムのモデルを <code>.c4</code> に 1 回。図はビューで選ぶ</td>
+            </tr>
+            <tr>
+              <th scope="row">図を何枚も描くとき</th>
+              <td>図ごとに、同じ箱を書き直す</td>
+              <td>全体・中・流れの図が、同じモデルから出る。名前を直すと、すべての図が変わる</td>
+            </tr>
+            <tr>
+              <th scope="row">読む人の操作</th>
+              <td>拡大して見るだけ</td>
+              <td>箱を押すと、説明とつながりが出る。全体の図から中の図へ移れる</td>
+            </tr>
+            <tr>
+              <th scope="row">箱の形</th>
+              <td>四角・角の丸い箱・円柱など</td>
+              <td>人・ブラウザ・データベース・待ち行列など、構成図向けの形</td>
+            </tr>
+            <tr>
+              <th scope="row">線</th>
+              <td>縦と横に折れる。線の名前は枠で囲む</td>
+              <td>曲線。LikeC4 の標準では破線</td>
+            </tr>
+            <tr>
+              <th scope="row">要る道具</th>
+              <td>スキルの部品（<code>npm install</code>）だけ</td>
+              <td>加えて LikeC4（初めに 1 回だけ入れる。約 190MB）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <span class="note-label"><span class="icon" data-icon="info"></span>補足</span>
+        <p>どちらの図も、色はデジタル庁の色で、ダークモードでは暗い配色に替わる。AWS の上の構成なら、AWS 公式のアイコンを使う AWS の構成図（<code>aws.mjs</code>）も選べる。</p>
+      </div>
+    </section>
+
+  </main>
+</div>

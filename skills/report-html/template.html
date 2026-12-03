@@ -944,6 +944,44 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .seq.js-on .seq-panel.is-hidden { visibility: hidden; height: 0; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .seq.js-on .seq-msg { transition: none; } }
 
+/* --- LikeC4 の構成図（.likec4。中身は scripts/likec4.mjs が作り、動きはページの最後のスクリプトが付ける）
+   箱を押すと、つながる線と箱のほかを薄くし、図の下（.c4-info）に詳細を出す。ビューが 2 つ以上あれば、図の上（.c4-bar）の「戻る」で切り替える。
+   拡大の枠の中でも同じように押して調べられる（.c4-on は、ページの図と、LikeC4 の図を開いている拡大の枠に付く）。
+   スクリプトが動かないとき（印刷も）は、どのビューの図も並べて出し、詳細の欄と操作は出さない --- */
+.figure-scroll > svg.likec4 + svg.likec4 { margin-top: var(--sp-3); }
+.likec4 .c4-ring { stroke: var(--key-900); stroke-width: 2.5; opacity: 0; }
+.c4-on .likec4 .c4-node { cursor: pointer; outline: none; }
+.c4-on .likec4 .c4-node:hover .c4-ring { opacity: 0.4; }
+.c4-on .likec4 .c4-node:focus-visible .c4-ring, .c4-on .likec4 .c4-node.is-selected .c4-ring { opacity: 1; }
+.c4-on .likec4 :is(.c4-node, .c4-edge, .c4-label) { transition: opacity 0.15s; }
+.c4-on .likec4.has-selection .is-dim { opacity: 0.2; }
+.c4-on .likec4.has-selection .c4-edge.is-related > path:first-child { stroke-width: 3; }
+/* 見せていないビューは、大きさを 0 にして隠す（やり取りの図の場面と同じく、display: none にしない） */
+.figure.c4-on .figure-scroll > svg.likec4.is-hidden { position: absolute; visibility: hidden; width: 0; height: 0; overflow: hidden; }
+.figure.c4-on .figure-scroll > svg.likec4 + svg.likec4 { margin-top: 0; }
+.c4-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); margin-bottom: var(--sp-2); }
+.c4-bar[hidden], .c4-info { display: none; }
+.figure.c4-on > .c4-info { display: block; margin-top: var(--sp-2); }
+.c4-where { font-size: 14px; color: var(--gray-700); }
+.c4-back, .c4-open { font: inherit; font-size: 14px; padding: 4px 12px; color: var(--key-900); background: var(--surface); border: 1px solid var(--key-900); border-radius: 6px; cursor: pointer; }
+.c4-hint { margin: 0; font-size: 14px; color: var(--gray-700); }
+.c4-detail { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--gray-200); border-radius: 8px; }
+.c4-detail[hidden] { display: none; }
+.c4-detail > p { margin: 0; }
+.c4-detail > .c4-detail-title { margin-bottom: var(--sp-1); font-weight: 700; }
+.c4-detail > .c4-detail-actions { margin-top: var(--sp-2); }
+.c4-detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--sp-2); margin: 0; }
+.c4-detail-list dt { color: var(--gray-700); }
+.c4-detail-list dd { margin: 0; }
+.c4-detail-list ul { margin: 0; padding-left: 1.2em; }
+/* 拡大の枠の中では、見せていないビューは出さない。図の上の操作は枠の上の帯に入れ、詳細は図の左下に重ねる（何も選んでいないときは出さない） */
+dialog.zoom .zoom-stage > svg.likec4.is-hidden { display: none; }
+dialog.zoom .zoom-bar > .c4-bar { order: 1; flex-basis: 100%; margin: 0; }
+dialog.zoom > .c4-info { position: absolute; left: var(--sp-3); bottom: var(--sp-3); display: block; width: min(440px, calc(100% - 2 * var(--sp-3))); max-height: 50%; overflow: auto; margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface); border: 1px solid var(--gray-200); border-radius: 8px; box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.3); }
+dialog.zoom > .c4-info:not(:has(.c4-detail:not([hidden]))) { display: none; }
+dialog.zoom > .c4-info .c4-detail { padding: 0; border: 0; }
+@media (prefers-reduced-motion: reduce) { .c4-on .likec4 :is(.c4-node, .c4-edge, .c4-label) { transition: none; } }
+
 /* --- 補足（中身を枠で囲むのは、これと開閉（.details）だけ。図とやり取りの図の枠は、白い背景に載せるためのもの） --- */
 .note {
   margin: var(--sp-3) 0;
@@ -1298,6 +1336,12 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
   .seq.js-on .seq-msg.is-current line { stroke: var(--gray-600); stroke-width: 1.5; }
   .seq.js-on .seq-msg.is-current text { font-weight: 400; fill: var(--gray-900); }
   .seq-arrowhead.is-current { fill: var(--gray-600); }
+  /* LikeC4 の構成図は、紙ではどのビューも並べ、押して選んだ所の強調を消す */
+  .c4-bar, .figure.c4-on > .c4-info { display: none; }
+  .figure.c4-on .figure-scroll > svg.likec4.is-hidden { position: static; visibility: visible; width: auto; height: auto; }
+  .figure.c4-on .figure-scroll > svg.likec4 + svg.likec4 { margin-top: var(--sp-3); }
+  .c4-on .likec4.has-selection .is-dim { opacity: 1; }
+  .c4-on .likec4 .c4-node:focus-visible .c4-ring, .c4-on .likec4 .c4-node.is-selected .c4-ring { opacity: 0; }
   a { color: inherit; text-decoration: none; }
 }
 
@@ -1799,7 +1843,10 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
    - .figure の中の図（手描きの SVG・Mermaid の SVG・画像）に「拡大して見る」ボタンを付ける。拡大の枠はこのボタンを押したときだけ開く（図をクリックしても開かない）
    - 拡大の枠の中では、ボタンかキーボード（+ / - / 0）で倍率を変え、ドラッグで送って見る。Esc か枠の外のクリックで閉じる
    - 枠の高さは、開くときにスクリプトで決める（CSS で画面の高さを基準にしない。Orca など、ページの高さに合わせて
-     枠を広げる表示先では、高さの基準が使えないため） */
+     枠を広げる表示先では、高さの基準が使えないため）
+   - LikeC4 の構成図（.likec4）は、全部のビューと、詳細の欄・「戻る」も写し、枠の中でも押して調べられるようにする
+     （押したときの動きは、LikeC4 の構成図のスクリプトの window.docSkillsC4 が付ける）。枠の中で切り替えた図は、閉じるとページの図にも引き継ぐ
+   - ドラッグは、押したまま少し動かしたときだけ始める（押した瞬間に枠がマウスの操作を受け取ると、LikeC4 の図の箱を押せないため） */
 (() => {
   const figures = [...document.querySelectorAll('.figure')];
   if (!figures.length || typeof HTMLDialogElement === 'undefined') return;
@@ -1833,7 +1880,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   let scale = 1;
   let fitScale = 1;
 
-  const sourceOf = fig => fig.querySelector(':scope > svg, :scope > img, :scope > .figure-scroll > svg');
+  const sourceOf = fig => fig.querySelector(':scope > svg, :scope > img, :scope > .figure-scroll > svg:not(.is-hidden)');
 
   const naturalSize = el => {
     if (el.tagName === 'IMG') return { w: el.naturalWidth, h: el.naturalHeight };
@@ -1850,16 +1897,39 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   };
 
   const zoomBy = f => { scale = Math.min(4, Math.max(0.25, scale * f)); apply(); };
+  const fitNow = () => {
+    const pad = 48;
+    fitScale = Math.min(1.5, (stage.clientWidth - pad) / natural.w, (parseFloat(stage.style.maxHeight) - pad) / natural.h);
+    scale = Math.max(fitScale, 1);
+    apply();
+  };
+
+  // LikeC4 の構成図を開いているとき: 開いた図・枠の中の動き・枠に足した部品（図の上の操作と詳細の欄）
+  let c4 = null;
 
   const open = fig => {
     const src = sourceOf(fig);
     if (!src) return;
     natural = naturalSize(src);
     // 複製しても id は変えない。Mermaid の図の CSS（#mmd-… {}）と矢印の参照が、そのまま複製にも効く
-    item = src.cloneNode(true);
-    item.removeAttribute('width');
-    item.removeAttribute('height');
-    stage.replaceChildren(item);
+    const copy = el => { const c = el.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); return c; };
+    if (fig.docSkillsC4 && window.docSkillsC4) {
+      const svgs = [...fig.querySelectorAll(':scope > .figure-scroll > svg.likec4')].map(copy);
+      const bar = fig.querySelector(':scope > .c4-bar')?.cloneNode(true) ?? null;
+      const info = fig.querySelector(':scope > .c4-info').cloneNode(true);
+      stage.replaceChildren(...svgs);
+      if (bar) title.after(bar);
+      dialog.append(info);
+      dialog.classList.add('c4-on');
+      c4 = { fig, parts: [bar, info].filter(Boolean) };
+      c4.ctl = window.docSkillsC4.attach({
+        svgs, info, bar, start: fig.docSkillsC4.stack(),
+        onShow: svg => { item = svg; natural = naturalSize(svg); if (dialog.open) fitNow(); },
+      });
+    } else {
+      item = copy(src);
+      stage.replaceChildren(item);
+    }
     title.textContent = fig.querySelector('figcaption')?.firstChild?.textContent?.trim() || i18n.pick('図', 'Figure');
 
     // ページの高さに合わせて表示先の枠が広がる場合（Orca など）は、拡大の枠をクリックした図の近くに出す
@@ -1875,10 +1945,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
     const barH = dialog.querySelector('.zoom-bar').offsetHeight;
     stage.style.maxHeight = `${Math.max(200, viewH * 0.9 - barH)}px`;
-    const pad = 48;
-    fitScale = Math.min(1.5, (stage.clientWidth - pad) / natural.w, (parseFloat(stage.style.maxHeight) - pad) / natural.h);
-    scale = Math.max(fitScale, 1);
-    apply();
+    fitNow();
   };
 
   for (const fig of figures) {
@@ -1907,17 +1974,28 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     if (e.key === '-') zoomBy(0.8);
     if (e.key === '0') { scale = fitScale; apply(); }
   });
-  dialog.addEventListener('close', () => stage.replaceChildren());
+  dialog.addEventListener('close', () => {
+    stage.replaceChildren();
+    if (!c4) return;
+    c4.fig.docSkillsC4.setStack(c4.ctl.stack());
+    c4.parts.forEach(el => el.remove());
+    dialog.classList.remove('c4-on');
+    c4 = null;
+  });
 
   // ドラッグで送って見る
   let drag = null;
   stage.addEventListener('pointerdown', e => {
-    drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
-    stage.setPointerCapture(e.pointerId);
-    stage.classList.add('is-dragging');
+    drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop, id: e.pointerId, moved: false };
   });
   stage.addEventListener('pointermove', e => {
     if (!drag) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+      drag.moved = true;
+      stage.setPointerCapture(drag.id);
+      stage.classList.add('is-dragging');
+    }
     stage.scrollLeft = drag.left - (e.clientX - drag.x);
     stage.scrollTop = drag.top - (e.clientY - drag.y);
   });
@@ -1990,6 +2068,130 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     btn('all').addEventListener('click', () => { step = msgs().length; render(false); });
     show(0);
     render(false);
+  });
+})();
+</script>
+<script>
+/* LikeC4 の構成図（.likec4。scripts/likec4.mjs が作る）を、押して調べられるようにする
+   - 箱を押す（Tab で移って Enter・Space でも）と、その箱を縁取り、つながる線と箱のほかを薄くして、図の下にその箱の詳細を出す。
+     もう一度押すか、図の空いた所を押すか、Esc で外す
+   - 中の図がある箱（右上に印がある）は、詳細の「中の図を見る」か、箱のダブルクリックで、同じ枠の中の図に切り替える。
+     図の上の「戻る」で元の図に戻る
+   - 拡大の枠（図の拡大表示のスクリプト）も、写した図に window.docSkillsC4.attach で同じ動きを付ける。
+     ページの図には fig.docSkillsC4（いまのビューの並びを読む stack と、並びを替える setStack）を置き、拡大の枠と行き来する
+   - スクリプトが動かないとき（印刷も）は、どのビューの図も並べて出し、詳細は出さない（見た目は CSS） */
+(() => {
+  // svgs: ビューの図、info: 詳細の欄、bar: 図の上の操作（ビューが 1 つならない）、scroll: 図の枠（ページの図だけ）、
+  // start: 最初に出すビューの並び（id）、onShow: ビューを切り替えたときに呼ぶ（拡大の枠が、図の大きさを合わせ直す）
+  const attach = ({ svgs, info, bar = null, scroll = null, start = null, onShow = null }) => {
+    const hint = info.querySelector('.c4-hint');
+    const details = [...info.querySelectorAll('.c4-detail')];
+    const detailOf = (svg, id) => details.find(d => d.dataset.c4View === svg.dataset.c4View && d.dataset.c4Id === id);
+    const byId = id => svgs.find(s => s.dataset.c4View === id);
+    // 枠の読み上げの名前の後ろ（「（横に送って見られます）」）。ビューを切り替えたら、その図の名前に付け直す
+    const suffix = scroll ? (scroll.getAttribute('aria-label') ?? '').slice((svgs[0].getAttribute('aria-label') ?? '').length) : '';
+    const stack = [];
+    const reset = ids => {
+      stack.splice(0, stack.length, ...(ids ?? []).map(byId).filter(Boolean));
+      if (!stack.length) stack.push(svgs[0]);
+    };
+    const now = () => stack[stack.length - 1];
+    const clear = () => {
+      for (const s of svgs) {
+        s.classList.remove('has-selection');
+        s.querySelectorAll('.is-selected, .is-dim, .is-related').forEach(el => el.classList.remove('is-selected', 'is-dim', 'is-related'));
+      }
+      details.forEach(d => { d.hidden = true; });
+      if (hint) hint.hidden = false;
+    };
+    const showView = () => {
+      clear();
+      svgs.forEach(s => s.classList.toggle('is-hidden', s !== now()));
+      if (scroll) {
+        scroll.setAttribute('aria-label', (now().getAttribute('aria-label') ?? '') + suffix);
+        scroll.scrollLeft = 0;
+      }
+      if (bar) {
+        bar.hidden = stack.length < 2;
+        if (stack.length > 1) bar.querySelector('.c4-back').textContent = bar.dataset.c4Back.replace('%s', stack[stack.length - 2].dataset.c4Title);
+        bar.querySelector('.c4-where').textContent = stack.map(s => s.dataset.c4Title).join(' › ');
+      }
+      onShow?.(now());
+    };
+    const go = viewId => {
+      const target = byId(viewId);
+      if (!target || target === now()) return;
+      stack.push(target);
+      showView();
+      scroll?.focus({ preventScroll: true });
+    };
+    const select = node => {
+      const svg = node.ownerSVGElement;
+      const id = node.dataset.c4Id;
+      const again = node.classList.contains('is-selected');
+      clear();
+      if (again) return;
+      // 選んだ箱（境目なら、その中の箱も含む）と外を結ぶ線を強め、その線の先の箱と、それを囲む境目のほかを薄くする
+      const inside = x => x === id || x.startsWith(`${id}.`);
+      const related = new Set([id]);
+      svg.querySelectorAll('.c4-edge, .c4-label').forEach(el => {
+        const a = el.dataset.c4From, b = el.dataset.c4To;
+        const hit = inside(a) !== inside(b);
+        el.classList.add(hit ? 'is-related' : 'is-dim');
+        if (hit) { related.add(a); related.add(b); }
+      });
+      svg.querySelectorAll('.c4-node').forEach(el => {
+        const x = el.dataset.c4Id;
+        if (!(related.has(x) || inside(x) || [...related].some(r => r.startsWith(`${x}.`)))) el.classList.add('is-dim');
+        if (x === id) el.classList.add('is-selected');
+      });
+      svg.classList.add('has-selection');
+      if (hint) hint.hidden = true;
+      const detail = detailOf(svg, id);
+      if (detail) detail.hidden = false;
+    };
+    for (const svg of svgs) {
+      svg.addEventListener('click', ev => {
+        const node = ev.target.closest('.c4-node');
+        if (node) select(node); else clear();
+      });
+      svg.addEventListener('dblclick', ev => {
+        const node = ev.target.closest('.c4-node');
+        const nav = node && detailOf(svg, node.dataset.c4Id)?.querySelector('.c4-open')?.dataset.c4Nav;
+        if (nav) go(nav);
+      });
+      svg.addEventListener('keydown', ev => {
+        const node = ev.target.closest?.('.c4-node');
+        if (node && (ev.key === 'Enter' || ev.key === ' ')) {
+          ev.preventDefault();
+          select(node);
+        } else if (ev.key === 'Escape') clear();
+      });
+    }
+    info.addEventListener('click', ev => {
+      const open = ev.target.closest('.c4-open');
+      if (open) go(open.dataset.c4Nav);
+    });
+    bar?.querySelector('.c4-back').addEventListener('click', () => {
+      if (stack.length < 2) return;
+      stack.pop();
+      showView();
+    });
+    reset(start);
+    showView();
+    return {
+      stack: () => stack.map(s => s.dataset.c4View),
+      setStack: ids => { reset(ids); showView(); },
+    };
+  };
+  window.docSkillsC4 = { attach };
+
+  document.querySelectorAll('.figure').forEach(fig => {
+    const svgs = [...fig.querySelectorAll(':scope > .figure-scroll > svg.likec4[data-c4-view]')];
+    const info = fig.querySelector(':scope > .c4-info');
+    if (!svgs.length || !info) return;
+    fig.classList.add('c4-on');
+    fig.docSkillsC4 = attach({ svgs, info, bar: fig.querySelector(':scope > .c4-bar'), scroll: svgs[0].parentElement });
   });
 })();
 </script>

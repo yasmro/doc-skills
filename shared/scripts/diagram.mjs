@@ -1,4 +1,4 @@
-// 図を JSON から描くスクリプト（aws.mjs・flow.mjs・timeline.mjs）が共通に使う部品。
+// 図を JSON から描くスクリプト（aws.mjs・flow.mjs・timeline.mjs・likec4.mjs）が共通に使う部品。
 // - 引数と入力の読み込み、日英の名前の取り出し（cli）
 // - 文字の幅の見積もりと折り返し（textWidth・wrap）
 // - グリッドに置いたノードを結ぶ線の道筋（routeLinks）、線の端の散らし方（spreadPorts）、線の名前の置き場所（placeLabels）
@@ -354,15 +354,21 @@ export const shorten = (pts, atStart) => {
 // --- 出力 ---
 // 図の枠（.figure）の内側の幅。本文の幅 800px から、左右の余白 24px と枠線 1px を引いたもの（mermaid.mjs と同じ）
 export const FIGURE_INNER_WIDTH = 750;
-// 知らせを標準エラーに出し、SVG を横に送れる枠（.figure-scroll）で包んで標準出力に出す。hint は、図が広すぎるときに先に試すこと
-export function output({ svg, width, alt, lang, warnings, hint }) {
+// 知らせを標準エラーに出し、SVG を横に送れる枠（.figure-scroll）で包んで標準出力に出す。hint は、図が広すぎるときに先に試すこと。
+// fit が true なら、図の枠の幅に合わせて縮めて見せる枠（.figure-fit。slide-html）で包み、幅の注意は出さない。
+// before と after は、枠の前と後ろに出す HTML（likec4.mjs の、図の上の操作と図の下の詳細の欄）
+export function output({ svg, width, alt, lang, warnings, hint, fit = false, before = '', after = '' }) {
   for (const w of warnings) console.error(w);
+  if (fit) {
+    process.stdout.write(`<div class="figure-fit">\n${svg}\n</div>\n`);
+    return;
+  }
   if (width > FIGURE_INNER_WIDTH) {
     console.error(`この図は幅 ${width}px で、図の枠の内側の幅（${FIGURE_INNER_WIDTH}px）より広い。縮めずに横に送って見る図になる。`);
     console.error(hint);
     console.error(lang === 'en' ? 'figcaption に「(scroll sideways to see all)」と書くこと。' : 'figcaption に「（横に送って見られます）」と書くこと。');
   }
   process.stdout.write(
-    `<div class="figure-scroll" tabindex="0" role="region" aria-label="${escAttr(alt)}${lang === 'en' ? ' (scroll sideways to see all)' : '（横に送って見られます）'}">\n${svg}\n</div>\n`,
+    `${before}<div class="figure-scroll" tabindex="0" role="region" aria-label="${escAttr(alt)}${lang === 'en' ? ' (scroll sideways to see all)' : '（横に送って見られます）'}">\n${svg}\n</div>\n${after}`,
   );
 }
