@@ -4,7 +4,7 @@
 
 見本は `examples/types-handout.html`（配る資料の大きさ・テーマ dads-gen）にある。どの見本も同じ話（本社の会議室の予約の仕組みを入れ替える、経営会議の資料）で作った。見本の元は `types/handout.html` で、各スライドの話す人のメモに、使った部品を書いた。
 
-数字・メーター・章の現在地を使う型は、`examples/types-dashboard.html`（映す大きさ・テーマ glass）にも見本がある。風力発電所の 7 月の運転報告の話で作った 12 枚で、元は `types/dashboard.html`。関係や流れの図の部品（chart.mjs の図と、CSS で組む図）の書き方は `diagrams.md` にある。
+数字とメーターを使う型は、`examples/types-dashboard.html`（映す大きさ・テーマ glass）にも見本がある。風力発電所の 7 月の運転報告の話で作った 12 枚で、元は `types/dashboard.html`。関係や流れの図の部品（chart.mjs の図と、CSS で組む図）の書き方は `diagrams.md` にある。
 
 ## 目的から型を選ぶ
 
