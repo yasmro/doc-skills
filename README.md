@@ -125,6 +125,20 @@ node scripts/apply-grain.mjs <HTML> ruby --dark   # 用意した 10 組から選
 - 用意した 10 組は、利用者が見本として見せた Grain Orbs の色を OKLCH で書いたもの。値と計算は `shared/scripts/grain.mjs` にある
 - 文字の後ろのコントラスト比は、check.mjs と check-slides.mjs が、文字を消して写した画像の明るさで確かめる（`shared/scripts/bg-contrast.mjs`）
 
+## すりガラスの見た目（glass）
+
+両方のスキルで、淡い青灰の背景に、すりガラスのカードを浮かせる見た目（glass）を選べる。利用者が見本に見せたダッシュボードの画像 5 枚から、共通する見た目を取り出したもの。現在地と強める数字は黒に近い紺で塗り、推奨の所には細い斜線の模様（ハッチング）を端だけに置く。標準の見た目は変わらない。
+
+| スキル | 入れ方 | 替わる所 |
+|---|---|---|
+| slide-html | テーマ `glass`（`node scripts/apply-theme.mjs <HTML> glass`） | 背景・段組み・流れ・コード・表・数字のカード。章の区切りに、章の現在地（全部の章を並べ、今の章だけを濃く太く出す）を出す |
+| report-html | 見た目 `glass`（`node scripts/apply-look.mjs <HTML> glass`） | ページの背景、目次のカード（上の端に青いにじみ）、目次の現在地、図・コード・補足の角と影、数字のカード。暗い配色もある。印刷では標準の見た目に戻す |
+
+- どちらのスキルにも、数字（`.kpis`）の増減のバッジ（`.kpi-delta`）と、目盛りのメーター（`.meters`。1つの値を上限・目標と比べる）を足した。どの見た目・テーマでも使える
+- slide-html の章の現在地（`.section-tabs`）は、ほかのテーマでも、章の区切りに空の `ol.section-tabs` を置けば出る
+- 画像にあった円グラフ・ドーナツ・円のゲージ・鮮やかな 3 色のグラフは、グランドルール（黒と2色・円グラフを使わない）に合わないので取り入れていない
+- 見本は、slide-html の `examples/types-dashboard.html`（風力発電所の運転報告の 12 枚）と `examples/glass.html`、report-html の `examples/<見本>-glass.html`
+
 ## 言語
 
 資料は日本語で書く。report-html は、1 つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の SKILL.md の「日英を切り替えるとき」）。英語の文の書き方は、いまはその節の短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。

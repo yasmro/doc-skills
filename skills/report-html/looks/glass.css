@@ -1,0 +1,169 @@
+/* @look glass
+   淡い青灰の背景に、目次をすりガラスのカードで浮かせる。目次の現在地と強める数字は黒に近い紺、推奨の行は斜線の模様
+   利用者が見本に見せたダッシュボードの画像 5 枚（2026年12月）から、共通する見た目を取り出したもの。slide-html のテーマ glass と同じ色の組。
+   - ページの背景は、左上から光が差すグラデーション。目次は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）に載せ、
+     上の端に青いにじみを置く。本文は枠で囲まず、ページの背景にそのまま置く（利用者の指示。本文を囲むと、図や数字のカードと枠が重なって見えるため）
+   - 本文の中の区切りは、標準の見た目と同じく線と見出しにする。図・コード・補足・開閉は、白いカードにして角を丸め、淡い影を付ける
+   - カードの縁は、枠線（border）ではなく 1px の影（box-shadow の広がり）で描く。枠線の幅が辺ごとに違うと（注意の左の 4px）、
+     丸めた角で線が曲がってそろわないため。枠線は透明にして幅だけ残し、中の余白は標準の見た目と同じにする（利用者の指示）
+   - 目次の現在地（いまの節）は、黒に近い紺（--current）で塗る。数字（.kpis）は、細い字（300）のカードにし、強める数字は紺のカードにする
+   - 表の推奨の行は、左の端に細い斜線の模様（--hatch-lines）を置き、右へ消す（本文の後ろに線を通さない）
+   - 暗い配色では、背景を暗い青灰にし、現在地は明るい色で塗る
+   - 背景は止めた絵（グラデーション）なので、すりガラスのぼかし（backdrop-filter）は使わない。印刷では、標準の見た目に戻す（画面のときだけ効かせる）
+   - ページの背景のグラデーションは body::before に描き、body には単色の --page-bg（グラデーションのいちばん暗い色）を残す。check.mjs のコントラストの検査は、
+     背景に画像やグラデーションのある要素の中を調べないので、文字の後ろには画像を置かない（斜線の行も、文字のある所では色を重ねるだけ）
+   文字の色はトークンのまま。どれも、文字の後ろの背景に対して 4.5:1 以上ある（check.mjs が明るい配色と暗い配色の両方で確かめる） */
+@media screen {
+  :root {
+    /* 明るい配色の背景は、標準の見た目のページ（oklch(98.51% 0 0)）に近い明るさにし、青みをわずかに足す（利用者の指示） */
+    --page-bg: oklch(97.2% 0.006 252);
+    --surface: oklch(100% 0 0);
+    --figure-bg: var(--surface);
+    --glass-bg: radial-gradient(ellipse 90% 70% at 0% 0%, oklch(100% 0 0), transparent 70%), linear-gradient(160deg, oklch(98.8% 0.003 250), oklch(97.2% 0.006 252));
+    --glass-panel: oklch(100% 0 0 / 0.72);
+    --glass-line: oklch(93% 0.007 252);
+    --glass-edge: oklch(92% 0.008 252);
+    --glass-shadow: 0 32px 64px -32px oklch(42% 0.06 255 / 0.32), 0 2px 10px -4px oklch(42% 0.06 255 / 0.12);
+    --glass-shadow-sm: 0 12px 24px -16px oklch(42% 0.06 255 / 0.3), 0 1px 4px -2px oklch(42% 0.06 255 / 0.1);
+    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, oklch(82% 0.08 258 / 0.55), transparent 72%);
+    --current: oklch(25% 0.04 265);
+    --on-current: oklch(100% 0 0);
+    --on-current-sub: oklch(86% 0.02 260);
+    --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(55% 0.03 255 / 0.1) 8px 9.5px);
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page-bg: oklch(19% 0.012 262);
+    --surface: oklch(25% 0.014 260);
+    --glass-bg: radial-gradient(ellipse 90% 70% at 0% 0%, oklch(30% 0.025 258), transparent 70%), linear-gradient(160deg, oklch(22% 0.016 260), oklch(17% 0.012 262));
+    --glass-panel: oklch(26% 0.016 260 / 0.72);
+    --glass-line: oklch(100% 0 0 / 0.08);
+    --glass-edge: oklch(100% 0 0 / 0.1);
+    --glass-shadow: 0 32px 64px -32px oklch(0% 0 0 / 0.6), 0 2px 10px -4px oklch(0% 0 0 / 0.4);
+    --glass-shadow-sm: 0 12px 24px -16px oklch(0% 0 0 / 0.6), 0 1px 4px -2px oklch(0% 0 0 / 0.4);
+    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, oklch(45% 0.1 262 / 0.4), transparent 72%);
+    --current: oklch(92% 0.012 255);
+    --on-current: oklch(22% 0.03 265);
+    --on-current-sub: oklch(40% 0.02 262);
+    --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(100% 0 0 / 0.07) 8px 9.5px);
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    --page-bg: oklch(19% 0.012 262);
+    --surface: oklch(25% 0.014 260);
+    --glass-bg: radial-gradient(ellipse 90% 70% at 0% 0%, oklch(30% 0.025 258), transparent 70%), linear-gradient(160deg, oklch(22% 0.016 260), oklch(17% 0.012 262));
+    --glass-panel: oklch(26% 0.016 260 / 0.72);
+    --glass-line: oklch(100% 0 0 / 0.08);
+    --glass-edge: oklch(100% 0 0 / 0.1);
+    --glass-shadow: 0 32px 64px -32px oklch(0% 0 0 / 0.6), 0 2px 10px -4px oklch(0% 0 0 / 0.4);
+    --glass-shadow-sm: 0 12px 24px -16px oklch(0% 0 0 / 0.6), 0 1px 4px -2px oklch(0% 0 0 / 0.4);
+    --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, oklch(45% 0.1 262 / 0.4), transparent 72%);
+    --current: oklch(92% 0.012 255);
+    --on-current: oklch(22% 0.03 265);
+    --on-current-sub: oklch(40% 0.02 262);
+    --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(100% 0 0 / 0.07) 8px 9.5px);
+  }
+}
+
+@media screen {
+  /* ページの背景。body の後ろに、画面に固定して描く */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--glass-bg), var(--page-bg);
+    pointer-events: none;
+  }
+
+  /* 目次を、すき間を空けて浮かせる */
+  .layout { grid-template-columns: 304px minmax(0, 1fr); }
+  .sidebar {
+    top: var(--sp-2);
+    height: calc(100vh - var(--sp-4));
+    margin: var(--sp-2) 0 var(--sp-2) var(--sp-2);
+    border: 1px solid transparent;
+    border-radius: 24px;
+    background: var(--glass-panel);
+    box-shadow: 0 0 0 1px var(--glass-line), var(--glass-shadow);
+  }
+  .is-embedded .sidebar { height: calc(860px - var(--sp-4)); }
+  /* 目次のカードの上の端の、青いにじみ。項目の文字の後ろに画像を置かないよう、::before に描く */
+  .sidebar { isolation: isolate; }
+  .sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 240px;
+    border-radius: 24px 24px 0 0;
+    background: var(--glass-glow);
+    pointer-events: none;
+  }
+
+  /* 目次の項目。マウスを乗せると白いカードになり、いまの節は紺で塗る */
+  .nav-list > li > a { border-radius: 12px; }
+  .nav-list > li > a:hover { background: var(--surface); box-shadow: var(--glass-shadow-sm); }
+  .nav-list > li > a[aria-current] { background: var(--current); box-shadow: var(--glass-shadow-sm); }
+  .nav-list > li > a[aria-current] .nav-name { color: var(--on-current); }
+  .nav-list > li > a[aria-current] .nav-status { color: var(--on-current-sub); }
+  .nav-sub { border-left-color: var(--glass-edge); }
+  .nav-sub a:hover { background: var(--surface); }
+  .nav-sub a[aria-current] { color: var(--gray-900); }
+  .nav-sub a[aria-current]::before { background: var(--current); }
+  .icon-button { border-radius: 10px; }
+
+  /* 本文の中の部品。角を丸め、1px の影の縁と淡い影で浮かせる */
+  .figure, pre, .note, .details, .page-nav a {
+    border-color: transparent;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm);
+  }
+  .code-block > pre { border-radius: 16px; }
+  .details > summary { border-radius: 15px; }
+  .details[open] > summary { border-radius: 15px 15px 0 0; }
+  /* 注意は、黄色の縁を 4 辺とも同じ 1px にする（「注意」のラベルとアイコンで、補足と見分ける） */
+  .note-warning { border-left-width: 1px; box-shadow: 0 0 0 1px var(--yellow-1100), var(--glass-shadow-sm); }
+  @media (hover: hover) {
+    .page-nav a:hover { border-color: transparent; box-shadow: 0 0 0 2px var(--key-900), var(--glass-shadow-sm); }
+  }
+  kbd { border-color: transparent; box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm); }
+  .summary {
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: 0 16px 16px 0;
+    background: color-mix(in oklab, var(--key-50) 72%, transparent);
+  }
+
+  /* 表の推奨の行。左の端に斜線の模様を置き、右へ消す */
+  table.data tr.is-recommended { background: linear-gradient(to right, transparent, var(--key-50) 240px), var(--hatch-lines), var(--key-50); }
+
+  /* 数字。白いカードに細い字で出し、単位は灰色にする。強める数字は紺のカード */
+  .kpis { gap: var(--sp-2); }
+  .kpi, .kpi.is-key {
+    padding: var(--sp-3);
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm);
+  }
+  .kpi.is-key { background: var(--current); box-shadow: 0 0 0 1px var(--current), var(--glass-shadow-sm); }
+  .kpi-label { font-weight: 400; }
+  .kpi-value { font-size: 40px; font-weight: 300; letter-spacing: -0.03em; }
+  .kpi-value small { color: var(--gray-700); font-weight: 400; }
+  .kpi.is-key :is(.kpi-value, .kpi-value small) { color: var(--on-current); }
+  .kpi.is-key :is(.kpi-label, .kpi-compare) { color: var(--on-current-sub); }
+  .kpi.is-key .kpi-delta { background: color-mix(in oklab, var(--on-current) 16%, transparent); color: var(--on-current); }
+
+  /* メーター。帯は白いカードの上の目盛りにし、印は紺にする */
+  .meter-bar { box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm); }
+  .meter-bar { --meter-mark: var(--current); }
+}
+
+/* 画面が狭いときは、目次を本文の上に置き、画面の幅いっぱいのカードにする */
+@media screen and (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { height: auto; margin: var(--sp-1) var(--sp-1) 0; }
+  .is-embedded .sidebar { height: auto; }
+}

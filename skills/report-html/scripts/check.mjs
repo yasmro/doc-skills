@@ -13,6 +13,7 @@
 //       * 外部へ通信する読み込み（http:// や https:// の src・href・@import）。
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
+//       * 比べる相手（.kpi-compare）のない数字（.kpi）。上限・目標の印（.meter-target）か、値・範囲（--value・--max）のないメーター（.meters）
 //       * 目次の見出しの一覧（.nav-sub）で、読んでいる見出しが強調されない（見出しへ移って試す）
 //       * 目次の決まり（SKILL.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
 //       * グレイングラデーション（apply-grain.mjs）の題名の帯で、文字の後ろの背景とのコントラスト比が 4.5:1 に届かない文字（画像の明るさで測る）
@@ -389,6 +390,18 @@ const anchors = await page.evaluate(() => {
 if (anchors.noLink) problems.push(`「#」のリンクが付いていない見出しがある（${anchors.noLink} 個。ページの最後のスクリプトが無いか、止まっている）`);
 for (const t of anchors.autoId) problems.push(`見出しに id がない（URL が番号になる。英語の短い id を付ける）: 「${t}」`);
 for (const id of anchors.duplicated) problems.push(`同じ id が 2 つ以上ある（リンクの移り先がずれる）: ${id}`);
+// 数字（.kpi）とメーター（.meters の行）は、比べる相手と並べる（SKILL.md の「部品の使い分け」）
+const compares = await page.evaluate(() => {
+  const label = el => (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+  return {
+    kpi: [...document.querySelectorAll('.kpi')].filter(k => !k.querySelector('.kpi-compare')?.textContent.trim()).map(label),
+    meter: [...document.querySelectorAll('.meters > li')].filter(m => !m.querySelector('.meter-target')?.textContent.trim()).map(label),
+    range: [...document.querySelectorAll('.meters > li')].filter(m => !getComputedStyle(m).getPropertyValue('--value').trim() || !getComputedStyle(m).getPropertyValue('--max').trim()).map(label),
+  };
+});
+for (const t of compares.kpi) problems.push(`数字に比べる相手がない（.kpi-compare に前の値・目標などを書く）: 「${t}」`);
+for (const t of compares.meter) problems.push(`メーターに比べる相手がない（.meter-target の中に上限・目標の名前と値を書き、--target に位置を書く）: 「${t}」`);
+for (const t of compares.range) problems.push(`メーターの値か範囲がない（.meters の --max と、各行の --value を書く）: 「${t}」`);
 
 // 目次の決まり（SKILL.md の「目次の決まり」）。目次があるときだけ調べる
 const toc = await page.evaluate(() => {

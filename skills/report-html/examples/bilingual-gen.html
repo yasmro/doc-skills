@@ -21,13 +21,14 @@
    日本語の資料の書体（英数字の大きさを日本語に合わせる・書体の並び・字形の機能）
    英数字の書体は、同じ文字の大きさでも日本語（LINE Seed JP）より小さく見える。
    size-adjust は @font-face の中でしか使えないので、英数字の書体を別名で登録し直し、そこで大きくする。
-   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）
+   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）。300（Light）は、slide-html のテーマ glass と report-html の見た目 glass の数字が使う
    - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
      jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
    - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
      110% だと大文字はそろうが、小文字が 4% ほど大きくなる
    - unicode-range で英数字と欧文の記号だけに絞る。日本語の文に入る記号（かっこ・中黒など）は日本語の書体で出す
    ============================================================ */
+@font-face { font-family: 'Report Puvi'; font-weight: 300; src: local('ZohoPuvi-Light'), local('Zoho Puvi Light'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
@@ -1024,6 +1025,123 @@ table.data .is-recommended { background: var(--key-50); }
   line-height: 1.7;
 }
 
+/* --- 数字と比べる相手。数字だけを並べず、.kpi-compare に比べる相手（前の値・目標）を必ず書く ---
+   .kpis ＞ .kpi ＞ .kpi-label ＋ .kpi-value（単位は <small>。小数を小さくするときは <small class="kpi-decimal">）＋ .kpi-compare。
+   枠で囲まず、上の灰色の線で区切る。横に並べる数は style="--n: 4"（既定は 3）。強める数字は .kpi.is-key（数字と上の線がキーカラー）。
+   名前・数字・比べる相手の行は、どの数字でも同じ高さにそろえる（名前が 2 行になっても、数字の位置がずれない）。
+   増減は .kpi-compare の頭に .kpi-delta（両端の丸い枠）で書き、比べる相手の言葉を後ろに続ける */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: var(--sp-3) 0;
+}
+.kpi {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 4px;
+  align-content: start;
+  padding-top: var(--sp-2);
+  border-top: 2px solid var(--gray-200);
+}
+.kpi.is-key { padding-top: calc(var(--sp-2) - 2px); border-top: 4px solid var(--key-900); }
+.kpi-label { font-size: 14px; font-weight: 700; color: var(--gray-700); }
+.kpi-value {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kpi-value small { margin-left: 0.15em; font-size: 16px; letter-spacing: 0; }
+.kpi-value small.kpi-decimal { margin-left: 0; }
+.kpi.is-key .kpi-value { color: var(--key-900); }
+.kpi-compare { font-size: 14px; color: var(--gray-700); }
+.kpi-delta {
+  display: inline-block;
+  margin-right: var(--sp-1);
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--key-50);
+  color: var(--key-900);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 767px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* --- 目盛りのメーター。1つの値を、決まった範囲（0〜上限）の目盛りの上に置き、上限や目標の印と比べる ---
+   値どうしを比べるだけならグラフ（graph.mjs の hbar）を使う。ul.meters の --min（なければ 0）・--max に範囲、各行の --value に値、
+   --target に印の位置を書き、.meter-target の中の <span> に印の名前と値（「上限 80°C」）を書く（比べる相手。ないと check.mjs が問題として出す）。
+   値までを塗り、値の所に縦の線を引く。強める行は .is-key（キーカラー）、ほかの行は灰色。目盛りは 20 等分の細い線 */
+.meters {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: var(--sp-2);
+  row-gap: var(--sp-5);
+  margin: var(--sp-3) 0;
+  padding: 0 0 var(--sp-3);
+  list-style: none;
+}
+.meters > li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
+.meters > li + li { margin-top: 0; }
+.meter-label { font-weight: 700; }
+.meter-bar {
+  --pos: calc((var(--value) - var(--min, 0)) / (var(--max) - var(--min, 0)) * 100%);
+  --fill: var(--gray-420);
+  position: relative;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--gray-200);
+}
+/* 目盛り。帯の下の半分に描く。帯そのものには画像を置かない（check.mjs が、印の名前のコントラストを帯の色で測れるように） */
+.meter-bar::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0;
+  background: repeating-linear-gradient(90deg, var(--gray-200) 0 1px, transparent 1px 5%);
+}
+.meter-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--pos);
+  border-right: 3px solid var(--fill);
+  border-radius: 4px 0 0 4px;
+  background: color-mix(in oklab, var(--fill) 22%, transparent);
+}
+.meters > li.is-key .meter-bar { --fill: var(--key-900); }
+.meter-target {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: calc((var(--target) - var(--min, 0)) / (var(--max) - var(--min, 0)) * 100%);
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+}
+/* 印の線。名前（中の span）の後ろに色を置かないよう、線は ::before で描く */
+.meter-target::before { content: ""; position: absolute; inset: 0; border-radius: 1px; background: var(--meter-mark, var(--gray-900)); }
+.meter-target > span {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--gray-700);
+  white-space: nowrap;
+}
+.meter-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter-value small { margin-left: 0.1em; }
+.meters > li.is-key .meter-value { color: var(--key-900); }
+
 /* --- 図の拡大表示。ボタンと拡大の枠はページの最後のスクリプトが作る --- */
 .figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-2); }
 
@@ -1293,6 +1411,9 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 .page-tools { display: flex; justify-content: flex-end; gap: var(--sp-1); margin: 0 0 var(--sp-3); }
 @media print { .page-tools { display: none; } }
 </style>
+<!-- 見た目の差し替え。空なら上の見た目（白に近いページに、線と見出しで区切る）で出る。キーカラーとグレイングラデーションより前に置く。
+     手で書き換えず、scripts/apply-look.mjs で入れる（SKILL.md の「見た目を選ぶ」） -->
+<style id="look"></style>
 <!-- キーカラーの差し替え。空なら上の色（デジタル庁デザインシステムの青）で出る。
      手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「キーカラーを選ぶ」） -->
 <style id="colors"></style>

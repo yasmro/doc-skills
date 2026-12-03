@@ -14,6 +14,8 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `template.html` | 見本のページ。CSS と、すべての部品が入っている。毎回これをコピーして使う |
 | `fonts/` | 標準と違う書体（`gen`: Gen Interface JP、`gen-puvi`: Zoho Puvi と Gen Interface JP）。下の「書体を選ぶ」 |
 | `scripts/apply-fonts.mjs` | HTML の書体を、`fonts/` の書体に差し替える（`<style id="fonts">` の中身を入れ替える） |
+| `looks/` | 標準と違う見た目（`glass`: 淡い青灰の背景に、目次をすりガラスのカードで浮かせる）。下の「見た目を選ぶ」 |
+| `scripts/apply-look.mjs` | HTML の見た目を、`looks/` の見た目に差し替える（`<style id="look">` の中身を入れ替える） |
 | `scripts/apply-colors.mjs` | HTML のキーカラーを、カラーパレットに差し替える（`<style id="colors">` の中身を入れ替える）。下の「キーカラーを選ぶ」（リポジトリの `shared/` の写し） |
 | `scripts/make-palette.mjs` | 好きな 1 色から、カラーパレット（`palettes/<名前>.json`）を作り、コントラスト比を確かめる（リポジトリの `shared/` の写し） |
 | `scripts/palette.mjs` | 用意した 7 つのカラーパレットと、カラーパレットの計算。apply-colors.mjs と make-palette.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
@@ -39,7 +41,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `scripts/check.mjs` | HTML を画像にして、はみ出し・図の文字どうしの重なり・外部への読み込み・実際に使われた書体・拡大表示が開くか・コードにコピーのボタンが付いているか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・目次で読んでいる見出しが強調されるか・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。日英を切り替える資料では、日本語と英語の数の食い違いと訳し忘れを調べ、もう一方の言語でも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
 | `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd`・`bilingual-aws.json`・`bilingual-timeline.json` もある）。要素の見本の図の元は、AWS の構成図が `portal.json`、判断の流れが `flow-alert.json`、時間の流れが `timeline-release.json`、グラフが `graph-load-time.json`。デザインを直すときに、崩れていないかをここで見る |
-| `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る。書体ごとの見本（`elements-gen.html` など）と、カラーパレットごとの見本（`elements-colors-green.html` など）も作る。使えるアイコンの一覧のページ（`examples/icons.html`）も作る |
+| `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る。書体ごとの見本（`elements-gen.html` など）と、見た目ごとの見本（`elements-glass.html` など）と、カラーパレットごとの見本（`elements-colors-green.html` など）も作る。使えるアイコンの一覧のページ（`examples/icons.html`）も作る |
 | `reference/` | デジタル庁のデザイントークン（色・文字の値）の全体と、そのライセンス（リポジトリの `shared/` の写し） |
 
 ## 手順
@@ -99,7 +101,14 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
    node scripts/code-colors.mjs <出力した HTML>
    ```
 
-6. 書体を標準から変えるときは、`apply-fonts.mjs` で入れる（下の「書体を選ぶ」）。`<style id="fonts">` は手で書き換えない。
+6. 見た目を標準から変えるときは、`apply-look.mjs` で入れる（下の「見た目を選ぶ」）。`<style id="look">` は手で書き換えない。
+
+   ```bash
+   cd <スキルのフォルダ>
+   node scripts/apply-look.mjs <出力した HTML> glass
+   ```
+
+   書体を標準から変えるときは、`apply-fonts.mjs` で入れる（下の「書体を選ぶ」）。`<style id="fonts">` は手で書き換えない。
 
    ```bash
    cd <スキルのフォルダ>
@@ -197,6 +206,7 @@ node scripts/check.mjs <出力した HTML>
 
 - 出力したファイルのパス
 - 図の作り方（Mermaid・AWS の構成図・判断の流れ・時間の流れ・グラフ・手描き）と、その数
+- 標準と違う見た目・書体・キーカラー・グレイングラデーションを入れたなら、その名前
 - 6 で見つけて直したこと（なければ「なし」）
 - Artifact にしたなら、その URL と公開先の組織（`orgName`）。見せる範囲は、ページの共有（Share）メニューで決めること
 - 足りなかった道具と、そのために飛ばしたこと（「道具がそろっていないとき」。なければ書かない）
@@ -219,6 +229,22 @@ node scripts/check.mjs <出力した HTML>
 | ネット（書体の取り寄せ） | to-artifact.mjs が「書体のファイルを取り寄せられず」と出す | 公開しない（ネットがなければ公開もできない）。つながってからやり直す |
 
 ネットにつながっていないと、書体（Inter・LINE Seed JP・Fira Mono・Gen Interface JP）を Web から読めない。手元に入っている書体か、ヒラギノなどで表示される。崩れではないので、報告に一言添えるだけでよい。
+
+## 見た目を選ぶ
+
+見た目は 2 つから選ぶ。文字の大きさ・部品・書体・キーカラーはどちらでも同じ。一覧は `node scripts/apply-look.mjs --list` で出る。
+
+| 見た目 | 中身 | 使うとき |
+|---|---|---|
+| 標準（`default`） | 白に近いページに、灰色の線と見出しで区切る（下の「デザインの決まり」） | 指定がないとき |
+| `glass` | 淡い青灰の背景に、目次をすりガラスのカードで浮かせ、その上の端に青いにじみを置く。本文は枠で囲まず、背景にそのまま置く。目次の現在地（いまの節）と強める数字は黒に近い紺、表の推奨の行は左の端の斜線の模様。図・コード・補足・開閉は、角を丸めて淡い影を付ける。数字（`.kpis`）は、細い字のカードになる | 「ダッシュボードのように」「すりガラスで」「glass で」と頼まれたとき。slide-html のテーマ glass と同じ色の組で、スライドと資料の見た目をそろえたいとき |
+
+- 入れ方は「5. HTML に流し込む」の 6。標準に戻すときは `default` を渡す。
+- glass は、利用者が見本に見せたダッシュボードの画像 5 枚（2026年12月）から、共通する見た目を取り出したもの。本文の中の区切りは、標準と同じく線と見出しにする（枠で囲むのは、図・コード・補足・開閉・数字だけ）。
+- glass にも暗い配色がある。背景を暗い青灰にし、目次の現在地と強める数字は明るい色で塗る。文字の色はトークンのままで、check.mjs が明るい配色と暗い配色の両方でコントラスト比を確かめる。
+- 背景は止めた絵（グラデーション）なので、すりガラスのぼかし（backdrop-filter）は使わない。印刷では標準の見た目に戻す（紺のカードの白い文字は、背景を刷らない設定では消えるため）。
+- キーカラー（apply-colors.mjs）・グレイングラデーション（apply-grain.mjs）・書体（apply-fonts.mjs）と一緒に使える。`<style id="look">` は、キーカラーとグレイングラデーションの差し替えより前に置く（template.html のとおり）。
+- 見本は `examples/<見本>-glass.html`（`elements`・`pages`・`bilingual` の 3 種）。
 
 ## 書体を選ぶ
 
@@ -335,6 +361,8 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 | 丸数字の手順 | `<ol class="circled">` | リストの番号が ①②③ になる。図の中の線の名前に付けた ① などと合わせて読む手順を、図の下に書く。11 からは「11.」になる |
 | やり取りの図 | `.seq`（seq.mjs が作る） | シーケンス図を「次へ」で 1 手ずつ送って見せる。場面が 2 つ以上あればタブで切り替える。図の下に手順のリストが付き、印刷すると全部並ぶ（`svg-guidelines.md`） |
 | コード | `<pre><code class="language-…">` | `language-` のあとに言語の名前（`js`・`ts`・`html`・`css`・`json`・`yaml`・`bash`・`python`・`sql` など）を書き、`scripts/code-colors.mjs` で色を付ける。ログやコマンドの出力のように色の要らないものは、class を付けない。コードの中の `<` `>` `&` は `&lt;` `&gt;` `&amp;` で書く。コードの中のタグ（`<mark>` など）は、色を付けるときに外れる（外したものはスクリプトが知らせる）。check.mjs は、色を付けていないコードと、言語やコードを直したあとに付け直していないコードを、問題として出す |
+| 数字と比べる相手 | `.kpis` ＞ `.kpi` ＞ `.kpi-label` ＋ `.kpi-value`（単位は `<small>`）＋ `.kpi-compare` | 大事な数字を 2〜4 個並べる。数字だけを並べず、`.kpi-compare` に比べる相手（前の値・目標）を必ず書く（ないと check.mjs が問題として出す）。増減は `.kpi-compare` の頭に `<span class="kpi-delta">＋3.8秒</span>` と書き、比べる相手の言葉を後ろに続ける。小数を小さく出すときは `4<small class="kpi-decimal">.8</small><small>秒</small>`。横に並べる数は `style="--n: 4"`（既定は 3。幅 768px より狭い画面では 2）。強める数字は `.kpi.is-key`（標準では数字と上の線がキーカラー、glass では紺のカード）。名前・数字・比べる相手の行は、どの数字でも同じ高さにそろう |
+| メーター | `ul.meters`（`style="--max: 100"`）＞ `li`（`style="--value: 78; --target: 80"`。強める行は `.is-key`）＞ `.meter-label` ＋ `.meter-bar` ＋ `.meter-value`。`.meter-bar` の中に `.meter-target` ＞ `span`（印の名前） | 1つの値を、決まった範囲の目盛りの上に置き、上限や目標の印と比べる（処理の負荷と上限・進み具合と目標）。値どうしを比べるだけならグラフ（`hbar`）を使う。範囲の下の端が 0 でなければ `--min` も書く。行ごとに範囲が違うときは、`li` に `--max` を書く。`.meter-target` の `span` に、印の名前と値（「上限 80%」）を書く（ないと check.mjs が問題として出す）。円のゲージは使わない（`svg-guidelines.md` の「グラフ」） |
 | 補足 | `.note` | 本筋から外れる情報。ラベル（`.note-label`）の頭にアイコン `info` を置いてよい（`svg-guidelines.md` の「アイコン」） |
 | 注意 | `.note.note-warning` | 読み手がやる前に知っておくべきこと。ラベルの頭にアイコン `warning` を置いてよい |
 | 表 | `.table-wrap` > `table.data` | 横に長い表は `.table-wrap` の中で横に送れる。「画面」「回帰」のような短い区分の列は、セルに `.nowrap` を付けて字の途中で折り返さないようにする |
@@ -455,7 +483,8 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 1. 直す場所を決める。
    - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
+   - 標準と違う見た目は、`looks/<名前>.css` を直す。明るい配色の値と、暗い配色の値の 2 つの塊（画面の設定で効くものと、`data-theme="dark"` で効くもの）に、同じ値を書く。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
-2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html`、`blue` を除くカラーパレットごとに `examples/elements-colors-<カラーパレット>.html` もできる）。
+2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html`、`looks/` の見た目ごとに `examples/elements-<見た目>.html`、`blue` を除くカラーパレットごとに `examples/elements-colors-<カラーパレット>.html` もできる）。
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。書体にかかわる所を直したら、`examples/elements-gen.html` も確かめる。目次とページの切り替えにかかわる所を直したら、`examples/pages.html` も確かめる。見本には h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素が入っているので、直したところ以外が崩れていないかもここでわかる。
 4. 新しい部品や要素を足したら、`examples/elements.body.html` にも使う例を足し、この SKILL.md の「部品の使い分け」にも書く。
