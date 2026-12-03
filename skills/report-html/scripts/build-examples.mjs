@@ -5,6 +5,7 @@
 //   - examples/<名前>.body.html（本文だけ）を読み、template.html の <head> とページの最後のスクリプトで包んで
 //     examples/<名前>.html を書き出す
 //   - 書体（fonts/<書体>.css）ごとに、apply-fonts.mjs でその書体を入れた examples/<名前>-<書体>.html も書き出す
+//   - 見た目（looks/<見た目>.css）ごとに、apply-look.mjs でその見た目を入れた examples/<名前>-<見た目>.html も書き出す
 //   - 用意したカラーパレット（palette.mjs の PRESETS）ごとに、apply-colors.mjs でそのカラーパレットを入れた examples/<名前>-colors-<カラーパレット>.html も書き出す。
 //     blue は標準と同じ色なので作らない
 //   - apply-grain.mjs で、キーカラーから作ったグレイングラデーション（key）を入れた examples/<名前>-grain-key.html も書き出す（題名の帯が塗られる）。
@@ -48,6 +49,13 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
     writeFileSync(fontOut, readFileSync(out, 'utf8'));
     execFileSync(process.execPath, [join(root, 'scripts/apply-fonts.mjs'), fontOut, font], { stdio: 'pipe' });
     console.log(fontOut);
+  }
+  // 見た目（looks/<見た目>.css）ごとに、その見た目を入れた examples/<名前>-<見た目>.html も作る
+  for (const look of readdirSync(join(root, 'looks')).filter(x => x.endsWith('.css')).map(x => x.replace(/\.css$/, ''))) {
+    const lookOut = out.replace(/\.html$/, `-${look}.html`);
+    writeFileSync(lookOut, readFileSync(out, 'utf8'));
+    execFileSync(process.execPath, [join(root, 'scripts/apply-look.mjs'), lookOut, look], { stdio: 'pipe' });
+    console.log(lookOut);
   }
   // カラーパレットごとに、そのカラーパレットを入れた examples/<名前>-colors-<カラーパレット>.html も作る
   for (const colors of Object.keys(PRESETS).filter(x => x !== 'blue')) {

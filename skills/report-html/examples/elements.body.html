@@ -8,7 +8,7 @@
       <ul class="nav-list">
         <li><a href="#top"><span class="nav-name">要点</span><span class="nav-status">h1・題名の下の補足・要点</span></a></li>
         <li><a href="#bg"><span class="nav-name">1. 背景</span><span class="nav-status">h2〜h6・文中の要素</span></a></li>
-        <li><a href="#found"><span class="nav-name">2. わかったこと</span><span class="nav-status">表・補足・注意</span></a></li>
+        <li><a href="#found"><span class="nav-name">2. わかったこと</span><span class="nav-status">表・数字・メーター・補足・注意</span></a></li>
         <li><a href="#fix"><span class="nav-name">3. 直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
         <li><a href="#next"><span class="nav-name">4. 次にやること</span><span class="nav-status">チェックリスト</span></a></li>
       </ul>
@@ -152,6 +152,22 @@
           </tfoot>
         </table>
       </div>
+
+      <h3 id="found-kpi">目標の 1 秒との差</h3>
+      <p>どの画面も、目標の 1 秒を 2 秒以上こえている。いちばん遠いのは一覧ページだった。</p>
+      <div class="kpis">
+        <div class="kpi is-key"><span class="kpi-label">一覧ページ</span><span class="kpi-value">4<small class="kpi-decimal">.8</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">＋3.8秒</span>目標の 1 秒より</span></div>
+        <div class="kpi"><span class="kpi-label">検索ページ</span><span class="kpi-value">3<small class="kpi-decimal">.4</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">＋2.4秒</span>目標の 1 秒より</span></div>
+        <div class="kpi"><span class="kpi-label">設定ページ</span><span class="kpi-value">3<small class="kpi-decimal">.1</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">＋2.1秒</span>目標の 1 秒より</span></div>
+      </div>
+
+      <h3 id="found-meter">混む時間帯のデータベースの余裕</h3>
+      <p>平日の 9 時台は、データベースの処理の負荷が上限の近くまで上がる。まとめて1回で取るように直すと、問い合わせの数が減り、負荷も下がる見込み。</p>
+      <ul class="meters" style="--max: 100">
+        <li class="is-key" style="--value: 78; --target: 80"><span class="meter-label">処理の負荷</span><span class="meter-bar"><span class="meter-target"><span>上限 80%</span></span></span><span class="meter-value">78<small>%</small></span></li>
+        <li style="--value: 60; --target: 80"><span class="meter-label">接続の数</span><span class="meter-bar"><span class="meter-target"><span>上限 80%</span></span></span><span class="meter-value">60<small>%</small></span></li>
+        <li style="--value: 52; --target: 80"><span class="meter-label">メモリ</span><span class="meter-bar"><span class="meter-target"><span>上限 80%</span></span></span><span class="meter-value">52<small>%</small></span></li>
+      </ul>
 
       <div class="note">
         <span class="note-label"><span class="icon" data-icon="info"></span>補足</span>

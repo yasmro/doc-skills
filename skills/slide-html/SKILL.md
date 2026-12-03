@@ -27,9 +27,9 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `numbers.md` | 数値とグラフ。素材にない数値を作らない決まり、わからない値の〈…〉、グラフの選び方と見た目、`chart.mjs` の書き方 |
 | `diagrams.md` | 図の部品。関係や流れの図（chart.mjs の関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）、ヒートマップ、CSS で組む図（マトリクス・ピラミッド・組織図・レイヤー・数式・積んだ箱）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方。手順 8 で使う |
-| `themes/` | テーマ。`dads`（標準。デジタル庁の青と紫・LINE Seed JP）、`navy-gold`（ガイドの見た目に近い金色と紺・明朝の見出し）、`soft-shadow`（うすい青灰色の背景と青。部品を影で浮かせる。書体は dads と同じで、題名は太さ 700）、`dads-gen`（dads と同じ色で、書体を Gen Interface JP にしたもの）、`dads-gen-puvi`（dads-gen の英数字を Zoho Puvi にしたもの。Puvi が手元になければ dads-gen と同じ見た目） |
+| `themes/` | テーマ。`dads`（標準。デジタル庁の青と紫・LINE Seed JP）、`navy-gold`（ガイドの見た目に近い金色と紺・明朝の見出し）、`soft-shadow`（うすい青灰色の背景と青。部品を影で浮かせる。書体は dads と同じで、題名は太さ 700）、`glass`（淡い青灰の背景に、すりガラスのカードを浮かせる。現在地と強める数字は黒に近い紺、推奨は上の端の斜線の模様。章の区切りに章の現在地を出す。書体は dads と同じ）、`dads-gen`（dads と同じ色で、書体を Gen Interface JP にしたもの）、`dads-gen-puvi`（dads-gen の英数字を Zoho Puvi にしたもの。Puvi が手元になければ dads-gen と同じ見た目） |
 | `examples/` | テーマごとの見本（template.html に各テーマを入れたもの）。テーマを選ぶときに、利用者に見せる。`colors-` で始まるものは、dads にカラーパレットを入れた見本（下の「キーカラーだけを替える」）。`exemplar-` で始まるものは手本（下の `exemplars/`）、`types-` で始まるものは型の見本（下の `types/`）。`icons.html` は、使えるアイコンを名前付きで並べた一覧 |
-| `types/` | 型の見本。types.md の型を、配る資料の大きさで1枚ずつ作ったものを、スライドだけで書いた。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る。いまは `handout`（44 の型） |
+| `types/` | 型の見本。types.md の型を1枚ずつ作ったものを、スライドだけで書いた。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る。いまは `handout`（44 の型。テーマ dads-gen・配る資料の大きさ）と `dashboard`（数字・メーター・章の現在地を使う 12 枚。テーマ glass・映す大きさ） |
 | `exemplars/` | 手本。AI が作りがちな形を避けて作ったスライドを、スライドだけで書いたもの。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る。いまは `redo-ai-slide`（赤ペンで指摘されたスライドを3枚に作り直したもの） |
 | `README.md` | 人が読むセットアップと保守の手順 |
 | `scripts/check-slides.mjs` | スライドを1枚ずつ画像にし、はみ出し・小さすぎる文字・箇条書きの数・色と書体・AI が作りがちな形・グラフ・〈…〉・コードのコピーのボタン・操作・PDF を調べる |
@@ -259,6 +259,7 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 | テーマの指定がない | 標準の `dads` を使う |
 | 名前で指定された（「navy-gold で」） | そのテーマを使う。一覧は `node scripts/apply-theme.mjs --list` |
 | 書体だけ指定された（「Gen Interface JP で」「Noto Sans JP で」「デジタル庁の書体で」） | `dads-gen` を使う。dads と同じ色で、書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にしたテーマ。「Zoho Puvi と Gen Interface JP で」なら `dads-gen-puvi`（英数字だけ Puvi） |
+| 「ダッシュボードのように」「すりガラスで」「glass で」と言われた | `glass` を使う。見本は `examples/types-dashboard.html`（数字・メーター・章の現在地）と `examples/glass.html` |
 | 雰囲気だけ言われた（「落ち着いた感じで」） | 既にあるテーマの見本（`examples/<テーマ>.html`）を見せて選んでもらう。合うものがなければ、次の「テーマの作り方」で作る |
 | キーカラーだけ決まっている（「緑で」「会社の色で」「デジタル庁のダッシュボードの色で」） | テーマは変えず（指定がなければ dads）、下の「キーカラーだけを替える」でカラーパレットを入れる |
 | セカンダリカラーや書体も決まっている（会社の色とイベントの色・会社の書体） | 次の「テーマの作り方」で作る |
@@ -353,12 +354,14 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 | `--mark` | 蛍光ペン（`mark`） |
 | `--cover-bg`・`--cover-ink`・`--cover-kicker`・`--cover-band` | 表紙の背景・文字・上のラベル・左の帯。左の帯は表紙の塗り方で、飾りの縦線の決まり（`ground-rules.md`）の外に置く |
 | `--section-bg`・`--section-ink` | 章の区切りの背景・文字 |
+| `--section-ink-sub` | 章の現在地（`.section-tabs`）の、ほかの章の題名の文字。なくてもよい（文字と背景の色を 82:18 で混ぜた色になる）。混ぜた色が `--section-bg` の上で 4.5:1 に届かないテーマ（navy-gold）は、`--section-ink` と同じ色を決める。make-theme.mjs は自動で決める |
+| `--section-tabs` | `on` にすると、どの章の区切りにも章の現在地を出す（glass）。なくてもよい（章の区切りに空の `ol.section-tabs` を置いたときだけ出る） |
 | `--cover-blend`・`--section-image`・`--section-blend` | 表紙の背景の重ね方（background-blend-mode）、章の区切りの背景の上に重ねる画像とその重ね方。テーマでは決めない（グレイングラデーションが使う） |
 | `--font-body`・`--font-heading`・`--font-mono` | 本文・見出し（表紙・1つのメッセージ・数字も）・コードの書体 |
 | `--heading-weight`・`--heading-tracking` | 見出しの太さと字の間 |
 | `--radius` | 段組み・コード・吹き出し・ブラウザの枠の角の丸み |
 
-テーマは、`:root` の値のあとに、部品の見た目の決まりを足してよい。`soft-shadow` は、影の値（浮いた部品の `--raised-bg`・`--raise-1`〜`--raise-3`、へこんだ部品の `--sink-bg`・`--sink` など）を足し、段組み・流れ・コードなどの枠線を影に置き換えている。決まりを足したテーマは make-theme.mjs では作れないので、手で書く。足した決まりも、グランドルール（文字の最小の大きさ・スライドの余白・コントラスト比）を守る。
+テーマは、`:root` の値のあとに、部品の見た目の決まりを足してよい。`soft-shadow` は、影の値（浮いた部品の `--raised-bg`・`--raise-1`〜`--raise-3`、へこんだ部品の `--sink-bg`・`--sink` など）を足し、段組み・流れ・コードなどの枠線を影に置き換えている。`glass` は、背景のグラデーション（`--glass-bg`）・すりガラスのカード（`--glass-panel`・`--glass-line`・`--glass-shadow`）・現在地の紺（`--current`・`--on-current`）・斜線の模様（`--hatch-lines`・`--hatch-fade`）を足し、段組み・流れ・コード・表・数字をカードにしている。決まりを足したテーマは make-theme.mjs では作れないので、手で書く。足した決まりも、グランドルール（文字の最小の大きさ・スライドの余白・コントラスト比）を守る。
 
 ## 追加機能
 
@@ -448,7 +451,8 @@ node addons/controls/build.mjs <出力した HTML>
 | 図表の題 | `p.caption`（単位は中の `<small>`） | 表とグラフの上に置き、対象と期間を書く。単位は右に1回だけ出る |
 | 本論と補足 | `.split` ＞ `.split-main` ＋ `aside.split-side` | 左に表・グラフ・図、右の薄い背景の枠に読み取り・内訳・注記・数字を置く。幅は 2:1、`.split.is-half` で 1:1。右も本論にするなら、`.split-main` を2つ並べる |
 | 締めの一行 | `p.takeaway` ＞ `b`（短いラベル）＋ 文 | スライドの下に、見出しにない情報（次にすること・決め手・合計）を1文で書く。見出しの言い換えになるなら書かない。どのスライドにも付けない |
-| 数字と比べる相手 | `.kpis` ＞ `.kpi` ＞ `.kpi-label` ＋ `.kpi-value`（単位は `<small>`）＋ `.kpi-compare` | 数字には、`.kpi-compare` に比べる相手（前の値・目標・ほかの案）を必ず書く（ないと check-slides.mjs が問題として出す）。強める数字は `.kpi.is-key`。横に並べる数は `style="--n: 4"`、縦に積むなら `.kpis.is-stack` |
+| 数字と比べる相手 | `.kpis` ＞ `.kpi` ＞ `.kpi-label` ＋ `.kpi-value`（単位は `<small>`）＋ `.kpi-compare` | 数字には、`.kpi-compare` に比べる相手（前の値・目標・ほかの案）を必ず書く（ないと check-slides.mjs が問題として出す）。強める数字は `.kpi.is-key`。横に並べる数は `style="--n: 4"`、縦に積むなら `.kpis.is-stack`。増減は `.kpi-compare` の頭に `<span class="kpi-delta">↑ 12%</span>` と書き、比べる相手の言葉を後ろに続ける（「6月の 3.75 GWh から」）。小数を小さく出すときは `4<small class="kpi-decimal">.2</small><small>GWh</small>`。テーマ glass では、数字が細い字のカードになり、強める数字は紺のカードになる |
+| メーター | `ul.meters`（`style="--max: 100"`）＞ `li`（`style="--value: 69; --target: 80"`。強める行は `.is-key`）＞ `.meter-label` ＋ `.meter-bar` ＋ `.meter-value`。`.meter-bar` の中に `.meter-target` ＞ `span`（印の名前） | 1つの値を、決まった範囲の目盛りの上に置き、上限や目標の印と比べる（部品の温度と上限・進み具合と目標）。値どうしを比べるだけなら `.bars` を使う。範囲の下の端が 0 でなければ `--min` も書く。`.meter-target` の `span` に、印の名前と値（「上限 80」）を書く（ないと check-slides.mjs が問題として出す）。目盛りの範囲は、図表の題（`.caption`）か出典に書く。円のゲージは使わない（`numbers.md`） |
 | 番号つきの要点 | `ol.keylines` ＞ `li` ＞ `h3`（＋ `p`） | 要旨（サマリ）・結論の根拠・まとめを 3〜4 つ並べる。番号は CSS が付ける |
 | 構造の分解 | `.tree` ＞ `.tree-node.is-root` ＋ `ul` ＞ `li` ＞ `.tree-node`（入れ子は `li` の中に `ul`） | 左の大本から右へ分ける。見てほしい箱は `.is-key`。箱の幅は `style="--node-w: 400px"` でそろえる |
 | 枠のない段組み | `.cols.cols-3.is-plain` | 3つ以上を並べるときに使う。枠の箱を横に3つ以上並べず、上の線だけで段の頭を示す。推奨は `.col.is-recommended`（上の線がキーカラーになる） |
@@ -463,6 +467,7 @@ node addons/controls/build.mjs <出力した HTML>
 | レイヤー | `ol.layers` ＞ `li` ＞ `b` ＋ `span` | 上の層から積む。番号は CSS が振る。土台は `.is-key` |
 | 数式 | `.formula` ＞ `.kpi` ＋ `span.formula-op` | 結果の数を「＝」「×」でつなぐ。どの項にも比べる相手を書く |
 | 積んだ箱 | `ul.stack` ＞ `li`（`b` ＋ `small`） | `.cols.cols-3.is-change.is-plain` の各段に置き、3列の流れにする。どの段も同じ数の箱を積む |
+| 章の現在地 | `.slide-section` の `h2` の後ろに、空の `ol.section-tabs` | 全部の章の題名を並べ、今の章の題名（h2）だけを濃く太く出して、下に短い線を引く。中身はスクリプトが章の区切りの題名から作る。横 1 行に収まらないと見積もったら、縦に並べる。章が 2 つ以上あるときだけ出る。テーマ glass では、書かなくても出る（`--section-tabs: on`）。出したときは、右下の大きな章の番号を敷かない |
 | 出典 | `p.source` | 左下に出る。引用・数値の出所を書く |
 | 話す人のメモ | `aside.notes` | スライドには出ない。発表者の画面に出る |
 | ステップ | `data-step="1"` | 付けた要素は、そのステップから見える。番号は 1 から。前のスライドに戻ると、全部出た状態で戻る |

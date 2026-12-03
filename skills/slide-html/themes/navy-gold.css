@@ -34,6 +34,8 @@
   --cover-band: transparent;
   --section-bg: oklch(56.28% 0.0892 90.81);
   --section-ink: oklch(100% 0 0);
+  /* 章の現在地（.section-tabs）のほかの章の題名。金色の上の白は 4.6:1 で、薄くすると 4.5:1 を下回るので、同じ白にする（太さと下の線で今の章を示す） */
+  --section-ink-sub: oklch(100% 0 0);
   /* 書体 */
   --font-body: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-heading: 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;

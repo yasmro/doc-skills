@@ -112,6 +112,8 @@ let section;
 if (sectionMode === 'dark') section = { bg: deep, ink: WHITE };
 else if (sectionMode === 'light') section = { bg: p.light, ink };
 else section = { bg: p.fill, ink: p.on };
+// 章の現在地（.section-tabs）のほかの章の題名。文字と背景を 82:18 で混ぜ、4.5:1 に届かなければ文字と同じ色にする（太さと下の線で今の章を示す）
+section.inkSub = contrast(mix(section.ink, section.bg, 0.82), section.bg) >= 4.5 ? mix(section.ink, section.bg, 0.82) : section.ink;
 
 // ---- コントラスト比を確かめる ----
 // check-slides.mjs と同じ組み合わせ（theme-lib.mjs の CONTRAST_PAIRS）で確かめる
@@ -207,6 +209,7 @@ const css = `/* @theme ${name}
   --cover-band: ${cover.band};
   --section-bg: ${section.bg};
   --section-ink: ${section.ink};
+  --section-ink-sub: ${section.inkSub};
   /* 書体 */
   --font-body: ${body};
   --font-heading: ${heading};

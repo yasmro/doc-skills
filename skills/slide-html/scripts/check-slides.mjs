@@ -22,9 +22,9 @@
 //       * データがあるのに描いていないグラフ。データを直したあと、描き直していないグラフ（scripts/chart.mjs）。出典（.source）のない、数を書いた図のスライド（関係や流れの図は除く）
 //       * アイコン（scripts/icons.mjs）: 入れ忘れ・一覧にない名前・名前を直したあとの入れ直し忘れ・ライセンスの全文の入れ忘れ・
 //         文字と組になっていないアイコン・見出しの中のアイコン
-//       * 比べる相手（.kpi-compare）のない数字（.kpi）。値を「TBD」「要確認」だけで空けている所（〈n人〉のように、入る値の形を書く）。
+//       * 比べる相手（.kpi-compare）のない数字（.kpi）と、上限・目標の印（.meter-target）のないメーター（.meters）。値を「TBD」「要確認」だけで空けている所（〈n人〉のように、入る値の形を書く）。
 //         値を〈…〉で空けたのに、数を書いた図を置いたスライド
-//       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ、
+//       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ（章の現在地のほかの章の題名も）、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
 //       * グレイングラデーション（apply-grain.mjs）の表紙と章の区切りで、文字の後ろの背景とのコントラスト比が 4.5:1 に届かない文字
 //         （文字を消して写した画像の明るさで測る。bg-contrast.mjs）。背景の色は「テーマの2色と違う系統の色」に数えない
@@ -141,6 +141,15 @@ if (!theme.name || missing.length) {
     }
   }
   for (const k of ['--primary', '--secondary']) if (isPrimaryLike(tv[k])) problems.push(`テーマ: ${k} の ${tv[k]} が原色に近い（How to Design Presentation「原色は控える」）`);
+  // 章の現在地（.section-tabs）の、ほかの章の題名。グレイングラデーションの章の区切りは、下のスライドの検査で画像の明るさで測る
+  const tabColor = theme.grain ? null : await page.evaluate(() => {
+    const li = document.querySelector('.slide-section .section-tabs > li:not([aria-current])');
+    return li && window.__toRgb(getComputedStyle(li).color);
+  });
+  if (tabColor) {
+    const r = contrast(toOklch(tabColor), tv['--section-bg']);
+    if (r < 4.5) problems.push(`テーマ: 章の現在地のほかの章の題名のコントラスト比が ${r.toFixed(2)}:1（${toOklch(tabColor)} / --section-bg ${tv['--section-bg']}）。テーマに --section-ink-sub を決める`);
+  }
 }
 // テーマの色の系統（色相）。黒と背景に色みがあれば、それも含める
 const themeHues = Object.values(tv).filter(Boolean).map(h => hueOf(h)).filter(([, C]) => C >= NEUTRAL_CHROMA).map(([, , H]) => H);
@@ -234,7 +243,7 @@ for (let i = 0; i < total; i++) {
       shownText += t.textContent;
       if (!el.closest('pre, .source, .slide-number')) chars += t.textContent.replace(/\s/g, '').length;
       const fs = parseFloat(getComputedStyle(el).fontSize);
-      const minor = el.closest('.source, .slide-number, figcaption, .label, .kicker');
+      const minor = el.closest('.source, .slide-number, figcaption, .label, .kicker, .meter-target');
       if (fs < 28) small.add(`28px（14pt）より小さい文字（${fs}px）: ${label(el)}`);
       else if (fs < bodyMin && !minor) small.add(`本文が 36px（18pt）より小さい（${fs}px）。配る資料なら <main class="deck is-handout"> にする: ${label(el)}`);
     }
@@ -278,7 +287,7 @@ for (let i = 0; i < total; i++) {
         || (cs.display === 'list-item' && cs.listStyleType.includes('leading-zero'));
       if (zeroCounter) ai.add(`番号の頭に 0 を付けている（CSS の decimal-leading-zero）: ${label(el)}`);
       // 左に引いた太い線。枠線（ほかの辺より 3 倍以上太い）・内側の影・::before と ::after の細長い塗りを見る。
-      // 強調している行の線（コードの行の強調）は pre の中なので、ここには来ない
+      // 強調している行の線（コードの行の強調）は pre の中なので、ここには来ない。メーターの上限・目標の印（.meter-target）は、名前を添えた目盛りの線なので除く
       const width = side => (cs[`border${side}Style`] === 'none' ? 0 : parseFloat(cs[`border${side}Width`]));
       const borderBar = width('Left') >= 3 && width('Left') >= 3 * Math.max(width('Top'), width('Right'), width('Bottom'));
       const pseudoBar = ['::before', '::after'].some(p => {
@@ -288,7 +297,7 @@ for (let i = 0; i < total; i++) {
         const painted = ps.backgroundColor !== 'rgba(0, 0, 0, 0)' || ps.backgroundImage !== 'none';
         return painted && w >= 3 && w <= 16 && h >= 4 * w && parseFloat(ps.left) <= 8;
       });
-      if (borderBar || insetLeftBar(cs.boxShadow) || pseudoBar) {
+      if (!el.matches('.meter-target') && (borderBar || insetLeftBar(cs.boxShadow) || pseudoBar)) {
         ai.add(`左に飾りの縦線がある（見た人が説明なしで意味を読み取れない線は引かない）: ${label(el)}`);
       }
     }
@@ -367,6 +376,13 @@ for (let i = 0; i < total; i++) {
     // 数字（.kpi）は、比べる相手（.kpi-compare）と並べる
     for (const k of slide.querySelectorAll('.kpi')) {
       if (!k.querySelector('.kpi-compare')?.textContent.trim()) ai.add(`数字に比べる相手がない（.kpi-compare に前の値・目標などを書く）: ${label(k)}`);
+    }
+    // メーター（.meters）の行は、比べる相手（上限・目標の印 .meter-target とその名前）と並べる。範囲（--max）のない帯は幅が決まらない
+    for (const m of slide.querySelectorAll('.meters > li')) {
+      if (!m.querySelector('.meter-target')?.textContent.trim()) ai.add(`メーターに比べる相手がない（.meter-target に上限・目標の名前と値を書き、--target に位置を書く）: ${label(m)}`);
+      const bar = m.querySelector('.meter-bar');
+      const w = bar && parseFloat(getComputedStyle(bar, '::before').width);
+      if (!bar || !(w >= 0) || !getComputedStyle(m).getPropertyValue('--value').trim()) ai.add(`メーターの値か範囲がない（.meters の --max と、各行の --value を書く）: ${label(m)}`);
     }
     // わからない値は、入る値の形（〈n人〉〈年月〉）で空ける。「TBD」「要確認」だけで空けない（numbers.md）
     for (const el of items) {

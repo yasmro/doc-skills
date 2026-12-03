@@ -16,13 +16,14 @@
    日本語の資料の書体（英数字の大きさを日本語に合わせる・書体の並び・字形の機能）
    英数字の書体は、同じ文字の大きさでも日本語（LINE Seed JP）より小さく見える。
    size-adjust は @font-face の中でしか使えないので、英数字の書体を別名で登録し直し、そこで大きくする。
-   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）
+   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）。300（Light）は、slide-html のテーマ glass と report-html の見た目 glass の数字が使う
    - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
      jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
    - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
      110% だと大文字はそろうが、小文字が 4% ほど大きくなる
    - unicode-range で英数字と欧文の記号だけに絞る。日本語の文に入る記号（かっこ・中黒など）は日本語の書体で出す
    ============================================================ */
+@font-face { font-family: 'Report Puvi'; font-weight: 300; src: local('ZohoPuvi-Light'), local('Zoho Puvi Light'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
@@ -906,6 +907,8 @@ table.data .recommend-label { margin-left: 16px; vertical-align: 0.15em; }
   white-space: nowrap;
 }
 .kpi-value small { font-size: var(--fs-small); margin-left: 0.15em; }
+/* 小数を小さく出すとき（4<small class="kpi-decimal">.2</small><small>GWh</small>）。小数は数字に続けて置く */
+.kpi-value small.kpi-decimal { margin-left: 0; }
 .kpi.is-key .kpi-value { color: var(--primary-text); }
 .kpi-compare { font-size: var(--fs-small); color: var(--ink-sub); line-height: 1.45; }
 .split-side .kpi-value { font-size: var(--fs-heading); }
@@ -1156,6 +1159,140 @@ table.data td.is-total { font-weight: 700; }
 .stack > li b { display: block; }
 .stack > li small { display: block; font-size: inherit; color: var(--ink-sub); }
 .stack > li.is-key { border: 4px solid var(--primary); background: var(--primary-light); }
+
+/* 4-29. 増減のバッジ。.kpi-compare の頭に置き、前の値からの増減（「↑ 204%」「△ 8件」）を両端の丸い枠で見せる。
+   比べる相手の言葉（「前の月から」）は、バッジの後ろに続けて書く */
+.kpi-delta {
+  display: inline-block;
+  margin-right: 16px;
+  padding: 2px 20px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 4-30. 目盛りのメーター。1つの値を、決まった範囲（0〜上限）の目盛りの上に置き、目標や上限の印と比べる。
+   値どうしを比べるときは .bars を使う。.meters の --min（なければ 0）・--max に範囲、各行の --value に値、--target に印の位置を書く。
+   .meter-target には、印の名前と値（「上限 80°C」）を書く（比べる相手。ないと check-slides.mjs が問題として出す）。
+   値までを塗り、値の所に縦の線を引く。強める行は .is-key（キーカラー）、ほかの行は灰色。
+   目盛りは 20 等分の細い線。塗りと目盛りは帯の中だけに描き、印の名前は帯の下に置く */
+.meters {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: 40px;
+  row-gap: 88px;
+  align-content: center;
+  flex: 1;
+  padding-bottom: 48px; /* 最後の行の印の名前の分 */
+}
+.meters > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+.meter-label { font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
+.meter-bar {
+  --pos: calc((var(--value) - var(--min, 0)) / (var(--max) - var(--min, 0)) * 100%);
+  --fill: var(--rule-strong);
+  position: relative;
+  height: 56px;
+  border-radius: 8px;
+  background: var(--meter-bg, var(--paper-sub));
+  box-shadow: inset 0 0 0 2px var(--rule);
+}
+/* 目盛り。帯の下の半分に描く */
+.meter-bar::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0;
+  background: repeating-linear-gradient(90deg, var(--rule) 0 2px, transparent 2px 5%);
+}
+.meter-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--pos);
+  border-radius: 8px 0 0 8px;
+  border-right: 8px solid var(--fill);
+  background: color-mix(in oklab, var(--fill) 24%, transparent);
+}
+.meters > li.is-key .meter-bar { --fill: var(--primary); }
+.meter-target {
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  left: calc((var(--target) - var(--min, 0)) / (var(--max) - var(--min, 0)) * 100%);
+  z-index: 1;
+  width: 4px;
+  margin-left: -2px;
+}
+/* 印の線。名前（中の span）の後ろに色を置かないよう、線は ::before で描く */
+.meter-target::before { content: ""; position: absolute; inset: 0; border-radius: 2px; background: var(--meter-mark, var(--ink)); }
+.meter-target > span {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-sub);
+  white-space: nowrap;
+}
+.meter-value {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body);
+  font-weight: var(--heading-weight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meter-value small { font-size: var(--fs-small); margin-left: 0.1em; }
+.meters > li.is-key .meter-value { color: var(--primary-text); }
+
+/* 4-31. 章の現在地。章の区切りに、全部の章の題名を並べ、今の章の題名（h2）だけを濃く太く出す。
+   章の区切りに ol.section-tabs を空で置くか、テーマが --section-tabs: on を決めると、JavaScript が章の題名から作り、
+   今の章の h2 を、その場所へ移す。横 1 行に収まらないと見積もったら、縦に並べる（.is-stacked）。
+   ほかの章の題名は --section-ink-sub（なければ、文字と背景の色を 82:18 で混ぜた色）。themes/ のどのテーマでも 4.5:1 以上ある。
+   文字と背景の差が小さいテーマ（navy-gold）は、--section-ink-sub に --section-ink と同じ色を決め、太さと下の線だけで今の章を示す */
+.section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 80px;
+  row-gap: 40px;
+  font-family: var(--font-heading);
+  font-size: var(--fs-heading);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: var(--heading-tracking);
+  color: var(--section-ink-sub, color-mix(in oklab, var(--section-ink) 82%, var(--section-bg)));
+}
+.section-tabs.is-stacked { flex-direction: column; }
+.slide-section .section-tabs h2 {
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--section-ink);
+}
+/* 今の章の題名の下に、短い線を引く。色と太さに加えて、形でも今の章を示す（色の差が小さいテーマでも見分けられる） */
+.section-tabs > [aria-current] { position: relative; }
+.section-tabs > [aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -20px;
+  width: 96px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--section-ink);
+}
+.slide-section:has(.section-tabs) .section-no { margin-bottom: 24px; }
+/* 章の現在地を出した章の区切りでは、右下の大きな番号を敷かない（どちらも今の章を示し、長い題名と重なるため） */
+.slide-section:has(.section-tabs)::after { content: none; }
 
 /* 配る資料では、部品の間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
    （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
@@ -2259,6 +2396,35 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
     s.dataset.sectionNo = no;
     const label = s.querySelector('.section-no');
     if (label && !label.textContent.trim()) label.innerHTML = `<b>${no}</b>/ ${sections.length}`;
+  });
+  // 章の現在地（.section-tabs）。空の ol.section-tabs を置いた章の区切りか、テーマが --section-tabs: on を決めたときの、どの章の区切りにも作る。
+  // 全部の章の題名を並べ、今の章の h2 をその場所へ移す。章が 1 つなら作らない
+  const tabsOn = getComputedStyle(document.documentElement).getPropertyValue('--section-tabs').trim() === 'on';
+  const titles = sections.map(s => s.querySelector('h2')?.textContent.trim() ?? '');
+  if (sections.length > 1) sections.forEach((s, i) => {
+    const h2 = s.querySelector('h2');
+    let ol = s.querySelector('.section-tabs');
+    if (!ol && tabsOn && h2) {
+      ol = document.createElement('ol');
+      ol.className = 'section-tabs';
+      h2.after(ol);
+    }
+    if (!ol || ol.children.length) return;
+    titles.forEach((t, j) => {
+      const li = document.createElement('li');
+      if (j === i && h2) {
+        li.setAttribute('aria-current', 'step');
+        li.append(h2);
+      } else li.textContent = t;
+      ol.append(li);
+    });
+    // 横 1 行に収まるかを、字の数で見積もる（CJK の字は 1 字、英数字と記号は 0.6 字）。収まらなければ縦に並べる
+    const cs = getComputedStyle(ol);
+    const scs = getComputedStyle(s);
+    const width = 1920 - parseFloat(scs.paddingLeft) - parseFloat(scs.paddingRight);
+    const em = t => [...t].reduce((w, ch) => w + (ch.codePointAt(0) < 0x2e80 ? 0.6 : 1), 0);
+    const need = titles.reduce((w, t) => w + em(t) * parseFloat(cs.fontSize), 0) + parseFloat(cs.columnGap) * (titles.length - 1);
+    if (need > width) ol.classList.add('is-stacked');
   });
   document.querySelectorAll('.agenda').forEach(ol => {
     if (ol.children.length) return;

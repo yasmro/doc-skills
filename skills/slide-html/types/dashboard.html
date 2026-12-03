@@ -1,0 +1,163 @@
+<!-- title: 型の見本（ダッシュボード） -->
+<!-- theme: glass -->
+<!--
+  型の見本。数字・メーター・章の現在地を使う型を、テーマ glass で作ったもの。映す大きさ（配る資料の大きさではない）。
+  ここにはスライドだけを書く。npm run build が template.html で包み、テーマ glass を入れ、グラフを描いて
+  examples/types-dashboard.html を作る。どのスライドも、同じ話（風力発電所の 7 月の運転報告）で作った。
+  数値は見本のための仮の値。増減・差・割合は、数値どうしで合うように決めてある。
+  章の区切りの章の現在地は、テーマ glass が --section-tabs: on を決めているので、JavaScript が作る。
+  各スライドの .kicker は章の名前、話す人のメモは使った部品と、ワイヤーフレームの型の番号。
+-->
+
+<!-- ============ 表紙（型 51） ============ -->
+<section class="slide slide-cover">
+  <span class="kicker">第2風力発電所　7月の運転報告</span>
+  <h1>7月の発電は、<br>目標を上回った</h1>
+  <p class="cover-sub">軸受けだけ、8月の点検で交換したい</p>
+  <p class="cover-meta"><strong>発電運用部</strong>2026年8月4日・数値は見本のための仮の値</p>
+  <aside class="notes">型 51 表紙。テーマ glass の表紙は、淡い背景の上の中央に青いにじみを置き、右にすりガラスのカードの絵を置く。題名は 1040px の幅で折り返す。</aside>
+</section>
+
+<!-- ============ アジェンダ・目次（型 52） ============ -->
+<section class="slide">
+  <span class="kicker">目次</span>
+  <h2>7月の結果から、8月の点検ですることを決める</h2>
+  <div class="body is-center">
+    <ol class="agenda"></ol>
+  </div>
+  <aside class="notes">型 52 アジェンダ・目次。中を空にすると、章の区切りの題名から作られる。</aside>
+</section>
+
+<!-- ============ 章扉（型 53）と章の現在地 ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>7月の結果</h2>
+  <aside class="notes">型 53 章扉。テーマ glass では、全部の章の題名を並べ、今の章だけを濃く太く出す（章の現在地。.section-tabs）。ほかのテーマでも、h2 の後ろに空の &lt;ol class="section-tabs"&gt;&lt;/ol&gt; を置けば出る。</aside>
+</section>
+
+<!-- ============ KPI ダッシュボード（型 50） ============ -->
+<section class="slide">
+  <span class="kicker">7月の結果</span>
+  <h2>発電量は 12% 増えたが、軸受けの温度だけが上がった</h2>
+  <div class="body is-center">
+    <div class="kpis" style="--n: 4">
+      <div class="kpi"><span class="kpi-label">発電量</span><span class="kpi-value">4<small class="kpi-decimal">.2</small><small>GWh</small></span><span class="kpi-compare"><span class="kpi-delta">↑ 12%</span>6月の 3.75 GWh から</span></div>
+      <div class="kpi"><span class="kpi-label">設備利用率</span><span class="kpi-value">28<small class="kpi-decimal">.2</small><small>%</small></span><span class="kpi-compare"><span class="kpi-delta">＋2.2pt</span>目標の 26% より</span></div>
+      <div class="kpi"><span class="kpi-label">止まった回数</span><span class="kpi-value">3<small>回</small></span><span class="kpi-compare"><span class="kpi-delta">△ 2回</span>6月の 5回 から</span></div>
+      <div class="kpi is-key"><span class="kpi-label">軸受けの最高温度</span><span class="kpi-value">69<small>°C</small></span><span class="kpi-compare"><span class="kpi-delta">↑ 7°C</span>6月の 62°C から</span></div>
+    </div>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 50 KPI ダッシュボード。部品: .kpis（--n: 4）、.kpi-delta（増減のバッジ）。どの数字にも、比べる相手を .kpi-compare に書く。小数を小さく出すときは &lt;small class="kpi-decimal"&gt;。話の中心の数字だけを .is-key にする（テーマ glass では紺のカード）。</aside>
+</section>
+
+<!-- ============ メーター ============ -->
+<section class="slide">
+  <span class="kicker">7月の結果</span>
+  <h2>軸受けの温度は、上限の 80°C まで 11°C しか残っていない</h2>
+  <p class="caption">部品ごとの 7 月の最高温度と上限<small>単位: °C</small></p>
+  <ul class="meters" style="--max: 100">
+    <li class="is-key" style="--value: 69; --target: 80"><span class="meter-label">軸受け</span><span class="meter-bar"><span class="meter-target"><span>上限 80</span></span></span><span class="meter-value">69<small>°C</small></span></li>
+    <li style="--value: 52; --target: 70"><span class="meter-label">変換器</span><span class="meter-bar"><span class="meter-target"><span>上限 70</span></span></span><span class="meter-value">52<small>°C</small></span></li>
+    <li style="--value: 29; --target: 60"><span class="meter-label">回転部</span><span class="meter-bar"><span class="meter-target"><span>上限 60</span></span></span><span class="meter-value">29<small>°C</small></span></li>
+  </ul>
+  <p class="source">目盛りは 0〜100°C。数値は見本のための仮の値</p>
+  <aside class="notes">メーター（.meters）。1つの値を、決まった範囲の目盛りの上に置き、上限や目標の印（.meter-target）と比べる。値どうしを比べるだけなら .bars を使う。範囲は .meters の --max（と --min）、値は --value、印は --target。</aside>
+</section>
+
+<!-- ============ 重要数値＋推移グラフ（型 6） ============ -->
+<section class="slide">
+  <span class="kicker">7月の結果</span>
+  <h2>軸受けの温度は、4か月で 14°C 上がった</h2>
+  <div class="split">
+    <div class="split-main">
+      <p class="caption">部品ごとの月の最高温度（2026年）<small>単位: °C</small></p>
+      <figure class="figure chart">
+        <script type="application/json">{"type": "line", "alt": "軸受けの最高温度は4月の55°Cから7月の69°Cまで上がり、変換器は50°Cから52°Cだった", "width": 1060, "height": 520, "categories": ["4月", "5月", "6月", "7月"], "series": [{"name": "軸受け", "values": [55, 58, 62, 69]}, {"name": "変換器", "values": [50, 51, 51, 52]}], "emph": "軸受け", "min": 40, "max": 80}</script>
+      </figure>
+    </div>
+    <aside class="split-side">
+      <div class="kpis is-stack">
+        <div class="kpi is-key"><span class="kpi-label">7月の軸受けの最高温度</span><span class="kpi-value">69<small>°C</small></span><span class="kpi-compare"><span class="kpi-delta">↑ 14°C</span>4月の 55°C から</span></div>
+      </div>
+      <p>変換器の上がり方は、4か月で 2°C にとどまる。</p>
+    </aside>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 6 重要数値＋推移グラフ。部品: .figure.chart（line）、.kpis.is-stack、.kpi-delta。縦に積んだ数字（.is-stack）は、テーマ glass でもカードにしない（右の枠がカードのため）。</aside>
+</section>
+
+<!-- ============ 章扉（型 53） ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>8月の点検</h2>
+</section>
+
+<!-- ============ 左右比較（型 2） ============ -->
+<section class="slide">
+  <span class="kicker">8月の点検</span>
+  <h2>軸受けは、様子を見ずに 8月の点検で交換する</h2>
+  <div class="cols">
+    <div class="col is-weak">
+      <span class="label label-gray">B案　監視を強める</span>
+      <h3>止めずに、温度を 1 時間ごとに見る</h3>
+      <p>費用は 60万円で済む。ただし上限を超えると自動で止まり、交換まで 10 日ほど発電できない。</p>
+    </div>
+    <div class="col is-recommended">
+      <span class="label">推奨　A案　交換する</span>
+      <h3>点検の 2 日の中で、軸受けを付け替える</h3>
+      <p>費用は 340万円。止める日は点検の 2 日だけで、上限を超えて止まる恐れがなくなる。</p>
+    </div>
+  </div>
+  <aside class="notes">型 2 左右比較。テーマ glass では、推奨の段（.col.is-recommended）にキーカラーの枠と斜線の模様、弱い方（.col.is-weak）は点線の枠だけになる。</aside>
+</section>
+
+<!-- ============ プロセス・手順（型 5） ============ -->
+<section class="slide">
+  <span class="kicker">8月の点検</span>
+  <h2>交換は、点検の 2 日の中で終える</h2>
+  <div class="body is-center">
+    <ol class="flow">
+      <li><h3>部品を 8月18日に届けてもらう</h3></li>
+      <li><h3>19日に止めて、古い軸受けを外す</h3></li>
+      <li><h3>20日に付け替えて、回し始める</h3></li>
+      <li><h3>3日間、温度を 1 時間ごとに見る</h3></li>
+    </ol>
+  </div>
+  <aside class="notes">型 5 プロセス・手順。部品: .flow。テーマ glass では、手順の番号を紺の丸にする。</aside>
+</section>
+
+<!-- ============ 章扉（型 53） ============ -->
+<section class="slide slide-section">
+  <span class="section-no"></span>
+  <h2>決めてほしいこと</h2>
+</section>
+
+<!-- ============ 選択肢比較表（型 17） ============ -->
+<section class="slide">
+  <span class="kicker">決めてほしいこと</span>
+  <h2>交換の費用 340万円を、点検の予算から出したい</h2>
+  <div class="body is-center">
+    <table class="data">
+      <thead><tr><th scope="col">観点</th><th scope="col" class="is-key">A案　交換する</th><th scope="col">B案　監視を強める</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">費用</th><td class="is-key">340万円</td><td>60万円</td></tr>
+        <tr><th scope="row">止める日</th><td class="is-key">点検の 2日だけ</td><td>上限を超えると 10日ほど</td></tr>
+        <tr><th scope="row">上限を超える恐れ</th><td class="is-key">なくなる</td><td>残る</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">型 17 選択肢比較表。部品: table.data（強める列は th・td に .is-key）。テーマ glass では、表をすりガラスのカードに載せる。</aside>
+</section>
+
+<!-- ============ 終わり ============ -->
+<section class="slide slide-closing">
+  <span class="kicker">まとめ</span>
+  <h2>発電は順調。軸受けだけを、<br>8月の点検で交換する</h2>
+  <div class="next">
+    <span class="kicker">次にしてほしいこと</span>
+    8月10日までに、交換の費用 340万円を認めてほしい
+  </div>
+  <aside class="notes">終わり（.slide-closing）。テーマ glass では、次にしてほしいこと（.next）を紺のカードにする。</aside>
+</section>
