@@ -48,7 +48,7 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | もの | ないとき |
 |---|---|
 | 書体 Zoho Puvi・LINE Seed JP（手元に入れる） | Web から Inter・LINE Seed JP を読む。ネットにつながっていなければヒラギノなどで表示される |
-| LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm の置き場に入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、今までの描き方（Mermaid・aws.mjs）で描く |
+| LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm のキャッシュに入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、今までの描き方（Mermaid・aws.mjs）で描く |
 | スキル writing | natural-japanese で書き、yomiyasu で推敲する |
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲は飛ばす |
 | スキル adhd | 構成の案は Claude が 2〜3 個出す |

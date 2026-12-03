@@ -2131,7 +2131,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       const again = node.classList.contains('is-selected');
       clear();
       if (again) return;
-      // 選んだ箱（境目なら、その中の箱も含む）と外を結ぶ線を強め、その線の先の箱と、それを囲む境目のほかを薄くする
+      // 選んだ箱（境界なら、その中の箱も含む）と外を結ぶ線を強め、その線の先の箱と、それを囲む境界のほかを薄くする
       const inside = x => x === id || x.startsWith(`${id}.`);
       const related = new Set([id]);
       svg.querySelectorAll('.c4-edge, .c4-label').forEach(el => {

@@ -81,13 +81,13 @@ function loadModel() {
     });
     const log = `${r.stdout ?? ''}${r.stderr ?? ''}`.replace(/\x1b\[[0-9;]*m/g, '');
     if (r.error || /missing packages|could not determine executable/i.test(log)) {
-      console.error(`LikeC4（${LIKEC4}）が入っていない。次を実行してよいかを利用者に聞き、よければ実行してから、もう一度実行すること（npm の置き場に入る）:`);
+      console.error(`LikeC4（${LIKEC4}）が入っていない。次を実行してよいかを利用者に聞き、よければ実行してから、もう一度実行すること（npm のキャッシュに入る）:`);
       console.error(`  npm exec --yes --package=${LIKEC4} -- likec4 --version`);
       console.error('入れられないとき（ネットにつながらないなど）は、LikeC4 をやめて、今までの描き方（Mermaid・aws.mjs・手描きの SVG）で描く。');
       process.exit(3);
     }
     // likec4 export json は、モデルに誤りがあっても、読めた所だけで書き出して終了コード 0 で終わる。
-    // そこで、記録の「ERR」の行と、その下の字下げした行（誤りの中身）を拾って止まる
+    // そこで、ログの「ERR」の行と、その下の字下げした行（誤りの中身）を出して止まる
     const lines = log.split('\n');
     const errors = [];
     lines.forEach((l, i) => {
@@ -161,7 +161,7 @@ const edgeColor = color => {
 const K = fit ? 1.5 : 1;
 const TITLE = { size: 14 * K, lh: 20 * K, base: 15 * K }; // 箱の名前（太字）。base は行の上からベースラインまで
 const SUB = { size: 12 * K, lh: 16 * K, base: 12 * K }; // 技術と説明
-const GROUP = { size: 13 * K, h: 20 * K, base: 15 * K }; // 中に箱を持つ箱（境目）の名前
+const GROUP = { size: 13 * K, h: 20 * K, base: 15 * K }; // 中に箱を持つ箱（境界）の名前
 const SMALL = { size: 12 * K, lh: 16 * K, base: 15 * K }; // 線の名前
 const LABEL_MAX = 168 * K; // 線の名前を折り返す幅
 // --fit のとき、<svg> の width と height を何倍にするか（mermaid.mjs の倍率と同じ。枠より大きくしておき、CSS で枠に合わせて縮める）
@@ -375,7 +375,7 @@ function render(viewId, alt) {
   const nodeBoxes = [];
   const groups = view.nodes.filter(n => n.children?.length).sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
   const leaves = view.nodes.filter(n => !n.children?.length);
-  // 中に箱を持つ箱（境目）は、色の線の破線で囲み、左上に名前を書く。名前は、線を描いたあとに背景の四角を敷いて書く
+  // 中に箱を持つ箱（境界）は、色の線の破線で囲み、左上に名前を書く。名前は、線を描いたあとに背景の四角を敷いて書く
   // （LikeC4 は名前の所にも線を通すので、線の上に書かないと、名前が線で読みにくくなる）
   const groupTitles = [];
   for (const n of groups) {
@@ -499,7 +499,7 @@ function render(viewId, alt) {
     const hit = nodeBoxes.find(n => meet(l, n));
     if (hit) warn(`${where}線「${l.e.source} → ${l.e.target}」の名前「${l.name}」が、箱「${hit.id}」と重なる。名前を短くするか、ビューの autoLayout で間隔を広げる（例: autoLayout TopBottom 120 100）か、倍率を上げる`);
     const title = groupTitles.find(g => meet(l, g));
-    if (title) warn(`${where}線「${l.e.source} → ${l.e.target}」の名前「${l.name}」が、境目の名前「${title.n.title}」と重なる。名前を短くするか、ビューの autoLayout で間隔を広げる`);
+    if (title) warn(`${where}線「${l.e.source} → ${l.e.target}」の名前「${l.name}」が、境界の名前「${title.n.title}」と重なる。名前を短くするか、ビューの autoLayout で間隔を広げる`);
     const other = labels.slice(0, i).find(m => meet(l, m));
     if (other) warn(`${where}線「${l.e.source} → ${l.e.target}」の名前と、線「${other.e.source} → ${other.e.target}」の名前が重なる。名前を短くするか、ビューの autoLayout で間隔を広げる`);
     out.push(interactive ? `<g class="c4-label"${l.ends}>` : '');
@@ -509,7 +509,7 @@ function render(viewId, alt) {
   }
 
   // --- 箱ごとの詳細（押したときに図の下に出す）---
-  // 線は、この図に描いたものだけを挙げる。境目の箱は、境目をまたぐ線（中の箱と外の箱を結ぶ線）を挙げる
+  // 線は、この図に描いたものだけを挙げる。境界の箱は、境界をまたぐ線（中の箱と外の箱を結ぶ線）を挙げる
   const details = [];
   if (interactive) {
     const isIn = (id, g) => id === g || id.startsWith(`${g}.`);
@@ -518,7 +518,7 @@ function render(viewId, alt) {
       const group = !!n.children?.length;
       const ins = edges.filter(({ e }) => isIn(e.target, n.id) && !isIn(e.source, n.id));
       const outs = edges.filter(({ e }) => isIn(e.source, n.id) && !isIn(e.target, n.id));
-      // 境目の箱の線は、中のどの箱につながるかも書く
+      // 境界の箱の線は、中のどの箱につながるかも書く
       const item = ({ e, name }, incoming) => {
         if (group) return UI.across(titleOf(e.source), titleOf(e.target), name);
         return incoming ? UI.from(titleOf(e.source), name) : UI.to(titleOf(e.target), name);
