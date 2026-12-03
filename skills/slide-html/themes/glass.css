@@ -1,12 +1,12 @@
 /* @theme glass
-   淡い青灰の背景に、すりガラスのカードを浮かせる。現在地と強める数字は黒に近い紺、推奨は斜線の模様（ハッチング）。章の区切りに章の現在地を出す
+   淡い青灰の背景に、すりガラスのカードを浮かせる。現在地と強める数字は黒に近い紺、推奨は斜線の模様（ハッチング）。章の区切りは淡い背景に今の章の題名だけを出す
    利用者が見本に見せたダッシュボードの画像 5 枚（2026年12月）から、共通する見た目を取り出したもの。
    - 背景は、左上から光が差すグラデーション。段組み・流れ・コード・数字は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）にする
    - 現在地（流れと目次の番号・強める数字・ラベル・次にしてほしいこと）は、黒に近い紺（--current）で塗る。紺は黒の仲間として扱う
    - 推奨と強める箱は、キーカラーの枠に、細い斜線の模様（--hatch-lines）を重ねる。斜線は箱の上の端だけに置き、下へ消す（本文の後ろに線を通さない。利用者が選んだ形）。
      表の推奨の行は高さが足りないので、行の左の端から右へ消す。弱い方の段組みは、点線の枠だけにする
    - 数字（.kpi-value）は細い字（300）で大きく出し、単位は灰色にする
-   - 章の区切りは淡い背景に、全部の章の題名を並べ、今の章だけを濃く太く出す（--section-tabs: on。template.html の 4-31）
+   - 章の区切りは淡い背景に、今の章の番号と題名だけを出す。ほかの章の題名は並べない（利用者の指示）。右下の大きな番号も敷かない
    - 背景は止めた絵（グラデーション）なので、すりガラスのぼかし（backdrop-filter）は使わない。画面・PDF・印刷で同じ見た目になる
    - 表紙と章の区切りの光のにじみは、キーカラー（--primary）から作る。apply-colors.mjs でキーカラーを替えても、表紙と章の区切りは
      この淡い背景のまま塗り（--palette-cover: keep）、にじみだけが新しいキーカラーになる。表紙の絵は、紺・白・灰色だけで描く
@@ -71,10 +71,9 @@
      --hatch-fade は、斜線を消し終える所（箱の上の端から 240px。箱が低いときは高さの半分） */
   --hatch-lines: repeating-linear-gradient(135deg, transparent 0 10px, oklch(55% 0.03 255 / 0.08) 10px 12px);
   --hatch-fade: min(240px, 50%);
-  /* 章の区切りの、ほかの章の題名（--paper の上で 5.2:1）。章の区切りの背景（上の中央に青いにじみ）。章の現在地を作る */
+  /* 章の現在地（.section-tabs）を頼まれて置いたときの、ほかの章の題名（--paper の上で 5.2:1）。章の区切りの背景（上の中央にキーカラーのにじみ） */
   --section-ink-sub: oklch(48% 0.02 258);
   --section-glow: radial-gradient(ellipse 60% 70% at 50% 0%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 72%);
-  --section-tabs: on;
   /* apply-colors.mjs でキーカラーを替えても、表紙と章の区切りはこのテーマのまま塗る */
   --palette-cover: keep;
 }
@@ -85,7 +84,7 @@
 .slide-section { background: var(--section-image, var(--section-glow)), var(--glass-bg), var(--section-bg); }
 /* 表紙の文字は、右の絵に重ならない幅で折り返す */
 .slide-cover h1, .slide-cover .cover-sub { max-width: 1040px; }
-/* 章の区切りの大きな番号は、章の現在地と重なるので出さない */
+/* 章の区切りの大きな番号は出さない（淡い背景に、番号と題名だけを置く） */
 .slide-section::after { content: none; }
 .slide-section .section-no { color: var(--ink-sub); }
 
@@ -140,7 +139,7 @@ table.data th:first-child, table.data td:first-child { padding-left: 40px; }
 table.data th:last-child, table.data td:last-child { padding-right: 40px; }
 table.data thead th { padding-top: 28px; }
 
-/* 章の現在地。今の章の題名の下の線を紺にする */
+/* 章の現在地（頼まれて置いたとき）。今の章の題名の下の線を紺にする */
 .section-tabs > [aria-current]::after { background: var(--current); }
 /* 章の題名は、見本の大きな段の見出しに合わせて 1 つのメッセージの大きさにする */
 .section-tabs { column-gap: 64px; row-gap: 40px; font-size: var(--fs-statement); }
