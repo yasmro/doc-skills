@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // レポートの HTML の書体を、fonts/<名前>.css に差し替える。<style id="fonts"> の中身だけを差し替える。
-// 何も入れなければ（標準）、template.html の書体（日本語は LINE Seed JP、英数字は Zoho Puvi / Inter）で出る。
+// 何も入れなければ（標準）、template.html の書体（日本語は LINE Seed JP、英数字は Zoho Puvi / Graphik / Inter）で出る。
 //
 // 使い方: node scripts/apply-fonts.mjs <レポートの HTML> <書体の名前 か default>
 //   例: node scripts/apply-fonts.mjs ~/work/review.html gen
@@ -13,7 +13,7 @@ const fontsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'fonts');
 const [, , target, name] = process.argv;
 
 if (target === '--list') {
-  console.log(`${'default'.padEnd(10)} 標準。日本語は LINE Seed JP、英数字は Zoho Puvi（なければ Inter）`);
+  console.log(`${'default'.padEnd(10)} 標準。日本語は LINE Seed JP、英数字は Zoho Puvi（なければ Graphik、それもなければ Inter）`);
   for (const f of readdirSync(fontsDir).filter(f => f.endsWith('.css')).sort()) {
     const head = readFileSync(join(fontsDir, f), 'utf8').match(/\/\* @fonts (\S+)\n\s*([^\n]*)/);
     console.log(`${f.replace(/\.css$/, '').padEnd(10)} ${head?.[2] ?? ''}`);
