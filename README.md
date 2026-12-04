@@ -10,6 +10,7 @@
 | [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83 型の索引、グラフ、想定質問と補足資料も扱う | 使える |
 | [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
+| [school-official-document](skills/school-official-document/SKILL.md) | 学校の公用文（学校だより、保護者への通知、教育委員会への報告など）を、文化審議会建議『公用文作成の考え方』に基づいて作成・見直し・校正する。文書を読み手で告示・通知等、記録・公開資料等、解説・広報等に分け、分類に合う表記・用語・文体・構成で書く | 使える |
 
 形は、場面に合わせて3つから選ぶ。形の決まっていない依頼（「まとめて」「資料にして」）では、writing が最初に形を選び、HTML なら report-html か slide-html に引き継ぐ。
 
@@ -32,10 +33,11 @@
 | チャットの返事、コミットメッセージ、コードのコメント、README を数行だけ直すとき | スキルは使わない。`~/.claude/CLAUDE.md` の決まりで書く |
 | Markdown の文書（PR の説明文、README、ADR、障害報告、手順書） | writing |
 | 要求仕様書・設計書を書く、レビューする | design-doc で章構成と書く順を決め、本文は writing で書く |
+| 学校の公用文（学校だより、保護者への通知、教育委員会への報告など） | school-official-document。writing や nihongo より優先する。受け取った学校の文書を直すだけのときも、本人名義の学級通信も、このスキルを使う |
 | 1人で読む資料 | writing で形を選び、report-html で HTML にする |
 | 発表のスライド | writing で形を選び、slide-html で HTML にする。文はスライド用に短くする |
-| 受け取った文書を直すだけ | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する |
-| 本人名義のメール・チャット・ES・お知らせ、nihongo を名前で指したとき | nihongo（入れている場合） |
+| 受け取った文書を直すだけ（学校の文書は除く） | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する |
+| 本人名義のメール・チャット・ES・お知らせ（学校の文書は除く）、nihongo を名前で指したとき | nihongo（入れている場合） |
 | AI らしさの判定だけ（書き換えない） | natural-japanese（名前を出して頼む） |
 
 ### writing の手順
@@ -63,12 +65,13 @@ writing では次の順に進める。
 
 ### スキルごとの点検の仕方
 
-文章にかかわるスキルは doc-skills の 4 つと、別に入れる外部のスキル 5 つがある。外部のスキルは名前を出して頼んだときと、writing の手順が名前で呼んだときだけ使う。ただし nihongo だけは本人名義のメール・チャット・お知らせ・ES でも、名前なしで使う。
+文章にかかわるスキルは doc-skills の 5 つと、別に入れる外部のスキル 5 つがある。外部のスキルは名前を出して頼んだときと、writing の手順が名前で呼んだときだけ使う。ただし nihongo だけは本人名義のメール・チャット・お知らせ・ES でも、名前なしで使う。
 
 | スキル | 入手元 | 名前なしで使う場面 | 役割 | 機械の点検（スクリプト） | 止めるか |
 |---|---|---|---|---|---|
 | writing | doc-skills | 文書を書く・直す | 形を選び、書き、見直す。手順の中で natural-japanese と yomiyasu を呼ぶ | なし。natural-japanese と yomiyasu のものを使う | — |
 | design-doc | doc-skills | 要求仕様書・設計書を書く・レビューする | 章立てと書く順を決める。本文は writing で書く | なし | — |
+| school-official-document | doc-skills | 学校の公用文を書く・見直す・校正する | 文書を建議の3分類に分け、分類に合う表記・用語・文体・構成で書く。natural-japanese と yomiyasu は呼ばない | なし | — |
 | report-html・slide-html | doc-skills | 資料・スライドを作る | HTML にする。本文は writing で書く | `check.mjs`・`check-slides.mjs`。見た目（はみ出し・コントラスト・文字の大きさ）と、スライドでは AI が作りがちな形を調べる | 問題があれば終了コード 1 |
 | natural-japanese | coji/natural-japanese | なし。writing の手順 3 が呼ぶ | 本文を書く・直す・採点する | `lint.py`（禁止語・翻訳調・文の長さなど）・`calques.py`（たとえの動詞）・`newfacts.py`（直したあとに増えた数値と固有名詞） | 止めない。指摘を出すだけ |
 | yomiyasu | nanaism/yomiyasu | なし。writing の手順 4 が呼ぶ | 推敲する | `yomiyasu_check.py run`（33 の規則と、意味が変わる恐れ）と `verify`（最終稿と検査の記録の照合） | 照合が合わないときだけ止める |
@@ -159,6 +162,7 @@ doc-skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
+│   ├── school-official-document/ … 文章だけのスキル（shared/ は使わない）
 │   └── writing/
 └── scripts/
     ├── build.mjs        … shared/ を各スキルに写す
@@ -176,6 +180,7 @@ ln -s ~/src/doc-skills/skills/report-html ~/.claude/skills/report-html
 ln -s ~/src/doc-skills/skills/slide-html ~/.claude/skills/slide-html
 ln -s ~/src/doc-skills/skills/writing ~/.claude/skills/writing
 ln -s ~/src/doc-skills/skills/design-doc ~/.claude/skills/design-doc
+ln -s ~/src/doc-skills/skills/school-official-document ~/.claude/skills/school-official-document
 cd ~/src/doc-skills/skills/report-html && npm install
 cd ~/src/doc-skills/skills/slide-html && npm install
 ```
