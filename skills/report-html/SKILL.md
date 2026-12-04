@@ -157,7 +157,7 @@ node scripts/check.mjs <出力した HTML>
 ```
 
 - 問題が一覧に出たら直して、もう一度実行する。
-- 「使われた書体」に、英数字は Zoho Puvi か Inter Variable、日本語は LINE Seed JP が出ていることを確かめる。書体を gen にしたときは、コード以外が Gen Interface JP になっていればよい。gen-puvi では、英数字が Zoho Puvi（手元にあれば）、日本語が Gen Interface JP になっていればよい。ヒラギノなどになっていたら、書体の読み込みに失敗している。
+- 「使われた書体」に、英数字は Zoho Puvi（なければ Graphik、それもなければ Inter Variable）、日本語は LINE Seed JP が出ていることを確かめる。書体を gen にしたときは、コード以外が Gen Interface JP になっていればよい。gen-puvi では、英数字が Zoho Puvi か Graphik（手元にあれば）、日本語が Gen Interface JP になっていればよい。ヒラギノなどになっていたら、書体の読み込みに失敗している。
 - 出てきた画像（`/tmp/report-html-shots/<名前>/shot-01.png` …、横に送る図があれば `wide-<id>.png` も）を **すべて** Read で開いて、目で確かめる。見るところ: 文字の重なり、図のはみ出し、表の列の幅、色の意味と文字のラベルが合っているか。
 - ページに分けた資料では、`shot-01.png` の代わりに、ページごとに開いて写した画像（`page-01-<節の id>-01.png` …）が出る。全ページの画像を開く。
 - 日英を切り替える資料では、もう一方の言語の画像（`en-shot-01.png` …。言語は `ja` か `en`）も出る。すべて開き、英語の文が箱や表に収まっているかも見る。
@@ -255,12 +255,13 @@ node scripts/check.mjs <出力した HTML>
 
 | 書体 | 中身 | 使うとき |
 |---|---|---|
-| 標準（`default`） | 日本語は LINE Seed JP、英数字は Zoho Puvi（なければ Inter） | 指定がないとき |
+| 標準（`default`） | 日本語は LINE Seed JP、英数字は Zoho Puvi（なければ Graphik、それもなければ Inter）。太字（700）の英数字は Semibold の字形で出す。日本語の太字は変えない | 指定がないとき |
 | `gen` | Gen Interface JP。Inter（英数字）と Noto Sans JP（日本語）を1つに合わせた書体。題名（h1）だけ、大きな文字用の Gen Interface JP Display | 「Gen Interface JP で」「Noto Sans JP で」「デジタル庁の書体で」と頼まれたとき。デジタル庁デザインシステムの書体は Noto Sans JP なので、見た目をそちらに寄せたいときに使う |
-| `gen-puvi` | 英数字は Zoho Puvi（なければ Inter）、日本語は Gen Interface JP。Puvi は Gen の英字の大きさにそろえて `size-adjust: 103%` で登録し直している（標準の 106% は LINE Seed JP に合わせた値） | 「Zoho Puvi と Gen Interface JP で」と頼まれたとき。英数字は標準と同じ Puvi のまま、日本語だけ Gen にしたいとき |
+| `gen-puvi` | 英数字は Zoho Puvi（なければ Graphik、それもなければ Inter）、日本語は Gen Interface JP。Puvi と Graphik は Gen の英字の大きさにそろえて `size-adjust: 103%` で登録し直している（標準の 106% は LINE Seed JP に合わせた値）。太字（700）の英数字は標準と同じく Semibold の字形で出す | 「Zoho Puvi と Gen Interface JP で」と頼まれたとき。英数字は標準と同じ Puvi のまま、日本語だけ Gen にしたいとき |
 
 - 入れ方は「5. HTML に流し込む」の 6。標準に戻すときは `gen` の代わりに `default` を渡す。
-- Zoho Puvi は Web から読まない（手元の書体だけ）。手元にない人の画面では、gen-puvi は gen と同じ見た目になる。Artifact にしても Puvi は埋め込まない。
+- Zoho Puvi と Graphik は Web から読まない（手元の書体だけ。Graphik は macOS のフォントブックからダウンロードする書体）。どちらも手元にない人の画面では、標準は Inter（太字は 600）、gen-puvi は gen と同じ見た目になる。Artifact にしても Puvi と Graphik は埋め込まない。
+- 標準の太字は、Puvi と Graphik では 700 の登録に Semibold のファイルを入れ、Inter（可変フォント）では太さの範囲を 100〜600 にして 700 以上を 600 で描く。この指定は `shared/css/fonts-ja-graphik.css` にある。
 - gen と gen-puvi は、jsDelivr の CSS を読み、使う字を含むファイルだけを読み込む。Artifact にするときは、使う字を含むファイルだけを埋め込む（「Claude の Artifact にして共有するとき」）。
 
 ## キーカラーを選ぶ
@@ -331,7 +332,7 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 | 項目 | 決まり |
 |---|---|
 | 文字 | 本文 16px・行間 1.7・字の間 0。見出しは 32 / 22 / 18px・字の間 `-0.05rem`（h1〜h6 のほか、目次の題名・目次のまとまりの名前・「要点」「補足」「注意」のラベル・表の見出し・開閉の見出し・拡大表示の題名も見出しとして扱う） |
-| 書体 | 英数字は Zoho Puvi（なければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。数字の幅をそろえる tnum は表だけに付ける（`font-variant-numeric: tabular-nums`）。書体を gen にしたときは、英数字と日本語の大きさは書体の中でそろっているので size-adjust はせず、日本語の字の幅も書体の中で詰めてある（palt は効かないが、外さなくてよい）。cv02 などの字形の切り替えは gen でも効く |
+| 書体 | 英数字は Zoho Puvi（なければ Graphik、それもなければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。太字（700）の英数字は Semibold の字形で出す（日本語の太字は変えない）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。数字の幅をそろえる tnum は表だけに付ける（`font-variant-numeric: tabular-nums`）。書体を gen にしたときは、英数字と日本語の大きさは書体の中でそろっているので size-adjust はせず、日本語の字の幅も書体の中で詰めてある（palt は効かないが、外さなくてよい）。cv02 などの字形の切り替えは gen でも効く |
 | 色 | キーカラー（`--key-900`）は1色。標準は青で、カラーパレットで替えられる（上の「キーカラーを選ぶ」）。文字と背景のコントラスト比は 4.5:1 以上。色だけで区別せず、必ず文字も添える |
 | ダークモード | 読み手の画面が暗い配色のとき、または目次の上の配色の切り替えのボタン（月のアイコン）を押したとき、色のトークンを暗い配色の値（`shared/css/tokens-dark.css` の写し）に替える。トークンの番号の役目は同じで（900 は文字と濃い線、50 は薄い背景）、明るさを逆にしてある。暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上。図も同じトークンで色を付けるので、一緒に暗くなる。画像（`<img>`）は替わらない。印刷はいつも明るい配色 |
 | コードの色 | `scripts/code-colors.mjs` が、語の種類ごとに付ける。キーワード・タグ・関数はキーカラー（`--key-900`。標準は青）。属性・プロパティ・数は紫（`--purple-800`）。文字列は緑（`--green-900`）。コメントは灰色（`--gray-600`）。演算子などは黒のまま。どれも白の上で 4.5:1 以上ある。文中の `code` には付けない |
@@ -485,7 +486,7 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
+   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja-graphik.css`。slide-html はまだ Graphik を入れていない `shared/css/fonts-ja.css` を使う）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う見た目は、`looks/<名前>.css` を直す。明るい配色の値と、暗い配色の値の 2 つの塊（画面の設定で効くものと、`data-theme="dark"` で効くもの）に、同じ値を書く。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。

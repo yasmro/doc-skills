@@ -47,7 +47,7 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 
 | もの | ないとき |
 |---|---|
-| 書体 Zoho Puvi・LINE Seed JP（手元に入れる） | Web から Inter・LINE Seed JP を読む。ネットにつながっていなければヒラギノなどで表示される |
+| 書体 Zoho Puvi・Graphik・LINE Seed JP（手元に入れる。Graphik は macOS のフォントブックからダウンロードする。ファイルはリポジトリにも Artifact にも入れない） | Puvi がなければ Graphik、Graphik もなければ Web から Inter を読む。LINE Seed JP がなければ Web から読む。ネットにつながっていなければヒラギノなどで表示される |
 | LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm のキャッシュに入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、今までの描き方（Mermaid・aws.mjs）で描く |
 | スキル writing | natural-japanese で書き、yomiyasu で推敲する |
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲は飛ばす |
@@ -99,7 +99,7 @@ AWS のアイコンを足すとき・新しい版のアイコンに替えると�
 |---|---|
 | `SKILL.md` | Claude が読む手順・デザインの決まり・部品の使い分け |
 | `template.html` | 見本のページ。CSS と部品とスクリプトが入っている。資料はこれをコピーして作る |
-| `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi と Gen Interface JP） |
+| `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi・Graphik と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
 | `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード） |
 | `scripts/apply-look.mjs` | 資料の見た目を、`looks/` の見た目に差し替える |
