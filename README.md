@@ -7,7 +7,7 @@
 | スキル | 中身 | 状態 |
 |---|---|---|
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1 ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形と、1 つの資料の中で日本語と英語を切り替える形も選べる。AWS の構成図（AWS 公式のアイコン）・判断の流れの図・時間の流れの図・グラフも、JSON から描ける。システムの構成図は、Mermaid のほかに LikeC4 のモデルからも描ける | 使える |
-| [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く | 使える |
+| [writing](skills/writing/SKILL.md) | 文章の書きっぷり（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く。文の書き方と用語の決まりには、公用文作成の考え方（文化審議会建議）の一部も取り入れている（例の一覧は `skills/writing/koyobun.md`） | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1 ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83 型の索引、グラフ、想定質問と補足資料も扱う | 使える |
 | [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
 
@@ -34,7 +34,7 @@
 | 要求仕様書・設計書を書く、レビューする | design-doc で章構成と書く順を決め、本文は writing で書く |
 | 1人で読む資料 | writing で形を選び、report-html で HTML にする |
 | 発表のスライド | writing で形を選び、slide-html で HTML にする。文はスライド用に短くする |
-| 受け取った文書を直すだけ | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する |
+| 受け取った文書を直すだけ | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する。「誤字だけ」「校正して」なら、表記・記号・誤字だけを直し、yomiyasu はかけない。どちらも、直した所の一覧（直す前・直したあと・理由）を付ける |
 | 本人名義のメール・チャット・ES・お知らせ、nihongo を名前で指したとき | nihongo（入れている場合） |
 | AI らしさの判定だけ（書き換えない） | natural-japanese（名前を出して頼む） |
 
