@@ -246,7 +246,7 @@ function lineChart(spec, W, H, F) {
   // 横軸の最初と最後の名前は、区分の位置に中央そろえで置くので、名前の半分の幅も余白に取る
   const left = Math.max(tickW + F * 0.6, textWidth(cats[0], F) / 2 + 4);
   const right = Math.max(nameW + F * 0.9, textWidth(cats.at(-1), F) / 2 + 4);
-  const top = F * 0.8, bottom = F * 2.2;
+  const top = F * 1.0, bottom = F * 2.2;
   const plotW = W - left - right, plotH = H - top - bottom;
   need(plotW > 0, 'グラフの幅が足りない（width を広げる）');
   const x = i => left + (cats.length === 1 ? plotW / 2 : (plotW * i) / (cats.length - 1));

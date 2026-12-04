@@ -15,14 +15,13 @@
 <!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
-/* @shared-begin fonts-ja-graphik.css
-   ここから @shared-end までは shared/css/fonts-ja-graphik.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
+/* @shared-begin fonts-ja.css
+   ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
 /* ============================================================
    日本語の資料の書体（英数字の大きさを日本語に合わせる・書体の並び・字形の機能）
-   shared/css/fonts-ja.css に、Graphik と、太字（700）の英数字を Semibold の字形で出す決まりを足したもの。いまは report-html だけが使う
    英数字の書体は、同じ文字の大きさでも日本語（LINE Seed JP）より小さく見える。
    size-adjust は @font-face の中でしか使えないので、英数字の書体を別名で登録し直し、そこで大きくする。
-   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）。300（Light）は、report-html の見た目 glass の数字が使う
+   - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）。300（Light）は、slide-html のテーマ glass と report-html の見た目 glass の数字が使う
    - Report Graphik: 手元の Graphik（macOS のフォントブックからダウンロードする書体）を読み直したもの（Web からは読み込まない）。
      Puvi が手元になく、Graphik があるとき、Puvi の代わりに出る。字の高さは Puvi とほぼ同じ（1000px で、小文字 x が 523、大文字 H が 715）なので、size-adjust も Puvi と同じ
    - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
@@ -64,7 +63,7 @@ body {
      数字の幅をそろえる tnum は、表（table.data）だけに付ける。本文では数字を詰めたほうが読みやすいため */
   font-feature-settings: "palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10";
 }
-/* @shared-end fonts-ja-graphik.css */
+/* @shared-end fonts-ja.css */
 
 /* @shared-begin tokens.css
    ここから @shared-end までは shared/css/tokens.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
@@ -1482,7 +1481,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
      103% は、大文字の高さ（101.8% で一致）と小文字の高さ（104.4% で一致）の間。標準の Report Puvi の 106% は LINE Seed JP に合わせた値なので使わない
    - Gen Graphik: 手元の Graphik を、Gen Puvi と同じ 103% で登録したもの（Web からは読み込まない）。Puvi が手元になく、Graphik があるとき、Puvi の代わりに出る。
      字の高さは Puvi とほぼ同じ（1000px で、小文字 x が 523、大文字 H が 715）なので、大きさも Puvi と同じにした
-   - 太字（700）の英数字は、標準（fonts-ja-graphik.css）と同じく、Puvi と Graphik の Semibold の字形で出す。日本語（Gen Interface JP）の太字は変えない
+   - 太字（700）の英数字は、標準（fonts-ja.css）と同じく、Puvi と Graphik の Semibold の字形で出す。日本語（Gen Interface JP）の太字は変えない
    - Zoho Puvi も Graphik も手元になければ、英数字は Gen Interface JP の中の Inter で出る
    - Gen Interface JP の読み方・字の幅・字形の切り替えは gen.css と同じ（gen.css の注釈）
    - 太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す */

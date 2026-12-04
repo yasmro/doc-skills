@@ -90,7 +90,7 @@ report-html と slide-html で作った HTML は、Claude の Artifact（claude.
 
 ## 書体
 
-標準の書体は、日本語が LINE Seed JP、英数字が Zoho Puvi（なければ Inter）。report-html は、Puvi がなければ Graphik（macOS のフォントブックからダウンロードする書体）を使い、太字の英数字を Semibold の字形で出す（slide-html はまだ同じにしていない）。書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にした版と、英数字は Zoho Puvi のまま日本語だけ Gen Interface JP にした版も選べる。
+標準の書体は、日本語が LINE Seed JP、英数字が Zoho Puvi（なければ Graphik、それもなければ Inter。Graphik は macOS のフォントブックからダウンロードする書体）。太字の英数字は Semibold の字形で出す。書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にした版と、英数字は Zoho Puvi のまま日本語だけ Gen Interface JP にした版も選べる。
 
 | スキル | Gen Interface JP | Zoho Puvi + Gen Interface JP |
 |---|---|---|

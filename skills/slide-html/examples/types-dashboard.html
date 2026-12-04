@@ -7,7 +7,7 @@
      Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのスライドとして扱う -->
 <script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
 <title>型の見本（ダッシュボード）</title>
-<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Inter）は <style> の 0. で登録する -->
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
 /* @shared-begin fonts-ja.css
@@ -17,8 +17,13 @@
    英数字の書体は、同じ文字の大きさでも日本語（LINE Seed JP）より小さく見える。
    size-adjust は @font-face の中でしか使えないので、英数字の書体を別名で登録し直し、そこで大きくする。
    - Report Puvi: 手元の Zoho Puvi を読み直したもの（Web からは読み込まない）。300（Light）は、slide-html のテーマ glass と report-html の見た目 glass の数字が使う
+   - Report Graphik: 手元の Graphik（macOS のフォントブックからダウンロードする書体）を読み直したもの（Web からは読み込まない）。
+     Puvi が手元になく、Graphik があるとき、Puvi の代わりに出る。字の高さは Puvi とほぼ同じ（1000px で、小文字 x が 523、大文字 H が 715）なので、size-adjust も Puvi と同じ
    - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
      jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
+   - 太字（700）の英数字は Semibold の字形で出す。Puvi と Graphik は、700 の登録に Semibold のファイルを入れる。
+     Inter は可変フォントなので、太さの範囲を 100〜600 にする。700 以上を頼むと、範囲の上端の 600 で描かれる（見かけだけの太字にはならない）。
+     日本語（LINE Seed JP）の太字は変えない
    - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
      110% だと大文字はそろうが、小文字が 4% ほど大きくなる
    - unicode-range で英数字と欧文の記号だけに絞る。日本語の文に入る記号（かっこ・中黒など）は日本語の書体で出す
@@ -27,14 +32,19 @@
 @font-face { font-family: 'Report Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
-@font-face { font-family: 'Report Puvi'; font-weight: 700; src: local('ZohoPuvi-Bold'), local('Zoho Puvi Bold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
-@font-face { font-family: 'Report Inter'; font-weight: 100 900; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Puvi'; font-weight: 700; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Graphik'; font-weight: 300; src: local('Graphik-Light'), local('Graphik Light'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Graphik'; font-weight: 400; src: local('Graphik-Regular'), local('Graphik Regular'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Graphik'; font-weight: 500; src: local('Graphik-Medium'), local('Graphik Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Graphik'; font-weight: 600; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Graphik'; font-weight: 700; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 100 600; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 
 :root {
   /* 書体。英数字 → 日本語の順に並べる。英数字の書体は日本語の字を持たないので、日本語は LINE Seed JP で出る
-     - Report Puvi / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Inter
+     - Report Puvi / Report Graphik / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Graphik、Graphik もなければ Inter
      - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
-  --font-sans: 'Report Puvi', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-sans: 'Report Puvi', 'Report Graphik', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
   /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
   --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
 }
@@ -42,9 +52,9 @@
 body {
   /* 字形の機能。書体は持っていない機能を無視するので、まとめて指定してよい
      - palt: 日本語の字の幅を詰める（LINE Seed JP）
-     - case: かっこ・ハイフンなどの記号を、大文字の高さに合わせる（Inter・Zoho Puvi）
+     - case: かっこ・ハイフンなどの記号を、大文字の高さに合わせる（Inter・Zoho Puvi・Graphik）
      - cv02 / cv03 / cv04 / cv08 / cv10: Inter の字形の切り替え。1・6・9・大文字の I・大文字の G などの形を変える
-       （Zoho Puvi は持っていないので変わらない）。https://rsms.me/inter/lab/ で見比べられる
+       （Zoho Puvi・Graphik は持っていないので変わらない）。https://rsms.me/inter/lab/ で見比べられる
      数字の幅をそろえる tnum は、表（table.data）だけに付ける。本文では数字を詰めたほうが読みやすいため */
   font-feature-settings: "palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10";
 }
@@ -1478,7 +1488,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
      この淡い背景のまま塗り（--palette-cover: keep）、にじみだけが新しいキーカラーになる。表紙の絵は、紺・白・灰色だけで描く
    手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、部品の見た目の決まりを足している。
    色を直したら、check-slides.mjs でコントラスト比を確かめる。
-   英数字の書体（Report Puvi / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
+   英数字の書体（Report Puvi / Report Graphik / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
 @import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒に、背景に合わせてわずかに青みを足す（彩度 0.02。色みのない黒として数える） */
@@ -1710,7 +1720,7 @@ table.data thead th { padding-top: 28px; }
       <p class="caption">部品ごとの月の最高温度（2026年）<small>単位: °C</small></p>
       <figure class="figure chart">
         <script type="application/json">{"type": "line", "alt": "軸受けの最高温度は4月の55°Cから7月の69°Cまで上がり、変換器は50°Cから52°Cだった", "width": 1060, "height": 520, "categories": ["4月", "5月", "6月", "7月"], "series": [{"name": "軸受け", "values": [55, 58, 62, 69]}, {"name": "変換器", "values": [50, 51, 51, 52]}], "emph": "軸受け", "min": 40, "max": 80}</script>
-<svg class="chart" data-chart="b9c23ed9" data-kind="line" data-numeric viewBox="0 0 1060 520" width="1060" height="520" role="img" aria-labelledby="chart-b9c23ed9-1"><title id="chart-b9c23ed9-1">軸受けの最高温度は4月の55°Cから7月の69°Cまで上がり、変換器は50°Cから52°Cだった</title><line x1="50.4" y1="458.4" x2="908.8" y2="458.4" style="stroke: var(--ink); stroke-width: 3px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="458.4" dominant-baseline="middle">40</text><line x1="50.4" y1="349.4" x2="908.8" y2="349.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="349.4" dominant-baseline="middle">50</text><line x1="50.4" y1="240.4" x2="908.8" y2="240.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="240.4" dominant-baseline="middle">60</text><line x1="50.4" y1="131.4" x2="908.8" y2="131.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="131.4" dominant-baseline="middle">70</text><line x1="50.4" y1="22.4" x2="908.8" y2="22.4" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="22.4" dominant-baseline="middle">80</text><text x="50.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">4月</text><text x="336.5" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">5月</text><text x="622.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">6月</text><text x="908.8" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">7月</text><path d="M50.4,349.4L336.5,338.5L622.7,338.5L908.8,327.6" style="fill: none; stroke: var(--rule-strong); stroke-width: 4px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="908.8" cy="327.6" r="6" style="fill: var(--rule-strong)"/><path d="M50.4,294.9L336.5,262.2L622.7,218.6L908.8,142.3" style="fill: none; stroke: var(--primary); stroke-width: 6px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="908.8" cy="142.3" r="9" style="fill: var(--primary)"/><text x="922.8" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="327.6" dominant-baseline="middle">変換器</text><text x="922.8" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="142.3" dominant-baseline="middle">軸受け 69</text></svg>
+<svg class="chart" data-chart="b9c23ed9" data-kind="line" data-numeric viewBox="0 0 1060 520" width="1060" height="520" role="img" aria-labelledby="chart-b9c23ed9-1"><title id="chart-b9c23ed9-1">軸受けの最高温度は4月の55°Cから7月の69°Cまで上がり、変換器は50°Cから52°Cだった</title><line x1="50.4" y1="458.4" x2="908.8" y2="458.4" style="stroke: var(--ink); stroke-width: 3px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="458.4" dominant-baseline="middle">40</text><line x1="50.4" y1="350.8" x2="908.8" y2="350.8" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="350.8" dominant-baseline="middle">50</text><line x1="50.4" y1="243.2" x2="908.8" y2="243.2" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="243.2" dominant-baseline="middle">60</text><line x1="50.4" y1="135.6" x2="908.8" y2="135.6" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="135.6" dominant-baseline="middle">70</text><line x1="50.4" y1="28" x2="908.8" y2="28" style="stroke: var(--rule); stroke-width: 2px"/><text x="39.2" text-anchor="end" style="fill: var(--ink-muted); font-size: 28px; font-weight: 400" y="28" dominant-baseline="middle">80</text><text x="50.4" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">4月</text><text x="336.5" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">5月</text><text x="622.7" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">6月</text><text x="908.8" text-anchor="middle" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="497.6">7月</text><path d="M50.4,350.8L336.5,340L622.7,340L908.8,329.3" style="fill: none; stroke: var(--rule-strong); stroke-width: 4px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="908.8" cy="329.3" r="6" style="fill: var(--rule-strong)"/><path d="M50.4,297L336.5,264.7L622.7,221.7L908.8,146.4" style="fill: none; stroke: var(--primary); stroke-width: 6px; stroke-linejoin: round; stroke-linecap: round"/><circle cx="908.8" cy="146.4" r="9" style="fill: var(--primary)"/><text x="922.8" text-anchor="start" style="fill: var(--ink-sub); font-size: 28px; font-weight: 400" y="329.3" dominant-baseline="middle">変換器</text><text x="922.8" text-anchor="start" style="fill: var(--primary-text); font-size: 28px; font-weight: 700" y="146.4" dominant-baseline="middle">軸受け 69</text></svg>
       </figure>
     </div>
     <aside class="split-side">
