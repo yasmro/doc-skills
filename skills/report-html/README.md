@@ -37,9 +37,9 @@
 | 部品 | 版 | 用途 |
 |---|---|---|
 | beautiful-mermaid | 1.1.3 | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
-| playwright-core | 1.64.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
+| playwright-core | 1.65.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
 | shiki | 4.6.0 | コードに色を付ける（`scripts/code-colors.mjs`）。Node.js 20 以上が要る |
-| entities | 7.0.1 | コードの中の文字参照（`&lt;`・`&hellip;` など）を、ブラウザと同じに読む（`scripts/code-colors.mjs`） |
+| entities | 9.0.0 | コードの中の文字参照（`&lt;`・`&hellip;` など）を、ブラウザと同じに読む（`scripts/code-colors.mjs`） |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。`check.mjs` は Chrome → Edge → Chromium の順に探す。
 
