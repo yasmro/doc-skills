@@ -1,9 +1,12 @@
 /* @theme dads-gen-puvi
-   dads と同じデジタル庁デザインシステムの青と紫で、英数字は Zoho Puvi（なければ Inter）、日本語は Gen Interface JP。見出しの日本語は Gen Interface JP Display
+   dads と同じデジタル庁デザインシステムの青と紫で、英数字は Zoho Puvi（なければ Graphik、それもなければ Inter）、日本語は Gen Interface JP。見出しの日本語は Gen Interface JP Display
    - Gen Puvi: 手元の Zoho Puvi を、Gen Interface JP の英字（Inter）の大きさにそろえて登録し直したもの（Web からは読み込まない）。
      103% は、大文字の高さ（101.8% で一致）と小文字の高さ（104.4% で一致）の間。標準の Report Puvi の 106% は LINE Seed JP に合わせた値なので使わない
-   - Zoho Puvi が手元になければ、英数字は Gen Interface JP の中の Inter で出る
-   - Gen Interface JP の読み方は dads-gen と同じ（dads-gen.css の注釈）。fonts-ja.css の Report Puvi / Report Inter は使わない
+   - Gen Graphik: 手元の Graphik を、Gen Puvi と同じ 103% で登録したもの（Web からは読み込まない）。Puvi が手元になく、Graphik があるとき、Puvi の代わりに出る。
+     字の高さは Puvi とほぼ同じ（1000px で、小文字 x が 523、大文字 H が 715）なので、大きさも Puvi と同じにした
+   - 太字（700）の英数字は、標準（fonts-ja.css）と同じく、Puvi と Graphik の Semibold の字形で出す。日本語（Gen Interface JP）の太字は変えない
+   - Zoho Puvi も Graphik も手元になければ、英数字は Gen Interface JP の中の Inter で出る
+   - Gen Interface JP の読み方は dads-gen と同じ（dads-gen.css の注釈）。fonts-ja.css の Report Puvi / Report Graphik / Report Inter は使わない
    - 太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す。コードは Fira Mono */
 @import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/400.css');
@@ -12,7 +15,11 @@
 @font-face { font-family: 'Gen Puvi'; font-weight: 400; src: local('ZohoPuvi-Regular'), local('Zoho Puvi Regular'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Gen Puvi'; font-weight: 500; src: local('ZohoPuvi-Medium'), local('Zoho Puvi Medium'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Gen Puvi'; font-weight: 600; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
-@font-face { font-family: 'Gen Puvi'; font-weight: 700; src: local('ZohoPuvi-Bold'), local('Zoho Puvi Bold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Puvi'; font-weight: 700; src: local('ZohoPuvi-Semibold'), local('Zoho Puvi Semibold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Graphik'; font-weight: 400; src: local('Graphik-Regular'), local('Graphik Regular'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Graphik'; font-weight: 500; src: local('Graphik-Medium'), local('Graphik Medium'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Graphik'; font-weight: 600; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Gen Graphik'; font-weight: 700; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 103%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 :root {
   /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
   --ink: oklch(32.11% 0 0);
@@ -45,8 +52,8 @@
   --section-bg: oklch(38% 0.2449 264.21);
   --section-ink: oklch(100% 0 0);
   /* 書体 */
-  --font-body: 'Gen Puvi', 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
-  --font-heading: 'Gen Puvi', 'Gen Interface JP Display', 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-body: 'Gen Puvi', 'Gen Graphik', 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-heading: 'Gen Puvi', 'Gen Graphik', 'Gen Interface JP Display', 'Gen Interface JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
   --heading-weight: 700;
   --heading-tracking: -0.02em;

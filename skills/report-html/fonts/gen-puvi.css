@@ -4,7 +4,7 @@
      103% は、大文字の高さ（101.8% で一致）と小文字の高さ（104.4% で一致）の間。標準の Report Puvi の 106% は LINE Seed JP に合わせた値なので使わない
    - Gen Graphik: 手元の Graphik を、Gen Puvi と同じ 103% で登録したもの（Web からは読み込まない）。Puvi が手元になく、Graphik があるとき、Puvi の代わりに出る。
      字の高さは Puvi とほぼ同じ（1000px で、小文字 x が 523、大文字 H が 715）なので、大きさも Puvi と同じにした
-   - 太字（700）の英数字は、標準（fonts-ja-graphik.css）と同じく、Puvi と Graphik の Semibold の字形で出す。日本語（Gen Interface JP）の太字は変えない
+   - 太字（700）の英数字は、標準（fonts-ja.css）と同じく、Puvi と Graphik の Semibold の字形で出す。日本語（Gen Interface JP）の太字は変えない
    - Zoho Puvi も Graphik も手元になければ、英数字は Gen Interface JP の中の Inter で出る
    - Gen Interface JP の読み方・字の幅・字形の切り替えは gen.css と同じ（gen.css の注釈）
    - 太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す */

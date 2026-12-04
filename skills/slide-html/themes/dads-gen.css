@@ -1,7 +1,7 @@
 /* @theme dads-gen
    dads と同じデジタル庁デザインシステムの青と紫で、書体を Gen Interface JP にしたもの。見出しは Gen Interface JP Display
    Gen Interface JP は、Inter（英数字）と Noto Sans JP（日本語。デジタル庁デザインシステムの書体）を1つに合わせた書体。jsDelivr の gen-interface-jp 0.8.0 を読む。
-   英数字は Inter そのままの大きさで日本語にそろえてあり、日本語の字の幅もはじめから詰めてある。fonts-ja.css の Report Puvi / Report Inter（size-adjust で大きくしたもの）は使わない。
+   英数字は Inter そのままの大きさで日本語にそろえてあり、日本語の字の幅もはじめから詰めてある。fonts-ja.css の Report Puvi / Report Graphik / Report Inter（size-adjust で大きくしたもの）は使わない。
    太さは 400・700 だけを読む。足すときは cdn/<太さ>.css を足し、to-artifact.mjs の KNOWN_STYLES にも足す。コードは Fira Mono */
 @import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/400.css');
