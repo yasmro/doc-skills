@@ -119,7 +119,7 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 
 - 「どこが問題か」を指す説明の図は、手描きの SVG。文字は `font-size` 28 以上（`viewBox` の幅を 1664 にすると、画面の大きさとそろう）。色は `style="fill: var(--primary-light); stroke: var(--primary)"` のように、style でテーマの変数を使う（テーマを変えても図の色が付いてくる）。`fill="var(--primary)"` のような属性の書き方では変数が使えない
 - Mermaid の図の色は、`--palette theme` でテーマの色になる（箱はキーカラーのライト、枠はキーカラー）
-- システムの構成図は、Mermaid のほかに LikeC4（`scripts/likec4.mjs`）でも描ける。利用者がどちらとも言っていなければ、report-html の `svg-guidelines.md` の「構成図の 2 つの描き方」の表で違いを示し、どちらで描くかを聞く。LikeC4 で描くときは、必ず `--palette theme --fit` を付ける。スライドでは文字が 1.5 倍になる。資料（report-html）と違い、箱を押して詳細を見る操作と、中の図への切り替えは付かない。ビューは 1 つだけ渡し、全体と中はスライドを分ける。**ビューは `autoLayout LeftRight`（横 1 列）にし、箱は 4 個まで**にする。縦に並べた図は、文字が画面で 28px に届かず、check-slides.mjs が知らせる（試した図では、3 段で約 23px、5 段で約 17px だった）
+- システムの構成図は、Mermaid のほかに LikeC4（`scripts/likec4.mjs`）でも描ける。利用者がどちらとも言っていなければ、report-html の `svg-guidelines.md` の「構成図の描き方を選ぶ」の表で違いを示し、どちらで描くかを聞く。LikeC4 で描くときは、必ず `--palette theme --fit` を付ける。スライドでは文字が 1.5 倍になる。資料（report-html）と違い、箱を押して詳細を見る操作と、中の図への切り替えは付かない。ビューは 1 つだけ渡し、全体と中はスライドを分ける。**ビューは `autoLayout LeftRight`（横 1 列）にし、箱は 4 個まで**にする。縦に並べた図は、文字が画面で 28px に届かず、check-slides.mjs が知らせる（試した図では、3 段で約 23px、5 段で約 17px だった）
 
 ```bash
 node scripts/likec4.mjs /tmp/slide-html-work/<資料>/model <ビューの id> "<代替テキスト>" --palette theme --fit

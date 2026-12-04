@@ -2155,7 +2155,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
      枠を広げる表示先では、高さの基準が使えないため）
    - LikeC4 の構成図（.likec4）は、全部のビューと、詳細の欄・「戻る」も写し、枠の中でも押して調べられるようにする
      （押したときの動きは、LikeC4 の構成図のスクリプトの window.docSkillsC4 が付ける）。枠の中で切り替えた図は、閉じるとページの図にも引き継ぐ
-   - ドラッグは、押したまま少し動かしたときだけ始める（押した瞬間に枠がマウスの操作を受け取ると、LikeC4 の図の箱を押せないため） */
+   - ドラッグは、押したまま少し動かしたときだけ始める（押した瞬間に枠がマウスの操作を受け取ると、LikeC4 の図の箱を押せないため）。
+     ドラッグのあとの click は図に届かないよう止める */
 (() => {
   const figures = [...document.querySelectorAll('.figure')];
   if (!figures.length || typeof HTMLDialogElement === 'undefined') return;
@@ -2213,6 +2214,13 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     apply();
   };
 
+  // 図を置く所の高さ。上の帯の高さを引いて決める。LikeC4 の図で「戻る」の行が出たり消えたりしたら、決め直す
+  let viewH = 0;
+  const sizeStage = () => {
+    const barH = dialog.querySelector('.zoom-bar').offsetHeight;
+    stage.style.maxHeight = `${Math.max(200, viewH * 0.9 - barH)}px`;
+  };
+
   // LikeC4 の構成図を開いているとき: 開いた図・枠の中の動き・枠に足した部品（図の上の操作と詳細の欄）
   let c4 = null;
 
@@ -2233,7 +2241,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       c4 = { fig, parts: [bar, info].filter(Boolean) };
       c4.ctl = window.docSkillsC4.attach({
         svgs, info, bar, start: fig.docSkillsC4.stack(),
-        onShow: svg => { item = svg; natural = naturalSize(svg); if (dialog.open) fitNow(); },
+        onShow: svg => { item = svg; natural = naturalSize(svg); if (dialog.open) { sizeStage(); fitNow(); } },
       });
     } else {
       item = copy(src);
@@ -2243,7 +2251,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
     // ページの高さに合わせて表示先の枠が広がる場合（Orca など）は、拡大の枠をクリックした図の近くに出す
     const fitsContent = document.documentElement.scrollHeight <= window.innerHeight + 1;
-    const viewH = fitsContent ? Math.min(window.innerHeight, 900) : window.innerHeight;
+    viewH = fitsContent ? Math.min(window.innerHeight, 900) : window.innerHeight;
     if (fitsContent) {
       const top = Math.max(16, Math.min(fig.getBoundingClientRect().top, window.innerHeight - viewH));
       Object.assign(dialog.style, { margin: '0 auto', top: `${top}px` });
@@ -2251,9 +2259,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       Object.assign(dialog.style, { margin: '', top: '' });
     }
     dialog.showModal();
-
-    const barH = dialog.querySelector('.zoom-bar').offsetHeight;
-    stage.style.maxHeight = `${Math.max(200, viewH * 0.9 - barH)}px`;
+    sizeStage();
     fitNow();
   };
 
@@ -2299,6 +2305,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   });
   stage.addEventListener('pointermove', e => {
     if (!drag) return;
+    // ボタンを離したのに drag が残っているとき（枠の外で離したときなど）は、ここで終える
+    if (e.buttons === 0) return end();
     if (!drag.moved) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
       drag.moved = true;
@@ -2308,9 +2316,24 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     stage.scrollLeft = drag.left - (e.clientX - drag.x);
     stage.scrollTop = drag.top - (e.clientY - drag.y);
   });
-  const end = () => { drag = null; stage.classList.remove('is-dragging'); };
-  stage.addEventListener('pointerup', end);
-  stage.addEventListener('pointercancel', end);
+  // ドラッグのあとの click は、図に届かないよう止める（離した所の箱が、選ばれたり外れたりしないように）
+  let dragged = false;
+  const end = () => {
+    if (drag?.moved) {
+      dragged = true;
+      setTimeout(() => { dragged = false; });
+    }
+    drag = null;
+    stage.classList.remove('is-dragging');
+  };
+  // 4px 動く前（枠がまだマウスの操作を受け取っていない間）に枠の外で離しても終わるよう、ページ全体で受ける
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+  stage.addEventListener('click', e => {
+    if (!dragged) return;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
 })();
 </script>
 <script>
@@ -2399,10 +2422,13 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     const byId = id => svgs.find(s => s.dataset.c4View === id);
     // 枠の読み上げの名前の後ろ（「（横に送って見られます）」）。ビューを切り替えたら、その図の名前に付け直す
     const suffix = scroll ? (scroll.getAttribute('aria-label') ?? '').slice((svgs[0].getAttribute('aria-label') ?? '').length) : '';
+    // stack: 出したビューの並び。from: それぞれのビューへ移るときに押した箱の id（戻ったとき、操作の位置をその箱に戻す）
     const stack = [];
+    const from = [];
     const reset = ids => {
       stack.splice(0, stack.length, ...(ids ?? []).map(byId).filter(Boolean));
       if (!stack.length) stack.push(svgs[0]);
+      from.splice(0, from.length, ...stack.map(() => null));
     };
     const now = () => stack[stack.length - 1];
     const clear = () => {
@@ -2427,12 +2453,23 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       }
       onShow?.(now());
     };
-    const go = viewId => {
+    const go = (viewId, fromId) => {
       const target = byId(viewId);
       if (!target || target === now()) return;
       stack.push(target);
+      from.push(fromId ?? null);
       showView();
-      scroll?.focus({ preventScroll: true });
+      // 押した「中の図を見る」は詳細ごと隠れるので、操作の位置を「戻る」に移す
+      (bar?.querySelector('.c4-back') ?? scroll)?.focus({ preventScroll: true });
+    };
+    const back = () => {
+      if (stack.length < 2) return;
+      stack.pop();
+      const fromId = from.pop();
+      showView();
+      // 最初の図に戻ると「戻る」は隠れるので、操作の位置を、移るときに押した箱に戻す
+      const node = [...now().querySelectorAll('.c4-node')].find(el => el.dataset.c4Id === fromId);
+      (node ?? (stack.length > 1 ? bar?.querySelector('.c4-back') : scroll))?.focus({ preventScroll: true });
     };
     const select = node => {
       const svg = node.ownerSVGElement;
@@ -2440,8 +2477,14 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       const again = node.classList.contains('is-selected');
       clear();
       if (again) return;
-      // 選んだ箱（境界なら、その中の箱も含む）と外を結ぶ線を強め、その線の先の箱と、それを囲む境界のほかを薄くする
-      const inside = x => x === id || x.startsWith(`${id}.`);
+      // 選んだ箱（境界なら、その中の箱も含む）と外を結ぶ線を強め、その線の先の箱と、それを囲む境界のほかを薄くする。
+      // 箱の入れ子は、likec4.mjs が付けた data-c4-parent でたどる（ビューの group の中の箱は、id の頭が group の id にならない）
+      const parentOf = new Map([...svg.querySelectorAll('.c4-node')].map(el => [el.dataset.c4Id, el.dataset.c4Parent ?? null]));
+      const within = (x, g) => {
+        for (let y = x; y; y = parentOf.get(y)) if (y === g) return true;
+        return false;
+      };
+      const inside = x => within(x, id);
       const related = new Set([id]);
       svg.querySelectorAll('.c4-edge, .c4-label').forEach(el => {
         const a = el.dataset.c4From, b = el.dataset.c4To;
@@ -2451,7 +2494,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       });
       svg.querySelectorAll('.c4-node').forEach(el => {
         const x = el.dataset.c4Id;
-        if (!(related.has(x) || inside(x) || [...related].some(r => r.startsWith(`${x}.`)))) el.classList.add('is-dim');
+        if (!(related.has(x) || inside(x) || [...related].some(r => within(r, x)))) el.classList.add('is-dim');
         if (x === id) el.classList.add('is-selected');
       });
       svg.classList.add('has-selection');
@@ -2467,25 +2510,26 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       svg.addEventListener('dblclick', ev => {
         const node = ev.target.closest('.c4-node');
         const nav = node && detailOf(svg, node.dataset.c4Id)?.querySelector('.c4-open')?.dataset.c4Nav;
-        if (nav) go(nav);
+        if (nav) go(nav, node.dataset.c4Id);
       });
       svg.addEventListener('keydown', ev => {
         const node = ev.target.closest?.('.c4-node');
         if (node && (ev.key === 'Enter' || ev.key === ' ')) {
           ev.preventDefault();
           select(node);
-        } else if (ev.key === 'Escape') clear();
+        } else if (ev.key === 'Escape' && svg.classList.contains('has-selection')) {
+          // 選んでいる箱があるときは、選択だけを外す（拡大の枠の中でも、枠は閉じない。もう一度 Esc を押すと閉じる）
+          ev.preventDefault();
+          ev.stopPropagation();
+          clear();
+        }
       });
     }
     info.addEventListener('click', ev => {
       const open = ev.target.closest('.c4-open');
-      if (open) go(open.dataset.c4Nav);
+      if (open) go(open.dataset.c4Nav, open.closest('.c4-detail')?.dataset.c4Id);
     });
-    bar?.querySelector('.c4-back').addEventListener('click', () => {
-      if (stack.length < 2) return;
-      stack.pop();
-      showView();
-    });
+    bar?.querySelector('.c4-back').addEventListener('click', back);
     reset(start);
     showView();
     return {

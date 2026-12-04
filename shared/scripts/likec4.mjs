@@ -74,18 +74,17 @@ function loadModel() {
   }
   const dir = mkdtempSync(join(tmpdir(), 'likec4-'));
   const out = join(dir, 'model.json');
+  // 止まるときも一時フォルダを消せるよう、結果（JSON か、止まる理由）を受け取ってから消し、そのあとで止まる
+  // （try の中で process.exit すると、finally が実行されない）
+  let result;
   try {
-    // --no: 入っていなければ、ダウンロードせずに止める
-    const r = spawnSync('npm', ['exec', '--no', `--package=${LIKEC4}`, '--', 'likec4', 'export', 'json', '-o', out, resolve(input)], {
-      encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+    // --no: 入っていなければ、ダウンロードせずに止める。Windows の npm は npm.cmd なので、シェルを通して起動する
+    const win = process.platform === 'win32';
+    const args = ['exec', '--no', `--package=${LIKEC4}`, '--', 'likec4', 'export', 'json', '-o', out, resolve(input)];
+    const r = spawnSync(win ? 'npm.cmd' : 'npm', win ? args.map(a => (/\s/.test(a) ? `"${a}"` : a)) : args, {
+      encoding: 'utf8', shell: win, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
     });
     const log = `${r.stdout ?? ''}${r.stderr ?? ''}`.replace(/\x1b\[[0-9;]*m/g, '');
-    if (r.error || /missing packages|could not determine executable/i.test(log)) {
-      console.error(`LikeC4（${LIKEC4}）が入っていない。次を実行してよいかを利用者に聞き、よければ実行してから、もう一度実行すること（npm のキャッシュに入る）:`);
-      console.error(`  npm exec --yes --package=${LIKEC4} -- likec4 --version`);
-      console.error('入れられないとき（ネットにつながらないなど）は、LikeC4 をやめて、今までの描き方（Mermaid・aws.mjs・手描きの SVG）で描く。');
-      process.exit(3);
-    }
     // likec4 export json は、モデルに誤りがあっても、読めた所だけで書き出して終了コード 0 で終わる。
     // そこで、ログの「ERR」の行と、その下の字下げした行（誤りの中身）を出して止まる
     const lines = log.split('\n');
@@ -95,13 +94,20 @@ function loadModel() {
       errors.push(l.replace(/^[\d:.]+\s+ERR\s+\S+\s*/, ''));
       for (let j = i + 1; j < lines.length && /^\s/.test(lines[j]); j++) errors.push(lines[j]);
     });
-    if (r.status !== 0 || !existsSync(out) || errors.length) {
-      fail(`LikeC4 がモデルを読めなかった（.c4 の書き方を直す。Line の番号は 0 から数える）:\n${(errors.length ? errors : lines.slice(-10)).join('\n')}`);
-    }
-    return JSON.parse(readFileSync(out, 'utf8'));
+    if (r.error || /missing packages|could not determine executable/i.test(log)) result = { missing: true };
+    else if (r.status !== 0 || !existsSync(out) || errors.length) result = { errors: errors.length ? errors : lines.slice(-10) };
+    else result = { model: JSON.parse(readFileSync(out, 'utf8')) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+  if (result.missing) {
+    console.error(`LikeC4（${LIKEC4}）が入っていない。次を実行してよいかを利用者に聞き、よければ実行してから、もう一度実行すること（npm のキャッシュに入る）:`);
+    console.error(`  npm exec --yes --package=${LIKEC4} -- likec4 --version`);
+    console.error('入れられないとき（ネットにつながらないなど）は、LikeC4 をやめて、今までの描き方（Mermaid・aws.mjs・手描きの SVG）で描く。');
+    process.exit(3);
+  }
+  if (result.errors) fail(`LikeC4 がモデルを読めなかった（.c4 の書き方を直す。Line の番号は 0 から数える）:\n${result.errors.join('\n')}`);
+  return result.model;
 }
 const model = loadModel();
 const views = model.views ?? {};
@@ -292,7 +298,9 @@ const BORDERS = { dashed: '6 4', dotted: '2 3' };
 const navIcon = (c, color) => `<path class="c4-nav-icon" d="M${r1(c.x + 4)},${r1(c.y)} L${r1(c.x)},${r1(c.y)} L${r1(c.x)},${r1(c.y + 10)} L${r1(c.x + 10)},${r1(c.y + 10)} L${r1(c.x + 10)},${r1(c.y + 6)} M${r1(c.x + 5)},${r1(c.y + 5)} L${r1(c.x + 10)},${r1(c.y)} M${r1(c.x + 7)},${r1(c.y)} L${r1(c.x + 10)},${r1(c.y)} L${r1(c.x + 10)},${r1(c.y + 3)}" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
 // 押して調べる箱の、選んだときの縁取り（色と見え方は template.html の CSS で付ける。CSS がなければ見えない）
 const ring = b => `<rect class="c4-ring" x="${r1(b.x - 4)}" y="${r1(b.y - 4)}" width="${r1(b.w + 8)}" height="${r1(b.h + 8)}" rx="10" fill="none"/>`;
-const nodeOpen = n => (interactive ? `<g class="c4-node" data-c4-id="${escAttr(n.id)}" tabindex="0" role="button" aria-label="${escAttr(UI.node(n.title))}">` : '');
+// data-c4-parent は、この箱を囲む箱の id。ビューの group（id が @gr1 など）の中の箱は、id の頭が group の id にならないので、
+// 箱の入れ子は id でなく、これで決める（template.html のスクリプトが使う）
+const nodeOpen = n => (interactive ? `<g class="c4-node" data-c4-id="${escAttr(n.id)}"${n.parent ? ` data-c4-parent="${escAttr(n.parent)}"` : ''} tabindex="0" role="button" aria-label="${escAttr(UI.node(n.title))}">` : '');
 const gClose = interactive ? '</g>' : '';
 
 // --- 線 ---
@@ -351,6 +359,13 @@ function along(p, k) {
 }
 const LINES = { dashed: '6 4', dotted: '2 3' };
 const CIRCLED = n => (n >= 1 && n <= 20 ? String.fromCodePoint(0x245f + n) : `(${n})`);
+// 動的ビューの手順の番号。手順は id が step-01、parallel の中の手順は step-02:par.01 のようになる。
+// 1 段目は ①②、parallel の中は LikeC4 の画面と同じ「2.1」の形にする
+const stepOf = id => {
+  const m = /^step-(\d+)(?::[a-z]+\.(\d+))?$/.exec(id);
+  if (!m) return '';
+  return m[2] ? `${Number(m[1])}.${Number(m[2])}` : CIRCLED(Number(m[1]));
+};
 const meet = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 // --- 1 つのビューを描く ---
@@ -364,9 +379,15 @@ function render(viewId, alt) {
   const S = scaleArg !== undefined ? Number(scaleArg) : fit ? 0.6 : Math.min(0.6, Math.max(0.5, (FIGURE_INNER_WIDTH - 2 * MARGIN) / b0.width));
   const X = x => MARGIN + (x - b0.x) * S;
   const Y = y => MARGIN + (y - b0.y) * S;
-  const W = Math.ceil(b0.width * S + 2 * MARGIN);
-  const H = Math.ceil(b0.height * S + 2 * MARGIN);
+  // 小数の誤差で、ちょうど 750px に収まる図が 751px にならないよう、切り上げる前にわずかに引く
+  const W = Math.ceil(b0.width * S + 2 * MARGIN - 1e-6);
+  const H = Math.ceil(b0.height * S + 2 * MARGIN - 1e-6);
   const nodeById = new Map(view.nodes.map(n => [n.id, n]));
+  // 箱 id が箱 g の中にあるか（g 自身も含む）。囲む箱を parent でたどる
+  const isIn = (id, g) => {
+    for (let x = id; x; x = nodeById.get(x)?.parent) if (x === g) return true;
+    return false;
+  };
   // 中の図へ移れる箱（移る先のビューを、この図の枠に入れたときだけ）
   const navOf = n => (interactive && n.navigateTo && included.has(n.navigateTo) && n.navigateTo !== viewId ? n.navigateTo : null);
 
@@ -384,7 +405,8 @@ function render(viewId, alt) {
     out.push(`<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="8" fill="none" ${stroke(t.line, BORDERS[n.style?.border] ?? '6 4')}/>`);
     const tw = Math.ceil(textWidth(n.title, GROUP.size, true));
     if (tw + 24 > w) warn(`${where}箱「${n.title}」の名前が、枠からはみ出す。名前を短くする`);
-    groupTitles.push({ x: x + 8, y: y + 6, w: tw + 8, h: GROUP.h, n, color: t.line, nav: navOf(n) });
+    // 名前は線の色で書く。ただし「補足」の線の色（--gray-420）は文字には薄すぎる（白の上で 3.03:1）ので、補助の文字の色にする
+    groupTitles.push({ x: x + 8, y: y + 6, w: tw + 8, h: GROUP.h, n, color: MEANINGS[n.color] === 'minor' ? P.sub : t.line, line: t.line, nav: navOf(n) });
   }
   for (const n of leaves) {
     const t = toneOf(n.color, `${where}箱「${n.title}」`);
@@ -449,9 +471,8 @@ function render(viewId, alt) {
     out.push(marker(atStart, tipS, fromS, color));
     out.push(marker(atEnd, tipE, fromE, color));
     out.push(gClose);
-    // 動的ビューの線は、手順の番号（①②…）を名前の頭に付ける
-    const step = /^step-(\d+)$/.exec(e.id)?.[1];
-    const name = [step ? CIRCLED(Number(step)) : '', plain(e.label)].filter(Boolean).join(' ');
+    // 動的ビューの線は、手順の番号（①②…。parallel の中は 2.1 など）を名前の頭に付ける
+    const name = [stepOf(e.id), plain(e.label)].filter(Boolean).join(' ');
     edges.push({ e, name });
     if (!name) continue;
     // 技術（technology）は、名前の下の行に補助の文字の色で書く
@@ -492,7 +513,7 @@ function render(viewId, alt) {
     out.push(interactive ? nodeOpen(g.n) + ring(chip) : '');
     out.push(`<rect x="${r1(chip.x)}" y="${r1(chip.y)}" width="${r1(chip.w)}" height="${chip.h}" rx="4" fill="${P.bg}"/>`);
     out.push(text(g.x + 4, g.y + GROUP.base, g.n.title, GROUP.size, ` font-weight="700" fill="${g.color}"`));
-    if (g.nav) out.push(navIcon({ x: g.x + g.w + 2, y: g.y + (g.h - 10) / 2 }, g.color));
+    if (g.nav) out.push(navIcon({ x: g.x + g.w + 2, y: g.y + (g.h - 10) / 2 }, g.line));
     out.push(gClose);
   }
   for (const [i, l] of labels.entries()) {
@@ -512,7 +533,6 @@ function render(viewId, alt) {
   // 線は、この図に描いたものだけを挙げる。境界の箱は、境界をまたぐ線（中の箱と外の箱を結ぶ線）を挙げる
   const details = [];
   if (interactive) {
-    const isIn = (id, g) => id === g || id.startsWith(`${g}.`);
     const titleOf = id => nodeById.get(id)?.title ?? id;
     for (const n of view.nodes) {
       const group = !!n.children?.length;
@@ -540,7 +560,7 @@ function render(viewId, alt) {
   }
 
   const svg = [
-    `<svg id="${svgIdOf(viewId)}" class="likec4" width="${fit ? W * FIT_ZOOM : W}" height="${fit ? H * FIT_ZOOM : H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(alt)}"${interactive ? ` data-c4-view="${escAttr(viewId)}" data-c4-title="${escAttr(viewTitle(viewId))}"` : ''} xmlns="http://www.w3.org/2000/svg">`,
+    `<svg id="${svgIdOf(viewId)}" class="likec4" width="${fit ? W * FIT_ZOOM : W}" height="${fit ? H * FIT_ZOOM : H}" viewBox="0 0 ${W} ${H}" role="${interactive ? 'group' : 'img'}" aria-label="${escAttr(alt)}"${interactive ? ` data-c4-view="${escAttr(viewId)}" data-c4-title="${escAttr(viewTitle(viewId))}"` : ''} xmlns="http://www.w3.org/2000/svg">`,
     ...out.filter(Boolean),
     '</svg>',
   ].join('\n');
