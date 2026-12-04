@@ -44,7 +44,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 
 ## 直すとき
 
-1. 共通のもの（`mermaid.mjs`・`chart.mjs`・`code-colors.mjs`・`reference/`・report-html と共有する書体の登録）はリポジトリの `shared/` を、スライドだけの型・部品・スクリプトは `template.html` を、色と書体は `themes/` を直す
+1. 共通のもの（`mermaid.mjs`・`likec4.mjs`・`chart.mjs`・`code-colors.mjs`・`reference/`・report-html と共有する書体の登録）はリポジトリの `shared/` を、スライドだけの型・部品・スクリプトは `template.html` を、色と書体は `themes/` を直す
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す
 3. `examples/` の見本と手本を `node scripts/check-slides.mjs examples/<名前>.html --steps` で確かめ、出てきた画像（まず `sheet.png`）を見る
 4. 新しい型や部品を足したら、template.html の見本に使う例を足し、SKILL.md にも書く
@@ -81,6 +81,8 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/code-colors.mjs` | スライドの中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にする（`shared/` の写し） |
+| `scripts/likec4.mjs` | LikeC4 のモデル（`.c4`）のビューを、構成図の SVG にする。使うときだけ LikeC4 1.61.1 を `npm exec` で入れる（約 190MB）（`shared/` の写し） |
+| `scripts/diagram.mjs` | likec4.mjs が使う部品（`shared/` の写し） |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 
 ## 参考にしたもの
@@ -101,6 +103,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 |---|---|---|
 | デジタル庁デザインシステム design-tokens 2.1.0 | MIT | 色や文字の値を写して使っている（`reference/` に全体とライセンス） |
 | beautiful-mermaid | MIT | npm で入れる |
+| LikeC4（npm の `likec4` 1.61.1） | MIT | likec4.mjs が `npm exec` で動かし、配置だけを受け取る。スライドには入れない |
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。組み立てのときだけ使い、スライドには入れない |
 | entities | BSD-2-Clause | npm で入れる。組み立てのときだけ使い、スライドには入れない |

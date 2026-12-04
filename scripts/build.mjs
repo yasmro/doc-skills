@@ -32,6 +32,7 @@ const SKILLS = {
       'scripts/aws-icons.mjs': 'scripts/aws-icons.mjs',
       'scripts/flow.mjs': 'scripts/flow.mjs',
       'scripts/timeline.mjs': 'scripts/timeline.mjs',
+      'scripts/likec4.mjs': 'scripts/likec4.mjs',
       'scripts/chart.mjs': 'scripts/chart.mjs',
       'scripts/icons.mjs': 'scripts/icons.mjs',
       'scripts/icons-data.mjs': 'scripts/icons-data.mjs',
@@ -58,6 +59,8 @@ const SKILLS = {
   'slide-html': {
     files: {
       'scripts/mermaid.mjs': 'scripts/mermaid.mjs',
+      'scripts/likec4.mjs': 'scripts/likec4.mjs',
+      'scripts/diagram.mjs': 'scripts/diagram.mjs',
       'scripts/chart.mjs': 'scripts/chart.mjs',
       'scripts/icons.mjs': 'scripts/icons.mjs',
       'scripts/icons-data.mjs': 'scripts/icons-data.mjs',

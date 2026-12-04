@@ -50,6 +50,8 @@ description: 発表用のスライドを、1ファイルの HTML に起こすと
 | `addons/` | 追加機能。入れたいときだけ足す（下の「追加機能」）。いまは `magic-move`（コードの書き換わりを動かして見せる）と `controls`（画面の下に操作パネルを出す）がある |
 | `scripts/code-colors.mjs` | スライドの中のコードに、言語の文法どおりの色を付ける（リポジトリの `shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid を、デジタル庁の色の `<svg>` にする（リポジトリの `shared/` の写し） |
+| `scripts/likec4.mjs` | LikeC4 のモデル（`.c4`）のビューを、構成図の `<svg>` にする。書き方は report-html の `svg-guidelines.md` の「LikeC4 の構成図」（リポジトリの `shared/` の写し） |
+| `scripts/diagram.mjs` | likec4.mjs が使う部品（文字の幅・出力の形）。直接は実行しない（リポジトリの `shared/` の写し） |
 | `reference/` | デジタル庁のデザイントークン（色・文字の値）の全体と、そのライセンス（リポジトリの `shared/` の写し） |
 
 ## 手順
@@ -117,6 +119,12 @@ node scripts/mermaid.mjs /tmp/slide-html-work/<資料>/flow.mmd "<代替テキ�
 
 - 「どこが問題か」を指す説明の図は、手描きの SVG。文字は `font-size` 28 以上（`viewBox` の幅を 1664 にすると、画面の大きさとそろう）。色は `style="fill: var(--primary-light); stroke: var(--primary)"` のように、style でテーマの変数を使う（テーマを変えても図の色が付いてくる）。`fill="var(--primary)"` のような属性の書き方では変数が使えない
 - Mermaid の図の色は、`--palette theme` でテーマの色になる（箱はキーカラーのライト、枠はキーカラー）
+- システムの構成図は、Mermaid のほかに LikeC4（`scripts/likec4.mjs`）でも描ける。利用者がどちらとも言っていなければ、report-html の `svg-guidelines.md` の「構成図の描き方を選ぶ」の表で違いを示し、どちらで描くかを聞く。LikeC4 で描くときは、必ず `--palette theme --fit` を付ける。スライドでは文字が 1.5 倍になる。資料（report-html）と違い、箱を押して詳細を見る操作と、中の図への切り替えは付かない。ビューは 1 つだけ渡し、全体と中はスライドを分ける。**ビューは `autoLayout LeftRight`（横 1 列）にし、箱は 4 個まで**にする。縦に並べた図は、文字が画面で 28px に届かず、check-slides.mjs が知らせる（試した図では、3 段で約 23px、5 段で約 17px だった）
+
+```bash
+node scripts/likec4.mjs /tmp/slide-html-work/<資料>/model <ビューの id> "<代替テキスト>" --palette theme --fit
+```
+
 - Mermaid の subgraph の見出しを日本語にするときは、英字の id を付けて `subgraph front [利用者の画面]` と書く。日本語の名前だけで書くと、2 つ目からの subgraph の見出しが、1 つ目の見出しと同じになる
 - 画面の説明は、写真を `.browser`（ブラウザの枠）に入れ、要点を吹き出し（`.callout`）で指す
 
@@ -230,6 +238,7 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 | Node.js（20.6 以上） | `node --version` が動かない・20.6 より古い | テーマは dads にする（テーマを入れるにも作るにも Node.js が要る）。図は手描きの SVG か `.flow` だけで描く。グラフ（chart.mjs）も使えないので、数値は表か `.bars` で見せる。コードは色を付けずに出す。7 の確認は飛ばし、出力した HTML をブラウザで開いて目で確かめるよう利用者に頼む。Artifact にもしない（作り替えに Node.js が要る） |
 | スクリプトの部品（`node_modules`） | スクリプトが「部品が入っていない」と出して終了コード 3 で終わる | 出てきたコマンド（スキルのフォルダで `npm install`）を実行してよいか利用者に聞き、よければ実行してやり直す |
 | コードの色と追加機能の部品（shiki など） | `scripts/code-colors.mjs` か `addons/<名前>/build.mjs` が「部品が入っていない」と出して終了コード 3 で終わる | スキルのフォルダで `npm install` してよいか利用者に聞く。入れられなければ、コードは色を付けずに出す。追加機能も入れず、ふつうの `pre.code`（`data-hl` で行を強調する）で書く |
+| LikeC4 | likec4.mjs が「LikeC4（likec4@1.61.1）が入っていない」と出して終了コード 3 で終わる | 出てきたコマンド（約 190MB）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ、構成図を Mermaid で描く |
 | Chrome（または Edge） | check-slides.mjs が「どれも見つからない」と出して終了コード 3 で終わる | 出てきた案内を利用者に伝える。できなければ 7 の確認は飛ばし、目で確かめるよう頼む |
 | writing | スキルの一覧にない | 2 は natural-japanese で書き、yomiyasu で1回だけ推敲する。報告に「writing を使わずに書いた」と書く |
 | natural-japanese・yomiyasu | スキルの一覧にない | 書く・推敲するのは自分で行う。報告にそのことを書く |
@@ -533,7 +542,7 @@ URL の `#5` や `#5.2`（5枚目のステップ2）で、開くスライドを�
 このスキルは、リポジトリ doc-skills の `skills/slide-html/` にある。
 
 1. 直す場所を決める。
-   - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`likec4.mjs`・`diagram.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
    - スライドだけの値・型・部品・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行する。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる。

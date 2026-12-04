@@ -1,0 +1,18 @@
+flowchart TB
+  employee(["社員"])
+  admin(["総務の担当者"])
+  subgraph reserve [会議室予約システム]
+    web["予約の画面<br>React"]
+    api["予約の API<br>Node.js"]
+    db[("予約のデータベース<br>PostgreSQL")]
+  end
+  hr["人事システム"]
+  calendar["予定表のサービス"]
+  employee -- 予約する --> web
+  admin -- 会議室を登録する --> web
+  web -- 予約を送る --> api
+  api -- 読み書きする --> db
+  api -- 社員を調べる --> hr
+  api -- 予定を送る --> calendar
+  classDef ext fill:#f2f2f2,stroke:#949494,color:#1a1a1a
+  class hr,calendar ext

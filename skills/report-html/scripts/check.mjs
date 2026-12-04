@@ -26,7 +26,7 @@
 //         文字と組になっていないアイコン・見出しの中のアイコン
 //   - 補足と注意のラベル（.note-label）の外にあるアイコンは、問題にはせず「注意」として出す（終了コードは変えない）
 //   - 本文・見出し・表・図の文字が、実際にどの書体で表示されたかを出す
-//   - 横に送って見る図（Mermaid の図と、aws.mjs・flow.mjs・timeline.mjs の図の .figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
+//   - 横に送って見る図（Mermaid の図と、aws.mjs・flow.mjs・timeline.mjs・likec4.mjs の図の .figure-scroll）は、全体を1枚に写した wide-<id>.png も作る
 //   - 図ごとに「拡大して見る」を押し、拡大の枠が開いて図が入るか・閉じられるかを試す
 //   - Orca のチャットのように別の画面に埋め込んだとき（rsms.me は止める）に、高さが 860px に収まるか・
 //     スクロールしても目次が上に留まるか・Inter を jsDelivr から読めるかを試し、embedded-01.png / embedded-02.png を作る
