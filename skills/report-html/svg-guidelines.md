@@ -39,7 +39,7 @@
 
 LikeC4 のモデル（`.c4` のファイル）に、システムの登場人物と部品、そのつながりを書く。そのモデルのビューを、likec4.mjs が SVG にする。箱の位置と線の通り道は LikeC4 が決め、色・形・文字は likec4.mjs がこのスキルの決まりで描き直す。
 
-1. 作業用のフォルダ（`/tmp/report-html-work/<資料>/model/` など）に、モデルを `.c4` で書く（下の例。見本は `examples/likec4-reserve/model.c4`）。書き方に迷ったら、LikeC4 の公式の説明（https://likec4.dev/dsl/intro/）を読む。
+1. 作業用のフォルダ（`/tmp/report-html-work/<資料>/model/` など）に、モデルを `.c4` で書く。開発の文書なら、SKILL.md の「開発の文書の元のファイル」の場所に書く（下の例。見本は `examples/likec4-reserve/model.c4`）。書き方に迷ったら、LikeC4 の公式の説明（https://likec4.dev/dsl/intro/）を読む。
 2. `node scripts/likec4.mjs <モデルのフォルダ> --list` で、ビューの id を確かめる。
 3. `node scripts/likec4.mjs <モデルのフォルダ> <ビューの id> "<代替テキスト>"` を実行する。全体の図から中の図へ切り替えて見せるときは、ビューの id と代替テキストの組を続けて書く（`index "<全体の代替テキスト>" inside "<中の代替テキスト>"`。下の「読む人の操作」）。
 4. 出てきたもの（図の枠 `<div class="figure-scroll">` と、詳細の欄 `<div class="c4-info">`。ビューが 2 つ以上なら、図の上の操作 `<div class="c4-bar">` も）を、順番を変えずに `<figure class="figure">` の中にそのまま貼り、最後に `<figcaption>` を付ける。動的ビューの図は、線の名前に ①② の番号が付くので、図の下に `<ol class="circled">` で同じ番号の手順を書く。`parallel` の中の手順（「2.1」の番号）は、②の項目の中に、同じ番号を書いた箇条書きで入れる。
