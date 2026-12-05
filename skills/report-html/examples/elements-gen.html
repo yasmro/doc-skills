@@ -985,12 +985,65 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
 .c4-detail-list dd { margin: 0; }
 .c4-detail-list ul { margin: 0; padding-left: 1.2em; }
 /* 拡大の枠の中では、見せていないビューは出さない。図の上の操作は枠の上の帯に入れ、詳細は図の左下に重ねる（何も選んでいないときは出さない） */
-dialog.zoom .zoom-stage > svg.likec4.is-hidden { display: none; }
+dialog.zoom .zoom-layer > svg.likec4.is-hidden { display: none; }
 dialog.zoom .zoom-bar > .c4-bar { order: 1; flex-basis: 100%; margin: 0; }
 dialog.zoom > .c4-info { position: absolute; left: var(--sp-3); bottom: var(--sp-3); display: block; width: min(440px, calc(100% - 2 * var(--sp-3))); max-height: 50%; overflow: auto; margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface); border: 1px solid var(--gray-200); border-radius: 8px; box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.3); }
 dialog.zoom > .c4-info:not(:has(.c4-detail:not([hidden]))) { display: none; }
 dialog.zoom > .c4-info .c4-detail { padding: 0; border: 0; }
 @media (prefers-reduced-motion: reduce) { .c4-on .likec4 :is(.c4-node, .c4-edge, .c4-label) { transition: none; } }
+
+/* --- 拡大の枠の中の LikeC4 の構成図（dialog.zoom の中だけ。本文の図の動きは変えない）
+   LikeC4 1.61.1 と同じ動き: 箱は押すと、1 回目で選び、2 回目でフォーカス（つながる箱と線のほかを薄くして、カメラを寄せる）、3 回目で詳細を出す。
+   線にマウスを載せると、その線だけを強める。箱にマウスを載せると、1.05 倍にして、下に操作の列を出す。
+   線の太さは、report-html の線（1.5）に合わせて、LikeC4 の値（3・4・5）の半分にしている --- */
+:root {
+  --c4-w-hot: 2; --c4-w-thick: 2.5;
+  --c4-band-w: 2.5; --c4-band-w-hot: 3.5; --c4-band-w-sel: 4.5;
+  --c4-band: 0.08; --c4-band-hot: 0.2; --c4-band-sel: 0.25;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --c4-band: 0.25; --c4-band-hot: 0.45; --c4-band-sel: 0.5; }
+}
+:root[data-theme="dark"] { --c4-band: 0.25; --c4-band-hot: 0.45; --c4-band-sel: 0.5; }
+/* 薄くする表示。薄くするときだけ 400ms、元に戻すときはすぐ（.is-faded を外すと、動きの指定も外れる）。.is-faded-now は、動かさずにすぐ薄くする */
+dialog.zoom .likec4 :is(.c4-node, .c4-edge, .c4-label) { transition: none; }
+dialog.zoom .likec4 .c4-node { transition: transform 150ms ease-out, filter 150ms ease-out; }
+dialog.zoom .likec4 :is(.c4-node, .c4-edge, .c4-label).is-faded {
+  opacity: 0.25; filter: grayscale(85%);
+  transition: opacity 400ms cubic-bezier(0.5, 0, 0.2, 1), filter 400ms cubic-bezier(0.5, 0, 0.2, 1), transform 150ms ease-out;
+}
+dialog.zoom .likec4 .c4-nav-icon { display: none; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-node:hover .c4-ring { opacity: 0; }
+dialog.zoom .likec4 .c4-node.is-selected .c4-ring { opacity: 1; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-node:hover { transform: scale(1.05); filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25)); }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-node:hover.is-faded { filter: grayscale(85%); }
+/* 線: マウスを載せた線（.is-hot）と、フォーカスした箱につながる線（.is-active）を強める。破線は、載せて 450ms たってから流す（フォーカスでは、すぐ流す） */
+dialog.zoom .likec4 .c4-edge > .c4-line { transition: stroke 130ms ease-out, stroke-width 130ms ease-out; }
+dialog.zoom .likec4 .c4-edge:is(.is-hot, .is-active) > .c4-line { stroke: var(--key-900); stroke-width: var(--c4-w-hot); }
+dialog.zoom .likec4 .c4-edge:is(.is-hot, .is-active) > .c4-mk-s { stroke: var(--key-900); }
+dialog.zoom .likec4 .c4-edge:is(.is-hot, .is-active) > .c4-mk-f { fill: var(--key-900); }
+dialog.zoom .likec4 .c4-band { fill: none; stroke-linecap: round; stroke-opacity: var(--c4-band); stroke-width: var(--c4-band-w); pointer-events: none; transition: stroke-width 120ms ease-in-out, stroke-opacity 120ms ease-in-out; }
+dialog.zoom .likec4 .c4-edge:is(.is-hot, .is-active) > .c4-band { stroke: var(--key-900); stroke-opacity: var(--c4-band-hot); stroke-width: var(--c4-band-w-hot); transition-timing-function: ease-out; }
+dialog.zoom .likec4 .c4-edge { pointer-events: none; }
+dialog.zoom .likec4 .c4-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; }
+@keyframes c4-flow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+dialog.zoom .likec4 .c4-edge.is-hot > .c4-line[stroke-dasharray] { animation: c4-flow 0.8s linear 450ms infinite both; }
+dialog.zoom .likec4 .c4-edge.is-active > .c4-line[stroke-dasharray] { animation: c4-flow 0.8s linear 0ms infinite both; }
+/* 箱の右上の詳細のボタンと、下の操作の列（中の図を開く・関係を見る）。列はいつも出しておき、載せる・選ぶと大きく、下へ出す */
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-act { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform 150ms ease-out, opacity 150ms ease-out; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-act > circle { fill: var(--surface); stroke: var(--gray-420); stroke-width: 1; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-act > path { fill: none; stroke: var(--gray-800); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-act:hover > circle { stroke: var(--key-900); }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-act-detail { opacity: 0.5; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) :is(.c4-node:hover, .c4-node.is-selected) .c4-act-detail { transform: scale(1.25); opacity: 0.9; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-node .c4-act-detail:hover { transform: scale(1.4); opacity: 1; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-acts-in { transform: scale(0.8); opacity: 0.56; transform-origin: 0 0; pointer-events: none; transition: transform 150ms ease-out, opacity 150ms ease-out; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-node.is-selected .c4-acts-in { transform: translateY(7px) scale(0.9); opacity: 1; pointer-events: all; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-node:hover .c4-acts-in { transform: translateY(7px) scale(1.12); opacity: 1; pointer-events: all; }
+:is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-acts-in .c4-act:hover { transform: scale(1.3); }
+@media (prefers-reduced-motion: reduce) {
+  dialog.zoom .likec4 * { transition: none !important; animation: none !important; }
+}
 
 /* --- 補足（中身を枠で囲むのは、これと開閉（.details）だけ。図とやり取りの図の枠は、白い背景に載せるためのもの） --- */
 .note {
@@ -1227,11 +1280,114 @@ dialog.zoom::backdrop { background: rgba(0, 0, 0, 0.5); }
 .zoom-actions { display: flex; align-items: center; gap: var(--sp-1); }
 .zoom-level { min-width: 4em; text-align: right; font-size: 14px; color: var(--gray-700); }
 
-/* 拡大した図は、はみ出した分をドラッグか、縦横のスクロールで送って見る */
-.zoom-stage { overflow: auto; padding: var(--sp-3); cursor: grab; }
+/* 拡大した図は、カメラ（.zoom-layer の transform）で動かす。ドラッグかホイールで送り、Ctrl か Cmd を押しながらのホイールで倍率を変える */
+.zoom-stage { position: relative; overflow: hidden; cursor: grab; touch-action: none; }
 .zoom-stage.is-dragging { cursor: grabbing; user-select: none; }
-.zoom-stage > svg,
-.zoom-stage > img { display: block; max-width: none; margin: 0 auto; }
+.zoom-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.zoom-layer > svg,
+.zoom-layer > img { display: block; max-width: none; margin: 0; }
+/* --- 関係の図（拡大の枠の上に重ねる、もう 1 つの枠。scripts/likec4.mjs が組み立てるときに計算した並べ方を、ページの最後のスクリプトが描く）
+   開閉は 200ms（LikeC4 の値ではなく、report-html で決めた値）。うしろの背景は、2 枚目なので 4px のぼかしと 50% の暗さ --- */
+@property --c4r-blur { syntax: "<length>"; inherits: true; initial-value: 4px; }
+@property --c4r-op { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+dialog.c4r {
+  position: fixed;
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--gray-900);
+  box-shadow: 0 8px 24px 5px rgba(0, 0, 0, 0.1), 0 2px 10px 0 rgba(0, 0, 0, 0.3);
+  --c4r-blur: 2px;
+  --c4r-op: 20%;
+  opacity: 0;
+  transform-origin: 50% 0;
+  transform: translateY(-8px) scale(0.95, 0.85);
+  transition: opacity 200ms ease-out, transform 200ms ease-out, --c4r-blur 200ms ease-out, --c4r-op 200ms ease-out;
+}
+dialog.c4r[open] { display: flex; flex-direction: column; }
+dialog.c4r.is-open { opacity: 1; transform: none; --c4r-blur: 4px; --c4r-op: 50%; }
+dialog.c4r.is-closing { opacity: 0; transform: translateY(-10px) scale(0.9, 0.8); --c4r-blur: 2px; --c4r-op: 20%; }
+dialog.c4r::backdrop { backdrop-filter: blur(var(--c4r-blur)); background: color-mix(in oklab, rgb(0 0 0) var(--c4r-op), transparent); cursor: zoom-out; }
+.c4r-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-2); padding: var(--sp-1) var(--sp-2); border-bottom: 1px solid var(--gray-200); }
+.c4r-left, .c4r-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); min-width: 0; }
+.c4r-group { flex-wrap: nowrap; gap: var(--sp-1); }
+.c4r-cap { font-size: 14px; font-weight: 700; color: var(--gray-700); white-space: nowrap; }
+.c4r-cap.is-off { color: var(--gray-600); }
+/* 戻る・進む。出るときと消えるときに、横に 5〜10px ずれながら薄くなる */
+.c4r-hist[hidden] { display: none; }
+.c4r-hist { opacity: 0.05; transition: opacity 200ms ease-out, transform 200ms ease-out; }
+.c4r-hist[data-act="back"] { transform: translateX(-5px); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); }
+.c4r-hist[data-act="forward"] { transform: translateX(5px); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"); }
+.c4r-hist.is-in { opacity: 1; transform: none; }
+.c4r-hist[data-act="back"]:not(.is-in) { transform: translateX(-10px); }
+.c4r-hist[data-act="forward"]:not(.is-in) { opacity: 0; }
+.c4r-bar [data-act="close"] { --icon: var(--icon-close); }
+.c4r-pick { position: relative; }
+.c4r-subject { display: inline-flex; align-items: center; gap: var(--sp-1); max-width: 250px; padding: 4px 12px; font: inherit; font-size: 14px; font-weight: 700; color: var(--key-900); background: var(--surface); border: 1px solid var(--key-900); border-radius: 6px; cursor: pointer; }
+.c4r-subject > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c4r-subject::after { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M7 9l5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M7 9l5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.c4r-subject:hover { background: var(--key-50); }
+.c4r-tree { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; min-width: 250px; max-width: 400px; max-height: 360px; overflow: auto; padding: 4px 0; background: var(--surface); border: 1px solid var(--gray-200); border-radius: 8px; box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.3); }
+.c4r-tree[hidden] { display: none; }
+.c4r-tree ul { margin: 0; padding: 0; list-style: none; }
+.c4r-tree li > ul { padding-left: 8px; }
+.c4r-row { display: flex; align-items: center; gap: 2px; padding: 0 8px; }
+.c4r-twist { flex: none; width: 20px; height: 24px; padding: 0; font: inherit; font-size: 12px; color: var(--gray-700); background: none; border: 0; cursor: pointer; transition: transform 150ms ease; }
+.c4r-twist[aria-expanded="true"] { transform: rotate(90deg); }
+.c4r-twist.is-leaf { visibility: hidden; }
+.c4r-item { flex: 1; min-width: 0; padding: 4px 6px; font: inherit; font-size: 14px; text-align: left; color: var(--gray-900); background: none; border: 0; border-radius: 4px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c4r-item:hover { background: var(--key-50); }
+.c4r-item[aria-current="true"] { font-weight: 700; color: var(--key-900); }
+.c4r-scope { display: inline-flex; border: 1px solid var(--key-900); border-radius: 6px; overflow: hidden; }
+.c4r-scope > span { display: inline-flex; }
+.c4r-scope button { padding: 4px 12px; font: inherit; font-size: 14px; color: var(--key-900); background: var(--surface); border: 0; cursor: pointer; }
+.c4r-scope button[aria-pressed="true"] { color: var(--surface); background: var(--key-900); }
+.c4r-scope button:disabled { color: var(--gray-600); background: var(--gray-50); cursor: not-allowed; }
+.c4r-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; background: var(--surface); }
+.c4r-stage.is-dragging { cursor: grabbing; user-select: none; }
+.c4r-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.c4r-svg { display: block; overflow: visible; }
+.c4r-svg text { user-select: none; }
+.c4r-tip { position: absolute; z-index: 6; max-width: 280px; padding: 4px 10px; font-size: 14px; color: var(--gray-900); background: var(--yellow-50, #fbf5e0); border: 1px solid var(--yellow-1100, #6e5600); border-radius: 6px; pointer-events: none; }
+.c4r-tip[hidden] { display: none; }
+.c4r-card { position: absolute; z-index: 4; left: var(--sp-3); bottom: var(--sp-3); width: min(440px, calc(100% - 2 * var(--sp-3))); max-height: 50%; overflow: auto; padding: var(--sp-2) var(--sp-3); background: var(--surface); border: 1px solid var(--gray-200); border-radius: 8px; box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.3); }
+.c4r-card[hidden] { display: none; }
+.c4r-card > .c4-detail-title { margin: 0 0 var(--sp-1); font-weight: 700; }
+/* 箱 */
+dialog.c4r .c4r-node { transition: none; }
+dialog.c4r .c4r-node.is-moving { transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1); }
+dialog.c4r .c4-node { cursor: pointer; outline: none; transition: transform 150ms ease-out, filter 150ms ease-out; }
+dialog.c4r .c4-ring { fill: none; stroke: var(--key-900); stroke-width: 2.5; opacity: 0; }
+dialog.c4r .c4-node:focus-visible .c4-ring { opacity: 1; }
+dialog.c4r .c4r-empty rect { fill: none; stroke: var(--gray-420); stroke-width: 1.5; stroke-dasharray: 6 4; }
+dialog.c4r .c4r-empty text { font-size: 14px; font-weight: 700; fill: var(--gray-700); text-anchor: middle; }
+dialog.c4r :is(.c4r-node, .c4-node, .c4r-edge, .c4r-label).is-faded { opacity: 0.25; filter: grayscale(85%); transition: opacity 400ms cubic-bezier(0.5, 0, 0.2, 1), filter 400ms cubic-bezier(0.5, 0, 0.2, 1), transform 150ms ease-out; }
+dialog.c4r :is(.c4r-node, .c4-node, .c4r-edge, .c4r-label).is-faded-now { opacity: 0.25; filter: grayscale(85%); transition: none; }
+/* 線。名前は、LikeC4 と同じに、線とは別の層に置く */
+dialog.c4r .c4r-edge { --ec: var(--ec0, var(--gray-800, #333333)); }
+dialog.c4r .c4r-edge.is-warn { --ec: var(--yellow-1100, #6e5600); }
+dialog.c4r .c4r-edge.is-hot:not(.is-warn) { --ec: var(--key-900); }
+dialog.c4r .c4r-line { fill: none; stroke: var(--ec); stroke-width: 1.5; stroke-linecap: round; transition: stroke 130ms ease-out, stroke-width 130ms ease-out; }
+dialog.c4r .c4r-edge.is-thick .c4r-line { stroke-width: var(--c4-w-thick); }
+dialog.c4r .c4r-edge.is-hot .c4r-line { stroke-width: var(--c4-w-hot); }
+dialog.c4r .c4r-edge.is-thick.is-hot .c4r-line { stroke-width: var(--c4-w-thick); }
+dialog.c4r .c4r-band { fill: none; stroke: var(--ec); stroke-linecap: round; stroke-opacity: var(--c4-band); stroke-width: var(--c4-band-w); pointer-events: none; transition: stroke-width 120ms ease-in-out, stroke-opacity 120ms ease-in-out; }
+dialog.c4r .c4r-edge.is-hot .c4r-band { stroke-opacity: var(--c4-band-hot); stroke-width: var(--c4-band-w-hot); transition-timing-function: ease-out; }
+dialog.c4r .c4r-edge.is-sel .c4r-band { stroke-opacity: var(--c4-band-sel); stroke-width: var(--c4-band-w-sel); }
+dialog.c4r .c4r-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+dialog.c4r .c4r-edge.is-hot .c4r-line[stroke-dasharray] { animation: c4-flow 0.8s linear 450ms infinite both; }
+dialog.c4r .c4r-label { cursor: default; }
+dialog.c4r .c4r-label.is-nex { cursor: help; }
+@media (prefers-reduced-motion: reduce) {
+  dialog.c4r, dialog.c4r * { transition: none !important; animation: none !important; }
+}
+@media print { dialog.c4r { display: none; } }
 
 /* --- 開閉（アコーディオン。長い根拠・ログ・再現手順・付録など、読み飛ばしてよいまとまりをたたんでおく）。
    デジタル庁デザインシステムのアコーディオンの形（左の丸い印・印の右にそろえた中身・「〜」の先頭に戻る）に、枠を足し、
@@ -2117,7 +2273,10 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 <script>
 /* 図の拡大表示
    - .figure の中の図（手描きの SVG・Mermaid の SVG・画像）に「拡大して見る」ボタンを付ける。拡大の枠はこのボタンを押したときだけ開く（図をクリックしても開かない）
-   - 拡大の枠の中では、ボタンかキーボード（+ / - / 0）で倍率を変え、ドラッグで送って見る。Esc か枠の外のクリックで閉じる
+   - 拡大の枠の中の図は、カメラ（平行移動と倍率）で動かす。ボタン・キーボード（+ / - / 0。Ctrl か Cmd を押しながらでもよい）・Ctrl か Cmd を押しながらのホイールで倍率を変え、
+     ドラッグかホイールで動かす。図の空いた所のダブルクリックで、全体が収まるように 450ms で動かす。Esc か枠の外のクリックで閉じる
+   - カメラは、d3 の interpolateZoom（van Wijk の式。一度引いてから寄る）と同じ道筋で動かし、速さは 3 次の ease-in-out にする（d3 は入れず、式をここに書く）。
+     動きを減らす設定（prefers-reduced-motion）では、動きの時間を 0 にする。ほかのスクリプト（関係の図）も、window.docSkillsCamera で同じカメラを使う
    - 枠の高さは、開くときにスクリプトで決める（CSS で画面の高さを基準にしない。Orca など、ページの高さに合わせて
      枠を広げる表示先では、高さの基準が使えないため）
    - LikeC4 の構成図（.likec4）は、全部のビューと、詳細の欄・「戻る」も写し、枠の中でも押して調べられるようにする
@@ -2125,6 +2284,140 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
    - ドラッグは、押したまま少し動かしたときだけ始める（押した瞬間に枠がマウスの操作を受け取ると、LikeC4 の図の箱を押せないため）。
      ドラッグのあとの click は図に届かないよう止める */
 (() => {
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- カメラ ---
+  // d3-interpolate の interpolateZoom（rho = √2）。点は [中心の x, 中心の y, 見える幅]
+  const cosh = x => (Math.exp(x) + Math.exp(-x)) / 2;
+  const sinh = x => (Math.exp(x) - Math.exp(-x)) / 2;
+  const tanh = x => { const e = Math.exp(2 * x); return (e - 1) / (e + 1); };
+  const interpolateZoom = (p0, p1) => {
+    const rho = Math.SQRT2, rho2 = 2, rho4 = 4;
+    const [ux0, uy0, w0] = p0, [ux1, uy1, w1] = p1;
+    const dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy;
+    if (d2 < 1e-12) {
+      const S = Math.log(w1 / w0) / rho;
+      return t => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)];
+    }
+    const d1 = Math.sqrt(d2);
+    const b0 = (w1 * w1 - w0 * w0 + rho4 * d2) / (2 * w0 * rho2 * d1);
+    const b1 = (w1 * w1 - w0 * w0 - rho4 * d2) / (2 * w1 * rho2 * d1);
+    const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1);
+    const S = (r1 - r0) / rho;
+    return t => {
+      const s = t * S, c0 = cosh(r0), u = w0 / (rho2 * d1) * (c0 * tanh(rho * s + r0) - sinh(r0));
+      return [ux0 + u * dx, uy0 + u * dy, w0 * c0 / cosh(rho * s + r0)];
+    };
+  };
+  // d3-ease の cubicInOut（xyflow の標準の速さ）。後半も t を 2 倍してから引く
+  const cubicInOut = t => ((t *= 2) <= 1 ? t * t * t : (t -= 2) * t * t + 2) / 2;
+
+  // stage: 図を見せる枠（はみ出しは隠す）。layer: その中で動かす層（transform を付ける）
+  const createCamera = (stage, layer, { minZoom = 0.05, maxZoom = 4, onChange = null } = {}) => {
+    const cam = { x: 0, y: 0, k: 1 };
+    let raf = 0, token = 0;
+    const apply = () => {
+      layer.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+      onChange?.(cam);
+    };
+    const size = () => ({ w: stage.clientWidth, h: stage.clientHeight });
+    const clamp = (k, lo = minZoom, hi = maxZoom) => Math.min(hi, Math.max(lo, k));
+    const stop = () => { cancelAnimationFrame(raf); token++; };
+    // 動かす。動いている間に別の動きが来たら、前の動きは、その時点で止める
+    const set = (to, { duration = 0 } = {}) => new Promise(resolve => {
+      stop();
+      const mine = token;
+      to = { x: to.x, y: to.y, k: clamp(to.k) };
+      const d = reduced() ? 0 : duration;
+      if (d <= 0) { Object.assign(cam, to); apply(); return resolve(); }
+      const { w, h } = size();
+      const px = w / 2, py = h / 2, W = Math.max(w, h);
+      const from = { ...cam };
+      const interp = interpolateZoom([(px - from.x) / from.k, (py - from.y) / from.k, W / from.k], [(px - to.x) / to.k, (py - to.y) / to.k, W / to.k]);
+      const t0 = performance.now();
+      const tick = now => {
+        if (mine !== token) return resolve();
+        const t = Math.min(1, (now - t0) / d);
+        if (t >= 1) { Object.assign(cam, to); apply(); return resolve(); }
+        const [ux, uy, wt] = interp(cubicInOut(t));
+        cam.k = W / wt;
+        cam.x = px - ux * cam.k;
+        cam.y = py - uy * cam.k;
+        apply();
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    // 範囲 b（{x, y, w, h}）が、余白 padding を残して収まる位置
+    const viewFor = (b, { padding = 24, minZoom: lo = minZoom, maxZoom: hi = maxZoom } = {}) => {
+      const p = typeof padding === 'number' ? { top: padding, right: padding, bottom: padding, left: padding } : padding;
+      const { w, h } = size();
+      const aw = Math.max(1, w - p.left - p.right), ah = Math.max(1, h - p.top - p.bottom);
+      const k = clamp(Math.min(aw / b.w, ah / b.h), lo, hi);
+      return { x: p.left + aw / 2 - (b.x + b.w / 2) * k, y: p.top + ah / 2 - (b.y + b.h / 2) * k, k };
+    };
+    const fit = (b, opts = {}, anim = {}) => set(viewFor(b, opts), anim);
+    const centerOn = (cx, cy, k = cam.k, anim = {}) => { const { w, h } = size(); return set({ x: w / 2 - cx * k, y: h / 2 - cy * k, k }, anim); };
+    // 点 at（枠の中の座標。省くと真ん中）を動かさずに、倍率を変える
+    const zoomTo = (k, at, anim = {}) => {
+      const { w, h } = size();
+      const a = at ?? { x: w / 2, y: h / 2 };
+      const nk = clamp(k);
+      return set({ x: a.x - (a.x - cam.x) * nk / cam.k, y: a.y - (a.y - cam.y) * nk / cam.k, k: nk }, anim);
+    };
+    // ホイール（動かす。Ctrl か Cmd を押しながらなら、倍率を変える）とドラッグ
+    stage.addEventListener('wheel', e => {
+      e.preventDefault();
+      stop();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1;
+      if (e.ctrlKey || e.metaKey) {
+        const r = stage.getBoundingClientRect();
+        const k = clamp(cam.k * Math.pow(2, -e.deltaY * unit * 0.002 * (e.ctrlKey ? 10 : 1)));
+        zoomTo(k, { x: e.clientX - r.left, y: e.clientY - r.top });
+      } else {
+        cam.x -= e.deltaX * unit;
+        cam.y -= e.deltaY * unit;
+        apply();
+      }
+    }, { passive: false });
+    let drag = null, dragged = false;
+    stage.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, id: e.pointerId, moved: false };
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!drag) return;
+      // ボタンを離したのに drag が残っているとき（枠の外で離したときなど）は、ここで終える
+      if (e.buttons === 0) return end();
+      if (!drag.moved) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+        drag.moved = true;
+        stop();
+        stage.setPointerCapture(drag.id);
+        stage.classList.add('is-dragging');
+      }
+      cam.x = drag.cx + e.clientX - drag.x;
+      cam.y = drag.cy + e.clientY - drag.y;
+      apply();
+    });
+    // ドラッグのあとの click は、図に届かないよう止める（離した所の箱が、選ばれたり外れたりしないように）
+    const end = () => {
+      if (drag?.moved) { dragged = true; setTimeout(() => { dragged = false; }); }
+      drag = null;
+      stage.classList.remove('is-dragging');
+    };
+    // 4px 動く前（枠がまだマウスの操作を受け取っていない間）に枠の外で離しても終わるよう、ページ全体で受ける
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+    stage.addEventListener('click', e => {
+      if (!dragged) return;
+      e.stopPropagation();
+      e.preventDefault();
+    }, true);
+    return { view: () => ({ ...cam }), set, fit, viewFor, centerOn, zoomTo, stop, size, get k() { return cam.k; }, apply };
+  };
+  window.docSkillsCamera = { create: createCamera };
+
   const figures = [...document.querySelectorAll('.figure')];
   if (!figures.length || typeof HTMLDialogElement === 'undefined') return;
 
@@ -2143,19 +2436,19 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         <button type="button" class="icon-button" data-act="close"></button>
       </div>
     </div>
-    <div class="zoom-stage"></div>`;
+    <div class="zoom-stage"><div class="zoom-layer"></div></div>`;
   for (const [act, ja, en] of [['out', '縮小', 'Zoom out'], ['fit', '全体', 'Fit'], ['in', '拡大', 'Zoom in'], ['close', '閉じる', 'Close']]) {
     i18n.label(dialog.querySelector(`[data-act="${act}"]`), ja, en);
   }
   document.body.append(dialog);
 
   const stage = dialog.querySelector('.zoom-stage');
+  const layer = dialog.querySelector('.zoom-layer');
   const title = dialog.querySelector('.zoom-title');
   const level = dialog.querySelector('.zoom-level');
+  const cam = createCamera(stage, layer, { onChange: v => { level.textContent = `${Math.round(v.k * 100)}%`; } });
   let item = null;
   let natural = { w: 0, h: 0 };
-  let scale = 1;
-  let fitScale = 1;
 
   const sourceOf = fig => fig.querySelector(':scope > svg, :scope > img, :scope > .figure-scroll > svg:not(.is-hidden)');
 
@@ -2167,25 +2460,25 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     return { w, h };
   };
 
-  const apply = () => {
-    item.style.width = `${Math.round(natural.w * scale)}px`;
-    item.style.height = `${Math.round(natural.h * scale)}px`;
-    level.textContent = `${Math.round(scale * 100)}%`;
+  // 図を、自然な大きさで層に置く。層の大きさと、全体を見せる範囲は、この大きさで決まる
+  const place = (el, size) => {
+    item = el;
+    natural = size;
+    el.style.width = `${natural.w}px`;
+    el.style.height = `${natural.h}px`;
+    layer.style.width = `${natural.w}px`;
+    layer.style.height = `${natural.h}px`;
   };
-
-  const zoomBy = f => { scale = Math.min(4, Math.max(0.25, scale * f)); apply(); };
-  const fitNow = () => {
-    const pad = 48;
-    fitScale = Math.min(1.5, (stage.clientWidth - pad) / natural.w, (parseFloat(stage.style.maxHeight) - pad) / natural.h);
-    scale = Math.max(fitScale, 1);
-    apply();
-  };
+  const FIT_PADDING = 24;
+  // 全体が収まるカメラの位置。小さい図は 1.5 倍まで大きくする
+  const fitNow = (duration = 0) => cam.fit({ x: 0, y: 0, w: natural.w, h: natural.h }, { padding: FIT_PADDING, maxZoom: 1.5 }, { duration });
+  const zoomBy = f => cam.zoomTo(cam.k * f);
 
   // 図を置く所の高さ。上の帯の高さを引いて決める。LikeC4 の図で「戻る」の行が出たり消えたりしたら、決め直す
   let viewH = 0;
   const sizeStage = () => {
     const barH = dialog.querySelector('.zoom-bar').offsetHeight;
-    stage.style.maxHeight = `${Math.max(200, viewH * 0.9 - barH)}px`;
+    stage.style.height = `${Math.max(200, viewH * 0.9 - barH)}px`;
   };
 
   // LikeC4 の構成図を開いているとき: 開いた図・枠の中の動き・枠に足した部品（図の上の操作と詳細の欄）
@@ -2194,28 +2487,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   const open = fig => {
     const src = sourceOf(fig);
     if (!src) return;
-    natural = naturalSize(src);
     // 複製しても id は変えない。Mermaid の図の CSS（#mmd-… {}）と矢印の参照が、そのまま複製にも効く
     const copy = el => { const c = el.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); return c; };
-    if (fig.docSkillsC4 && window.docSkillsC4) {
-      const svgs = [...fig.querySelectorAll(':scope > .figure-scroll > svg.likec4')].map(copy);
-      const bar = fig.querySelector(':scope > .c4-bar')?.cloneNode(true) ?? null;
-      const info = fig.querySelector(':scope > .c4-info').cloneNode(true);
-      stage.replaceChildren(...svgs);
-      if (bar) title.after(bar);
-      dialog.append(info);
-      dialog.classList.add('c4-on');
-      c4 = { fig, parts: [bar, info].filter(Boolean) };
-      c4.ctl = window.docSkillsC4.attach({
-        svgs, info, bar, start: fig.docSkillsC4.stack(),
-        onShow: svg => { item = svg; natural = naturalSize(svg); if (dialog.open) { sizeStage(); fitNow(); } },
-      });
-    } else {
-      item = copy(src);
-      stage.replaceChildren(item);
-    }
-    title.textContent = fig.querySelector('figcaption')?.firstChild?.textContent?.trim() || i18n.pick('図', 'Figure');
-
     // ページの高さに合わせて表示先の枠が広がる場合（Orca など）は、拡大の枠をクリックした図の近くに出す
     const fitsContent = document.documentElement.scrollHeight <= window.innerHeight + 1;
     viewH = fitsContent ? Math.min(window.innerHeight, 900) : window.innerHeight;
@@ -2225,6 +2498,27 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     } else {
       Object.assign(dialog.style, { margin: '', top: '' });
     }
+    if (fig.docSkillsC4 && window.docSkillsC4) {
+      const svgs = [...fig.querySelectorAll(':scope > .figure-scroll > svg.likec4')].map(copy);
+      const bar = fig.querySelector(':scope > .c4-bar')?.cloneNode(true) ?? null;
+      const info = fig.querySelector(':scope > .c4-info').cloneNode(true);
+      layer.replaceChildren(...svgs);
+      if (bar) title.after(bar);
+      dialog.append(info);
+      dialog.classList.add('c4-on');
+      c4 = { fig, parts: [bar, info].filter(Boolean) };
+      // 図の自然な大きさは、複製ではなく、ページの図（width と height を持つ）から読む
+      const sizeOf = svg => naturalSize(fig.querySelector(`:scope > .figure-scroll > svg.likec4[data-c4-view="${svg.dataset.c4View}"]`) ?? svg);
+      c4.ctl = window.docSkillsC4.attach({
+        svgs, info, bar, start: fig.docSkillsC4.stack(),
+        dialog: { host: dialog, cam, stage, viewport: () => ({ top: parseFloat(dialog.style.top) || 0, height: viewH }) },
+        onShow: svg => { place(svg, sizeOf(svg)); if (dialog.open) { sizeStage(); fitNow(); } },
+      });
+    } else {
+      layer.replaceChildren(copy(src));
+      place(layer.firstElementChild, naturalSize(src));
+    }
+    title.textContent = fig.querySelector('figcaption')?.firstChild?.textContent?.trim() || i18n.pick('図', 'Figure');
     dialog.showModal();
     sizeStage();
     fitNow();
@@ -2248,59 +2542,38 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     const act = e.target.closest('button')?.dataset.act;
     if (act === 'in') zoomBy(1.25);
     if (act === 'out') zoomBy(0.8);
-    if (act === 'fit') { scale = fitScale; apply(); }
+    if (act === 'fit') fitNow(450);
     if (act === 'close') dialog.close();
   });
   dialog.addEventListener('keydown', e => {
-    if (e.key === '+' || e.key === '=') zoomBy(1.25);
-    if (e.key === '-') zoomBy(0.8);
-    if (e.key === '0') { scale = fitScale; apply(); }
+    // Esc: 選び・フォーカスがあれば外す。なければ、枠が閉じる（関係の図が開いているときは、その枠が先に閉じる）
+    if (e.key === 'Escape') {
+      if (c4?.ctl.escape()) e.preventDefault();
+      return;
+    }
+    if (e.altKey || e.shiftKey && !(e.key === '+')) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const key = e.key === '=' ? '+' : e.key;
+    if (key === '+') zoomBy(1.25);
+    else if (key === '-') zoomBy(0.8);
+    else if (key === '0') fitNow(450);
+    else return;
+    if (mod) e.preventDefault();
+  });
+  // 図の空いた所（箱や線の上でない所）のダブルクリックで、全体が収まるように動かす
+  stage.addEventListener('dblclick', e => {
+    if (e.target.closest('.c4-node, .c4-edge, .c4-label, .c4-act')) return;
+    fitNow(450);
   });
   dialog.addEventListener('close', () => {
-    stage.replaceChildren();
+    cam.stop();
+    layer.replaceChildren();
     if (!c4) return;
     c4.fig.docSkillsC4.setStack(c4.ctl.stack());
     c4.parts.forEach(el => el.remove());
     dialog.classList.remove('c4-on');
     c4 = null;
   });
-
-  // ドラッグで送って見る
-  let drag = null;
-  stage.addEventListener('pointerdown', e => {
-    drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop, id: e.pointerId, moved: false };
-  });
-  stage.addEventListener('pointermove', e => {
-    if (!drag) return;
-    // ボタンを離したのに drag が残っているとき（枠の外で離したときなど）は、ここで終える
-    if (e.buttons === 0) return end();
-    if (!drag.moved) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
-      drag.moved = true;
-      stage.setPointerCapture(drag.id);
-      stage.classList.add('is-dragging');
-    }
-    stage.scrollLeft = drag.left - (e.clientX - drag.x);
-    stage.scrollTop = drag.top - (e.clientY - drag.y);
-  });
-  // ドラッグのあとの click は、図に届かないよう止める（離した所の箱が、選ばれたり外れたりしないように）
-  let dragged = false;
-  const end = () => {
-    if (drag?.moved) {
-      dragged = true;
-      setTimeout(() => { dragged = false; });
-    }
-    drag = null;
-    stage.classList.remove('is-dragging');
-  };
-  // 4px 動く前（枠がまだマウスの操作を受け取っていない間）に枠の外で離しても終わるよう、ページ全体で受ける
-  document.addEventListener('pointerup', end);
-  document.addEventListener('pointercancel', end);
-  stage.addEventListener('click', e => {
-    if (!dragged) return;
-    e.stopPropagation();
-    e.preventDefault();
-  }, true);
 })();
 </script>
 <script>
@@ -2372,17 +2645,56 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 </script>
 <script>
 /* LikeC4 の構成図（.likec4。scripts/likec4.mjs が作る）を、押して調べられるようにする
-   - 箱を押す（Tab で移って Enter・Space でも）と、その箱を縁取り、つながる線と箱のほかを薄くして、図の下にその箱の詳細を出す。
-     もう一度押すか、図の空いた所を押すか、Esc で外す
-   - 中の図がある箱（右上に印がある）は、詳細の「中の図を見る」か、箱のダブルクリックで、同じ枠の中の図に切り替える。
-     図の上の「戻る」で元の図に戻る
-   - 拡大の枠（図の拡大表示のスクリプト）も、写した図に window.docSkillsC4.attach で同じ動きを付ける。
+   - 本文の中の図: 箱を押す（Tab で移って Enter・Space でも）と、その箱を縁取り、つながる線と箱のほかを薄くして、図の下にその箱の詳細を出す。
+     もう一度押すか、図の空いた所を押すか、Esc で外す。中の図がある箱（右上に印がある）は、詳細の「中の図を見る」か、箱のダブルクリックで、
+     同じ枠の中の図に切り替える。図の上の「戻る」で元の図に戻る
+   - 拡大の枠の中（attach に dialog を渡したとき）: LikeC4 と同じ動きにする。
+     箱を押すと、1 回目で選び、2 回目でフォーカス（その箱と、線でつながる箱だけを残し、ほかを薄くして、カメラを 350ms で寄せる）、3 回目で詳細を出す。
+     別の箱を押すと、フォーカスを移す。Esc か図の空いた所を押すと、フォーカスを外して、前のカメラの位置に 450ms で戻す。
+     線にマウスを載せると、その線だけを強める（ほかは薄くしない）。箱にマウスを載せると、1.05 倍にして、下に操作の列（中の図を開く・関係を見る）を出す。
+     右上の詳細のボタンは、箱の詳細を出す。中の図へ移る操作は、ダブルクリックでなく、操作の列の「中の図を開く」にある
+   - 拡大の枠（図の拡大表示のスクリプト）は、写した図に window.docSkillsC4.attach で同じ動きを付ける。
      ページの図には fig.docSkillsC4（いまのビューの並びを読む stack と、並びを替える setStack）を置き、拡大の枠と行き来する
+   - 関係の図は、window.docSkillsC4Rel.open（次のスクリプト）が開く。図の HTML に埋め込んだデータ（script.c4-rel）を使う
    - スクリプトが動かないとき（印刷も）は、どのビューの図も並べて出し、詳細は出さない（見た目は CSS） */
 (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const i18n = window.docSkillsI18n;
+  const svgEl = (name, attrs = {}) => {
+    const el = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  };
+  // 拡大の枠の操作ボタンの絵（中心が原点、12 四方）
+  const ICONS = {
+    detail: 'M0,-3.6h.01 M0,-0.6V3.8',
+    rel: 'M-5,-2H4 M2,-4L4,-2L2,0 M5,2H-4 M-2,0L-4,2L-2,4',
+    nav: 'M-5,-2V-5H-2 M2,-5H5V-2 M5,2V5H2 M-2,5H-5V2 M0,0h.01',
+  };
+  const LABELS = {
+    detail: ['詳細を見る', 'Show details'],
+    rel: ['この要素の関係を見る', 'Show relationships of this element'],
+    nav: ['中の図を開く', 'Open the inside view'],
+  };
+  // ボタン 1 つ。cx・cy は中心
+  // 位置は外側の g の transform 属性で決め、大きさの動き（CSS の transform）は内側の g に付ける（CSS の transform は、属性の transform を打ち消すため）
+  const button = (name, cx, cy) => {
+    const pos = svgEl('g', { transform: `translate(${cx} ${cy})` });
+    const g = svgEl('g', { class: `c4-act c4-act-${name}`, 'data-act': name, role: 'button' });
+    g.append(svgEl('circle', { r: 9 }), svgEl('path', { d: ICONS[name] }));
+    const t = svgEl('title');
+    g.append(t);
+    const label = () => { t.textContent = i18n.pick(...LABELS[name]); g.setAttribute('aria-label', t.textContent); };
+    label();
+    if (i18n.bilingual) i18n.onChange(label);
+    pos.append(g);
+    return pos;
+  };
+
   // svgs: ビューの図、info: 詳細の欄、bar: 図の上の操作（ビューが 1 つならない）、scroll: 図の枠（ページの図だけ）、
-  // start: 最初に出すビューの並び（id）、onShow: ビューを切り替えたときに呼ぶ（拡大の枠が、図の大きさを合わせ直す）
-  const attach = ({ svgs, info, bar = null, scroll = null, start = null, onShow = null }) => {
+  // start: 最初に出すビューの並び（id）、onShow: ビューを切り替えたときに呼ぶ（拡大の枠が、図の大きさを合わせ直す）、
+  // dialog: 拡大の枠の中のとき、{ host: 枠, cam: カメラ, stage: カメラの枠, viewport: 枠の位置と高さ }
+  const attach = ({ svgs, info, bar = null, scroll = null, start = null, onShow = null, dialog: dlg = null }) => {
     const hint = info.querySelector('.c4-hint');
     const details = [...info.querySelectorAll('.c4-detail')];
     const detailOf = (svg, id) => details.find(d => d.dataset.c4View === svg.dataset.c4View && d.dataset.c4Id === id);
@@ -2398,6 +2710,143 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       from.splice(0, from.length, ...stack.map(() => null));
     };
     const now = () => stack[stack.length - 1];
+
+    // --- 拡大の枠の中の状態 ---
+    const cam = dlg?.cam ?? null;
+    let sel = null;          // 選んでいる箱（.c4-node）
+    let focus = null;        // フォーカスしている箱
+    let before = null;       // フォーカスする前のカメラの位置
+    let restoreTimer = 0;
+    const relScript = dlg ? info.querySelector('script.c4-rel') : null;
+    let rel = null;
+    if (relScript) { try { rel = JSON.parse(relScript.textContent); } catch (e) { rel = null; } }
+    const edgeKey = el => `${el.dataset.c4From}>${el.dataset.c4To}`;
+    // 箱の大きさ。縁取り（.c4-ring）は箱より 4 だけ外側にある
+    const boxOf = node => {
+      const r = node.querySelector('.c4-ring');
+      return { x: +r.getAttribute('x') + 4, y: +r.getAttribute('y') + 4, w: +r.getAttribute('width') - 8, h: +r.getAttribute('height') - 8 };
+    };
+    const hideDetails = () => { details.forEach(d => { d.hidden = true; }); };
+    const showDetail = node => {
+      hideDetails();
+      const d = detailOf(node.ownerSVGElement, node.dataset.c4Id);
+      if (d) d.hidden = false;
+      if (hint) hint.hidden = true;
+    };
+    const resetState = restore => {
+      clearTimeout(restoreTimer);
+      for (const s of svgs) s.querySelectorAll('.is-selected, .is-faded, .is-active, .is-hot').forEach(el => el.classList.remove('is-selected', 'is-faded', 'is-active', 'is-hot'));
+      hideDetails();
+      if (hint) hint.hidden = false;
+      if (restore && focus && before) {
+        const to = before;
+        // LikeC4 は、30ms 待ってから、前の位置へ戻す
+        restoreTimer = setTimeout(() => cam.set(to, { duration: 450 }), 30);
+      }
+      sel = focus = before = null;
+    };
+    const selectNode = node => {
+      now().querySelectorAll('.c4-node.is-selected').forEach(el => el.classList.remove('is-selected'));
+      node.classList.add('is-selected');
+      sel = node;
+    };
+    // フォーカス: その箱と、線でつながる箱だけを残して、ほかを薄くする。つながる線は強める
+    const focusNode = node => {
+      clearTimeout(restoreTimer);
+      const svg = node.ownerSVGElement;
+      const id = node.dataset.c4Id;
+      if (!focus) before = cam.view();
+      focus = node;
+      selectNode(node);
+      const keep = new Set([id]);
+      svg.querySelectorAll('.c4-edge, .c4-label').forEach(el => {
+        const hit = el.dataset.c4From === id || el.dataset.c4To === id;
+        if (hit) { keep.add(el.dataset.c4From); keep.add(el.dataset.c4To); }
+        el.classList.toggle('is-faded', !hit);
+        el.classList.toggle('is-active', hit && el.classList.contains('c4-edge'));
+      });
+      let b = null;
+      svg.querySelectorAll('.c4-node').forEach(el => {
+        const kept = keep.has(el.dataset.c4Id);
+        el.classList.toggle('is-faded', !kept);
+        if (!kept) return;
+        const r = boxOf(el);
+        b = b ? { x1: Math.min(b.x1, r.x), y1: Math.min(b.y1, r.y), x2: Math.max(b.x2, r.x + r.w), y2: Math.max(b.y2, r.y + r.h) } : { x1: r.x, y1: r.y, x2: r.x + r.w, y2: r.y + r.h };
+      });
+      if (b) cam.fit({ x: b.x1 - 10, y: b.y1 - 10, w: b.x2 - b.x1 + 20, h: b.y2 - b.y1 + 20 }, { padding: 16, maxZoom: Math.max(cam.k, 1) }, { duration: 350 });
+    };
+    // 箱を押したとき: フォーカスしていれば、その箱が同じなら詳細、違えばフォーカスを移す。選んでいる箱をもう一度押したらフォーカス。それ以外は選ぶ
+    const nodeClick = node => {
+      if (focus === node) return showDetail(node);
+      if (focus || sel === node) return focusNode(node);
+      hideDetails();
+      selectNode(node);
+    };
+    const fqnOf = node => (rel?.els[node.dataset.c4Id] ? node.dataset.c4Id : null);
+    const actClick = (act, node) => {
+      const name = act.dataset.act;
+      if (name === 'detail') showDetail(node);
+      if (name === 'rel') {
+        const fqn = fqnOf(node);
+        if (fqn) window.docSkillsC4Rel?.open({ data: rel, subject: fqn, viewId: now().dataset.c4View, host: dlg.host, viewport: dlg.viewport, openInside: viewId => { resetState(false); go(viewId, node.dataset.c4Id); } });
+      }
+      if (name === 'nav') {
+        const nav = detailOf(node.ownerSVGElement, node.dataset.c4Id)?.querySelector('.c4-open')?.dataset.c4Nav;
+        if (nav) { resetState(false); go(nav, node.dataset.c4Id); }
+      }
+    };
+    // 拡大の枠の図の下ごしらえ: 線に、太い帯（線のまわりの淡い帯）と、マウスを載せる当たり（線より太い）を足す。箱に、操作のボタンを足す
+    const prepare = svg => {
+      if (svg.dataset.c4Ready) return;
+      svg.dataset.c4Ready = '1';
+      const nodes = [...svg.querySelectorAll('.c4-node')];
+      const groups = new Set(nodes.map(n => n.dataset.c4Parent).filter(Boolean));
+      const hits = svgEl('g', { class: 'c4-hits' });
+      for (const edge of svg.querySelectorAll('.c4-edge')) {
+        const line = edge.querySelector('path');
+        if (!line) continue;
+        line.classList.add('c4-line');
+        const stroke = line.getAttribute('stroke');
+        for (const m of edge.children) {
+          if (m === line) continue;
+          if (m.getAttribute('fill') === stroke) m.classList.add('c4-mk-f');
+          if (m.getAttribute('stroke') === stroke) m.classList.add('c4-mk-s');
+        }
+        const d = line.getAttribute('d');
+        edge.insertBefore(svgEl('path', { class: 'c4-band', d, stroke }), edge.firstChild);
+        hits.append(svgEl('path', { class: 'c4-hit', d, 'data-c4-from': edge.dataset.c4From, 'data-c4-to': edge.dataset.c4To }));
+      }
+      // 線と当たりは、箱より下に置く（LikeC4 と同じ。箱の縁の近くの操作を、線が奪わないように。線の上のマウスは、当たりが受ける）
+      const first = nodes[0];
+      if (first) {
+        for (const edge of svg.querySelectorAll('.c4-edge')) first.parentNode.insertBefore(edge, first);
+        first.parentNode.insertBefore(hits, first);
+      } else svg.append(hits);
+      for (const node of nodes) {
+        const b = boxOf(node);
+        node.style.transformOrigin = `${b.x + b.w / 2}px ${b.y + b.h / 2}px`;
+        const isGroup = groups.has(node.dataset.c4Id);
+        node.append(button('detail', isGroup ? b.x + b.w + 8 : b.x + b.w - 14, isGroup ? b.y + b.h / 2 : b.y + 14));
+        if (isGroup) continue;
+        const buttons = [];
+        if (detailOf(svg, node.dataset.c4Id)?.querySelector('.c4-open')) buttons.push('nav');
+        if (rel && fqnOf(node)) buttons.push('rel');
+        if (!buttons.length) continue;
+        const row = svgEl('g', { class: 'c4-acts', transform: `translate(${b.x + b.w / 2} ${b.y + b.h - 9})` });
+        const inner = svgEl('g', { class: 'c4-acts-in' });
+        buttons.forEach((name, i) => inner.append(button(name, (i - (buttons.length - 1) / 2) * 24, 0)));
+        row.append(inner);
+        node.append(row);
+      }
+    };
+    let hot = null;
+    const setHot = (svg, key) => {
+      if (hot === key) return;
+      hot = key;
+      svg.querySelectorAll('.c4-edge, .c4-label').forEach(el => el.classList.toggle('is-hot', key !== null && edgeKey(el) === key));
+    };
+
+    // --- 本文の中の状態 ---
     const clear = () => {
       for (const s of svgs) {
         s.classList.remove('has-selection');
@@ -2407,7 +2856,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       if (hint) hint.hidden = false;
     };
     const showView = () => {
-      clear();
+      if (dlg) resetState(false); else clear();
       svgs.forEach(s => s.classList.toggle('is-hidden', s !== now()));
       if (scroll) {
         scroll.setAttribute('aria-label', (now().getAttribute('aria-label') ?? '') + suffix);
@@ -2470,6 +2919,31 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       if (detail) detail.hidden = false;
     };
     for (const svg of svgs) {
+      if (dlg) {
+        prepare(svg);
+        svg.addEventListener('click', ev => {
+          const act = ev.target.closest('.c4-act');
+          const node = ev.target.closest('.c4-node');
+          if (act && node) { ev.stopPropagation(); return actClick(act, node); }
+          if (node) return nodeClick(node);
+          // 線や名前を押したときは、何もしない。図の空いた所を押したら、フォーカスと選びを外す
+          if (ev.target.closest('.c4-edge, .c4-label, .c4-hit')) return;
+          if (sel || focus || details.some(d => !d.hidden)) resetState(true);
+        });
+        svg.addEventListener('keydown', ev => {
+          const node = ev.target.closest?.('.c4-node');
+          if (node && (ev.key === 'Enter' || ev.key === ' ') && !ev.target.closest('.c4-act')) {
+            ev.preventDefault();
+            nodeClick(node);
+          }
+        });
+        svg.addEventListener('pointerover', ev => {
+          const el = ev.target.closest('.c4-edge, .c4-label, .c4-hit');
+          setHot(svg, el ? edgeKey(el) : null);
+        });
+        svg.addEventListener('pointerleave', () => setHot(svg, null));
+        continue;
+      }
       svg.addEventListener('click', ev => {
         const node = ev.target.closest('.c4-node');
         if (node) select(node); else clear();
@@ -2494,7 +2968,10 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     }
     info.addEventListener('click', ev => {
       const open = ev.target.closest('.c4-open');
-      if (open) go(open.dataset.c4Nav, open.closest('.c4-detail')?.dataset.c4Id);
+      if (open) {
+        if (dlg) resetState(false);
+        go(open.dataset.c4Nav, open.closest('.c4-detail')?.dataset.c4Id);
+      }
     });
     bar?.querySelector('.c4-back').addEventListener('click', back);
     reset(start);
@@ -2502,9 +2979,15 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     return {
       stack: () => stack.map(s => s.dataset.c4View),
       setStack: ids => { reset(ids); showView(); },
+      // Esc: 選び・フォーカス・詳細があれば外して true を返す（なければ false。枠が閉じる）
+      escape: () => {
+        if (!dlg || !(sel || focus || details.some(d => !d.hidden))) return false;
+        resetState(true);
+        return true;
+      },
     };
   };
-  window.docSkillsC4 = { attach };
+  window.docSkillsC4 = { attach, button };
 
   document.querySelectorAll('.figure').forEach(fig => {
     const svgs = [...fig.querySelectorAll(':scope > .figure-scroll > svg.likec4[data-c4-view]')];
@@ -2513,6 +2996,521 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     fig.classList.add('c4-on');
     fig.docSkillsC4 = attach({ svgs, info, bar: fig.querySelector(':scope > .c4-bar'), scroll: svgs[0].parentElement });
   });
+})();
+</script>
+<script>
+/* LikeC4 の関係の図（Relationships of）。拡大の枠の中の箱の「関係を見る」から開く（window.docSkillsC4Rel.open）
+   - 選んだ要素に、どの要素からつながりが入り、どの要素へ出ていくかを、左から「入ってくる側」「選んだ要素」「出ていく側」の 3 つの列で見せる。
+     並べ方は、scripts/likec4.mjs が組み立てるときに計算して、図の HTML に埋め込んでいる（script.c4-rel）。ここでは描くだけ
+   - 拡大の枠の上に、もう 1 つの <dialog> を showModal() で重ねる。開閉は 200ms。中身は、開いて 120ms たってから出す（ちらつきを防ぐため）
+   - 上の帯: 戻る・進む・関係を見る要素（押すと、木の形の一覧）・範囲（この図の中・モデル全体）・閉じる。最初の範囲は「この図の中」。
+     選んだ要素がいまの図にないときは、「この図の中」を押せなくする
+   - 相手の箱を押すと、押した箱を新しい要素にして、並べ直す。順番は LikeC4 と同じ:
+     1) 選んだ要素の列の箱と、押した箱の中の箱と、線を全部消す  2) 残りの箱を 400ms で薄くし、押した箱を前の要素の真ん中へ動かして前に出す
+     3) 120ms 待つ  4) カメラを前の要素の真ん中に合わせて 300ms で動かし、終わるまで待つ  5) 動かさずに、新しい並べ方に入れ替える
+     6) 50ms 待って、全体が収まるように、カメラを 200ms で動かす。
+     最初に開いたとき・同じ要素を選んだとき・押した箱が図にないときは、動かさずにすぐ入れ替える。入れ替えている間は、線にマウスを載せても反応しない
+   - 線にマウスを載せると、その線を強め、200ms 後にほかの線と名前を薄くする。離れて 400ms たつと、全部を元に戻す。
+     もう薄くなっている線があるときは、待たずにすぐ薄くする
+   - 動きを減らす設定（prefers-reduced-motion）では、動きの時間を 0 にする */
+(() => {
+  const i18n = window.docSkillsI18n;
+  const C4 = window.docSkillsC4;
+  if (!i18n || !C4 || !window.docSkillsCamera) return;
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur = ms => (reduced() ? 0 : ms);
+  const sleep = ms => new Promise(r => setTimeout(r, dur(ms)));
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const PAD = { top: 40, right: 22, bottom: 22, left: 22 };
+  let current = null;
+
+  const text = (ja, en) => i18n.text(ja, en);
+  const put = (el, ja, en) => { el.replaceChildren(text(ja, en)); return el; };
+
+  const open = ({ data, subject: first, viewId, viewport = null, openInside = null }) => {
+    if (current) { current.go(first, null); return; }
+    const els = data.els;
+    const defs = data.defs;
+    const viewInfo = data.views[viewId];
+    const inView = new Set(viewInfo?.e ?? []);
+    // 中の図へ移れる要素（その要素の中を開いたビューが、この図の枠に入っているもの）
+    const insideOf = {};
+    for (const [vid, v] of Object.entries(data.views)) if (v.of && vid !== viewId && !insideOf[v.of]) insideOf[v.of] = vid;
+
+    const dlg = document.createElement('dialog');
+    dlg.className = 'c4r';
+    i18n.attr(dlg, 'aria-label', '関係の図', 'Relationships');
+    dlg.innerHTML = `
+      <div class="c4r-bar">
+        <div class="c4r-left">
+          <div class="c4r-group"><button type="button" class="icon-button c4r-hist" data-act="back" hidden></button><button type="button" class="icon-button c4r-hist" data-act="forward" hidden></button></div>
+          <div class="c4r-group"><span class="c4r-cap" data-t="of"></span>
+            <div class="c4r-pick"><button type="button" class="c4r-subject" aria-haspopup="true" aria-expanded="false"><span></span></button><div class="c4r-tree" hidden></div></div></div>
+          <div class="c4r-group"><span class="c4r-cap" data-t="scope"></span>
+            <div class="c4r-scope" role="group"><span data-s="view"><button type="button" data-scope="view"></button></span><span data-s="global"><button type="button" data-scope="global"></button></span></div></div>
+        </div>
+        <button type="button" class="icon-button" data-act="close"></button>
+      </div>
+      <div class="c4r-stage"><div class="c4r-layer"></div><div class="c4r-card" hidden></div><div class="c4r-tip" hidden></div></div>`;
+    const $ = sel => dlg.querySelector(sel);
+    put($('[data-t="of"]'), '関係を見る要素', 'Relationships of');
+    put($('[data-t="scope"]'), '範囲', 'Scope');
+    put($('[data-scope="view"]'), 'この図の中', 'Current view');
+    put($('[data-scope="global"]'), 'モデル全体', 'Whole model');
+    i18n.label($('[data-act="back"]'), '戻る', 'Back');
+    i18n.label($('[data-act="forward"]'), '進む', 'Forward');
+    i18n.label($('[data-act="close"]'), '閉じる', 'Close');
+    i18n.attr($('.c4r-subject'), 'aria-label', '関係を見る要素を選ぶ', 'Choose the element to see relationships of');
+    const stage = $('.c4r-stage'), layer = $('.c4r-layer'), card = $('.c4r-card'), tip = $('.c4r-tip');
+    const subjectBtn = $('.c4r-subject'), tree = $('.c4r-tree');
+    const histBack = $('[data-act="back"]'), histForward = $('[data-act="forward"]');
+
+    // --- 枠の位置と大きさ（画面の幅で、内側の余白が 16px・32px・64px。重なる 2 枚目なので、1.75 倍）---
+    const place = () => {
+      const base = innerWidth >= 1280 ? 64 : innerWidth >= 1024 ? 32 : 16;
+      const inset = base * 1.75;
+      const vp = viewport?.() ?? { top: 0, height: innerHeight };
+      const top = vp.top ? vp.top + inset / 2 : inset;
+      Object.assign(dlg.style, { top: `${top}px`, left: `${inset}px`, width: `calc(100vw - ${2 * inset}px)`, height: `${(vp.top ? vp.height : innerHeight) - top - base}px` });
+    };
+
+    const cam = window.docSkillsCamera.create(stage, layer, { minZoom: 0.05, maxZoom: 3 });
+    const fitNow = (duration = 0, b = shown?.L.b) => b && cam.fit({ x: 0, y: 0, w: b[0], h: b[1] }, { padding: PAD, maxZoom: Math.max(cam.k, 1) }, { duration });
+
+    // --- 状態 ---
+    let subject = first;
+    let scope = inView.has(first) ? 'view' : 'global';
+    const hist = [first];
+    let hi = 0;
+    let shown = null;      // いま描いている並べ方: { L, eff, flags, nodes: Map(id → 要素), edges: Map(id → { g, label }), order }
+    let busy = false;
+    let navToken = 0;
+    let selEdge = null;
+    let hovered = null;
+    let dimTimer = 0, undimTimer = 0, tipTimer = 0;
+    let closing = false;
+
+    const layoutFor = (fqn, sc) => {
+      if (sc === 'view') {
+        const L = data.vw[viewId]?.[fqn];
+        if (L) return { L, eff: 'view', flags: null };
+      }
+      const L = data.g[fqn];
+      return { L, eff: 'global', flags: L.x[viewId] ?? '' };
+    };
+
+    // --- 上の帯 ---
+    const toggle = (el, on) => {
+      el.dataset.on = on ? '1' : '';
+      clearTimeout(el._t);
+      if (on) {
+        el.hidden = false;
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.toggle('is-in', el.dataset.on === '1')));
+      } else {
+        el.classList.remove('is-in');
+        if (!el.hidden) el._t = setTimeout(() => { if (el.dataset.on !== '1') el.hidden = true; }, dur(200));
+      }
+    };
+    const hideTip = () => { clearTimeout(tipTimer); tip.hidden = true; };
+    const showTip = (target, lines, delay = 0) => {
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(() => {
+        tip.replaceChildren(...lines.map(([ja, en], i) => { const p = document.createElement('div'); p.append(text(ja, en)); return p; }));
+        tip.hidden = false;
+        const r = target.getBoundingClientRect(), s = stage.getBoundingClientRect();
+        tip.style.left = `${Math.max(4, Math.min(r.left - s.left, s.width - tip.offsetWidth - 4))}px`;
+        tip.style.top = `${r.bottom - s.top + 6}px`;
+      }, dur(delay));
+    };
+    const updateBar = () => {
+      subjectBtn.firstChild.textContent = els[subject]?.t ?? subject;
+      toggle(histBack, hi > 0);
+      toggle(histForward, hi + 1 < hist.length);
+      const can = inView.has(subject);
+      const eff = shown ? shown.eff : scope;
+      const vb = $('[data-scope="view"]'), gb = $('[data-scope="global"]');
+      vb.disabled = !can;
+      vb.setAttribute('aria-pressed', String(can && scope === 'view'));
+      gb.setAttribute('aria-pressed', String(!(can && scope === 'view')));
+      void eff;
+      $('[data-s="view"]').dataset.tip = can ? '' : '1';
+      $('[data-t="scope"]').classList.toggle('is-off', !can);
+      if (tree.hidden === false) buildTree();
+    };
+
+    // --- 関係を見る要素の一覧（木の形）---
+    const expanded = new Set();
+    const buildTree = () => {
+      const ids = scope === 'view' && inView.size ? [...inView] : Object.keys(els);
+      const set = new Set(ids);
+      const kids = new Map(), roots = [];
+      for (const id of ids) {
+        let p = els[id]?.p;
+        while (p && !set.has(p)) p = els[p]?.p;
+        if (p) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(id); } else roots.push(id);
+      }
+      for (let p = els[subject]?.p; p; p = els[p]?.p) expanded.add(p);
+      const list = items => {
+        const ul = document.createElement('ul');
+        for (const id of items) {
+          const li = document.createElement('li');
+          const row = document.createElement('div');
+          row.className = 'c4r-row';
+          const twist = document.createElement('button');
+          twist.type = 'button';
+          twist.className = 'c4r-twist';
+          twist.textContent = '›';
+          const sub = kids.get(id);
+          if (!sub) twist.classList.add('is-leaf'); else twist.setAttribute('aria-expanded', String(expanded.has(id)));
+          twist.tabIndex = sub ? 0 : -1;
+          i18n.label(twist, '開閉', 'Expand or collapse');
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'c4r-item';
+          item.dataset.f = id;
+          item.textContent = els[id].t;
+          if (id === subject) item.setAttribute('aria-current', 'true');
+          row.append(twist, item);
+          li.append(row);
+          if (sub && expanded.has(id)) li.append(list(sub));
+          ul.append(li);
+        }
+        return ul;
+      };
+      tree.replaceChildren(list(roots));
+      tree.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+    };
+    const openTree = () => {
+      tree.hidden = false;
+      subjectBtn.setAttribute('aria-expanded', 'true');
+      buildTree();
+    };
+    const closeTree = () => {
+      tree.hidden = true;
+      subjectBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    // --- 並べ方を描く ---
+    const edgesG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const nodesG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const labelsG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    let svg = null;
+    const emptyText = column => (column === 'i' ? i18n.pick('入ってくる線はない', 'No incoming') : i18n.pick('出ていく線はない', 'No outgoing'));
+    const nodeMarkup = (n, L, eff) => {
+      const tf = `transform: translate(${n.x}px, ${n.y}px)`;
+      if (n.em) return `<g class="c4r-node c4r-empty" data-n="${esc(n.i)}" style="${tf}"><rect x="0" y="0" width="${n.w}" height="${n.h}" rx="6"/><text x="${n.w / 2}" y="${n.h / 2 + 5}">${esc(emptyText(n.c))}</text></g>`;
+      return `<g class="c4r-node" data-n="${esc(n.i)}" data-f="${esc(n.f)}" style="${tf}"><g class="c4-node" tabindex="0" role="button" aria-label="${esc(els[n.f]?.t ?? n.f)}" style="transform-origin: ${n.w / 2}px ${n.h / 2}px"><rect class="c4-ring" x="-4" y="-4" width="${n.w + 8}" height="${n.h + 8}" rx="10"/>${defs[n.k]}</g></g>`;
+    };
+    const decorate = (n, el, L, eff) => {
+      const box = el.querySelector('.c4-node');
+      if (!box || n.em) return;
+      const compound = L.n.some(x => x.p === n.i);
+      box.append(C4.button('detail', n.w - 14, 14));
+      if (compound) return;
+      const buttons = [];
+      if (eff === 'view' && insideOf[n.f]) buttons.push('nav');
+      if (n.f !== subject) buttons.push('rel');
+      if (!buttons.length) return;
+      const row = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      row.setAttribute('class', 'c4-acts');
+      row.setAttribute('transform', `translate(${n.w / 2} ${n.h - 9})`);
+      const inner = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      inner.setAttribute('class', 'c4-acts-in');
+      buttons.forEach((name, i) => inner.append(C4.button(name, (i - (buttons.length - 1) / 2) * 24, 0)));
+      row.append(inner);
+      box.append(row);
+    };
+    const draw = (L, eff, flags) => {
+      svg?.remove();
+      layer.style.width = `${L.b[0]}px`;
+      layer.style.height = `${L.b[1]}px`;
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'c4r-svg');
+      svg.setAttribute('width', L.b[0]);
+      svg.setAttribute('height', L.b[1]);
+      svg.setAttribute('viewBox', `0 0 ${L.b[0]} ${L.b[1]}`);
+      svg.setAttribute('role', 'group');
+      svg.setAttribute('aria-label', `${els[subject]?.t ?? subject}`);
+      nodesG.innerHTML = L.n.map(n => nodeMarkup(n, L, eff)).join('');
+      const nodes = new Map();
+      L.n.forEach((n, i) => {
+        const el = nodesG.children[i];
+        nodes.set(n.i, el);
+        decorate(n, el, L, eff);
+      });
+      const edges = new Map();
+      edgesG.innerHTML = L.e.map((e, i) => {
+        const exists = eff === 'view' || flags[i] === '1';
+        const thick = e.n > 1 || !exists;
+        const warn = (eff === 'global' && e.n > 1) || !exists;
+        return `<g class="c4r-edge${thick ? ' is-thick' : ''}${warn ? ' is-warn' : ''}" data-e="${esc(e.i)}" data-x="${exists ? 1 : 0}" style="--ec0: ${e.c}"><path class="c4r-band" d="${e.d}"/><path class="c4r-hit" d="${e.d}"/><path class="c4r-line" d="${e.d}"${e.da ? ` stroke-dasharray="${e.da}"` : ''}/>${e.mk}</g>`;
+      }).join('');
+      labelsG.innerHTML = L.e.map((e, i) => {
+        const exists = eff === 'view' || flags[i] === '1';
+        return `<g class="c4r-label${exists ? '' : ' is-nex'}" data-e="${esc(e.i)}" transform="translate(${e.lb[0]} ${e.lb[1]})">${e.lab}</g>`;
+      }).join('');
+      L.e.forEach((e, i) => edges.set(e.i, { g: edgesG.children[i], label: labelsG.children[i] }));
+      svg.append(edgesG, nodesG, labelsG);
+      layer.append(svg);
+      shown = { L, eff, flags, nodes, edges };
+      selEdge = null;
+      hovered = null;
+      card.hidden = true;
+    };
+
+    // --- 線にマウスを載せたとき ---
+    const edgeList = () => [...shown.edges.entries()];
+    const fade = (id, mode) => {
+      const e = shown.edges.get(id);
+      for (const el of [e.g, e.label]) {
+        el.classList.toggle('is-faded', mode === 'true');
+        el.classList.toggle('is-faded-now', mode === 'now');
+      }
+    };
+    const isFaded = id => { const el = shown.edges.get(id).g; return el.classList.contains('is-faded') || el.classList.contains('is-faded-now'); };
+    const undimAll = () => { for (const [id] of edgeList()) fade(id, ''); };
+    const enterEdge = id => {
+      if (busy || !shown || hovered === id) return;
+      hovered = id;
+      clearTimeout(undimTimer);
+      clearTimeout(dimTimer);
+      const hasDimmed = edgeList().some(([k]) => isFaded(k) || k === selEdge);
+      for (const [k, e] of edgeList()) {
+        e.g.classList.toggle('is-hot', k === id);
+        if (k === id) fade(k, '');
+        else if (hasDimmed && k !== selEdge) fade(k, 'now');
+      }
+      // 200ms たったら、ほかの線と名前を薄くする（もう薄くなっていたら、すぐ薄いまま）
+      dimTimer = setTimeout(() => {
+        for (const [k] of edgeList()) if (k !== hovered) fade(k, shown.edges.get(k).g.classList.contains('is-faded-now') ? 'now' : 'true');
+      }, dur(200));
+    };
+    const leaveEdge = () => {
+      if (!shown || hovered === null) return;
+      hovered = null;
+      for (const [, e] of edgeList()) e.g.classList.remove('is-hot');
+      clearTimeout(dimTimer);
+      // 離れて 400ms たったら、全部を元に戻す
+      undimTimer = setTimeout(undimAll, dur(400));
+    };
+    const edgeIdOf = t => t.closest?.('.c4r-edge, .c4r-label')?.dataset.e ?? null;
+
+    // --- 要素を切り替える ---
+    const showCard = fqn => {
+      const e = els[fqn];
+      card.replaceChildren();
+      const h = document.createElement('p');
+      h.className = 'c4-detail-title';
+      h.textContent = e?.t ?? fqn;
+      card.append(h);
+      const dl = document.createElement('dl');
+      dl.className = 'c4-detail-list';
+      for (const [ja, en, v] of [['技術', 'Technology', e?.tc], ['説明', 'Description', e?.d]]) {
+        if (!v) continue;
+        const dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.append(text(ja, en));
+        dd.textContent = v;
+        dl.append(dt, dd);
+      }
+      if (dl.children.length) card.append(dl);
+      else { const p = document.createElement('p'); p.append(text('説明は書かれていない。', 'No description.')); card.append(p); }
+      card.hidden = false;
+    };
+    const rootSubject = L => L.n.find(n => n.c === 's' && !n.p);
+
+    const show = async (fqn, fromId) => {
+      const token = ++navToken;
+      busy = false;
+      clearTimeout(dimTimer);
+      clearTimeout(undimTimer);
+      hideTip();
+      subject = fqn;
+      const { L: next, eff, flags } = layoutFor(fqn, scope);
+      updateBar();
+      const cur = shown;
+      const nextSub = next.n.find(n => n.c === 's' && !n.em && n.f === fqn) ?? rootSubject(next);
+      const curSub = cur && rootSubject(cur.L);
+      const existing = cur && (fromId ? cur.L.n.find(n => n.i === fromId) : cur.L.n.find(n => !n.em && n.c !== 's' && n.f === fqn));
+      if (!cur || !nextSub || !existing || existing.em || !curSub || nextSub.f === curSub.f || reduced()) {
+        draw(next, eff, flags);
+        fitNow(0);
+        return;
+      }
+      busy = true;
+      cam.stop();
+      const k = cam.k;
+      const curCenter = { x: curSub.x + curSub.w / 2, y: curSub.y + curSub.h / 2 };
+      const nextCenter = { x: nextSub.x + nextSub.w / 2, y: nextSub.y + nextSub.h / 2 };
+      // 1) 選んだ要素の列の箱と、押した箱の中の箱と、線を全部消す
+      const nested = new Set();
+      for (const n of cur.L.n) {
+        if (n === existing) continue;
+        if (n.c === 's') { nested.add(n.i); continue; }
+        if (n.p && (n.p === existing.i || nested.has(n.p))) nested.add(n.i);
+      }
+      edgesG.replaceChildren();
+      labelsG.replaceChildren();
+      card.hidden = true;
+      // 2) 残りの箱を薄くし、押した箱を前の要素の真ん中へ動かして、いちばん前に出す
+      for (const n of cur.L.n) {
+        const el = cur.nodes.get(n.i);
+        if (nested.has(n.i)) el.remove();
+        else if (n !== existing) el.classList.add('is-faded');
+      }
+      // いちばん前に出してから動かす。append は要素を入れ直すので、先に動かすと動きの指定（transition）が効かず、一瞬で移る。
+      // そこで、入れ直したあとに今の位置を読ませて（getBoundingClientRect）から、行き先を指定する
+      const moving = cur.nodes.get(existing.i);
+      nodesG.append(moving);
+      moving.classList.add('is-moving');
+      moving.getBoundingClientRect();
+      moving.style.transform = `translate(${curCenter.x - existing.w / 2}px, ${curCenter.y - existing.h / 2}px)`;
+      // 3) 120ms 待つ（押した箱が真ん中へ動く）
+      await sleep(120);
+      if (token !== navToken) return;
+      // 4) カメラを前の要素の真ん中に合わせ、300ms で動かす。動き終わるまで待つ
+      // 決まった時間ではなく、カメラが動き終わるのを待つ（待ち方がずれると、入れ替えたときに箱の位置がずれる）
+      await cam.centerOn(curCenter.x, curCenter.y, k, { duration: 300 });
+      if (token !== navToken) return;
+      // 5) 動かさずに、新しい並べ方に入れ替える。新しい要素は、押した箱が来た所と同じ位置に出る
+      cam.centerOn(nextCenter.x, nextCenter.y, k);
+      draw(next, eff, flags);
+      // 6) 50ms 待ってから、全体が収まるように、カメラを 200ms で動かす
+      await sleep(50);
+      if (token !== navToken) return;
+      await fitNow(200, next.b);
+      if (token === navToken) busy = false;
+    };
+
+    const go = (fqn, fromId = null, { push = true } = {}) => {
+      if (!data.g[fqn]) return;
+      if (push && fqn !== subject) { hist.splice(hi + 1); hist.push(fqn); hi = hist.length - 1; }
+      return show(fqn, fromId);
+    };
+    current = { go };
+
+    // --- 操作 ---
+    const actClick = (act, nodeEl) => {
+      const f = nodeEl.closest('.c4r-node').dataset.f;
+      const name = act.dataset.act;
+      if (name === 'detail') showCard(f);
+      if (name === 'rel') go(f, nodeEl.closest('.c4r-node').dataset.n);
+      if (name === 'nav' && insideOf[f]) { const to = insideOf[f]; close(() => openInside?.(to)); }
+    };
+    stage.addEventListener('click', ev => {
+      if (busy) return;
+      const act = ev.target.closest('.c4-act');
+      const nodeG = ev.target.closest('.c4r-node');
+      if (nodeG?.classList.contains('c4r-empty')) return;
+      if (act && nodeG) { ev.stopPropagation(); return actClick(act, nodeG.querySelector('.c4-node')); }
+      if (nodeG) return void go(nodeG.dataset.f, nodeG.dataset.n);
+      const id = edgeIdOf(ev.target) ?? ev.target.closest('.c4r-hit')?.parentNode.dataset.e;
+      if (id) {
+        // 1 回目で線を選ぶ。2 回目はつながりの詳細の枠を開く（その枠は、まだない）
+        if (selEdge !== id) {
+          selEdge = id;
+          for (const [k, e] of edgeList()) e.g.classList.toggle('is-sel', k === id);
+        }
+        return;
+      }
+      // 図の空いた所: 線の選びと、箱の詳細を外す
+      selEdge = null;
+      for (const [, e] of edgeList()) e.g.classList.remove('is-sel');
+      card.hidden = true;
+      if (hovered === null && edgeList().some(([k]) => isFaded(k))) undimAll();
+    });
+    stage.addEventListener('keydown', ev => {
+      const nodeG = ev.target.closest?.('.c4r-node');
+      if ((ev.key === 'Enter' || ev.key === ' ') && nodeG && !nodeG.classList.contains('c4r-empty') && !busy && !ev.target.closest('.c4-act')) {
+        ev.preventDefault();
+        go(nodeG.dataset.f, nodeG.dataset.n);
+      }
+    });
+    stage.addEventListener('pointerover', ev => {
+      const id = ev.target.closest('.c4r-hit') ? ev.target.closest('.c4r-edge').dataset.e : edgeIdOf(ev.target);
+      if (id) {
+        enterEdge(id);
+        const label = ev.target.closest('.c4r-label.is-nex');
+        if (label) showTip(label, [['この関係は、いまの図にない', 'This relationship is not in the current view']], 800);
+      } else leaveEdge();
+      if (!ev.target.closest('.c4r-label.is-nex')) hideTip();
+    });
+    stage.addEventListener('pointerleave', () => { leaveEdge(); hideTip(); });
+    stage.addEventListener('dblclick', ev => {
+      if (ev.target.closest('.c4r-node, .c4r-edge, .c4r-label')) return;
+      fitNow(450);
+    });
+    histBack.addEventListener('click', () => { if (hi > 0) { hi--; show(hist[hi], null); } });
+    histForward.addEventListener('click', () => { if (hi + 1 < hist.length) { hi++; show(hist[hi], null); } });
+    subjectBtn.addEventListener('click', () => (tree.hidden ? openTree() : closeTree()));
+    tree.addEventListener('click', ev => {
+      const twist = ev.target.closest('.c4r-twist');
+      const item = ev.target.closest('.c4r-item');
+      if (twist && !twist.classList.contains('is-leaf')) {
+        const f = twist.nextElementSibling.dataset.f;
+        if (expanded.has(f)) expanded.delete(f); else expanded.add(f);
+        buildTree();
+      } else if (item) {
+        expanded.add(item.dataset.f);
+        go(item.dataset.f);
+      }
+    });
+    dlg.addEventListener('pointerdown', ev => { if (!tree.hidden && !ev.target.closest('.c4r-pick')) closeTree(); });
+    for (const b of dlg.querySelectorAll('[data-scope]')) {
+      b.addEventListener('click', () => {
+        const sc = b.dataset.scope;
+        if (sc === scope && !(sc === 'view' && shown.eff !== 'view')) return;
+        scope = sc;
+        show(subject, null);
+      });
+    }
+    // 「この図の中」を押せないとき、理由をマウスを載せたときに出す
+    const scopeWrap = $('[data-s="view"]');
+    scopeWrap.addEventListener('pointerenter', () => {
+      if (scopeWrap.dataset.tip) showTip(scopeWrap, [['この要素は、いまの図にない', 'This element is not in the current view'], ...(scope === 'view' ? [['範囲は、モデル全体にしている', 'The scope is set to the whole model']] : [])]);
+    });
+    scopeWrap.addEventListener('pointerleave', hideTip);
+
+    // --- 開閉 ---
+    function close(after) {
+      if (closing) return;
+      closing = true;
+      cam.stop();
+      navToken++;
+      dlg.classList.remove('is-open');
+      dlg.classList.add('is-closing');
+      setTimeout(() => { dlg.close(); after?.(); }, dur(200));
+    }
+    dlg.addEventListener('click', ev => {
+      if (ev.target === dlg) return close();
+      if (ev.target.closest('[data-act="close"]')) close();
+    });
+    dlg.addEventListener('keydown', ev => {
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (!tree.hidden) { closeTree(); subjectBtn.focus(); } else close();
+    });
+    dlg.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
+    dlg.addEventListener('close', () => {
+      clearTimeout(dimTimer); clearTimeout(undimTimer); clearTimeout(tipTimer);
+      dlg.remove();
+      current = null;
+    });
+
+    updateBar();
+    place();
+    document.body.append(dlg);
+    dlg.showModal();
+    requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.add('is-open')));
+    // 中身は、開いて 120ms たってから出す（ちらつきを防ぐ）。最初は、全体が収まる位置に、動かさずに出す
+    setTimeout(() => {
+      if (closing) return;
+      const { L, eff, flags } = layoutFor(first, scope);
+      draw(L, eff, flags);
+      fitNow(0);
+    }, dur(120));
+  };
+  window.docSkillsC4Rel = { open };
 })();
 </script>
 <script>
