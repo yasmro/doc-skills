@@ -58,7 +58,7 @@ writing では次の順に進める。
 - natural-japanese と yomiyasu を、交互に何度もかけない。片方が直した所を、もう片方が打ち消すことがあるため
 - yomiyasu で整えた文は、好みで言い換えない
 - 受け取った文書を直すだけのときに手順 3 を飛ばすのは、yomiyasu の検査が受け取った文書と最終稿を比べるようにするため
-- 道具のスキルがスキルの一覧にないときは、その段を自分で行い、そのことを報告に書く
+- 道具のスキルがスキルの一覧にないときは、そのステップを自分で行い、そのことを報告に書く
 - 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある
 
 ### スキルごとの点検の仕方
@@ -191,8 +191,8 @@ cd ~/src/doc-skills/skills/slide-html && npm install
 
 ## 依存の部品とセキュリティ
 
-- **Dependabot**: 依存の部品に脆弱性が見つかると通知が来て、直す PR が自動で出る。版上げの PR も、毎週月曜に出る（`.github/dependabot.yml`）。スキルを足して `package.json` が増えたら、この設定の `directories` に足す
-- **PR を取り込む前に**: 部品の版が変わると、図の描かれ方や画像での確認の結果が変わることがある。PR のブランチで、そのスキルのフォルダで `npm install` してから、template と見本の画像を見て（report-html は `check.mjs`、slide-html は `check-slides.mjs`）、崩れていなければ取り込む
+- **Dependabot**: 依存の部品に脆弱性が見つかると通知が来て、直す PR が自動で出る。バージョンを上げる PR も、毎週月曜に出る（`.github/dependabot.yml`）。スキルを足して `package.json` が増えたら、この設定の `directories` に足す
+- **PR を取り込む前に**: 部品のバージョンが変わると、図の描かれ方や画像での確認の結果が変わることがある。PR のブランチで、そのスキルのフォルダで `npm install` してから、template と見本の画像を見て（report-html は `check.mjs`、slide-html は `check-slides.mjs`）、崩れていなければ取り込む
 - **main の保護**: 非公開リポジトリのブランチ保護は GitHub Free では使えないため、設定していない
 
 ## 秘密の値の検査（gitleaks）

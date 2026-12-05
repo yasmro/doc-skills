@@ -34,7 +34,7 @@
 
 `npm install` で入るもの:
 
-| 部品 | 版 | 用途 |
+| 部品 | バージョン | 用途 |
 |---|---|---|
 | beautiful-mermaid | 1.1.3 | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
 | playwright-core | 1.65.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
@@ -75,16 +75,16 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。日英の切り替えにかかわる所を直したら `examples/bilingual.html` も見る。`aws.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`likec4.mjs` を直したら、見本の図（`examples/*.json` と `examples/likec4-reserve/`）を描き直して本文に貼り直す（本文の中のコメントに、描いたコマンドを書いてある）。書体にかかわる所を直したら `examples/elements-gen.html` も、目次とページの切り替えにかかわる所を直したら `examples/pages.html` も見る
 4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
-5. コミットする。区切りのよいところで版の印（タグ）を付ける
+5. コミットする。区切りのよいところでタグを付ける
 
-補足と注意のラベルなどに使うアイコン（Material Symbols）を足すとき・新しい版に替えるとき:
+補足と注意のラベルなどに使うアイコン（Material Symbols）を足すとき・新しいバージョンに替えるとき:
 
 1. 空のフォルダで `npm pack @material-symbols/svg-300` を実行し、できた `.tgz` を展開する（`package/` ができる）。このパッケージは Google ではなく有志が作っている（Google は npm での配布をやめている）
 2. 足すアイコンを、リポジトリの `scripts/import-icons.mjs` の `ICONS` に、Material Symbols の名前で書く。名前は https://fonts.google.com/icons で探せる
 3. リポジトリの直下で `node scripts/import-icons.mjs <展開した package フォルダ>` を実行する。`shared/scripts/icons-data.mjs` が作り直される（手では直さない）
 4. `npm run build` で各スキルに写す。見本と一覧のページ（`examples/icons.html`）も作り直される
 
-AWS のアイコンを足すとき・新しい版のアイコンに替えるとき:
+AWS のアイコンを足すとき・新しいバージョンのアイコンに替えるとき:
 
 1. https://aws.amazon.com/architecture/icons/ から、アイコンのパッケージ（zip）を取り寄せ、空のフォルダに展開する
 2. 足すアイコンを、リポジトリの `scripts/import-aws-icons.mjs` の `ICONS` に「短い名前: パッケージの中の場所」で書く

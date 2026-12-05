@@ -349,7 +349,7 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 | 要点 | `.summary` | 節の結論。**1節に1つだけ** |
 | 優先度 | `.badge.badge-p0` / `-p1` / `-p2` | 文字の P0・P1・P2 を必ず入れる。番号や種類には使わない（目次の印も同じ） |
 | 状態 | `.status` / `.status-done` / `.status-doing` | 「未着手」「対応中」「修正済み」などを文字で書く |
-| 題名の下の補足 | `.meta` | 出典・読んだ版・進み具合など |
+| 題名の下の補足 | `.meta` | 出典・読んだバージョン・進み具合など |
 | 図 | `.figure` + `figcaption` | 図の下に「図1　〜」と、図が言っていることを書く |
 | 開閉 | `<details class="details">` | 読み飛ばしてよいまとまり（計測の手順と環境・よくある質問・長い根拠・ログ・再現手順）をたたんでおく。デジタル庁デザインシステムのアコーディオンの形（左の丸い印・印の右にそろえた中身）に、枠を付け、見出しを太字の青にしたもの。同じ種類のまとまりは、続けて並べる。`<summary>` に中身をまとめた短い見出しを書き、中身は `<p>`・`<ol>`・`<pre>` などで包む（見出しの文字の左にそろう）。読まないと困ること（結論・注意）はたたまない。中身が長いときは、`<summary>` に `id` を付け、最後に `<a class="details-back" href="#<id>">「見出し」の先頭に戻る</a>` を置く。印刷するときは自動で開き、戻るリンクは刷らない |
 | チェックリスト | `<ul class="checklist">` | `<li><label><input type="checkbox" disabled> 項目</label></li>`。済んだ項目は `checked` を付ける |
@@ -474,7 +474,7 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 | まとまり | 節は `.nav-group` に入れる。まとまりの名前（`.nav-group-label`）は、中の節に共通する種類を 1〜2 語の名詞で書く（「はじめに」「改善点」「PR」）。かっこで説明を足さない。まとまりが 1 つだけなら、名前は書かない。名前はリンクにしない（節は項目にする） |
 | 項目 | 1 つの節を、1 つの項目（`.nav-list` の `<a href="#節の id">`）にする。名前（`.nav-name`）は節の題名の言葉にし、番号も題名と同じにする。長ければ縮めてよい。補足（`.nav-status`）は 1 行で、同じまとまりの中では同じ種類のこと（状態、ベースと件数など）を書く。補足のない項目があるまとまりでは、どの項目にも書かない |
 | 印 | 項目の印（`.badge`）は、優先度（P0・P1・P2）だけにする。番号や種類には使わない。優先度でまとまりを分けない（印と同じことを 2 度書かない）。目次に印が 1 つでもあれば、印のない項目にも印の幅が空き、どのまとまりでも名前の頭がそろう（CSS がする） |
-| いまの節 | ページの最後のスクリプトが、いまの節の項目に `aria-current` を付け、その下に節の見出し（題名の 1 つ下の段）を並べる（`.nav-sub`。見出しが 2 つ以上ある節だけ）。`aria-current` は手で書かない。1 枚の資料では、画面の上から 3 分の 1 にかかっている節が、いまの節になる。画面が狭いときは目次が本文の上に来るので、1 枚の資料では見出しを並べない |
+| いまの節 | ページの最後のスクリプトが、いまの節の項目に `aria-current` を付け、その下に節の見出し（題名の 1 つ下の階層）を並べる（`.nav-sub`。見出しが 2 つ以上ある節だけ）。`aria-current` は手で書かない。1 枚の資料では、画面の上から 3 分の 1 にかかっている節が、いまの節になる。画面が狭いときは目次が本文の上に来るので、1 枚の資料では見出しを並べない |
 | 読んでいる見出し | ページの最後のスクリプトが、並べた見出しのうち、読んでいる見出しのリンクに `aria-current="location"` を付ける（キーカラーの太字と、左の太い線）。読んでいる見出しは、画面の上から 96px の線を越えた、いちばん下の見出し（いちばん下まで送ったら最後の見出し）。最初の見出しより上を読んでいるあいだは、どれにも付けない。目次や本文のリンクで見出しへ移ったときは、読み手が自分で送り始めるまで、その見出しに付ける。1 枚の資料でも、ページに分けた資料でも同じ |
 | 左端 | 題名・まとまりの名前・項目の文字の左端を、1 本の線にそろえる。項目の塗りは、文字より左右に 8px 広がる（CSS がする） |
 
@@ -489,7 +489,7 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
    - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う見た目は、`looks/<名前>.css` を直す。明るい配色の値と、暗い配色の値の 2 つの塊（画面の設定で効くものと、`data-theme="dark"` で効くもの）に、同じ値を書く。
-   - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したり版を上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
+   - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したりバージョンを上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行する。shared/ の中身を写し、見本も作り直す（`fonts/` の書体ごとに `examples/elements-<書体>.html`、`looks/` の見た目ごとに `examples/elements-<見た目>.html`、`blue` を除くカラーパレットごとに `examples/elements-colors-<カラーパレット>.html` もできる）。
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。書体にかかわる所を直したら、`examples/elements-gen.html` も確かめる。目次とページの切り替えにかかわる所を直したら、`examples/pages.html` も確かめる。見本には h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素が入っているので、直したところ以外が崩れていないかもここでわかる。
 4. 新しい部品や要素を足したら、`examples/elements.body.html` にも使う例を足し、この SKILL.md の「部品の使い分け」にも書く。
