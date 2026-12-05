@@ -460,7 +460,7 @@ async function testZoom(tag = '') {
     await zoomButtons.nth(i).click();
     const ok = await page.evaluate(() => {
       const d = document.querySelector('dialog.zoom');
-      const el = d?.querySelector('.zoom-stage > svg, .zoom-stage > img');
+      const el = d?.querySelector('.zoom-layer > svg:not(.is-hidden), .zoom-layer > img');
       return Boolean(d?.open && el && el.getBoundingClientRect().width > 0);
     });
     const caption = await page.evaluate(() => document.querySelector('.zoom-title')?.textContent);
