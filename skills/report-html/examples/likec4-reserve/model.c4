@@ -59,4 +59,28 @@ views {
     reserve.api -> reserve.db '予約を登録する'
     reserve.api -> calendar '予定を送る'
   }
+  dynamic view bookingSequence {
+    variant sequence
+    title '会議室を予約するやり取り'
+    description '画面から API へ予約を送り、API が社員の確認・予約の登録・予定の送信をして、結果を返す流れ'
+    employee -> reserve.web '予約する' {
+      notes '''
+        社員が、空いている会議室と時間を選んで**予約を申し込む**。
+      '''
+    }
+    reserve.web -> reserve.api '予約を送る'
+    reserve.api -> hr '社員を調べる'
+    parallel '登録と通知' {
+      reserve.api -> reserve.db '予約を登録する' {
+        notes '''
+          次の2つを、順番を問わず同時に進める。
+
+          - 予約をデータベースに登録する
+          - 予定表のサービスに予定を送る
+        '''
+      }
+      reserve.api -> calendar '予定を送る'
+    }
+    reserve.web <- reserve.api '結果を返す'
+  }
 }
