@@ -27,6 +27,13 @@
 //     箱の位置・線の道筋・線の名前の位置を組み立てるときに決め、詳細の欄（.c4-info）の中に <script type="application/json" class="c4-rel"> で入れる。
 //     dagre（@dagrejs/dagre 1.1.8）はここで動的に読み込み、資料の HTML には入れない（slide-html には写る scripts/likec4.mjs だが、--fit のときは読み込まない）。
 //     入っていないときは、標準エラーに知らせて、関係の図なしで図を出す。印刷とスクリプトが動かない表示先では、JSON は何も出さない
+//   - 同じ JSON（c4-rel）に、拡大の枠の詳細の枠・線のポップオーバー・つながりの詳細の枠のデータも入れる。
+//     els: 要素ごとの技術・説明・リンク・メタデータ・関係の数。rels と views[ビュー].ed: 図の線ごとの、元になった関係・元と先の要素・名前（ポップオーバーと線を選ぶ一覧に使う）。
+//     views[ビュー].h: その図に描いていない関係の数（詳細の枠の「N 個の関係が隠れている」）。
+//     rd（つながりの詳細の枠）: 図の線ごと（LikeC4 の computeEdgeDetailsViewData と同じに、その線の元になった関係）と、関係の図の線ごと
+//     （computeRelationshipDetailsViewData と同じに、その線の元と先の要素の間のすべての関係）に、元の要素（左の列）・関係・先の要素（右の列）を決めて、
+//     layout.ts の dagre の値（関係の図と同じ値。ただし線の名前の場所は名前の大きさ、4 本目の線から箱を高くする、線が 5 本・10 本を超えたら名前の幅を 400・800 以上にする）で
+//     2 列に並べる。同じ並べ方は 1 つにまとめる。dagre はここで読み込み、資料の HTML には入れない
 //
 //   - 動的ビュー（dynamic view）は、ビューの variant で形を決める。variant sequence ならシーケンス図、書かなければ構成図で、本文の中に描く。
 //     シーケンス図の形は、LikeC4 が likec4 export json に書き出す sequenceLayout（登場人物・活性化の帯・手順の線の端・線の名前の大きさ・囲み・まとまりの枠の位置）を
@@ -524,7 +531,8 @@ function render(viewId, alt, { isAlt = false } = {}) {
     if (k % 3 === 0) for (let i = 1; i < line.length; i += 3) d += ` C${[line[i], line[i + 1], line[i + 2]].map(p => `${r1(p.x)},${r1(p.y)}`).join(' ')}`;
     else for (const p of line.slice(1)) d += ` L${r1(p.x)},${r1(p.y)}`;
     // 動的ビューの線には、手順の id を付ける（拡大の枠で、手順を追うときに使う）
-    const ends = ` data-c4-from="${escAttr(e.source)}" data-c4-to="${escAttr(e.target)}"${interactive && view._type === 'dynamic' ? ` data-c4-step="${escAttr(e.id)}"` : ''}`;
+    // data-c4-edge は、ビューの線の id（ポップオーバーとつながりの詳細の枠が、線の元になった関係を引くのに使う）
+    const ends = ` data-c4-from="${escAttr(e.source)}" data-c4-to="${escAttr(e.target)}"${interactive ? ` data-c4-edge="${escAttr(e.id)}"` : ''}${interactive && view._type === 'dynamic' ? ` data-c4-step="${escAttr(e.id)}"` : ''}`;
     out.push(interactive ? `<g class="c4-edge"${ends}>` : '');
     out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"${LINES[e.line] ? ` stroke-dasharray="${LINES[e.line]}"` : ''}/>`);
     out.push(marker(atStart, tipS, fromS, color));
@@ -819,7 +827,7 @@ function renderSeq(viewId, alt, { isAlt = false } = {}) {
       tipS = { x: x1, y: y1 }; fromS = { x: x1 + dir * 10, y: y1 };
       tipE = { x: x2, y: y2 }; fromE = { x: x2 - dir * 10, y: y2 };
     }
-    const ends = ` data-c4-from="${escAttr(e.source)}" data-c4-to="${escAttr(e.target)}" data-c4-step="${escAttr(st.id)}" data-k="${k}"`;
+    const ends = ` data-c4-from="${escAttr(e.source)}" data-c4-to="${escAttr(e.target)}"${interactive ? ` data-c4-edge="${escAttr(e.id)}"` : ''} data-c4-step="${escAttr(st.id)}" data-k="${k}"`;
     edgeOut.push(`<g class="c4-edge c4-step"${ends}>`
       + `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"${LINES[e.line] ? ` stroke-dasharray="${LINES[e.line]}"` : ''}/>`
       + marker(tail, tipS, fromS, color) + marker(head, tipE, fromE, color) + '</g>');
@@ -1042,11 +1050,13 @@ async function buildRelations() {
   const incomingOf = new Map(), outgoingOf = new Map();
   const bucket = (map, id) => { if (!map.has(id)) map.set(id, new Set()); return map.get(id); };
   const R = [];
+  const relById = new Map();
   for (const r of relations) {
     const source = E.get(r.source.model), target = E.get(r.target.model);
     if (!source || !target) continue;
-    const rel = { id: r.id, source, target, title: r.title ?? '', color: r.color, line: r.line, head: r.head, tail: r.tail };
+    const rel = { id: r.id, source, target, title: r.title ?? '', color: r.color, line: r.line, head: r.head, tail: r.tail, technology: r.technology ?? null, description: plain(r.summary ?? r.description) || null, kind: r.kind ?? null };
     R.push(rel);
+    relById.set(rel.id, rel);
     // LikeC4Model.addRelation と同じ。関係は、端の要素と、共通の祖先より下の祖先に付ける
     bucket(incomingOf, target.id).add(rel);
     bucket(outgoingOf, source.id).add(rel);
@@ -1114,6 +1124,37 @@ async function buildRelations() {
   const offset = d => (d >= 0 ? 0.5 * d : 0.25 * 25 * Math.sqrt(-d));
   const bez = (sx, sy, tx, ty) => `M${r1(sx)},${r1(sy)} C${r1(sx + offset(tx - sx))},${r1(sy)} ${r1(tx - offset(tx - sx))},${r1(ty)} ${r1(tx)},${r1(ty)}`;
 
+  // 列に入れる要素を、dagre のグラフの箱にする（子を持つ要素は、枠と、線をつなぐ箱の 2 つにする）
+  const createNodes = (g, column, elements) => {
+    const graphNodes = new Map();
+    const tree = treeFromElements(elements);
+    for (const element of tree.sorted) {
+      const isCompound = tree.children(element).length > 0;
+      const id = `${column}-${element.id}`;
+      const portId = isCompound ? `${id}${PORT_SUFFIX}` : id;
+      graphNodes.set(element.id, { id, portId });
+      g.setNode(id, { column, element, isCompound, portId, inPorts: [], outPorts: [], width: REL.nodeWidth, height: REL.nodeHeight });
+      if (isCompound) {
+        g.setNode(portId, { element, portId, isCompound, inPorts: [], outPorts: [], width: REL.nodeWidth - REL.dagre.ranksep, height: REL.compound.labelHeight });
+        g.setParent(portId, id);
+      }
+      const parent = tree.parent(element);
+      if (parent) g.setParent(id, `${column}-${parent.id}`);
+    }
+    return { tree, graphNodes, byId: id => ({ element: tree.byId(id), graph: graphNodes.get(id) }) };
+  };
+  // 箱の色・形・枠線の種類。この図（scope）に箱がある要素は、その箱に合わせ、なければ囲む要素の箱、それもなければ要素の決めた値にする
+  const lookOf = (el, scope) => {
+    const inheritFromNode = scope?.nodeOf.get(el.id) ?? null;
+    const scopedAncestor = scope && !inheritFromNode ? ancestorsOf(el).find(a => scope.nodeOf.has(a.id)) : null;
+    const look0 = inheritFromNode ?? (scopedAncestor ? scope.nodeOf.get(scopedAncestor.id) : null);
+    return {
+      color: look0?.color ?? el.raw.style?.color ?? 'primary',
+      shape: inheritFromNode?.shape ?? el.raw.style?.shape ?? 'rectangle',
+      border: el.raw.style?.border ?? (inheritFromNode ?? look0)?.style?.border,
+    };
+  };
+
   // --- 1 つの要素の関係の図を並べる（layout.ts の layoutRelationshipsView）---
   function layoutOne(subjectEl, scope) {
     const S = scope ? scope.S : scaleGlobal;
@@ -1135,27 +1176,9 @@ async function buildRelations() {
     g.setDefaultEdgeLabel(() => ({ ...REL.edgeLabel }));
     g.setDefaultNodeLabel(() => ({}));
 
-    const createNodes = (column, elements) => {
-      const graphNodes = new Map();
-      const tree = treeFromElements(elements);
-      for (const element of tree.sorted) {
-        const isCompound = tree.children(element).length > 0;
-        const id = `${column}-${element.id}`;
-        const portId = isCompound ? `${id}${PORT_SUFFIX}` : id;
-        graphNodes.set(element.id, { id, portId });
-        g.setNode(id, { column, element, isCompound, portId, inPorts: [], outPorts: [], width: REL.nodeWidth, height: REL.nodeHeight });
-        if (isCompound) {
-          g.setNode(portId, { element, portId, isCompound, inPorts: [], outPorts: [], width: REL.nodeWidth - REL.dagre.ranksep, height: REL.compound.labelHeight });
-          g.setParent(portId, id);
-        }
-        const parent = tree.parent(element);
-        if (parent) g.setParent(id, `${column}-${parent.id}`);
-      }
-      return { tree, graphNodes, byId: id => ({ element: tree.byId(id), graph: graphNodes.get(id) }) };
-    };
-    const incomers = createNodes('incomers', data.incomers);
-    const subjects = createNodes('subjects', data.subjects);
-    const outgoers = createNodes('outgoers', data.outgoers);
+    const incomers = createNodes(g, 'incomers', data.incomers);
+    const subjects = createNodes(g, 'subjects', data.subjects);
+    const outgoers = createNodes(g, 'outgoers', data.outgoers);
 
     // 同じ 2 つの箱の間の関係は、1 本の線にまとめる
     const groups = new Map();
@@ -1299,15 +1322,7 @@ async function buildRelations() {
       const base = { i: n.id, c: gn.column === 'incomers' ? 'i' : gn.column === 'subjects' ? 's' : 'o', x: r1(x + dx), y: r1(y + dy), w: r1(w), h: r1(h), p: n.parent };
       if (!gn.element) return { ...base, em: 1 };
       const el = gn.element;
-      const inheritFromNode = scope?.nodeOf.get(el.id) ?? null;
-      const scopedAncestor = scope && !inheritFromNode ? ancestorsOf(el).find(a => scope.nodeOf.has(a.id)) : null;
-      const look0 = inheritFromNode ?? (scopedAncestor ? scope.nodeOf.get(scopedAncestor.id) : null);
-      const look = {
-        color: look0?.color ?? el.raw.style?.color ?? 'primary',
-        shape: inheritFromNode?.shape ?? el.raw.style?.shape ?? 'rectangle',
-        border: el.raw.style?.border ?? (inheritFromNode ?? look0)?.style?.border,
-      };
-      return { ...base, f: el.id, k: defKey(drawNode(el, look, base.w, base.h, n.compound)) };
+      return { ...base, f: el.id, k: defKey(drawNode(el, lookOf(el, scope), base.w, base.h, n.compound)) };
     });
 
     const edgeOut = edgeGeo.map(({ rec, sx, sy, tx, ty, lx, ly, lw, lh }) => {
@@ -1341,11 +1356,178 @@ async function buildRelations() {
     return { sub: subject.id, b: [r1(maxX - minX), r1(maxY - minY)], n: nodeOut, e: edgeOut };
   }
 
+  // --- つながりの詳細の枠（LikeC4 の relationship-details。compute.ts の元・先の決め方と、layout.ts の dagre の値）---
+  // 左の列に関係の元の要素、右の列に先の要素を置く。1 つの関係が 1 本の線になる（関係の図のように、同じ 2 つの箱の間の線をまとめない）。
+  // 関係の図と違う値: 線の名前の場所は、名前の大きさ（初めは 220×55）。線が 3 本より多い箱は、4 本目から 1 本ごとに 14 高くする。線が 5 本を超えたら 400、10 本を超えたら 800 以上に、名前の幅を広げる
+  const DET = { edgeLabel: { width: 220, height: 55, labelpos: 'c' } };
+  // 線の名前を折り返す幅。LikeC4 の字（14px）で 220 の幅に入る字数と同じになる幅
+  const DET_LABEL_MAX = Math.round(220 * SMALL.size / 14);
+  const sameHierarchy = (a, b) => a === b || isAncestorFqn(a, b) || isAncestorFqn(b, a);
+  // 2 つの要素の間の関係（要素の中の要素の関係も含む）。LikeC4 の findConnection(source, target, 'directed')
+  const pairRelations = (source, target) => {
+    if (sameHierarchy(source, target)) return [];
+    const incoming = incomingOf.get(target.id);
+    if (!incoming) return [];
+    return [...(outgoingOf.get(source.id) ?? [])].filter(r => incoming.has(r));
+  };
+  function collectDetails(source, target, rels) {
+    const sources = new Set(), targets = new Set(), relationships = new Set();
+    const explicit = { sources: new Set(), targets: new Set() };
+    const addExplicit = (el, type) => {
+      if (type === 'source') { sources.add(el); explicit.sources.add(el); } else { targets.add(el); explicit.targets.add(el); }
+    };
+    addExplicit(source, 'source');
+    addExplicit(target, 'target');
+    for (const r of rels) {
+      relationships.add(r);
+      if (r.source !== source) {
+        addExplicit(r.source, 'source');
+        for (const p of ancestorsOf(r.source)) { if (p === source) break; sources.add(p); }
+      }
+      if (r.target !== target) {
+        addExplicit(r.target, 'target');
+        for (const p of ancestorsOf(r.target)) { if (p === target) break; targets.add(p); }
+      }
+    }
+    return { sources: finalizeColumn(sources, explicit.sources), targets: finalizeColumn(targets, explicit.targets), relationships };
+  }
+  const untitled = lang === 'en' ? 'untitled' : '（名前なし）';
+  // 線の名前（名前と、技術の行）の大きさ（px）
+  function measureDetailsLabel(r) {
+    const nameLines = wrap(r.title || untitled, SMALL.size, false, DET_LABEL_MAX);
+    const techLines = r.technology ? wrap(`[${r.technology}]`, SMALL.size, false, DET_LABEL_MAX) : [];
+    const lines = [...nameLines, ...techLines];
+    return { lines, nameCount: nameLines.length, w: Math.ceil(Math.max(...lines.map(l => textWidth(l, SMALL.size)))) + 12 * K, h: lines.length * SMALL.lh + 4 * K };
+  }
+
+  function layoutDetails(data, scope) {
+    const S = scaleGlobal;
+    const g = new dagre.graphlib.Graph({ directed: true, compound: true, multigraph: true });
+    g.setGraph({ ...REL.dagre, rankdir: 'LR' });
+    g.setDefaultEdgeLabel(() => ({ ...DET.edgeLabel }));
+    g.setDefaultNodeLabel(() => ({}));
+    const sources = createNodes(g, 'sources', data.sources);
+    const targets = createNodes(g, 'targets', data.targets);
+
+    const edges = [...data.relationships].map(r => {
+      const source = sources.byId(r.source.id).graph, target = targets.byId(r.target.id).graph;
+      g.node(source.id).outPorts.push(target.id);
+      g.node(target.id).inPorts.push(source.id);
+      const label = measureDetailsLabel(r);
+      g.setEdge(source.portId, target.portId, { ...DET.edgeLabel, width: Math.ceil(label.w / S), height: Math.ceil(label.h / S) }, r.id);
+      return {
+        name: r.id, rel: r, label, source: source.id, target: target.id,
+        sourceHandle: `${source.id}_out${g.node(source.id).outPorts.length - 1}`,
+        targetHandle: `${target.id}_in${g.node(target.id).inPorts.length - 1}`,
+      };
+    });
+    const nodeIds = [...sources.graphNodes.values(), ...targets.graphNodes.values()];
+    for (const { id } of nodeIds) {
+      const node = g.node(id);
+      if (node.isCompound) continue;
+      const count = Math.max(g.inEdges(id)?.length ?? 0, g.outEdges(id)?.length ?? 0);
+      if (count > 3) node.height += (count - 4) * 14;
+    }
+    const edgeCount = g.edgeCount();
+    if (edgeCount > 5) {
+      const minWidth = edgeCount > 10 ? 800 : 400;
+      for (const edge of g.edges()) {
+        const config = g.edge(edge);
+        g.setEdge(edge, { ...config, width: Math.max(typeof config.width === 'number' ? config.width : 0, minWidth) });
+      }
+    }
+
+    dagre.layout(g);
+    const dagreBounds = id => {
+      const { x, y, width, height } = g.node(id);
+      return { position: { x: x - Math.round(width / 2), y: y - Math.round(height / 2) }, width, height };
+    };
+    const calc = {};
+    for (const n of nodeIds) if (n.id === n.portId) calc[n.id] = dagreBounds(n.id);
+    const nodeBounds = id => (calc[id] ??= (() => {
+      const kids = (g.children(id) ?? []).filter(c => !c.endsWith(PORT_SUFFIX));
+      let minY = Infinity, maxY = -Infinity;
+      for (const c of kids) {
+        const b = nodeBounds(c);
+        minY = Math.min(minY, b.position.y);
+        maxY = Math.max(maxY, b.position.y + b.height);
+      }
+      const { position: { x }, width } = dagreBounds(id);
+      minY -= REL.compound.paddingTop;
+      maxY += REL.compound.paddingBottom;
+      return { position: { x, y: minY }, width, height: maxY - minY };
+    })());
+    const nodeLevel = id => { const p = g.parent(id); return p ? nodeLevel(p) + 1 : 0; };
+    const sortedPorts = (nodeId, type, ports) => ports
+      .map((port, index) => ({ port: `${nodeId}_${type}${index}`, topY: nodeBounds(port).position.y }))
+      .sort((a, b) => a.topY - b.topY)
+      .map(p => p.port);
+
+    const ports = new Map(), placed = new Map();
+    const nodes = nodeIds.map(({ id }) => {
+      const gn = g.node(id);
+      const b = nodeBounds(id);
+      ports.set(id, { in: sortedPorts(id, 'in', gn.inPorts), out: sortedPorts(id, 'out', gn.outPorts) });
+      const rec = { id, gn, x: b.position.x, y: b.position.y, w: b.width, h: b.height, parent: g.parent(id) ?? null, compound: !!gn.isCompound };
+      placed.set(id, rec);
+      return rec;
+    });
+
+    const px = v => v * S;
+    const boxes = nodes.map(n => ({ n, x: px(n.x), y: px(n.y), w: px(n.w), h: px(n.h) }));
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const grow = (x, y, w, h) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h); };
+    for (const b of boxes) grow(b.x, b.y, b.w, b.h);
+    const geos = [];
+    for (const e of g.edges()) {
+      if (!e.name) continue;
+      const rec = edges.find(x => x.name === e.name);
+      const cfg = g.edge(e);
+      const s = placed.get(rec.source), t = placed.get(rec.target);
+      const handleY = (n, list, handle) => {
+        const i = list.indexOf(handle), count = list.length;
+        return px(n.y + (n.compound ? 20 * (i + 1) : 15 + (i + 1) * ((n.h - 30) / (count + 1))));
+      };
+      const lw = rec.label.w, lh = rec.label.h;
+      const geo = {
+        rec,
+        sx: px(s.x + s.w), sy: handleY(s, ports.get(rec.source).out, rec.sourceHandle),
+        tx: px(t.x), ty: handleY(t, ports.get(rec.target).in, rec.targetHandle),
+        lx: px(cfg.x) - lw / 2, ly: px(cfg.y) - lh / 2, lw, lh,
+      };
+      grow(geo.lx, geo.ly, lw, lh);
+      geos.push(geo);
+    }
+    const dx = -minX, dy = -minY;
+
+    const nodeOut = boxes.map(({ n, x, y, w, h }) => {
+      const el = n.gn.element;
+      const base = { i: n.id, c: n.gn.column === 'sources' ? 's' : 't', x: r1(x + dx), y: r1(y + dy), w: r1(w), h: r1(h), p: n.parent };
+      return { ...base, f: el.id, k: defKey(drawNode(el, lookOf(el, scope), base.w, base.h, n.compound)) };
+    });
+    const edgeOut = geos.map(({ rec, sx, sy, tx, ty, lx, ly, lw, lh }) => {
+      sx += dx; tx += dx; sy += dy; ty += dy; lx += dx; ly += dy;
+      const r = rec.rel;
+      const head = 'normal', tail = 'none';
+      const endX = tx - (HEADS[head] ?? HEADS.normal);
+      const mid = ly + lh / 2;
+      const d = `${bez(sx, sy, lx, mid)} ${bez(lx + lw, mid, endX, ty)}`;
+      const mk = marker(tail, { x: sx, y: sy }, { x: sx + 10, y: sy }, 'var(--ec)') + marker(head, { x: tx, y: ty }, { x: tx - 10, y: ty }, 'var(--ec)');
+      const lab = [`<rect x="0" y="0" width="${lw}" height="${lh}" rx="4" fill="${P.bg}"/>`]
+        .concat(rec.label.lines.map((ln, j) => text(lw / 2, SMALL.base + j * SMALL.lh, ln, SMALL.size, ` text-anchor="middle" fill="${j < rec.label.nameCount ? P.ink : P.sub}"`))).join('');
+      return {
+        i: r.id, a: rec.source, b: rec.target, f: r.source.id, g: r.target.id,
+        d, da: LINES[r.line ?? 'dashed'] ?? '', c: edgeColor(r.color ?? 'gray'), mk, lab, lb: [r1(lx), r1(ly), lw, lh],
+      };
+    });
+    return { b: [r1(maxX - minX), r1(maxY - minY)], n: nodeOut, e: edgeOut };
+  }
+
   // --- 全部の要素と範囲について作る ---
   // g: 「モデル全体」（要素ごと）。x は、開いた図ごとに「その線の関係が、いまの図にあるか」を線の順に 1 と 0 で並べたもの。
   // vw: 「この図の中」（図ごと・要素ごと。その図にある要素だけ）。線が全部いまの図にあるので x は持たない
   const strip = L => ({ b: L.b, n: L.n, e: L.e.map(({ rels, ...rest }) => rest) });
-  const out = { v: 1, s: scaleGlobal, lang, els: {}, views: {}, defs: null, g: {}, vw: {} };
+  const out = { v: 2, s: scaleGlobal, lang, els: {}, views: {}, defs: null, g: {}, vw: {} };
   for (const e of E.values()) {
     const rec = { t: e.title };
     if (e.technology) rec.tc = e.technology;
@@ -1361,6 +1543,78 @@ async function buildRelations() {
       if (v.nodeOf.has(e.id)) (out.vw[id] ??= {})[e.id] = strip(layoutOne(e, v));
     }
   }
+  // --- 要素の詳細（詳細の枠）と、線の元になった関係（ポップオーバー）---
+  // els: 技術・説明・リンク・メタデータ・関係の数（n: 入ってくる数と出ていく数）。views[id].h: その図に描いていない関係の数（入ってくる数と出ていく数）
+  for (const e of E.values()) {
+    const rec = out.els[e.id];
+    const raw = e.raw;
+    const longText = plain(raw.description);
+    if (longText) {
+      const html = notesHtml(raw.description);
+      if (html) rec.dh = html;
+      if (plain(raw.summary)) rec.sm = plain(raw.summary);
+    }
+    if (Array.isArray(raw.links) && raw.links.length) rec.lk = raw.links.filter(l => l?.url).map(l => (l.title ? [l.url, l.title] : [l.url]));
+    if (raw.metadata && Object.keys(raw.metadata).length) rec.md = raw.metadata;
+    const ni = incomingOf.get(e.id)?.size ?? 0, no = outgoingOf.get(e.id)?.size ?? 0;
+    if (ni || no) rec.n = [ni, no];
+    for (const [id, v] of V) {
+      const hi = [...(incomingOf.get(e.id) ?? [])].filter(r => !v.rels.has(r.id)).length;
+      const ho = [...(outgoingOf.get(e.id) ?? [])].filter(r => !v.rels.has(r.id)).length;
+      if (hi || ho) ((out.views[id].h ??= {})[e.id] = [hi, ho]);
+    }
+  }
+  // views[id].ed: 図の線ごとに、元と先の要素（a・b）、線の元になった関係（r）、線の名前（l）、元と先の箱の名前（at・bt）。図の線の順に並べる
+  const usedRels = new Set();
+  for (const [id, v] of V) {
+    const nodeById = new Map(v.view.nodes.map(n => [n.id, n]));
+    out.views[id].ed = v.edges.flatMap(edge => {
+      const sn = nodeById.get(edge.source), tn = nodeById.get(edge.target);
+      if (!sn || !tn) return [];
+      const r = (edge.relations ?? []).filter(x => relById.has(x));
+      for (const x of r) usedRels.add(x);
+      return [{ i: edge.id, a: sn.modelRef ?? null, b: tn.modelRef ?? null, r, l: plain(edge.label) || undefined, at: sn.title, bt: tn.title }];
+    });
+  }
+  // rels: 線の元になった関係（元・先・名前・技術・説明・種類）
+  out.rels = {};
+  for (const id of usedRels) {
+    const r = relById.get(id);
+    out.rels[id] = { a: r.source.id, b: r.target.id, t: r.title, ...(r.technology ? { tc: r.technology } : {}), ...(r.description ? { d: r.description } : {}), ...(r.kind ? { k: r.kind } : {}) };
+  }
+
+  // --- つながりの詳細の枠のデータ ---
+  // rd.l: 並べ方（同じものは 1 つにまとめる）。rd.e[図][線の id]: 図の線から開くとき（その線の元になった関係）。
+  // rd.p[図]["元の要素>先の要素"]: 関係の図の線から開くとき（その 2 つの要素の間のすべての関係）
+  const rd = { l: {}, e: {}, p: {} };
+  const seen = new Map();
+  const keep = layout => {
+    const json = JSON.stringify(layout);
+    if (!seen.has(json)) { const k = `d${seen.size + 1}`; seen.set(json, k); rd.l[k] = layout; }
+    return seen.get(json);
+  };
+  const pairs = new Set();
+  const addPairs = L => { for (const x of L.e) pairs.add(`${x.f}>${x.g}`); };
+  for (const L of Object.values(out.g)) addPairs(L);
+  for (const [id, v] of V) {
+    for (const L of Object.values(out.vw[id] ?? {})) addPairs(L);
+    const nodeById = new Map(v.view.nodes.map(n => [n.id, n]));
+    for (const edge of v.edges) {
+      const source = E.get(nodeById.get(edge.source)?.modelRef), target = E.get(nodeById.get(edge.target)?.modelRef);
+      const rels = (edge.relations ?? []).map(x => relById.get(x)).filter(Boolean);
+      if (!source || !target || !rels.length) continue;
+      ((rd.e[id] ??= {})[edge.id] = keep(layoutDetails(collectDetails(source, target, rels), v)));
+    }
+  }
+  for (const [id, v] of V) {
+    for (const pair of pairs) {
+      const [a, b] = pair.split('>');
+      const source = E.get(a), target = E.get(b);
+      if (!source || !target) continue;
+      ((rd.p[id] ??= {})[pair] = keep(layoutDetails(collectDetails(source, target, pairRelations(source, target)), v)));
+    }
+  }
+  out.rd = rd;
   out.defs = Object.fromEntries([...defs].map(([svg, key]) => [key, svg]));
   return out;
 }
