@@ -81,6 +81,14 @@ writing では次の順に進める。
 - 外部のスキルの説明文は名前を出したときだけ使う形に手元で書き換えて入れている。変えたところは各スキルのフォルダの `SOURCE.md` に書いてある。`npx skills update` で更新すると元に戻るので、更新したら入れ直す
 - japanese-tech-writing と cognitive-rhythm-writing は、どのスキルの手順からも呼ばない。結論を後に置く決まりがあり、結論から書く writing の決まりと合わないため
 
+## 紹介資料
+
+doc-skills の紹介資料（日英）は `docs/intro/index.html` にある。report-html で作った HTML で、このファイルが元のファイルである。Markdown の原稿は置いていない。
+
+- 直すときは、`docs/intro/index.html` を直接直す。日本語と英語は同じ HTML の中に並べて書いてあるので、両方を直す
+- 直したら、`skills/report-html/` で `node scripts/check.mjs ../../docs/intro/index.html` を実行し、画像を見て確かめる
+- Artifact で共有するときは、同じフォルダで `node scripts/to-artifact.mjs ../../docs/intro/index.html` を実行し、できた `docs/intro/index.artifact.html` を公開する。このファイルはコミットしない（`.gitignore` に入れてある）
+
 ## Claude の Artifact で共有する
 
 report-html と slide-html で作った HTML は、Claude の Artifact（claude.ai の上に置く Web ページ）にして、リンクで共有できる。Artifact には、外から読み込めるものなどに決まりがあるので、`scripts/to-artifact.mjs` で作り替えてから公開する。手順は、各スキルの SKILL.md の「Claude の Artifact にして共有するとき」にある。
