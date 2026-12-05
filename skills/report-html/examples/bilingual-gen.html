@@ -992,6 +992,28 @@ dialog.zoom > .c4-info:not(:has(.c4-detail:not([hidden]))) { display: none; }
 dialog.zoom > .c4-info .c4-detail { padding: 0; border: 0; }
 @media (prefers-reduced-motion: reduce) { .c4-on .likec4 :is(.c4-node, .c4-edge, .c4-label) { transition: none; } }
 
+/* --- LikeC4 の動的ビューのシーケンス図の形（本文の中）。「次へ」の動きは、やり取りの図（.seq）と同じ:
+   今の手順を青で強め、矢印に沿って点を動かし、まだの手順は図から消して、図の下の一覧では薄くする。操作（.c4-seqctl）はスクリプトが動いたときだけ出す。
+   もう一方の形の図（.c4-alt）は、拡大の枠の「図」「シーケンス」の切り替えで見せるもので、本文の中には出さない --- */
+.c4-alt { display: none; }
+.c4-seqlist { margin: var(--sp-2) 0 0; }
+.c4-seqlist li { padding: 2px var(--sp-1); border-radius: 4px; }
+.c4-seqflow { margin-right: 0.5em; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--gray-700); }
+.c4-seqtech { color: var(--gray-700); }
+.c4-seqnote { margin: 2px 0 var(--sp-1); font-size: 14px; color: var(--gray-700); }
+.c4-seqnote p { margin: 0; }
+.c4-seqnote p + p, .c4-seqnote ul { margin-top: 4px; }
+.c4-seqnote ul { margin-bottom: 0; padding-left: 1.4em; }
+.c4-seqlist.is-off { display: none; }
+.c4-seq-js .c4-step { transition: opacity 0.2s; }
+.c4-seq-js .c4-step.is-future, .c4-seq-js .c4-bar-st.is-future { opacity: 0; }
+.c4-seq-js .c4-edge.is-current > path[fill="none"] { stroke: var(--key-900); stroke-width: 2.5; }
+.c4-seq-js .c4-edge.is-current > path:not([fill="none"]) { fill: var(--key-900); }
+.c4-seq-js .c4-label.is-current text { font-weight: 700; fill: var(--key-900); }
+.c4-seqlist.c4-seq-js li.is-future { opacity: 0.4; }
+.c4-seqlist.c4-seq-js li.is-current { background: var(--key-50); }
+@media (prefers-reduced-motion: reduce) { .c4-seq-js .c4-step { transition: none; } }
+
 /* --- 拡大の枠の中の LikeC4 の構成図（dialog.zoom の中だけ。本文の図の動きは変えない）
    LikeC4 1.61.1 と同じ動き: 箱は押すと、1 回目で選び、2 回目でフォーカス（つながる箱と線のほかを薄くして、カメラを寄せる）、3 回目で詳細を出す。
    線にマウスを載せると、その線だけを強める。箱にマウスを載せると、1.05 倍にして、下に操作の列を出す。
@@ -1043,6 +1065,111 @@ dialog.zoom .likec4 .c4-edge.is-active > .c4-line[stroke-dasharray] { animation:
 :is(dialog.zoom .likec4, dialog.c4r .c4r-svg) .c4-acts-in .c4-act:hover { transform: scale(1.3); }
 @media (prefers-reduced-motion: reduce) {
   dialog.zoom .likec4 * { transition: none !important; animation: none !important; }
+}
+
+/* --- 拡大の枠の中のシーケンス図と、手順を追う見方（LikeC4 1.61.1 の手順を追う見方）
+   上の帯に「図」「シーケンス」の切り替えと「始める」を置く。「始める」を押すと、上の帯を左の手順の一覧に置き換える（.is-walk）。
+   手順ごとに、今の手順の線・登場人物・囲みのほかを薄くする（薄くする表示は、構成図と同じ）。一覧の動きは 0.24 秒、cubic-bezier(0.2, 0.8, 0.2, 1) --- */
+.c4-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+.c4-tools[hidden], .c4-tools [hidden] { display: none; }
+.c4-seg { display: inline-flex; border: 1px solid var(--key-900); border-radius: 6px; overflow: hidden; }
+.c4-seg button { padding: 4px 12px; font: inherit; font-size: 14px; color: var(--key-900); background: var(--surface); border: 0; cursor: pointer; }
+.c4-seg button[aria-pressed="true"] { color: var(--surface); background: var(--key-900); }
+.c4-start { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font: inherit; font-size: 14px; font-weight: 700; color: var(--surface); background: var(--key-900); border: 1px solid var(--key-900); border-radius: 6px; cursor: pointer; }
+.c4-start::after { content: ""; width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+dialog.zoom .likec4 :is(.c4-life, .c4-sub, .c4-grp) { transition: none; }
+dialog.zoom .likec4 :is(.c4-life, .c4-sub, .c4-grp).is-faded {
+  opacity: 0.25; filter: grayscale(85%);
+  transition: opacity 400ms cubic-bezier(0.5, 0, 0.2, 1), filter 400ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+/* 手順の線を選んだとき（「始める」は、この手順から始める） */
+dialog.zoom .likec4 .c4-edge.is-sel > .c4-band { stroke: var(--key-900); stroke-opacity: var(--c4-band-sel); stroke-width: var(--c4-band-w-sel); }
+dialog.zoom .likec4 .c4-sub-bg { transition: fill-opacity 80ms ease 80ms; }
+dialog.zoom .likec4 .c4-sub.is-hot > .c4-sub-bg { fill-opacity: 0.14; }
+dialog.zoom.is-walk { overflow: hidden; }
+dialog.zoom.is-walk .zoom-bar { display: none; }
+.c4w {
+  position: absolute; z-index: 5; top: 0; bottom: 0; left: 0; max-width: 85%;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border-right: 1px solid var(--gray-200); box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.3);
+  animation: c4w-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --ft: var(--gray-700);
+}
+@keyframes c4w-in { from { opacity: 0.5; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+.c4w:is(:focus, :focus-visible), .c4w-lite:is(:focus, :focus-visible) { outline: none; }
+/* 構成図の形で手順を追うときの操作（止める・前へ・n / N・次へ）と、手順の補足。並行の手順では、図の枠を囲む */
+.c4w-lite { position: absolute; z-index: 5; top: 12px; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: calc(100% - 24px); }
+.c4w-lite:focus { outline: none; }
+.c4w-lite-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--gray-200); border-radius: 8px; box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.3); animation: c4w-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.c4w-btn.is-stop { color: var(--orange-900); background: var(--orange-50); }
+.c4w-lite-count { min-width: 3.5em; font-size: 13px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.c4w-lite-note { max-width: min(520px, 100%); max-height: 40vh; overflow: auto; padding: 8px 12px; font-size: 13px; line-height: 1.6; background: var(--surface); border: 1px solid var(--gray-200); border-radius: 8px; box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.3); }
+.c4w-lite-note[hidden], .c4w-lite .c4w-tag[hidden], .c4w-pf[hidden] { display: none; }
+.c4w-lite-note p { margin: 0; }
+.c4w-lite-note p + p, .c4w-lite-note ul { margin-top: 6px; }
+.c4w-lite-note ul { margin-bottom: 0; padding-left: 1.4em; }
+.c4w-pf { position: absolute; z-index: 4; inset: 0; border: 3px solid var(--orange-900); border-radius: 8px; pointer-events: none; }
+.c4w-head { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--gray-200); }
+.c4w-row { display: flex; align-items: flex-start; gap: 10px; }
+.c4w-logo { flex: none; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; color: var(--green-900); background: var(--green-50); }
+.c4w-ico { flex: none; }
+.c4w-titles { flex: 1; min-width: 0; }
+.c4w-title { overflow: hidden; font-size: 14px; font-weight: 700; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
+.c4w-count { margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--gray-700); }
+.c4w-prog { height: 2px; margin-top: 6px; overflow: hidden; background: var(--gray-200); border-radius: 1px; }
+.c4w-prog > i { display: block; height: 100%; background: var(--key-900); border-radius: 1px; transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.c4w-x { flex: none; width: 28px; height: 28px; padding: 0; font: inherit; font-size: 20px; line-height: 1; color: var(--gray-700); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.c4w-x:hover { background: var(--gray-50); }
+.c4w-desc { font-size: 12px; color: var(--gray-700); }
+.c4w-desc.is-clamped .c4w-desc-body { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.c4w-desc-btn { padding: 0; font: inherit; font-size: 12px; color: var(--key-900); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.c4w-nav { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; }
+.c4w-cap { flex: 1; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray-700); }
+.c4w-btn { padding: 2px 10px; font: inherit; font-size: 12px; color: var(--key-900); background: var(--key-50); border: 0; border-radius: 4px; cursor: pointer; }
+.c4w-btn:disabled { opacity: 0.4; cursor: default; }
+.c4w-trail { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; padding: 6px 10px; border-bottom: 1px solid var(--gray-200); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gray-700); }
+.c4w-trail[hidden] { display: none; }
+.c4w-sep { opacity: 0.5; }
+.c4w-trail-btn { max-width: 200px; padding: 0; overflow: hidden; font: inherit; letter-spacing: inherit; text-transform: inherit; text-overflow: ellipsis; white-space: nowrap; color: inherit; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.c4w-trail-btn:hover { color: var(--gray-900); }
+.c4w-trail-btn.is-last { color: var(--ft); font-weight: 800; }
+.c4w-trail-btn:disabled { cursor: default; }
+.c4w-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 16px; overscroll-behavior: contain; }
+/* 囲みの色（種類ごと）。外側の囲みほど、薄く・暗く・色を抜いて見せる（1 段ごとに不透明度を 0.26 ずつ下げ、3 段まで） */
+.ft-loop { --ft: var(--green-900); }
+.ft-opt { --ft: var(--key-900); }
+.ft-par { --ft: var(--purple-800); }
+.ft-break { --ft: var(--red-1000); }
+.ft-alt { --ft: var(--gray-700); }
+.ft-try { --ft: var(--yellow-1100); }
+.c4w-flow { --seq-r: 0; position: relative; margin: 2px -8px; padding: 0 8px; background: color-mix(in srgb, var(--surface), #000 calc(var(--seq-r) * 4.55%)); }
+.c4w-flow.is-nested { margin-inline: 0; padding: 0 0 0 8px; background: none; border-left: 1px solid color-mix(in srgb, var(--ft) 60%, transparent); }
+.c4w-flow.is-frame { margin-block: 0; padding: 6px 12px; background: color-mix(in srgb, var(--ft) 8%, var(--surface)); }
+.c4w-frame { position: absolute; inset: 0 10px 0 4px; border: 1px solid color-mix(in srgb, var(--ft) 65%, transparent); border-radius: 8px; pointer-events: none; }
+.c4w-flow-head, .c4w-step { opacity: calc(1 - var(--seq-r, 0) * 0.26); filter: saturate(calc(1 - var(--seq-r, 0) * 0.286)); }
+.c4w-flow-head:hover, .c4w-step:hover { opacity: 1; filter: none; }
+.c4w-flow-head { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; padding: 2px 6px; font-size: 12px; font-weight: 500; }
+.c4w-flow-head .c4w-ico { color: var(--ft); }
+.c4w-flow-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c4w-tag { flex: none; padding: 2px 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ft); background: color-mix(in srgb, var(--ft) 20%, transparent); border-radius: 4px; }
+.c4w-step { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 6px; font: inherit; font-size: 12px; line-height: 18px; text-align: left; color: var(--gray-900); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.c4w-step:hover { background: var(--gray-50); }
+.c4w-step-name { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.c4w-dot { flex: none; align-self: flex-start; width: 5px; height: 5px; margin-top: 7px; border-radius: 50%; background: var(--gray-600); }
+.c4w-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 4px; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gray-700); background: var(--gray-50); border-radius: 4px; }
+.c4w-badge.is-active { min-width: 22px; height: 20px; font-size: 11px; color: var(--surface); background: var(--key-900); }
+.c4w-card { margin: 8px 0; padding: 10px 12px; scroll-margin-top: 40px; scroll-margin-bottom: 64px; background: var(--surface); border-radius: 8px; box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.3); cursor: default; }
+.c4w-card-top { display: flex; align-items: baseline; gap: 8px; }
+.c4w-card-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; line-height: 20px; overflow-wrap: anywhere; white-space: pre-line; }
+.c4w-card-ft { margin: 4px 0 0 30px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--gray-700); }
+.c4w-arrow { margin: 0 4px; }
+.c4w-card-notes { margin-top: 10px; padding-top: 10px; font-size: 13px; line-height: 1.6; border-top: 1px solid var(--gray-200); }
+.c4w-card-notes p { margin: 0; }
+.c4w-card-notes p + p, .c4w-card-notes ul { margin-top: 6px; }
+.c4w-card-notes ul { margin-bottom: 0; padding-left: 1.4em; }
+@media (prefers-reduced-motion: reduce) {
+  .c4w, .c4w *, .c4w-lite, .c4w-lite * { animation: none !important; transition: none !important; }
+  dialog.zoom .likec4 :is(.c4-life, .c4-sub, .c4-grp, .c4-sub-bg) { transition: none !important; }
 }
 
 /* --- 補足（中身を枠で囲むのは、これと開閉（.details）だけ。図とやり取りの図の枠は、白い背景に載せるためのもの） --- */
@@ -1504,6 +1631,15 @@ dialog.c4r .c4r-label.is-nex { cursor: help; }
   .seq-arrowhead.is-current { fill: var(--gray-600); }
   /* LikeC4 の構成図は、紙ではどのビューも並べ、押して選んだ所の強調を消す */
   .c4-bar, .figure.c4-on > .c4-info { display: none; }
+  /* シーケンス図の形は、紙では全部の手順と一覧を出す */
+  .c4-seqctl { display: none; }
+  .c4-seq-js .c4-step.is-future, .c4-seq-js .c4-bar-st.is-future { opacity: 1; }
+  .c4-seq-js .c4-edge.is-current > path[fill="none"] { stroke: var(--gray-600); stroke-width: 1.5; }
+  .c4-seq-js .c4-edge.is-current > path:not([fill="none"]) { fill: var(--gray-600); }
+  .c4-seq-js .c4-label.is-current text { font-weight: 400; fill: var(--gray-900); }
+  .c4-seqlist.c4-seq-js li.is-future { opacity: 1; }
+  .c4-seqlist.c4-seq-js li.is-current { background: none; }
+  .c4-seqlist.is-off { display: block; }
   .figure.c4-on .figure-scroll > svg.likec4.is-hidden { position: static; visibility: visible; width: auto; height: auto; }
   .figure.c4-on .figure-scroll > svg.likec4 + svg.likec4 { margin-top: var(--sp-3); }
   .c4-on .likec4.has-selection .is-dim { opacity: 1; }
@@ -2306,7 +2442,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
      動きを減らす設定（prefers-reduced-motion）では、動きの時間を 0 にする。ほかのスクリプト（関係の図）も、window.docSkillsCamera で同じカメラを使う
    - 枠の高さは、開くときにスクリプトで決める（CSS で画面の高さを基準にしない。Orca など、ページの高さに合わせて
      枠を広げる表示先では、高さの基準が使えないため）
-   - LikeC4 の構成図（.likec4）は、全部のビューと、詳細の欄・「戻る」も写し、枠の中でも押して調べられるようにする
+   - LikeC4 の構成図（.likec4）は、全部のビューと、詳細の欄・「戻る」も写し、枠の中でも押して調べられるようにする（動的ビューのもう一方の形の図 .c4-alt も写す）
      （押したときの動きは、LikeC4 の構成図のスクリプトの window.docSkillsC4 が付ける）。枠の中で切り替えた図は、閉じるとページの図にも引き継ぐ
    - ドラッグは、押したまま少し動かしたときだけ始める（押した瞬間に枠がマウスの操作を受け取ると、LikeC4 の図の箱を押せないため）。
      ドラッグのあとの click は図に届かないよう止める */
@@ -2515,7 +2651,15 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     const src = sourceOf(fig);
     if (!src) return;
     // 複製しても id は変えない。Mermaid の図の CSS（#mmd-… {}）と矢印の参照が、そのまま複製にも効く
-    const copy = el => { const c = el.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); return c; };
+    // 本文の中の 1 手ずつ送る動き（.is-future・.is-current・点）を、複製に持ち込まない
+    const copy = el => {
+      const c = el.cloneNode(true);
+      c.removeAttribute('width');
+      c.removeAttribute('height');
+      c.querySelectorAll('.seq-dot').forEach(d => d.remove());
+      c.querySelectorAll('.is-future, .is-current').forEach(d => d.classList.remove('is-future', 'is-current'));
+      return c;
+    };
     // ページの高さに合わせて表示先の枠が広がる場合（Orca など）は、拡大の枠をクリックした図の近くに出す
     const fitsContent = document.documentElement.scrollHeight <= window.innerHeight + 1;
     viewH = fitsContent ? Math.min(window.innerHeight, 900) : window.innerHeight;
@@ -2527,17 +2671,21 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     }
     if (fig.docSkillsC4 && window.docSkillsC4) {
       const svgs = [...fig.querySelectorAll(':scope > .figure-scroll > svg.likec4')].map(copy);
+      // 動的ビューのもう一方の形の図（隠して入れてある）。「図」「シーケンス」の切り替えで見せる
+      const alts = [...fig.querySelectorAll(':scope > .c4-info > .c4-alt > svg.likec4')].map(copy);
       const bar = fig.querySelector(':scope > .c4-bar')?.cloneNode(true) ?? null;
       const info = fig.querySelector(':scope > .c4-info').cloneNode(true);
-      layer.replaceChildren(...svgs);
+      info.querySelector('.c4-alt')?.remove();
+      layer.replaceChildren(...svgs, ...alts);
       if (bar) title.after(bar);
       dialog.append(info);
       dialog.classList.add('c4-on');
       c4 = { fig, parts: [bar, info].filter(Boolean) };
       // 図の自然な大きさは、複製ではなく、ページの図（width と height を持つ）から読む
-      const sizeOf = svg => naturalSize(fig.querySelector(`:scope > .figure-scroll > svg.likec4[data-c4-view="${svg.dataset.c4View}"]`) ?? svg);
+      // 本文の図に無い形（alt）の大きさは、複製の viewBox から読む（width と height は、viewBox と同じ）
+      const sizeOf = svg => naturalSize(svg.dataset.c4Alt ? svg : fig.querySelector(`:scope > .figure-scroll > svg.likec4[data-c4-view="${svg.dataset.c4View}"]`) ?? svg);
       c4.ctl = window.docSkillsC4.attach({
-        svgs, info, bar, start: fig.docSkillsC4.stack(),
+        svgs: [...svgs, ...alts], info, bar, start: fig.docSkillsC4.stack(),
         dialog: { host: dialog, cam, stage, viewport: () => ({ top: parseFloat(dialog.style.top) || 0, height: viewH }) },
         onShow: svg => { place(svg, sizeOf(svg)); if (dialog.open) { sizeStage(); fitNow(); } },
       });
@@ -2578,6 +2726,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       if (c4?.ctl.escape()) e.preventDefault();
       return;
     }
+    // 手順を追っている間は、← ↑ → ↓ で手順を移る
+    if (c4?.ctl.key(e)) { e.preventDefault(); return; }
     if (e.altKey || e.shiftKey && !(e.key === '+')) return;
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key === '=' ? '+' : e.key;
@@ -2589,14 +2739,19 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   });
   // 図の空いた所（箱や線の上でない所）のダブルクリックで、全体が収まるように動かす
   stage.addEventListener('dblclick', e => {
-    if (e.target.closest('.c4-node, .c4-edge, .c4-label, .c4-act')) return;
+    if (e.target.closest('.c4-node, .c4-edge, .c4-label, .c4-act, .c4-hit')) return;
+    // 手順を追っているときは、手順を追うのを終える（カメラは、始める前の位置に戻る）
+    if (c4?.ctl.walking()) { c4.ctl.endWalk(true); return; }
     fitNow(450);
   });
+  // 手順を追う間は、上の帯を隠すので、図を置く所の高さを決め直す
+  dialog.addEventListener('c4:resize', sizeStage);
   dialog.addEventListener('close', () => {
     cam.stop();
     layer.replaceChildren();
     if (!c4) return;
     c4.fig.docSkillsC4.setStack(c4.ctl.stack());
+    c4.ctl.dispose();
     c4.parts.forEach(el => el.remove());
     dialog.classList.remove('c4-on');
     c4 = null;
@@ -2683,6 +2838,12 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
    - 拡大の枠（図の拡大表示のスクリプト）は、写した図に window.docSkillsC4.attach で同じ動きを付ける。
      ページの図には fig.docSkillsC4（いまのビューの並びを読む stack と、並びを替える setStack）を置き、拡大の枠と行き来する
    - 関係の図は、window.docSkillsC4Rel.open（次のスクリプト）が開く。図の HTML に埋め込んだデータ（script.c4-rel）を使う
+   - 動的ビューは、拡大の枠の上の帯に「図」「シーケンス」の切り替え（もう一方の形の図 .c4-alt を見せる）と「始める」を置く。「始める」で手順を追う見方になる:
+     シーケンス図の形では、上の帯を左の手順の一覧（幅は枠の 30%。240px から 500px）に置き換え、手順ごとに、今の手順の線・元と先の登場人物・今の手順を含む囲みのほかを薄くして、
+     カメラを 500ms で今の手順に合わせる（枠の幅から一覧の幅を引いた所に収め、拡大の上限は今の倍率か 1.4 倍の大きいほう）。キーは ← ↑ が前へ、→ ↓ が次へ、Esc が終える。
+     終えるときは、30ms 後に、始める前のカメラの位置へ 450ms で戻す。構成図の形では、上に「止める・前へ・n / N・次へ」と手順の補足を出す。
+     手順のデータ（script.c4-seq）は likec4.mjs が組み立てるときに作っている
+   - 本文の中のシーケンス図の形は、やり取りの図（.seq）と同じ「次へ」で 1 手ずつ送って見せる（このスクリプトの最後）
    - スクリプトが動かないとき（印刷も）は、どのビューの図も並べて出し、詳細は出さない（見た目は CSS） */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
@@ -2725,7 +2886,10 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     const hint = info.querySelector('.c4-hint');
     const details = [...info.querySelectorAll('.c4-detail')];
     const detailOf = (svg, id) => details.find(d => d.dataset.c4View === svg.dataset.c4View && d.dataset.c4Id === id);
-    const byId = id => svgs.find(s => s.dataset.c4View === id);
+    // ビューの図（動的ビューには、もう一方の形の図 data-c4-alt が付く。ビューの並びと戻る操作は、本文の図の形の方で数える）
+    const byId = id => svgs.find(s => s.dataset.c4View === id && !s.dataset.c4Alt);
+    const altOf = id => svgs.find(s => s.dataset.c4View === id && s.dataset.c4Alt);
+    const forms = new Set();   // もう一方の形（alt）を出しているビューの id
     // 枠の読み上げの名前の後ろ（「（横に送って見られます）」）。ビューを切り替えたら、その図の名前に付け直す
     const suffix = scroll ? (scroll.getAttribute('aria-label') ?? '').slice((svgs[0].getAttribute('aria-label') ?? '').length) : '';
     // stack: 出したビューの並び。from: それぞれのビューへ移るときに押した箱の id（戻ったとき、操作の位置をその箱に戻す）
@@ -2733,21 +2897,25 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     const from = [];
     const reset = ids => {
       stack.splice(0, stack.length, ...(ids ?? []).map(byId).filter(Boolean));
-      if (!stack.length) stack.push(svgs[0]);
+      if (!stack.length) stack.push(svgs.find(s => !s.dataset.c4Alt));
       from.splice(0, from.length, ...stack.map(() => null));
     };
-    const now = () => stack[stack.length - 1];
+    const top = () => stack[stack.length - 1];
+    // いま見せている図（もう一方の形に切り替えていれば、その図）
+    const now = () => (forms.has(top().dataset.c4View) ? altOf(top().dataset.c4View) : top());
 
     // --- 拡大の枠の中の状態 ---
     const cam = dlg?.cam ?? null;
     let sel = null;          // 選んでいる箱（.c4-node）
+    let selStep = null;      // 選んでいる手順の線（動的ビュー）
     let focus = null;        // フォーカスしている箱
     let before = null;       // フォーカスする前のカメラの位置
     let restoreTimer = 0;
     const relScript = dlg ? info.querySelector('script.c4-rel') : null;
     let rel = null;
     if (relScript) { try { rel = JSON.parse(relScript.textContent); } catch (e) { rel = null; } }
-    const edgeKey = el => `${el.dataset.c4From}>${el.dataset.c4To}`;
+    // 動的ビューの線は、同じ 2 つの箱の間に何本あっても、手順ごとに強める
+    const edgeKey = el => el.dataset.c4Step ?? `${el.dataset.c4From}>${el.dataset.c4To}`;
     // 箱の大きさ。縁取り（.c4-ring）は箱より 4 だけ外側にある
     const boxOf = node => {
       const r = node.querySelector('.c4-ring');
@@ -2762,7 +2930,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     };
     const resetState = restore => {
       clearTimeout(restoreTimer);
-      for (const s of svgs) s.querySelectorAll('.is-selected, .is-faded, .is-active, .is-hot').forEach(el => el.classList.remove('is-selected', 'is-faded', 'is-active', 'is-hot'));
+      for (const s of svgs) s.querySelectorAll('.is-selected, .is-faded, .is-active, .is-hot, .is-sel').forEach(el => el.classList.remove('is-selected', 'is-faded', 'is-active', 'is-hot', 'is-sel'));
+      selStep = null;
       hideDetails();
       if (hint) hint.hidden = false;
       if (restore && focus && before) {
@@ -2776,6 +2945,12 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       now().querySelectorAll('.c4-node.is-selected').forEach(el => el.classList.remove('is-selected'));
       node.classList.add('is-selected');
       sel = node;
+    };
+    // 手順の線を選ぶ（動的ビュー）。このあと「始める」を押すと、この手順から始める
+    const selectStep = id => {
+      now().querySelectorAll('.c4-edge.is-sel').forEach(el => el.classList.remove('is-sel'));
+      now().querySelector(`.c4-edge[data-c4-step="${id}"]`)?.classList.add('is-sel');
+      selStep = id;
     };
     // フォーカス: その箱と、線でつながる箱だけを残して、ほかを薄くする。つながる線は強める
     const focusNode = node => {
@@ -2793,6 +2968,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         el.classList.toggle('is-active', hit && el.classList.contains('c4-edge'));
       });
       let b = null;
+      svg.querySelectorAll('.c4-life').forEach(el => el.classList.toggle('is-faded', !keep.has(el.dataset.c4Id)));
       svg.querySelectorAll('.c4-node').forEach(el => {
         const kept = keep.has(el.dataset.c4Id);
         el.classList.toggle('is-faded', !kept);
@@ -2841,15 +3017,22 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         }
         const d = line.getAttribute('d');
         edge.insertBefore(svgEl('path', { class: 'c4-band', d, stroke }), edge.firstChild);
-        hits.append(svgEl('path', { class: 'c4-hit', d, 'data-c4-from': edge.dataset.c4From, 'data-c4-to': edge.dataset.c4To }));
+        hits.append(svgEl('path', { class: 'c4-hit', d, 'data-c4-from': edge.dataset.c4From, 'data-c4-to': edge.dataset.c4To, ...(edge.dataset.c4Step ? { 'data-c4-step': edge.dataset.c4Step } : {}) }));
       }
       // 線と当たりは、箱より下に置く（LikeC4 と同じ。箱の縁の近くの操作を、線が奪わないように。線の上のマウスは、当たりが受ける）
       const first = nodes[0];
-      if (first) {
+      // シーケンス図の形は、手順の線が箱の上にある図（LikeC4 と同じ）なので、並べ替えずに、当たりを一番上に足す
+      if (svg.dataset.c4Form === 'sequence') svg.append(hits);
+      else if (first) {
         for (const edge of svg.querySelectorAll('.c4-edge')) first.parentNode.insertBefore(edge, first);
         first.parentNode.insertBefore(hits, first);
       } else svg.append(hits);
       for (const node of nodes) {
+        if (!node.hasAttribute('tabindex')) {
+          node.setAttribute('tabindex', '0');
+          node.setAttribute('role', 'button');
+          node.setAttribute('aria-label', `${detailOf(svg, node.dataset.c4Id)?.querySelector('.c4-detail-title')?.textContent ?? ''}${i18n.pick('（詳細を見る）', ' (show details)')}`);
+        }
         const b = boxOf(node);
         node.style.transformOrigin = `${b.x + b.w / 2}px ${b.y + b.h / 2}px`;
         const isGroup = groups.has(node.dataset.c4Id);
@@ -2871,6 +3054,418 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       if (hot === key) return;
       hot = key;
       svg.querySelectorAll('.c4-edge, .c4-label').forEach(el => el.classList.toggle('is-hot', key !== null && edgeKey(el) === key));
+      // シーケンス図の形では、線を含む囲みの色を少し濃くする（80ms 待ってから 80ms で。CSS）
+      const within = key !== null ? flowAncestors(key) : [];
+      svg.querySelectorAll('.c4-sub').forEach(el => el.classList.toggle('is-hot', within.includes(el.dataset.c4Flow)));
+    };
+
+    // --- 手順を追う見方（拡大の枠の中だけ。LikeC4 の手順を追う見方）---
+    // 動的ビューの図に付く。「始める」で、上の帯を左の手順の一覧に置き換え、手順を 1 つずつ強める。今の手順の登場人物・線・囲みのほかは薄くし、
+    // 手順が見える所へカメラを動かす。終えるときは、始める前のカメラの位置に戻す。キーは手順を追っている間だけ受ける（← ↑ は前へ、→ ↓ は次へ、Esc は終える）
+    const seqScript = dlg ? info.querySelector('script.c4-seq') : null;
+    let seqData = null;
+    if (seqScript) { try { seqData = JSON.parse(seqScript.textContent); } catch (e) { seqData = null; } }
+    const hostEl = dlg?.host ?? null;
+    const mk = (tag, cls, txt) => {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (txt != null) el.textContent = txt;
+      return el;
+    };
+    const tx = (el, ja, en) => { el.replaceChildren(i18n.text(ja, en)); return el; };
+    const pad2 = (n, w) => String(n).padStart(w, '0');
+    const reducedNow = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ms = n => (reducedNow() ? 0 : n);
+    let walk = null;           // 手順を追っている間の状態
+    let tools = null;          // 拡大の枠の上の帯に足す、「図」「シーケンス」の切り替えと「始める」
+    const FLOW_TAGS = { loop: 'loop', opt: 'opt', par: 'par', break: 'break', alt: 'alt', 'alt-when': 'when', 'alt-else': 'else', 'alt-if': 'if', try: 'try', 'try-block': 'block', 'try-catch': 'catch', 'try-finally': 'finally' };
+    const FLOW_COLOR = { loop: 'loop', opt: 'opt', par: 'par', break: 'break', alt: 'alt', 'alt-when': 'alt', 'alt-else': 'alt', 'alt-if': 'alt', try: 'try', 'try-block': 'try', 'try-catch': 'break', 'try-finally': 'break' };
+    // 囲みの種類を示す小さな絵（中心が原点、14 四方）
+    const FLOW_ICONS = {
+      loop: 'M-5,0A5,5 0 0 1 3,-4 M3,-6V-3H0 M5,0A5,5 0 0 1 -3,4 M-3,6V3H0',
+      opt: 'M-5,-3H1L5,0L1,3H-5 M-5,-3V3',
+      par: 'M-5,0H-1 M-1,0L4,-4 M-1,0L4,4 M2,-4H4V-2 M2,4H4V2',
+      break: 'M-4,-4H4V4H-4Z',
+      alt: 'M-5,0H-1 M-1,0L4,-4 M-1,0L4,4 M2,-4H4V-2 M2,4H4V2',
+      try: 'M0,-5L5,4H-5Z M0,-1V1.5 M0,3h.01',
+      branch: 'M-4,-4V2H3 M0,-1L3,2L0,5',
+    };
+    const flowIcon = type => {
+      const k = type.includes('-') ? 'branch' : type;
+      const svg = svgEl('svg', { viewBox: '-7 -7 14 14', width: 14, height: 14, 'aria-hidden': 'true', class: 'c4w-ico' });
+      svg.append(svgEl('path', { d: FLOW_ICONS[k] ?? FLOW_ICONS.par, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      return svg;
+    };
+    const seqOf = viewId => seqData?.views?.[viewId] ?? null;
+    const isSeqSvg = svg => svg.dataset.c4Form === 'sequence';
+
+    // 拡大の枠の上の帯: 「図」「シーケンス」の切り替え（もう一方の形がある動的ビューだけ）と、「始める」
+    const updateTools = () => {
+      if (!tools) return;
+      const id = top().dataset.c4View;
+      const alt = altOf(id);
+      const sd = seqOf(id);
+      tools.root.hidden = !alt && !sd;
+      tools.seg.hidden = !alt;
+      const seqShown = isSeqSvg(now());
+      tools.btnDiagram.setAttribute('aria-pressed', String(!seqShown));
+      tools.btnSeq.setAttribute('aria-pressed', String(seqShown));
+      // 手順を追えるのは、手順の並びがあるビューで、シーケンス図の形を出しているとき
+      tools.start.hidden = !(sd && (seqShown || sd.steps[0]?.g));
+    };
+    if (dlg && seqData && hostEl) {
+      const root = mk('div', 'c4-tools');
+      const seg = mk('div', 'c4-seg');
+      seg.setAttribute('role', 'group');
+      i18n.attr(seg, 'aria-label', '図の形', 'Diagram type');
+      const btnDiagram = mk('button'), btnSeq = mk('button');
+      btnDiagram.type = btnSeq.type = 'button';
+      tx(btnDiagram, '図', 'Diagram');
+      tx(btnSeq, 'シーケンス', 'Sequence');
+      seg.append(btnDiagram, btnSeq);
+      const start = mk('button', 'c4-start');
+      start.type = 'button';
+      start.append(i18n.text('始める', 'Start'));
+      i18n.attr(start, 'title', '手順を 1 つずつ追う', 'Walk through the steps one by one');
+      root.append(seg, start);
+      hostEl.querySelector('.zoom-title')?.after(root);
+      tools = { root, seg, btnDiagram, btnSeq, start };
+      const setForm = wantSeq => {
+        const id = top().dataset.c4View;
+        if (!altOf(id)) return;
+        if (isSeqSvg(top()) === wantSeq) forms.delete(id); else forms.add(id);
+        showView();
+      };
+      btnDiagram.addEventListener('click', () => setForm(false));
+      btnSeq.addEventListener('click', () => setForm(true));
+      start.addEventListener('click', () => startWalk(null));
+    }
+
+    // --- カメラ ---
+    // 今の手順が見える所に合わせる。合わせる範囲は likec4.mjs が決めてある（手順の両端を結ぶ範囲を、左右・上・下に広げたもの）。
+    // 枠の幅から一覧の幅を引いた所に収め、拡大の上限は、今の倍率か 1.4 倍の大きいほう。余白は 16px
+    // 構成図の形は、手順の線の両端と元と先の箱を含む範囲を四方に広げた所に、余白 16px（上の操作の帯の分だけ上は 58px）で収め、拡大の上限は今の倍率か 1 倍の大きいほう
+    const walkFit = duration => {
+      const st = walk.data.steps[walk.i];
+      const f = walk.mode === 'seq' ? st.f : st.g;
+      const padding = walk.mode === 'seq' ? { top: 16, right: 16, bottom: 16, left: walk.panelW + 16 } : { top: 58, right: 16, bottom: 16, left: 16 };
+      return cam.fit({ x: f[0], y: f[1], w: f[2], h: f[3] }, { padding, maxZoom: Math.max(cam.k, walk.mode === 'seq' ? 1.4 : 1) }, { duration });
+    };
+
+    // --- 薄くする表示 ---
+    // 今の手順の線だけ強め、今の手順の元と先の登場人物と、今の手順を含む囲みだけを残す。ほかは薄くする（済んだ手順もまだの手順も同じ見た目）。
+    // まとまりの枠はいつも薄くする。今の手順が囲みの外にあるときは、囲みを全部薄くする
+    const applyWalk = () => {
+      const { svg, data, i } = walk;
+      const cur = data.steps[i];
+      const edge = svg.querySelector(`.c4-edge[data-c4-step="${cur.id}"]`);
+      const ends = new Set([edge?.dataset.c4From, edge?.dataset.c4To]);
+      svg.querySelectorAll('.c4-edge, .c4-label').forEach(el => {
+        const on = el.dataset.c4Step === cur.id;
+        el.classList.toggle('is-faded', !on);
+        el.classList.toggle('is-active', on && el.classList.contains('c4-edge'));
+      });
+      svg.querySelectorAll('.c4-node, .c4-life').forEach(el => el.classList.toggle('is-faded', !ends.has(el.dataset.c4Id)));
+      const active = cur.p;
+      const parentActive = active ? data.flows[active]?.p ?? null : null;
+      svg.querySelectorAll('.c4-sub').forEach(el => {
+        const id = el.dataset.c4Flow;
+        const keep = !!active && (id === active || (id === parentActive && ['try', 'alt'].includes(el.dataset.c4Type)));
+        el.classList.toggle('is-faded', !keep);
+      });
+      svg.querySelectorAll('.c4-grp').forEach(el => el.classList.add('is-faded'));
+    };
+
+    // --- 左の手順の一覧 ---
+    const flowAncestors = id => {
+      if (!id.includes(':')) return [];
+      const segs = id.split('.');
+      const out = [];
+      let prefix = '';
+      for (let k = 0; k < segs.length - 1; k++) {
+        prefix = prefix ? `${prefix}.${segs[k]}` : segs[k];
+        if (segs[k].includes(':')) out.push(prefix);
+      }
+      return out;
+    };
+    const recession = (depth, activeDepth) => Math.min(3, Math.max(0, activeDepth - depth));
+    const firstStepOf = nodes => {
+      for (const n of nodes) {
+        const f = typeof n === 'string' ? n : firstStepOf(n.c);
+        if (f) return f;
+      }
+      return null;
+    };
+    const topIn = (list, el) => el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+    const buildPanel = () => {
+      const { data } = walk;
+      const root = mk('div', 'c4w');
+      root.style.width = `${walk.panelW}px`;
+      root.setAttribute('role', 'region');
+      i18n.attr(root, 'aria-label', '手順の一覧', 'Steps');
+      // 見出し: 図の名前・今の手順と全部の数・進み具合の棒・閉じる・図の説明
+      const head = mk('div', 'c4w-head');
+      const row = mk('div', 'c4w-row');
+      const ico = mk('div', 'c4w-logo');
+      ico.append(flowIcon('loop'));
+      const titles = mk('div', 'c4w-titles');
+      const title = mk('div', 'c4w-title', data.t);
+      const count = mk('div', 'c4w-count');
+      const prog = mk('div', 'c4w-prog');
+      const fill = mk('i');
+      prog.append(fill);
+      titles.append(title, count, prog);
+      const close = mk('button', 'c4w-x');
+      close.type = 'button';
+      close.textContent = '×';
+      i18n.label(close, '手順を追うのをやめる', 'Stop the walkthrough');
+      row.append(ico, titles, close);
+      head.append(row);
+      let desc = null, descBtn = null;
+      if (data.d) {
+        desc = mk('div', 'c4w-desc is-clamped');
+        const body = mk('div', 'c4w-desc-body', data.d);
+        descBtn = mk('button', 'c4w-desc-btn');
+        descBtn.type = 'button';
+        descBtn.setAttribute('aria-expanded', 'false');
+        const label = () => tx(descBtn, descBtn.getAttribute('aria-expanded') === 'true' ? '隠す' : '説明を見る', descBtn.getAttribute('aria-expanded') === 'true' ? 'Hide' : 'Show description');
+        label();
+        descBtn.addEventListener('click', () => {
+          const open = descBtn.getAttribute('aria-expanded') !== 'true';
+          descBtn.setAttribute('aria-expanded', String(open));
+          desc.classList.toggle('is-clamped', !open);
+          label();
+        });
+        desc.append(body, descBtn);
+        head.append(desc);
+      }
+      // 前へ・次へ
+      const nav = mk('div', 'c4w-nav');
+      const cap = tx(mk('span', 'c4w-cap'), '手順', 'Outline');
+      const prev = mk('button', 'c4w-btn');
+      const next = mk('button', 'c4w-btn');
+      prev.type = next.type = 'button';
+      prev.tabIndex = next.tabIndex = -1;
+      tx(prev, '前へ', 'Back');
+      tx(next, '次へ', 'Next');
+      nav.append(cap, prev, next);
+      const trail = mk('div', 'c4w-trail');
+      const list = mk('div', 'c4w-list');
+      root.append(head, nav, trail, list);
+      return { root, title, count, fill, close, prev, next, trail, list };
+    };
+
+    // 手順の一覧を、今の手順に合わせて組み立て直す。今の手順のカードと囲みの枠は、前の位置から滑って動く
+    let panel = null;
+    // 構成図の形の手順を追う見方の操作（LikeC4 の「止める・前へ・n / N・次へ」と、手順の補足）
+    const buildLite = () => {
+      const root = mk('div', 'c4w-lite');
+      const bar = mk('div', 'c4w-lite-bar');
+      const stop = mk('button', 'c4w-btn is-stop');
+      const prev = mk('button', 'c4w-btn');
+      const next = mk('button', 'c4w-btn');
+      stop.type = prev.type = next.type = 'button';
+      tx(stop, '止める', 'Stop');
+      tx(prev, '前へ', 'Back');
+      tx(next, '次へ', 'Next');
+      const count = mk('span', 'c4w-lite-count');
+      const par = mk('span', 'c4w-tag ft-par');
+      par.textContent = 'parallel';
+      bar.append(stop, prev, count, par, next);
+      const note = mk('div', 'c4w-lite-note');
+      root.append(bar, note);
+      const frame = mk('div', 'c4w-pf');
+      return { root, close: stop, prev, next, count, par, note, frame };
+    };
+    const renderLite = () => {
+      const { data, i } = walk;
+      const cur = data.steps[i];
+      panel.count.replaceChildren(i18n.text(`${i + 1} / ${data.steps.length}`, `${i + 1} / ${data.steps.length}`));
+      panel.prev.disabled = i <= 0;
+      panel.next.disabled = i >= data.steps.length - 1;
+      panel.par.hidden = !cur.p;
+      panel.frame.hidden = !cur.p;
+      panel.note.hidden = !cur.nt;
+      panel.note.innerHTML = cur.nt ?? '';
+    };
+    const renderPanel = (animate) => {
+      if (walk.mode === 'diagram') return renderLite();
+      const { data, i } = walk;
+      const steps = data.steps;
+      const cur = steps[i];
+      const total = steps.length;
+      const ancestors = flowAncestors(cur.id);
+      const activeDepth = ancestors.length;
+      const w = String(total).length;
+      const { list } = panel;
+      const prevCard = list.querySelector('.c4w-card');
+      const prevFrame = list.querySelector('.c4w-frame');
+      const before = { card: prevCard ? topIn(list, prevCard) : null, frame: prevFrame ? topIn(list, prevFrame) : null, scroll: list.scrollTop };
+      panel.count.replaceChildren(i18n.text(`手順 ${pad2(i + 1, w)} / ${total}`, `Step ${pad2(i + 1, w)} / ${total}`));
+      panel.fill.style.width = `${(i + 1) / total * 100}%`;
+      panel.prev.disabled = i <= 0;
+      panel.next.disabled = i >= total - 1;
+      const byStep = new Map(steps.map(s => [s.id, s]));
+      const nodeBadge = (n, active) => mk('span', `c4w-badge${active ? ' is-active' : ''}`, String(n));
+      const stepRow = (id, rec) => {
+        const st = byStep.get(id);
+        if (id === cur.id) {
+          const card = mk('div', 'c4w-card');
+          card.setAttribute('aria-current', 'step');
+          const top = mk('div', 'c4w-card-top');
+          top.append(nodeBadge(st.n, true), mk('span', 'c4w-card-name', st.l ?? `${st.a} → ${st.b}`));
+          card.append(top);
+          if (st.l) {
+            const ft = mk('div', 'c4w-card-ft');
+            ft.append(document.createTextNode(st.a), mk('span', 'c4w-arrow', '→'), document.createTextNode(st.b));
+            card.append(ft);
+          }
+          if (st.nt) { const nt = mk('div', 'c4w-card-notes'); nt.innerHTML = st.nt; card.append(nt); }
+          return card;
+        }
+        const r = mk('button', 'c4w-step');
+        r.type = 'button';
+        r.dataset.step = id;
+        r.style.setProperty('--seq-r', rec);
+        r.append(nodeBadge(st.n, false), mk('span', 'c4w-step-name', st.l ?? `${st.a} → ${st.b}`));
+        if (st.nt) r.append(mk('span', 'c4w-dot'));
+        return r;
+      };
+      const build = (nodes, depth) => nodes.map(n => {
+        if (typeof n === 'string') return stepRow(n, recession(depth, activeDepth));
+        const idx = ancestors.indexOf(n.id);
+        const onPath = idx >= 0;
+        const myDepth = onPath ? idx + 1 : depth;
+        const isCurrentLevel = activeDepth === myDepth;
+        const el = mk('div', `c4w-flow ft-${FLOW_COLOR[n.t] ?? 'par'}`);
+        el.style.setProperty('--seq-r', recession(myDepth, activeDepth));
+        if (isCurrentLevel && onPath) { el.classList.add('is-frame'); el.append(mk('div', 'c4w-frame')); }
+        else if (isCurrentLevel) el.classList.add('is-nested');
+        const hd = mk('div', 'c4w-flow-head');
+        hd.style.setProperty('--seq-r', recession(depth, activeDepth));
+        hd.append(flowIcon(n.t), mk('span', 'c4w-flow-title', n.title ?? FLOW_TAGS[n.t] ?? n.t), mk('span', 'c4w-tag', FLOW_TAGS[n.t] ?? n.t));
+        el.append(hd, ...build(n.c, myDepth));
+        return el;
+      });
+      list.replaceChildren(...build(data.tree, 0));
+      list.scrollTop = before.scroll;
+      // 今の手順を含む囲みの名前を「›」でつなぐ。押すと、その囲みの最初の手順へ移る
+      const chain = ancestors.map(id => ({ id, f: data.flows[id] })).filter(x => x.f);
+      panel.trail.hidden = !chain.length;
+      panel.trail.replaceChildren(...chain.flatMap((x, k) => {
+        const tag = FLOW_TAGS[x.f.t] ?? x.f.t;
+        const b = mk('button', `c4w-trail-btn${k === chain.length - 1 ? ` is-last ft-${FLOW_COLOR[x.f.t] ?? 'par'}` : ''}`, x.f.ti ? `${tag} ${x.f.ti}` : tag);
+        b.type = 'button';
+        const find = nodes => { for (const n of nodes) { if (typeof n !== 'string') { if (n.id === x.id) return n; const r = find(n.c); if (r) return r; } } return null; };
+        const first = firstStepOf(find(data.tree)?.c ?? []);
+        b.disabled = !first;
+        b.addEventListener('click', () => first && goStep(first, 500));
+        return k ? [mk('span', 'c4w-sep', '›'), b] : [b];
+      }));
+      // 滑らせる
+      const card = list.querySelector('.c4w-card');
+      const frame = list.querySelector('.c4w-frame');
+      const reveal = () => card?.scrollIntoView({ block: 'nearest' });
+      if (animate && !reducedNow()) {
+        const slide = (el, from) => {
+          if (!el || from == null) return;
+          const d = from - topIn(list, el);
+          if (Math.abs(d) > 0.5) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 240, easing: EASE });
+        };
+        slide(card, before.card);
+        slide(frame, before.frame);
+        for (const el of card ? card.querySelectorAll('.c4w-card-ft, .c4w-card-notes') : []) {
+          const h = el.getBoundingClientRect().height;
+          el.animate([{ height: '0px', opacity: 0, overflow: 'hidden' }, { height: `${h}px`, opacity: 1, overflow: 'hidden' }], { duration: 240, easing: EASE });
+        }
+        // カードが動き終わってから、見える所まで送る
+        clearTimeout(walk.scrollTimer);
+        walk.scrollTimer = setTimeout(reveal, 250);
+      } else reveal();
+    };
+
+    // 手順 id へ移る。duration はカメラの動きの時間
+    const goStep = (id, duration = 500) => {
+      if (!walk) return;
+      const k = walk.data.steps.findIndex(s => s.id === id);
+      if (k < 0) return;
+      const same = k === walk.i;
+      walk.i = k;
+      applyWalk();
+      if (!same) renderPanel(true);
+      walkFit(duration);
+    };
+    const stepBy = dir => {
+      if (!walk) return;
+      const k = walk.i + dir;
+      if (k < 0 || k >= walk.data.steps.length) return;
+      goStep(walk.data.steps[k].id, 500);
+    };
+
+    // 始める。id を渡せば、その手順から（手順の線を選んでから押したとき）
+    const startWalk = id => {
+      if (walk || !tools) return;
+      const svg = now();
+      const data = seqOf(svg.dataset.c4View);
+      if (!data || !(isSeqSvg(svg) || data.steps[0]?.g)) return;
+      const startId = id ?? selStep ?? data.steps[0].id;
+      resetState(false);
+      walk = {
+        svg, data, mode: isSeqSvg(svg) ? 'seq' : 'diagram', i: Math.max(0, data.steps.findIndex(s => s.id === startId)),
+        before: cam.view(),
+        // 一覧の幅: 枠の幅の 30%。240px から 500px に収め、始めたときに決めて変えない
+        panelW: Math.min(500, Math.max(240, Math.round(hostEl.clientWidth * 0.3))),
+        scrollTimer: 0,
+      };
+      panel = walk.mode === 'seq' ? buildPanel() : buildLite();
+      hostEl.append(panel.root);
+      if (panel.frame) hostEl.append(panel.frame);
+      hostEl.classList.add('is-walk');
+      hostEl.dispatchEvent(new Event('c4:resize'));
+      tools.root.hidden = true;
+      panel.close.addEventListener('click', () => endWalk(true));
+      panel.prev.addEventListener('click', () => stepBy(-1));
+      panel.next.addEventListener('click', () => stepBy(1));
+      panel.list?.addEventListener('click', ev => {
+        const r = ev.target.closest('.c4w-step');
+        if (r) goStep(r.dataset.step, 500);
+      });
+      cam.stop();
+      applyWalk();
+      renderPanel(false);
+      walkFit(500);
+      // 矢印キーを受けられるよう、枠の中に操作の位置を置く（上の帯のボタンは隠れるため）。縁取りは出さない
+      panel.root.tabIndex = -1;
+      panel.root.focus({ preventScroll: true });
+    };
+    // 終える。薄くした表示を全部戻し、30ms 後に、始める前のカメラの位置へ 450ms で戻す。restore が false のときは、カメラを動かさない
+    const endWalk = restore => {
+      if (!walk) return;
+      const { svg, before } = walk;
+      clearTimeout(walk.scrollTimer);
+      svg.querySelectorAll('.is-faded, .is-active, .is-hot').forEach(el => el.classList.remove('is-faded', 'is-active', 'is-hot'));
+      panel.root.remove();
+      panel.frame?.remove();
+      panel = null;
+      walk = null;
+      hostEl.classList.remove('is-walk');
+      hostEl.dispatchEvent(new Event('c4:resize'));
+      updateTools();
+      tools?.start.focus({ preventScroll: true });
+      if (restore) {
+        clearTimeout(restoreTimer);
+        restoreTimer = setTimeout(() => cam.set(before, { duration: 450 }), 30);
+      }
+    };
+    // 手順を追っている間のキー（拡大の枠のスクリプトが呼ぶ）。使ったら true
+    const walkKey = ev => {
+      if (!walk || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return false;
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') stepBy(-1);
+      else if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') stepBy(1);
+      else return false;
+      return true;
     };
 
     // --- 本文の中の状態 ---
@@ -2883,7 +3478,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       if (hint) hint.hidden = false;
     };
     const showView = () => {
-      if (dlg) resetState(false); else clear();
+      if (dlg) { endWalk(false); resetState(false); } else clear();
       svgs.forEach(s => s.classList.toggle('is-hidden', s !== now()));
       if (scroll) {
         scroll.setAttribute('aria-label', (now().getAttribute('aria-label') ?? '') + suffix);
@@ -2894,11 +3489,13 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         if (stack.length > 1) bar.querySelector('.c4-back').textContent = bar.dataset.c4Back.replace('%s', stack[stack.length - 2].dataset.c4Title);
         bar.querySelector('.c4-where').textContent = stack.map(s => s.dataset.c4Title).join(' › ');
       }
+      updateTools();
+      scroll?.closest('.figure')?.docSkillsSeqSync?.();
       onShow?.(now());
     };
     const go = (viewId, fromId) => {
       const target = byId(viewId);
-      if (!target || target === now()) return;
+      if (!target || target === top()) return;
       stack.push(target);
       from.push(fromId ?? null);
       showView();
@@ -2951,26 +3548,36 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         svg.addEventListener('click', ev => {
           const act = ev.target.closest('.c4-act');
           const node = ev.target.closest('.c4-node');
+          const lineStep = ev.target.closest('.c4-edge, .c4-label, .c4-hit')?.dataset.c4Step;
+          // 手順を追っている間は、手順の線を押すと、その手順へ移る（今の手順をもう一度押したら、合わせ直す）
+          if (walk) {
+            if (lineStep) { if (lineStep === walk.data.steps[walk.i].id) walkFit(500); else goStep(lineStep, 600); }
+            return;
+          }
           if (act && node) { ev.stopPropagation(); return actClick(act, node); }
           if (node) return nodeClick(node);
-          // 線や名前を押したときは、何もしない。図の空いた所を押したら、フォーカスと選びを外す
+          // 手順の線は、押して選ぶ。そのほかの線や名前を押したときは、何もしない。図の空いた所を押したら、フォーカスと選びを外す
+          if (lineStep) return selectStep(lineStep);
           if (ev.target.closest('.c4-edge, .c4-label, .c4-hit')) return;
-          if (sel || focus || details.some(d => !d.hidden)) resetState(true);
+          if (sel || focus || selStep || details.some(d => !d.hidden)) resetState(true);
         });
         svg.addEventListener('keydown', ev => {
           const node = ev.target.closest?.('.c4-node');
-          if (node && (ev.key === 'Enter' || ev.key === ' ') && !ev.target.closest('.c4-act')) {
+          if (node && (ev.key === 'Enter' || ev.key === ' ') && !ev.target.closest('.c4-act') && !walk) {
             ev.preventDefault();
             nodeClick(node);
           }
         });
         svg.addEventListener('pointerover', ev => {
+          if (walk) return;
           const el = ev.target.closest('.c4-edge, .c4-label, .c4-hit');
           setHot(svg, el ? edgeKey(el) : null);
         });
         svg.addEventListener('pointerleave', () => setHot(svg, null));
         continue;
       }
+      // シーケンス図の形は、本文の中では箱を押して調べない（1 手ずつ送って見せる。拡大の枠の中では押して調べられる）
+      if (isSeqSvg(svg)) continue;
       svg.addEventListener('click', ev => {
         const node = ev.target.closest('.c4-node');
         if (node) select(node); else clear();
@@ -3007,11 +3614,18 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       stack: () => stack.map(s => s.dataset.c4View),
       setStack: ids => { reset(ids); showView(); },
       // Esc: 選び・フォーカス・詳細があれば外して true を返す（なければ false。枠が閉じる）
+      // 手順を追っているときは、終える
       escape: () => {
-        if (!dlg || !(sel || focus || details.some(d => !d.hidden))) return false;
+        if (walk) { endWalk(true); return true; }
+        if (!dlg || !(sel || focus || selStep || details.some(d => !d.hidden))) return false;
         resetState(true);
         return true;
       },
+      // 手順を追っている間のキー（← ↑ → ↓）と、図の空いた所のダブルクリック。使ったら true
+      key: walkKey,
+      walking: () => !!walk,
+      endWalk,
+      dispose: () => { endWalk(false); tools?.root.remove(); },
     };
   };
   window.docSkillsC4 = { attach, button };
@@ -3022,6 +3636,76 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     if (!svgs.length || !info) return;
     fig.classList.add('c4-on');
     fig.docSkillsC4 = attach({ svgs, info, bar: fig.querySelector(':scope > .c4-bar'), scroll: svgs[0].parentElement });
+  });
+
+  // --- シーケンス図の形の図（本文の中）を、1 手ずつ送って見せる（やり取りの図 .seq と同じ動き）---
+  // 「次へ」で手順を 1 つ進め、その手順の線を青で強めて、線に沿って点を動かす。まだの手順は、線・線の名前・活性化の帯を図から消し、図の下の一覧では薄くする。
+  // 動きを減らす設定では、点を動かさない。スクリプトが動かないとき（印刷も）は、全部の手順と一覧を出す
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.figure').forEach(fig => {
+    const ctls = [...fig.querySelectorAll(':scope > .c4-seqctl')];
+    if (!ctls.length) return;
+    const parts = ctls.map(ctl => {
+      const view = ctl.dataset.c4View;
+      const svg = fig.querySelector(`:scope > .figure-scroll > svg.likec4[data-c4-view="${view}"][data-c4-form="sequence"]`);
+      const list = fig.querySelector(`:scope > .c4-seqlist[data-c4-view="${view}"]`);
+      return svg && list ? { ctl, svg, list } : null;
+    }).filter(Boolean);
+    const sync = () => parts.forEach(({ ctl, svg, list }) => {
+      const visible = !svg.classList.contains('is-hidden');
+      ctl.hidden = !visible;
+      list.classList.toggle('is-off', !visible);
+    });
+    parts.forEach(({ ctl, svg, list }) => {
+      svg.classList.add('c4-seq-js');
+      list.classList.add('c4-seq-js');
+      const count = ctl.querySelector('.seq-count');
+      const btn = a => ctl.querySelector(`[data-act="${a}"]`);
+      const total = svg.querySelectorAll('.c4-edge[data-k]').length;
+      let step = 1;
+      const fly = k => {
+        const path = svg.querySelector(`.c4-edge[data-k="${k}"] > path`);
+        if (!path || !path.getTotalLength) return;
+        const len = path.getTotalLength();
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('class', 'seq-dot');
+        dot.setAttribute('r', '6');
+        svg.append(dot);
+        const t0 = performance.now(), dur = 550;
+        const tick = now => {
+          const u = Math.min(1, (now - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          const p = path.getPointAtLength(len * e);
+          dot.setAttribute('cx', p.x);
+          dot.setAttribute('cy', p.y);
+          if (u < 1) requestAnimationFrame(tick); else dot.remove();
+        };
+        requestAnimationFrame(tick);
+      };
+      const render = animate => {
+        svg.querySelectorAll('.seq-dot').forEach(d => d.remove());
+        svg.querySelectorAll('[data-k]').forEach(el => {
+          const k = Number(el.dataset.k);
+          el.classList.toggle('is-current', k === step);
+          el.classList.toggle('is-future', k > step);
+        });
+        list.querySelectorAll('li').forEach(li => {
+          const k = Number(li.dataset.k);
+          li.classList.toggle('is-current', k === step);
+          li.classList.toggle('is-future', k > step);
+        });
+        count.textContent = ctl.dataset.c4Count.replace('%1', step).replace('%2', total);
+        btn('first').disabled = btn('prev').disabled = step <= 1;
+        btn('next').disabled = btn('all').disabled = step >= total;
+        if (animate && !reducedMotion) fly(step);
+      };
+      btn('first').addEventListener('click', () => { step = 1; render(true); });
+      btn('prev').addEventListener('click', () => { step = Math.max(1, step - 1); render(false); });
+      btn('next').addEventListener('click', () => { step = Math.min(total, step + 1); render(true); });
+      btn('all').addEventListener('click', () => { step = total; render(false); });
+      render(false);
+    });
+    fig.docSkillsSeqSync = sync;
+    sync();
   });
 })();
 </script>
