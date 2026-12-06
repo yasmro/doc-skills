@@ -6385,7 +6385,7 @@ yomiyasu" data-shape="rectangle">
           <tbody>
             <tr><th scope="row" class="nowrap">優先度</th><td><code class="nowrap">.badge.badge-p0</code>・<code class="nowrap">-p1</code>・<code class="nowrap">-p2</code></td><td>優先度を P0・P1・P2 の文字で示し、番号や種類には使わない</td></tr>
             <tr><th scope="row" class="nowrap">状態</th><td><code class="nowrap">.status</code>・<code class="nowrap">.status-done</code>・<code class="nowrap">.status-doing</code></td><td>「未着手」「対応中」「修正済み」などの状態を、文字で示す</td></tr>
-            <tr><th scope="row" class="nowrap">文中の要素</th><td><code class="nowrap">em</code>・<code class="nowrap">mark</code>・<code class="nowrap">kbd</code>・<code class="nowrap">abbr</code>・<code class="nowrap">del</code>・<code class="nowrap">ins</code>・<code class="nowrap">q</code>・<code class="nowrap">blockquote</code>・<code class="nowrap">dl</code>・<code class="nowrap">hr</code></td><td>強調（傍点）、蛍光ペン、キー、略語、削除と追加、引用、定義、区切りに使う</td></tr>
+            <tr><th scope="row" class="nowrap">文中の要素</th><td>表の下の一覧</td><td>語句や段落に、強調・引用などの意味を付ける</td></tr>
             <tr><th scope="row" class="nowrap">コード</th><td><code class="nowrap">&lt;pre&gt;&lt;code class="language-…"&gt;</code></td><td>コードを書き、<code>code-colors.mjs</code> で言語の文法どおりの色を付ける</td></tr>
             <tr><th scope="row" class="nowrap">コードのコピー</th><td><span class="nowrap">スクリプトが作る</span></td><td>コードの右上のボタン（アイコンだけ）で、コードをクリップボードに入れる</td></tr>
             <tr><th scope="row" class="nowrap">題名の下の補足</th><td><code class="nowrap">.meta</code></td><td>出典・読んだ版・進み具合などを書く（見本は一覧のページの題名の下）</td></tr>
@@ -6398,13 +6398,54 @@ yomiyasu" data-shape="rectangle">
           <tbody>
             <tr><th scope="row" class="nowrap">Priority</th><td><code class="nowrap">.badge.badge-p0</code>, <code class="nowrap">-p1</code>, <code class="nowrap">-p2</code></td><td>Show priority with the text P0, P1, or P2, and do not use it for numbers or types</td></tr>
             <tr><th scope="row" class="nowrap">Status</th><td><code class="nowrap">.status</code>, <code class="nowrap">.status-done</code>, <code class="nowrap">.status-doing</code></td><td>Show a status such as "Not started," "In progress," or "Fixed" in text</td></tr>
-            <tr><th scope="row" class="nowrap">Inline elements</th><td><code class="nowrap">em</code>, <code class="nowrap">mark</code>, <code class="nowrap">kbd</code>, <code class="nowrap">abbr</code>, <code class="nowrap">del</code>, <code class="nowrap">ins</code>, <code class="nowrap">q</code>, <code class="nowrap">blockquote</code>, <code class="nowrap">dl</code>, <code class="nowrap">hr</code></td><td>Use for emphasis (emphasis dots in Japanese, italics in English), highlighting, keys, abbreviations, deletions and insertions, quotes, definitions, and dividers</td></tr>
+            <tr><th scope="row" class="nowrap">Inline elements</th><td>The list below the table</td><td>Give words or paragraphs a meaning such as emphasis or quotation</td></tr>
             <tr><th scope="row" class="nowrap">Code</th><td><code class="nowrap">&lt;pre&gt;&lt;code class="language-…"&gt;</code></td><td>Write code, and color it by the language's syntax with <code>code-colors.mjs</code></td></tr>
             <tr><th scope="row" class="nowrap">Code copy</th><td><span class="nowrap">Made by the script</span></td><td>Copy the code to the clipboard with the button (icon only) at the top right of each code block</td></tr>
             <tr><th scope="row" class="nowrap">Notes under the title</th><td><code class="nowrap">.meta</code></td><td>Write sources, the version you read, progress, and so on (a sample is under the title on the overview page)</td></tr>
           </tbody>
         </table>
       </div>
+      <p data-i18n lang="ja">文中の要素は、語句に付けるものが6つ、段落として置くものが3つある。</p>
+      <ul data-i18n lang="ja">
+        <li>語句に付ける要素
+          <ul>
+            <li><code>em</code>: 強調（傍点）</li>
+            <li><code>mark</code>: 蛍光ペン</li>
+            <li><code>kbd</code>: キー</li>
+            <li><code>abbr</code>: 略語</li>
+            <li><code>del</code>・<code>ins</code>: 削除と追加</li>
+            <li><code>q</code>: 文の中の引用</li>
+          </ul>
+        </li>
+        <li>段落として置く要素
+          <ul>
+            <li><code>blockquote</code>: 段落の引用</li>
+            <li><code>dl</code>: 定義</li>
+            <li><code>hr</code>: 区切り</li>
+          </ul>
+        </li>
+      </ul>
+      <p data-i18n lang="en">Inline elements include six that mark words and three that stand as paragraphs.</p>
+      <ul data-i18n lang="en">
+        <li>Elements that mark words
+          <ul>
+            <li><code>em</code>: emphasis (emphasis dots in Japanese, italics in English)</li>
+            <li><code>mark</code>: highlighting</li>
+            <li><code>kbd</code>: keys</li>
+            <li><code>abbr</code>: abbreviations</li>
+            <li><code>del</code>, <code>ins</code>: deletions and insertions</li>
+            <li><code>q</code>: quotes within a sentence</li>
+          </ul>
+        </li>
+        <li>Elements that stand as paragraphs
+          <ul>
+            <li><code>blockquote</code>: quoted paragraphs</li>
+            <li><code>dl</code>: definitions</li>
+            <li><code>hr</code>: dividers</li>
+          </ul>
+        </li>
+      </ul>
+
       <p data-i18n lang="ja">見本として、優先度・状態・文中の要素・コードを次に置く。コードは、右上のコピーのボタンでコピーできる。押すと、アイコンが2秒だけチェックに替わる。</p>
       <p data-i18n lang="en">As samples, priorities, statuses, inline elements, and code follow. You can copy the code with the copy button at its top right. When you press it, the icon turns into a check mark for 2 seconds.</p>
       <p data-i18n lang="ja"><span class="badge badge-p0">P0</span> <span class="badge badge-p1">P1</span> <span class="badge badge-p2">P2</span>　<span class="status">未着手</span> <span class="status status-doing">対応中</span> <span class="status status-done">修正済み</span></p>
