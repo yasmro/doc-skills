@@ -41,7 +41,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 | `scripts/icons-data.mjs` | icons.mjs が使うアイコン（Material Symbols から取り出した 172 個）と、そのライセンスの全文。開いて読まなくてよい（リポジトリの `shared/` の写し） |
 | `scripts/check.mjs` | HTML を画像にして、はみ出し・図の文字どうしの重なり・外部への読み込み・実際に使われた書体・拡大表示が開くか・コードにコピーのボタンが付いているか・見出しに id があるか・やり取りの図の文字がはみ出していないか・目次の決まり・目次で読んでいる見出しが強調されるか・決まった値で色を書いた図・文字と背景のコントラスト・Orca などに埋め込んだときの表示を調べ、ダークモードでも写す。日英を切り替える資料では、日本語と英語の数の食い違いと訳し忘れを調べ、もう一方の言語でも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（リポジトリの `shared/` の写し） |
 | `scripts/to-artifact.mjs` | HTML を、Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（リポジトリの `shared/` の写し） |
-| `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文（図の元の `bilingual-*.mmd`・`bilingual-aws.json`・`bilingual-timeline.json` もある）。要素の見本の図の元は、AWS の構成図が `portal.json`、判断の流れが `flow-alert.json`、時間の流れが `timeline-release.json`、グラフが `graph-load-time.json`。デザインを直すときに、崩れていないかをここで見る |
+| `examples/` | 見本のページ。`elements.body.html` は h1〜h6 と各種の要素をすべて使った本文。`pages.body.html` はページに分けた資料（PR ごとの QA 資料）の本文。`bilingual.body.html` は日英を切り替える資料の本文、`structure.body.html` は構成図の 2 つの描き方（Mermaid と LikeC4）を並べた本文（図の元の `bilingual-*.mmd`・`bilingual-aws.json`・`bilingual-timeline.json` もある）。要素の見本の図の元は、AWS の構成図が `portal.json`、判断の流れが `flow-alert.json`、時間の流れが `timeline-release.json`、グラフが `graph-load-time.json`。デザインを直すときに、崩れていないかをここで見る |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を、いまの template.html の CSS とスクリプトで包んで `examples/*.html` を作る。書体ごとの見本（`elements-gen.html` など）と、見た目ごとの見本（`elements-glass.html` など）と、カラーパレットごとの見本（`elements-colors-green.html` など）も作る。使えるアイコンの一覧のページ（`examples/icons.html`）も作る |
 | `reference/` | デジタル庁のデザイントークン（色・文字の値）の全体と、そのライセンス（リポジトリの `shared/` の写し） |
 
@@ -70,7 +70,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 本文は、HTML にする前に **Markdown（.md）で書く**。作業用のフォルダ（`/tmp/report-html-work/<資料の名前>/`）に置く。開発の文書なら、作業用のフォルダではなく、下の「開発の文書の元のファイル」の場所に置く。
 
 - `/writing` の手順で書く。natural-japanese で書き、yomiyasu で1回だけ推敲するところまでが、writing の手順に入っている。推敲の前と後で、意味が変わっていないかを確かめるところまで含む。natural-japanese をフルにするのは社外向け・経営向けのときだけで、長い文書では 15〜20 分かかるので、始める前に伝える。
-- 見出しは、1〜2語の短いラベルにし、「1.」「1.1」「1.1.1」の番号を付ける。4段目は「(a)」にする（writing の「6. 見出し」）。結論は見出しにせず、次の要点に書く。
+- 見出しは、何についての節かがわかる名詞句にし、「1.」「1.1」「1.1.1」の番号を付ける。4段目は「(a)」にする（writing の「6. 見出し」）。結論は見出しにせず、次の要点に書く。
 - 各節の最初に、その節の要点を1〜2文で書く（HTML では「要点」の部品になる）。
 
 ### 3. 推敲のあとは文を変えない
@@ -227,8 +227,8 @@ node scripts/check.mjs <出力した HTML>
 | LikeC4 | likec4.mjs が「LikeC4（likec4@1.61.1）が入っていない」と出して終了コード 3 で終わる | 出てきたコマンド（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version`。約 190MB）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ、構成図を今までの描き方（Mermaid・aws.mjs）で描き、そのことを報告に書く |
 | Chrome（または Edge） | check.mjs が「どれも見つからない」と出して終了コード 3 で終わる | 出てきた案内（Chrome を入れる、または `npx playwright-core install chromium`）を利用者に伝える。できなければ 6 の確認は飛ばし、目で確かめるよう頼む |
 | writing | スキルの一覧にない | 2 は natural-japanese で書き、yomiyasu で1回だけ推敲する（この順番を固定し、交互に何度もかけない）。報告に「writing を使わずに書いた」と書く |
-| natural-japanese | スキルの一覧にない | 2 は自分で書く。見出しは番号付きの 1〜2 語のラベルにし（writing の「6. 見出し」）、結論から書き、各節の頭に要点を置く。報告に「natural-japanese を使わずに書いた」と書く |
-| yomiyasu | スキルの一覧にない | 推敲は飛ばす。代わりに、資料と読み比べて、数値・名前・確かめていないことが資料どおりかだけを確かめる。報告に「yomiyasu の推敲はしていない」と書く |
+| natural-japanese | スキルの一覧にない | 2 は自分で書く。見出しは番号付きの、何についての節かがわかる名詞句にし（writing の「6. 見出し」）、結論から書き、各節の頭に要点を置く。報告に「natural-japanese を使わずに書いた」と書く |
+| yomiyasu | スキルの一覧にない | 推敲は自分で行う。そのうえで、資料と読み比べて、数値・名前・確かめていないことが資料どおりかだけを確かめる。報告に「yomiyasu を使わずに推敲した」と書く |
 | adhd | スキルの一覧にない | 構成から考えてと頼まれたら、案を 2〜3 個出して利用者に選んでもらう |
 | Orca（チャットへの表示） | 環境変数 `ORCA_CHAT_SCRATCH_DIR` がない | チャットには表示しない。出力したファイルのパスだけを伝える |
 | Artifact ツール | ツールの一覧にない | Artifact にはしない。出力したファイルのパスだけを伝える |
@@ -250,11 +250,11 @@ node scripts/check.mjs <出力した HTML>
 - glass にも暗い配色がある。背景を暗い青灰にし、目次の現在地と強める数字は明るい色で塗る。文字の色はトークンのままで、check.mjs が明るい配色と暗い配色の両方でコントラスト比を確かめる。
 - 背景は止めた絵（グラデーション）なので、すりガラスのぼかし（backdrop-filter）は使わない。印刷では標準の見た目に戻す（紺のカードの白い文字は、背景を刷らない設定では消えるため）。
 - キーカラー（apply-colors.mjs）・グレイングラデーション（apply-grain.mjs）・書体（apply-fonts.mjs）と一緒に使える。`<style id="look">` は、キーカラーとグレイングラデーションの差し替えより前に置く（template.html のとおり）。
-- 見本は `examples/<見本>-glass.html`（`elements`・`pages`・`bilingual` の 3 種）。
+- 見本は `examples/<見本>-glass.html`（`elements`・`pages`・`bilingual`・`structure` の 4 種）。
 
 ## 書体を選ぶ
 
-書体は3つから選ぶ。色・余白・部品はどちらでも同じ。一覧は `node scripts/apply-fonts.mjs --list` で出る。
+書体は3つから選ぶ。色・余白・部品はどれでも同じ。一覧は `node scripts/apply-fonts.mjs --list` で出る。
 
 | 書体 | 中身 | 使うとき |
 |---|---|---|
@@ -286,7 +286,7 @@ node scripts/check.mjs <出力した HTML>
 - 色は OKLCH（`oklch(L% C H)`。L は明るさ、C は彩度、H は色相）で書く。トークン・カラーパレット・make-palette.mjs で作る色のすべてが、この書き方になる。
 - 7 つのカラーパレットは、デジタル庁の「ダッシュボードデザインの実践ガイドブック」の 7 系統。値は、デザイントークン（`reference/`）の同じ系統の色を、同じ色になる OKLCH に書き直したもの。900 には、ガイドブックで強調したい指標の背景（Highlight）に使う色を当てた（灰色だけは 700）。どのカラーパレットにも暗い配色の値があり、明るい配色でも暗い配色でも、文字と背景のコントラスト比は 4.5:1 以上ある。
 - 入れ方は「5. HTML に流し込む」の 7。標準に戻すときは `default` を渡す。
-- カラーパレットごとの見本は `examples/<見本>-colors-<カラーパレット>.html`（`elements`・`pages`・`bilingual` の 3 種）。色を選んでもらうときに見せる。`blue` は標準の見本（`examples/<見本>.html`）と同じなので、作っていない。
+- カラーパレットごとの見本は `examples/<見本>-colors-<カラーパレット>.html`（`elements`・`pages`・`bilingual`・`structure` の 4 種）。色を選んでもらうときに見せる。`blue` は標準の見本（`examples/<見本>.html`）と同じなので、作っていない。
 - リンクの色は、キーカラーを替えても青のままにする。ガイドブックも、どのカラーパレットでもリンクは #0017C1 にしている。
 - キーカラーと、状態の色（P0・P1・注意・完了）や「相手」の紫の色相が近いと、apply-colors.mjs が知らせる。状態の表示には必ず文字が付くので、そのまま使ってよい。ただし、色だけで見分けさせる書き方はしない。
 - グラフは、強調する項目をキーカラー（900）、ほかを灰色で塗る決まりのまま。ガイドブックの作例は強調する項目を 600 の段階で塗っているが、それには合わせない。600 にすると、シアンなどでは塗りの上の白い文字が 4.5:1 に届かないため。
@@ -326,7 +326,7 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 - 色の濃い玉は右に寄せてあり、題名と付記は帯の左の 6 割に収まる。幅 720px より狭い画面では、右上の角に玉を薄く置き、文字は帯の幅いっぱいに広がる。印刷では帯を刷らず、ほかの節と同じ黒い題名に戻る。
 - `--dark` のときは、明るい配色でも帯の中の文字が白になる。状態の表示（`.status`）も白い文字になり、コードは透けた背景になる。バッジ（P0・P1 など）は、そのままの色。
 - check.mjs が、文字を消して写した画像で、文字の後ろで最も見分けにくい所を測り、4.5:1 に届かなければ問題として出す（明るい配色と暗い配色の両方）。そのときは題名を短くする。
-- 見本は、全部の組の帯を並べた `examples/grain.html`（配色を切り替えると、淡い帯と暗い帯が替わる）と、本文 3 種に `key` を入れた `examples/<見本>-grain-key.html`、`--dark` の `examples/elements-grain-key-dark.html`。
+- 見本は、全部の組の帯を並べた `examples/grain.html`（配色を切り替えると、淡い帯と暗い帯が替わる）と、本文 4 種に `key` を入れた `examples/<見本>-grain-key.html`、`--dark` の `examples/elements-grain-key-dark.html`。
 
 ## デザインの決まり
 
@@ -342,7 +342,7 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 | 背景 | ページは `--page-bg`（`oklch(98.51% 0 0)`。白に近い薄い灰色）。その上に乗る部品（図・コード・補足・P2 のバッジ・拡大表示の枠）は `--surface`（白）にし、白との差が小さいので細い枠線（`--gray-200`）で境目を見せる。図は `<figure>` ごと白い背景になる。印刷では背景を白にする |
 | リンク・フォーカス | デジタル庁デザインシステムの指定に合わせる。リンクは青（`--link`）で、キーカラーを替えても青のまま。訪問済みで紫がかった色、マウスを乗せると下線が太くなる。キーボードで選んだ場所は黒の枠＋黄色の縁（`:focus-visible`。部品ごとに outline を書かない） |
 | 余白 | 8 の倍数（`--sp-1` 〜 `--sp-8`）だけ使う |
-| 区切り | 枠で囲まず、灰色の線と見出しで区切る。中身を枠で囲むのは、補足（`.note`）と開閉（`.details`）だけ |
+| 区切り | 枠で囲まず、灰色の線と見出しで区切る。中身を枠で囲むのは、補足と注意（`.note`）・要点（`.summary`）・開閉（`.details`）と、図・コード（白い面に細い枠線）だけ |
 | 表 | 見出しは太字、上下は黒い線。数値は右寄せ（`.num`）。推奨の列・行だけキーカラーの薄い背景（`.is-recommended`。標準は薄い青）で塗り、「推奨」の文字（`.recommend-label`）も付ける。6 列以上の表は自動ですき間を詰め、列の見出しも折り返す |
 
 ## 部品の使い分け
@@ -388,7 +388,7 @@ ADR・設計の説明・PR の土台は、あとでコードを直す人と AI �
 
 ### 置き場所
 
-リポジトリに置き場所の決まりがあれば、そちらを使う（`docs/decisions/` に ADR がある、`likec4.config.json` のあるフォルダにモデルがある、CLAUDE.md や README に書いてある、など）。決まりがなければ、次の場所に置く。
+リポジトリに置き場所の決まりがあれば、そちらを使う（`docs/decisions/` に ADR がある、`likec4.config.json` のあるフォルダにモデルがある、CLAUDE.md や README に書いてある、など）。決まりがなければ、利用者に聞く。聞くときは、次の表を案として出す。
 
 | 文書 | 置き場所 | ファイルの名前 |
 |---|---|---|
@@ -471,7 +471,7 @@ ADR・設計の説明・PR の土台は、あとでコードを直す人と AI �
 - 英語は、日本語の本文を writing の手順で仕上げてから訳す。訳すときに日本語の文は変えない。
 - 意味を足したり削ったりしない。数値・単位・条件・否定・確かさ（確認済み・推定・調査中）・義務の強さ（必須・推奨・任意）を、日本語と同じにする。
 - 平易な英語で書く。1 文を短くし、結論から書き、能動態を使う。
-- 見出しは短いラベルにし、文の頭だけを大文字にする（sentence case）。番号は日本語と同じにする。
+- 見出しは短い名詞句にし、文の頭だけを大文字にする（sentence case）。番号は日本語と同じにする。
 - 用語は、英語の分野で定着した語にする。画面の項目名は英語の画面の名前に合わせ、英語の画面がなければ 6 のとおり日本語で残す。
 - 決まった言葉: 要点は Summary、補足は Note、注意は Caution、推奨は Recommended、「図1」は Figure 1、「← 一覧へ戻る」は ← Back to overview。
 
@@ -513,7 +513,7 @@ ADR・設計の説明・PR の土台は、あとでコードを直す人と AI �
 このスキルは、リポジトリ doc-skills の `skills/report-html/` にある。ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
+   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2 つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。用意した 7 つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらも README.md の「直すとき」）。
    - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う見た目は、`looks/<名前>.css` を直す。明るい配色の値と、暗い配色の値の 2 つの塊（画面の設定で効くものと、`data-theme="dark"` で効くもの）に、同じ値を書く。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したりバージョンを上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。

@@ -51,7 +51,7 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | 書体 Zoho Puvi・Graphik・LINE Seed JP（手元に入れる。Graphik は macOS のフォントブックからダウンロードする。ファイルはリポジトリにも Artifact にも入れない） | Puvi がなければ Graphik、Graphik もなければ Web から Inter を読む。LINE Seed JP がなければ Web から読む。ネットにつながっていなければヒラギノなどで表示される |
 | LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm のキャッシュに入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、今までの描き方（Mermaid・aws.mjs）で描く |
 | スキル writing | natural-japanese で書き、yomiyasu で推敲する |
-| スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲は飛ばす |
+| スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲も Claude が自分で行う |
 | スキル adhd | 構成の案は Claude が 2〜3 個出す |
 | Orca（チャットに HTML を表示する） | ファイルのパスだけを伝える |
 | Claude の Artifact（claude.ai のアカウントでログインした Claude Code） | 公開せず、ファイルのパスだけを伝える |
