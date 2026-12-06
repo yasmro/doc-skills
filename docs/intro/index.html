@@ -2314,11 +2314,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       <h1 class="page-title" id="top-title"><span data-i18n lang="ja">doc-skills の紹介</span><span data-i18n lang="en">Introduction to doc-skills</span></h1>
       <ul class="meta" data-i18n lang="ja">
         <li><span class="meta-label">対象:</span> リポジトリ yasmro/doc-skills の main（2026-12-06 時点）</li>
-        <li><span class="meta-label">もとにしたもの:</span> マージ済みの PR 70 件（#1、#3〜#63、#65〜#72）と、各スキルの README・SKILL.md。5章は、リポジトリ docs-share で試した結果（2026-12-06）も</li>
+        <li><span class="meta-label">もとにしたもの:</span> マージ済みの PR 76 件（#1、#3〜#63、#65〜#77、#80）と、各スキルの README・SKILL.md。5章は、リポジトリ docs-share で試した結果（2026-12-06）も</li>
       </ul>
       <ul class="meta" data-i18n lang="en">
         <li><span class="meta-label">Scope:</span> The main branch of the yasmro/doc-skills repository (as of 2026-12-06)</li>
-        <li><span class="meta-label">Sources:</span> 70 merged PRs (#1, #3–#63, and #65–#72) and the README and SKILL.md of each skill. Chapter 5 also uses the results of a trial on the docs-share repository (2026-12-06)</li>
+        <li><span class="meta-label">Sources:</span> 76 merged PRs (#1, #3–#63, #65–#77, and #80) and the README and SKILL.md of each skill. Chapter 5 also uses the results of a trial on the docs-share repository (2026-12-06)</li>
       </ul>
 
       <div class="summary" data-i18n lang="ja">
@@ -2690,7 +2690,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">見出し</th><td>「1.」から「(a)」までの番号を付けた、何についての節かがわかる名詞句にし、結論は見出しではなく節の頭の要点に書く</td></tr>
             <tr><th scope="row" class="nowrap">技術文書の型</th><td>ADR・障害報告・PR の説明文・README を、読み手が最初に知りたいことから並べる</td></tr>
             <tr><th scope="row" class="nowrap">推敲の前後</th><td>否定と条件・数値・義務の強さ・主体・確かさ・識別子の6つが、推敲で変わっていないかを確かめる</td></tr>
-            <tr><th scope="row" class="nowrap">用語</th><td>同じものは最後まで同じ語で呼び、造語ではなく、読み手の分野で定着した用語を使う</td></tr>
+            <tr><th scope="row" class="nowrap">用語</th><td>同じものは最後まで同じ語で呼び、造語や和語への言い換えではなく、読み手の分野で定着した用語（レコード・カラム・コンポーネントなど）を使う</td></tr>
           </tbody>
         </table>
       </div>
@@ -2702,7 +2702,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">Headings</th><td>Use noun phrases that say what the section is about, numbered from "1." down to "(a)", and put the conclusion in the summary at the top of the section, not in the heading</td></tr>
             <tr><th scope="row" class="nowrap">Technical document types</th><td>Order ADRs, incident reports, PR descriptions, and READMEs by what the reader wants to know first</td></tr>
             <tr><th scope="row" class="nowrap">Before and after polishing</th><td>Check that polishing did not change these six: negations and conditions, numbers, strength of obligation, actors, certainty, and identifiers</td></tr>
-            <tr><th scope="row" class="nowrap">Terms</th><td>Call the same thing by the same word throughout, and use terms established in the reader's field instead of coined words</td></tr>
+            <tr><th scope="row" class="nowrap">Terms</th><td>Call the same thing by the same word throughout, and use terms established in the reader's field (record, column, component, and so on) instead of coined words or native Japanese rewordings</td></tr>
           </tbody>
         </table>
       </div>
@@ -2799,10 +2799,12 @@ yomiyasu" data-shape="rectangle">
         </table>
       </div>
       <ul data-i18n lang="ja">
+        <li>名前を出さずに頼まれた文書は、Claude 標準の docs のスキル（Claude Docs）ではなく、writing で書く</li>
         <li>どの点検も、手順どおりにモデルが呼んだときだけ動く。フックで自動で止める仕組みは登録していない</li>
         <li>推敲の前後で意味を比べる道具は3つある。writing が使うのは yomiyasu の差分だけで、2.2 の6つの観点で読む</li>
       </ul>
       <ul data-i18n lang="en">
+        <li>Documents requested without naming a skill are written with writing, not with Claude's built-in docs skill (Claude Docs)</li>
         <li>Every check runs only when the model calls it as part of the steps. No hook that stops the work automatically is registered</li>
         <li>Three tools compare the meaning before and after revision. writing uses only the yomiyasu diff, and reads it from the six viewpoints in 2.2</li>
       </ul>
@@ -6200,6 +6202,22 @@ yomiyasu" data-shape="rectangle">
       <ul data-i18n lang="en">
         <li>Changes made in the repository are reflected in Claude Code as is. To get a new version, run <code>git pull</code> in the repository</li>
         <li>After installing, ask using the examples in <a href="#writing-requests">2.4</a>, <a href="#report-requests">3.5</a>, <a href="#slides-requests">4.2</a>, and <a href="#dev-requests">5.4</a></li>
+      </ul>
+
+<h2 id="setup-check"><span data-i18n lang="ja">6.3 スキルを直したときの確かめ</span><span data-i18n lang="en">6.3 Checks after changing a skill</span></h2>
+      <p data-i18n lang="ja">スキルを直したら、リポジトリの直下で次の2つのコマンドを実行する。1つ目は、<code>shared/</code> の写しと各スキルの中身が一致するかを確かめる。2つ目は、description を直したときに、依頼文34件を <code>claude -p</code> に流し、呼ばれるべきスキルが呼ばれるかを数える。</p>
+      <p data-i18n lang="en">After changing a skill, run the following two commands at the top of the repository. The first checks that the copies of <code>shared/</code> match the contents of each skill. The second, for when you change a description, sends 34 requests to <code>claude -p</code> and counts whether the right skill is called.</p>
+<pre><code class="language-bash" data-colored="bash 9753966a"><span class="t-key">npm </span>run build:check
+<span class="t-key">python3 </span>scripts/trigger-check.py <span class="t-attr">--model </span>claude-opus-5-5</code></pre>
+      <ul data-i18n lang="ja">
+        <li>発火の検査は、<code>claude -p</code> を102回実行するので、10分ほどかかる。その分だけ、プランの使用量が減る</li>
+        <li>結果は、README の「基準の数」と比べる。2026-12-06 の基準では、どのスキルも呼ばれないはずの依頼30回で、4つのスキルが呼ばれたのは0回だった</li>
+        <li>このマシンに入っているスキル（nihongo・Claude Docs など）のまま流すので、入っているスキルが違うと結果も変わる</li>
+      </ul>
+      <ul data-i18n lang="en">
+        <li>The trigger check runs <code>claude -p</code> 102 times, so it takes about 10 minutes and uses that much of your plan's usage</li>
+        <li>Compare the results with the baseline in the README. In the 2026-12-06 baseline, none of the four skills was called in the 30 runs of requests that should call none of them</li>
+        <li>It runs with the skills installed on your machine (nihongo, Claude Docs, and so on), so the results change if different skills are installed</li>
       </ul>
     </section>
 
