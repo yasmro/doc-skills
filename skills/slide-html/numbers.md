@@ -146,7 +146,7 @@ node scripts/chart.mjs <出力した HTML>
 | `line` | `categories`、`series`（`[{"name": "本社", "values": [...]}, …]`）、`min`・`max`（縦軸の範囲。省いてよい） |
 | `stacked` | `categories`、`series`（下の段から順に書く）、`percent`（`true` で 100% にそろえる） |
 | `waterfall` | `steps`（`[{"name": "今の費用", "value": 1560, "total": true}, {"name": "ライセンス", "value": 600}, …, {"name": "初年度", "total": true}]`）。`total` の段は 0 から立てる。`value` を省くと、そこまでの合計になる |
-| `scatter` | `points`（`[{"name": "営業部", "x": 6.2, "y": 42}, …]`）、`xTitle`・`yTitle`（軸の名前）、`xMin`・`xMax`・`yMin`・`yMax`（範囲。省いてよい）、`split`（`{"x": 3.5, "y": 26, "label": "平均"}`。区切りの点線）、`labels`（`"all"` で全部の点、`"emph"` で強調する点だけに名前を書く。省くと、点が 8 つまでなら全部）。名前を置ける所がない、強調しない点は、名前を書かない |
+| `scatter` | `points`（`[{"name": "営業部", "x": 6.2, "y": 42}, …]`）、`xTitle`・`yTitle`（軸の名前）、`xMin`・`xMax`・`yMin`・`yMax`（範囲。省いてよい）、`split`（`{"x": 3.5, "y": 26, "label": "平均"}`。区切りの点線）、`labels`（`"all"` で全部の点、`"emph"` で強調する点だけに名前を書く。省くと、点が 8つまでなら全部）。名前を置ける所がない、強調しない点は、名前を書かない |
 
 ### 大きさの目安
 
