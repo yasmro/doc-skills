@@ -823,15 +823,21 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
    ここでは何も決めず、ただの囲みにする。グレイングラデーション（scripts/apply-grain.mjs）を入れると、id が grain の style の決まりが、
    暗い背景に光の玉と粒子の質感を重ねて帯を塗る（狭い画面と印刷の決まりも、そこに入る） */
 
-/* --- 要点（1節に1つだけ）。枠では囲まず、青の太い線で示す --- */
+/* --- 要点（1節に1つだけ）。注意（.note-warning）と同じ形（1px の枠・左の 4px の線・角の丸み・余白・ラベルの頭のアイコン）にし、
+   色をキーカラーにする（利用者の指示）。本文の文字は、節の結論なので 18px のまま --- */
 .summary {
   margin: var(--sp-4) 0;
-  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
-  border-left: 4px solid var(--key-900);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--key-900);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: var(--key-50);
 }
 .summary-label {
-  display: block;
-  margin-bottom: var(--sp-1);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
   font-size: 14px;
   font-weight: 700;
   color: var(--key-900);
@@ -1193,7 +1199,7 @@ dialog.zoom.is-walk .zoom-bar { display: none; }
 .note-label { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-weight: 700; color: var(--gray-700); }
 .note p:last-child, .note ul:last-child { margin-bottom: 0; }
 
-/* アイコン（scripts/icons.mjs が SVG を入れる）。補足と注意のラベル（.note-label）の頭だけに置く。色は隣の文字と同じ */
+/* アイコン（scripts/icons.mjs が SVG を入れる）。要点・補足・注意のラベル（.summary-label・.note-label）の頭だけに置く。色は隣の文字と同じ */
 .icon { display: inline-flex; flex: none; width: 24px; height: 24px; }
 .icon svg { width: 100%; height: 100%; }
 
@@ -1946,7 +1952,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       </header>
 
       <div class="summary">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>同じシステムの構成を、2 つの描き方で描いた。Mermaid は図ごとに書き、LikeC4 はシステムを 1 回書いて、そこから何枚もの図を出す。LikeC4 の図は、箱を押すと詳細が出て、全体の図から中の図へ移れる。図が 1〜2 枚なら Mermaid、同じシステムの図を何枚も描くなら LikeC4 が合う。</p>
       </div>
     </section>
