@@ -5925,8 +5925,8 @@ yomiyasu" data-shape="rectangle">
       </div>
 
       <h2 id="dev-sources"><span data-i18n lang="ja">5.1 元のファイル</span><span data-i18n lang="en">5.1 Source files</span></h2>
-      <p data-i18n lang="ja">文書の種類ごとに、元のファイルと、人と AI への渡し方を次の表にまとめた。置き場所は、リポジトリに決まりがないときに report-html が使う場所である。</p>
-      <p data-i18n lang="en">The table below shows, for each kind of document, its source file and how to hand it to people and to AI. The locations are the ones report-html uses when the repository has no rule of its own.</p>
+      <p data-i18n lang="ja">文書の種類ごとに、元のファイルと、人と AI への渡し方を次の表にまとめた。ADR・設計の説明・PR の土台の置き場所は、リポジトリに決まりがないときに report-html が使う場所である。</p>
+      <p data-i18n lang="en">The table below shows, for each kind of document, its source file and how to hand it to people and to AI. The locations for ADRs, design explanations, and PR groundwork are the ones report-html uses when the repository has no rule of its own.</p>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
           <thead><tr><th scope="col">文書</th><th scope="col">元のファイル</th><th scope="col">人への見せ方</th><th scope="col">AI への渡し方</th></tr></thead>
@@ -5970,13 +5970,13 @@ yomiyasu" data-shape="rectangle">
       <ul data-i18n lang="ja">
         <li>作業を頼むときは、Artifact の URL ではなく、Markdown と <code>.c4</code> のパスを渡す</li>
         <li>AI に文書を書かせるときも、書く先は Markdown と <code>.c4</code> にする。report-html は、開発の文書なら元のファイルをリポジトリに残す</li>
-        <li>変更の理由は、コミットメッセージに書く。ADR がなくても、AI はコミットメッセージから理由を読み取れる</li>
+        <li>変更の理由は、コミットメッセージに書く。理由を書いておけば、ADR のない変更でも、AI はコミットメッセージから理由を読み取れる</li>
         <li>LikeC4 は、図ではなくモデルを AI に使わせる。LikeC4 の MCP サーバーを Claude Code に足すと、AI は要素のつながりや、要素を消したときの影響をモデルに問い合わせられる</li>
       </ul>
       <ul data-i18n lang="en">
         <li>When you ask for work, hand over the paths of the Markdown and the <code>.c4</code> files, not the Artifact's URL</li>
         <li>When you have AI write documents, have it write to the Markdown and the <code>.c4</code> files too. For development documents, report-html keeps the source files in the repository</li>
-        <li>Write the reasons for changes in commit messages. Even without ADRs, AI can read the reasons from commit messages</li>
+        <li>Write the reasons for changes in commit messages. If the reasons are written there, AI can read them even for changes without an ADR</li>
         <li>For LikeC4, have AI use the model, not the diagrams. With the LikeC4 MCP server added to Claude Code, AI can ask the model how elements are connected and what removing an element affects</li>
       </ul>
       <p data-i18n lang="ja">LikeC4 の MCP サーバーは、次のコマンドで Claude Code に足す。</p>
@@ -6026,11 +6026,13 @@ yomiyasu" data-shape="rectangle">
       </ol>
       <div class="note" data-i18n lang="ja">
         <span class="note-label"><span class="icon" data-icon="info"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M459.54-290h45.38v-230h-45.38v230Zm39.73-301.56q7.96-7.57 7.96-19.05 0-11.95-7.85-19.9-7.85-7.95-19.36-7.95-11.9 0-19.58 7.95-7.67 7.95-7.67 19.9 0 11.48 7.94 19.05 7.95 7.56 19.27 7.56 11.33 0 19.29-7.56ZM480.33-100q-78.95 0-147.89-29.92-68.95-29.92-120.76-81.71-51.81-51.79-81.75-120.78Q100-401.39 100-480.43q0-78.66 29.92-147.87 29.92-69.21 81.71-120.52 51.79-51.31 120.78-81.25Q401.39-860 480.43-860q78.66 0 147.87 29.92 69.21 29.92 120.52 81.21 51.31 51.29 81.25 120.63Q860-558.9 860-480.33q0 78.95-29.92 147.89-29.92 68.95-81.21 120.57-51.29 51.63-120.63 81.75Q558.9-100 480.33-100Zm.17-45.39q139.19 0 236.65-97.76 97.46-97.77 97.46-237.35 0-139.19-97.27-236.65-97.27-97.46-237.34-97.46-139.08 0-236.85 97.27-97.76 97.27-97.76 237.34 0 139.08 97.76 236.85 97.77 97.76 237.35 97.76ZM480-480Z"/></svg></span>補足</span>
-        <p>リポジトリ docs-share で試したとき（2026-12-06）は、5問とも正しく答えた。答えられなかったのは、資料を作った道具の置き場所だけだった。README に作り方の節を足すと、道具の置き場所と直し方まで答えられるようになった。1問の費用は、Sonnet で 0.12〜0.21 ドルだった。</p>
+        <p>リポジトリ docs-share でこの手順を試した（2026-12-06）。5問とも、間違った答えや作り話はなかった。ただし1問では、資料を作った道具の置き場所がリポジトリに書かれておらず、AI は「わからない」と答えて止まった。README に資料の作り方の節を足して聞き直すと、道具の置き場所と直し方まで答えた。</p>
+        <p>1問の答えは 15〜33 秒で出た。API キーで動かすと、1問あたり 0.12〜0.21 ドルほどかかる。Pro・Max のプランでは料金はかからず、使用量の上限に数えられる。</p>
       </div>
       <div class="note" data-i18n lang="en">
         <span class="note-label"><span class="icon" data-icon="info"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M459.54-290h45.38v-230h-45.38v230Zm39.73-301.56q7.96-7.57 7.96-19.05 0-11.95-7.85-19.9-7.85-7.95-19.36-7.95-11.9 0-19.58 7.95-7.67 7.95-7.67 19.9 0 11.48 7.94 19.05 7.95 7.56 19.27 7.56 11.33 0 19.29-7.56ZM480.33-100q-78.95 0-147.89-29.92-68.95-29.92-120.76-81.71-51.81-51.79-81.75-120.78Q100-401.39 100-480.43q0-78.66 29.92-147.87 29.92-69.21 81.71-120.52 51.79-51.31 120.78-81.25Q401.39-860 480.43-860q78.66 0 147.87 29.92 69.21 29.92 120.52 81.21 51.31 51.29 81.25 120.63Q860-558.9 860-480.33q0 78.95-29.92 147.89-29.92 68.95-81.21 120.57-51.29 51.63-120.63 81.75Q558.9-100 480.33-100Zm.17-45.39q139.19 0 236.65-97.76 97.46-97.77 97.46-237.35 0-139.19-97.27-236.65-97.27-97.46-237.34-97.46-139.08 0-236.85 97.27-97.76 97.27-97.76 237.34 0 139.08 97.76 236.85 97.77 97.76 237.35 97.76ZM480-480Z"/></svg></span>Note</span>
-        <p>When this was tried on the docs-share repository (2026-12-06), the AI answered all five questions correctly. The only thing it could not find was where the tools that made the pages are. After a section on how the pages are made was added to the README, it also answered where the tools are and how to fix the pages. Each question cost 0.12 to 0.21 dollars with Sonnet.</p>
+        <p>This procedure was tried on the docs-share repository (2026-12-06). None of the five answers was wrong or made up. But for one question, where the tools that made the pages are was not written in the repository, so the AI said it did not know and stopped. After a section on how the pages are made was added to the README and the question was asked again, it also answered where the tools are and how to fix the pages.</p>
+        <p>Each answer came back in 15 to 33 seconds. With an API key, each question costs about 0.12 to 0.21 dollars. On the Pro and Max plans there is no charge, and it counts toward the plan's usage limit.</p>
       </div>
     </section>
 
