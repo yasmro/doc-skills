@@ -2687,10 +2687,10 @@ yomiyasu" data-shape="rectangle">
           <thead><tr><th scope="col">決まり</th><th scope="col">中身</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">形を選ぶ</th><td>Markdown・HTML のページ・スライドから、読まれ方で選ぶ</td></tr>
-            <tr><th scope="row" class="nowrap">見出し</th><td>「1.」「1.1」の番号を付けた、1〜2語の短いラベルにする。結論は見出しに書かず、節の頭の要点に書く</td></tr>
+            <tr><th scope="row" class="nowrap">見出し</th><td>「1.」から「(a)」までの番号を付けた1〜2語のラベルにし、結論は見出しではなく節の頭の要点に書く</td></tr>
             <tr><th scope="row" class="nowrap">技術文書の型</th><td>ADR・障害報告・PR の説明文・README を、読み手が最初に知りたいことから並べる</td></tr>
             <tr><th scope="row" class="nowrap">推敲の前後</th><td>否定と条件・数値・義務の強さ・主体・確かさ・識別子の6つが、推敲で変わっていないかを確かめる</td></tr>
-            <tr><th scope="row" class="nowrap">用語</th><td>同じものは最後まで同じ語で呼ぶ。造語を作らず、読み手の分野で定着した用語を使う</td></tr>
+            <tr><th scope="row" class="nowrap">用語</th><td>同じものは最後まで同じ語で呼び、造語ではなく、読み手の分野で定着した用語を使う</td></tr>
           </tbody>
         </table>
       </div>
@@ -2699,10 +2699,10 @@ yomiyasu" data-shape="rectangle">
           <thead><tr><th scope="col">Rule</th><th scope="col">Details</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">Choosing the form</th><td>Choose from Markdown, an HTML page, or slides, based on how it will be read</td></tr>
-            <tr><th scope="row" class="nowrap">Headings</th><td>Use short labels of one or two words, numbered "1." and "1.1." Put the conclusion in the summary at the top of the section, not in the heading</td></tr>
+            <tr><th scope="row" class="nowrap">Headings</th><td>Use labels of one or two words, numbered from "1." down to "(a)", and put the conclusion in the summary at the top of the section, not in the heading</td></tr>
             <tr><th scope="row" class="nowrap">Technical document types</th><td>Order ADRs, incident reports, PR descriptions, and READMEs by what the reader wants to know first</td></tr>
             <tr><th scope="row" class="nowrap">Before and after polishing</th><td>Check that polishing did not change these six: negations and conditions, numbers, strength of obligation, actors, certainty, and identifiers</td></tr>
-            <tr><th scope="row" class="nowrap">Terms</th><td>Call the same thing by the same word throughout. Do not coin words; use terms established in the reader's field</td></tr>
+            <tr><th scope="row" class="nowrap">Terms</th><td>Call the same thing by the same word throughout, and use terms established in the reader's field instead of coined words</td></tr>
           </tbody>
         </table>
       </div>
@@ -2776,7 +2776,7 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">スキル</th><th scope="col">名前なしで使う場面</th><th scope="col">役割</th><th scope="col">機械の点検</th><th scope="col">止めるか</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">writing</th><td>文書を書く・直す</td><td>形を選び、書き、見直す。手順の中で natural-japanese と yomiyasu を呼ぶ</td><td>なし（次の2つのものを使う）</td><td>—</td></tr>
+            <tr><th scope="row" class="nowrap">writing</th><td>文書を書く・直す</td><td>形を選び、書き、見直す</td><td>なし（次の2つのものを使う）</td><td>—</td></tr>
             <tr><th scope="row" class="nowrap">natural-japanese</th><td>なし（writing の手順 3 が呼ぶ）</td><td>本文を書く・直す・採点する</td><td>禁止語・翻訳調・文の長さ、直したあとに増えた数値と固有名詞</td><td>止めない</td></tr>
             <tr><th scope="row" class="nowrap">yomiyasu</th><td>なし（writing の手順 4 が呼ぶ）</td><td>推敲する</td><td>33 の規則、意味が変わる恐れ、最終稿と検査の記録の照合</td><td>照合が合わないときだけ</td></tr>
             <tr><th scope="row" class="nowrap">nihongo</th><td>本人名義のメール・チャット・お知らせ・ES</td><td>書く・推敲する・本人の書き方を覚える</td><td>意味のずれ（数値・否定・確度・必須度・程度など）</td><td>止めない</td></tr>
@@ -2789,7 +2789,7 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">Skill</th><th scope="col">Used without its name for</th><th scope="col">Role</th><th scope="col">Automated checks</th><th scope="col">Does it stop the work?</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">writing</th><td>Writing and fixing documents</td><td>Chooses the format, writes, and reviews. Calls natural-japanese and yomiyasu during its steps</td><td>None (uses those of the next two)</td><td>—</td></tr>
+            <tr><th scope="row" class="nowrap">writing</th><td>Writing and fixing documents</td><td>Chooses the format, writes, and reviews</td><td>None (uses those of the next two)</td><td>—</td></tr>
             <tr><th scope="row" class="nowrap">natural-japanese</th><td>None (step 3 of writing calls it)</td><td>Writes, fixes, and scores text</td><td>Banned words, translationese, sentence length, and numbers and proper nouns added by the edit</td><td>No</td></tr>
             <tr><th scope="row" class="nowrap">yomiyasu</th><td>None (step 4 of writing calls it)</td><td>Revises text</td><td>33 rules, possible changes in meaning, and matching the final draft against the check record</td><td>Only when the match fails</td></tr>
             <tr><th scope="row" class="nowrap">nihongo</th><td>Emails, chats, notices, and job application forms under your own name</td><td>Writes, revises, and learns your writing style</td><td>Shifts in meaning (numbers, negation, certainty, obligation, degree, and so on)</td><td>No</td></tr>
@@ -2821,40 +2821,90 @@ yomiyasu" data-shape="rectangle">
       </div>
 
       <h2 id="report-features"><span data-i18n lang="ja">3.1 できること</span><span data-i18n lang="en">3.1 What it can do</span></h2>
-      <div class="table-wrap" data-i18n lang="ja">
-        <table class="data">
-          <thead><tr><th scope="col">種類</th><th scope="col">できること</th></tr></thead>
-          <tbody>
-            <tr><th scope="row" class="nowrap">図</th><td>Mermaid の図（流れ図・シーケンス図・状態遷移図・クラス図・ER 図）、やり取りを1手ずつ見せる図、AWS 公式のアイコンを使った構成図、判断の流れの図、時間の流れの図、手描きの SVG。どの図も、図の説明の右の拡大のボタンで大きくできる。見本は <a href="#report-samples">3.2</a> にある</td></tr>
-            <tr><th scope="row" class="nowrap">グラフ</th><td>棒グラフ・横棒グラフ・折れ線グラフ・積み上げ棒グラフ・ウォーターフォール・散布図を、JSON から描く。slide-html と同じスクリプトで描き、言いたいことの対象だけをキーカラーにする。見本は <a href="#report-samples">3.2</a> にある</td></tr>
-            <tr><th scope="row" class="nowrap">構成図</th><td>今までの描き方（Mermaid・AWS の構成図）か LikeC4 で描く。LikeC4 はシステムを1回モデルに書き、全体の図・中の図・流れの図・配置の図を出す。読む人は、箱を押して詳細を見たり、全体の図から中の図に切り替えたりできる。拡大の枠の中では、LikeC4 と同じに、要素の関係の図・詳細の枠・線の元になった関係を並べた小さな枠も開ける。流れの図はシーケンス図にもでき、拡大の枠の中で手順を1つずつ追える。どちらで描くかを書いていない依頼では、Claude が違いを示して聞く。見本は <a href="#report-structure">3.3</a> にある</td></tr>
-            <tr><th scope="row" class="nowrap">資料の形</th><td>1枚のページのほか、節を1つずつページに分けて切り替える形と、1つの資料の中で日本語と英語を切り替える形を選べる。この資料は章ごとのページに分け、日本語と英語を切り替えられるようにしている</td></tr>
-            <tr><th scope="row" class="nowrap">配色と書体</th><td>読み手の画面が暗い配色なら、ダークモードで表示する。キーカラーは、標準の青のほか、デジタル庁のダッシュボードのガイドブックの7系統か、好きな1色から作ったカラーパレットに替えられる。書体は3つ（標準と、Gen Interface JP を使う2つ）から選べる。色の値は OKLCH で書く</td></tr>
-            <tr><th scope="row" class="nowrap">題名の帯</th><td>資料の題名を、グレイングラデーション（淡い背景にぼかした色の玉を重ね、粒子の質感を乗せた帯）にできる。色はキーカラーから作るか、用意した10組から選ぶ。読み手の画面が暗い配色なら、暗い背景の帯になる</td></tr>
-            <tr><th scope="row" class="nowrap">見た目</th><td>標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。この資料は glass で作った</td></tr>
-            <tr><th scope="row" class="nowrap">部品</th><td>目次、見出しの「#」のリンク、開閉、コードの色とコピーのボタン、本文の幅の切り替え、要点・補足・注意のラベルのアイコン、増減のバッジを付けた数字、目盛りのメーター。ページを操作するボタンは、アイコンだけにしてある。部品の一覧は<a href="#parts">付録 A</a> にある</td></tr>
-            <tr><th scope="row" class="nowrap">確認</th><td>ページを画像にして、はみ出し・図の文字どうしの重なり・書体・文字と背景のコントラスト・比べる相手のない数字とメーターなどを調べる。題名の帯の上の文字は、文字を消して写した画像の明るさで測る。ダークモードでも画像にする</td></tr>
-            <tr><th scope="row" class="nowrap">共有</th><td>頼めば、Claude の Artifact にしてリンクで共有できる。公開した直後は自分だけが見られ、見せる範囲は共有（Share）メニューで決める</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="table-wrap" data-i18n lang="en">
-        <table class="data">
-          <thead><tr><th scope="col">Type</th><th scope="col">What it can do</th></tr></thead>
-          <tbody>
-            <tr><th scope="row" class="nowrap">Diagrams</th><td>Mermaid diagrams (flowcharts, sequence diagrams, state diagrams, class diagrams, ER diagrams), diagrams that show an exchange one step at a time, architecture diagrams with official AWS icons, decision flow diagrams, timeline diagrams, and hand-drawn SVG. Any diagram can be enlarged with the zoom button to the right of its caption. Samples are in <a href="#report-samples">3.2</a></td></tr>
-            <tr><th scope="row" class="nowrap">Charts</th><td>Bar charts, horizontal bar charts, line charts, stacked bar charts, waterfall charts, and scatter plots, drawn from JSON. They are drawn with the same script as slide-html, and only the subject of the message is in the key color. A sample is in <a href="#report-samples">3.2</a></td></tr>
-            <tr><th scope="row" class="nowrap">Architecture diagrams</th><td>Draw them the existing way (Mermaid or AWS architecture diagrams) or with LikeC4. With LikeC4, you describe the system once in a model and get the overall view, the inside view, flow views, and deployment views from it. Readers can select a box to see its details and switch from the overall view to the inside view. In the enlarged frame, readers can also open an element's relationships view, a details card, and a small panel listing the relationships behind a line, as in LikeC4. Flow views can also be drawn as sequence diagrams, and readers can walk through the steps one by one in the enlarged frame. If a request does not say which to use, Claude shows the differences and asks. Samples are in <a href="#report-structure">3.3</a></td></tr>
-            <tr><th scope="row" class="nowrap">Layouts</th><td>Besides a single page, you can split sections into pages that you switch between, and switch between Japanese and English within one report. This report is split into pages by chapter and can be switched between Japanese and English</td></tr>
-            <tr><th scope="row" class="nowrap">Colors and fonts</th><td>If the reader's screen uses a dark color scheme, the report is shown in dark mode. Besides the default blue, the key color can be changed to one of the seven color families in the Digital Agency's dashboard guidebook, or to a palette made from any one color. You can choose from three fonts (the default and two that use Gen Interface JP). Color values are written in OKLCH</td></tr>
-            <tr><th scope="row" class="nowrap">Title band</th><td>The report title can be placed on a grain gradient (a band with blurred color orbs on a pale background and a grain texture on top). The colors are made from the key color or picked from 10 prepared sets. If the reader's screen uses a dark color scheme, the band has a dark background</td></tr>
-            <tr><th scope="row" class="nowrap">Look</th><td>Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look. This report uses glass</td></tr>
-            <tr><th scope="row" class="nowrap">Components</th><td>Table of contents, "#" links on headings, collapsible sections, code coloring and a copy button for code, a toggle for the body width, icons on summary, note, and caution labels, numbers with change badges, and meters with a scale. The buttons that operate the page show only icons. The list of components is in <a href="#parts">appendix A</a></td></tr>
-            <tr><th scope="row" class="nowrap">Checks</th><td>Renders the page as images and checks overflow, overlapping text in diagrams, fonts, contrast between text and background, numbers and meters with nothing to compare against, and so on. Text on the title band is measured against the brightness of an image taken with the text hidden. It also renders images in dark mode</td></tr>
-            <tr><th scope="row" class="nowrap">Sharing</th><td>On request, the report can be shared by link as a Claude Artifact. Right after publishing, only you can see it. You decide who can see it from the Share menu</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <p data-i18n lang="ja">report-html でできることを、次の10種類に分けて書く。</p>
+      <p data-i18n lang="en">What report-html can do is described below in 10 areas.</p>
+
+      <h3 id="report-features-diagrams"><span data-i18n lang="ja">3.1.1 図</span><span data-i18n lang="en">3.1.1 Diagrams</span></h3>
+      <p data-i18n lang="ja">描ける図は、次の6種類。</p>
+      <ul data-i18n lang="ja">
+        <li>Mermaid の図（流れ図・シーケンス図・状態遷移図・クラス図・ER 図）</li>
+        <li>やり取りを1手ずつ見せる図</li>
+        <li>AWS 公式のアイコンを使った構成図</li>
+        <li>判断の流れの図</li>
+        <li>時間の流れの図</li>
+        <li>手描きの SVG</li>
+      </ul>
+      <p data-i18n lang="ja">どの図も、図の説明の右の拡大のボタンで大きくできる。見本は <a href="#report-samples">3.2</a> にある。</p>
+      <p data-i18n lang="en">The following six types of diagrams can be drawn.</p>
+      <ul data-i18n lang="en">
+        <li>Mermaid diagrams (flowcharts, sequence diagrams, state diagrams, class diagrams, ER diagrams)</li>
+        <li>Diagrams that show an exchange one step at a time</li>
+        <li>Architecture diagrams with official AWS icons</li>
+        <li>Decision flow diagrams</li>
+        <li>Timeline diagrams</li>
+        <li>Hand-drawn SVG</li>
+      </ul>
+      <p data-i18n lang="en">Any diagram can be enlarged with the zoom button to the right of its caption. Samples are in <a href="#report-samples">3.2</a>.</p>
+
+      <h3 id="report-features-charts"><span data-i18n lang="ja">3.1.2 グラフ</span><span data-i18n lang="en">3.1.2 Charts</span></h3>
+      <p data-i18n lang="ja">棒グラフ・横棒グラフ・折れ線グラフ・積み上げ棒グラフ・ウォーターフォール・散布図を、JSON から描く。slide-html と同じスクリプトで描き、言いたいことの対象だけをキーカラーにする。見本は <a href="#report-samples">3.2</a> にある。</p>
+      <p data-i18n lang="en">Bar charts, horizontal bar charts, line charts, stacked bar charts, waterfall charts, and scatter plots, drawn from JSON. They are drawn with the same script as slide-html, and only the subject of the message is in the key color. A sample is in <a href="#report-samples">3.2</a>.</p>
+
+      <h3 id="report-features-architecture-diagrams"><span data-i18n lang="ja">3.1.3 構成図</span><span data-i18n lang="en">3.1.3 Architecture diagrams</span></h3>
+      <p data-i18n lang="ja">今までの描き方（Mermaid・AWS の構成図）か LikeC4 で描く。LikeC4 はシステムを1回モデルに書き、全体の図・中の図・流れの図・配置の図を出す。どちらで描くかを書いていない依頼では、Claude が違いを示して聞く。</p>
+      <p data-i18n lang="ja">読む人は、箱を押して詳細を見たり、全体の図から中の図に切り替えたりできる。拡大の枠の中では、LikeC4 と同じに、要素の関係の図・詳細の枠・線の元になった関係を並べた小さな枠も開ける。流れの図はシーケンス図にもでき、拡大の枠の中で手順を1つずつ追える。見本は <a href="#report-structure">3.3</a> にある。</p>
+      <p data-i18n lang="en">Draw them the existing way (Mermaid or AWS architecture diagrams) or with LikeC4. With LikeC4, you describe the system once in a model and get the overall view, the inside view, flow views, and deployment views from it. If a request does not say which to use, Claude shows the differences and asks.</p>
+      <p data-i18n lang="en">Readers can select a box to see its details and switch from the overall view to the inside view. In the enlarged frame, readers can also open an element's relationships view, a details card, and a small panel listing the relationships behind a line, as in LikeC4. Flow views can also be drawn as sequence diagrams, and readers can walk through the steps one by one in the enlarged frame. Samples are in <a href="#report-structure">3.3</a>.</p>
+
+      <h3 id="report-features-layouts"><span data-i18n lang="ja">3.1.4 資料の形</span><span data-i18n lang="en">3.1.4 Layouts</span></h3>
+      <p data-i18n lang="ja">1枚のページのほか、節を1つずつページに分けて切り替える形と、1つの資料の中で日本語と英語を切り替える形を選べる。この資料は章ごとのページに分け、日本語と英語を切り替えられるようにしている。</p>
+      <p data-i18n lang="en">Besides a single page, you can split sections into pages that you switch between, and switch between Japanese and English within one report. This report is split into pages by chapter and can be switched between Japanese and English.</p>
+
+      <h3 id="report-features-colors-and-fonts"><span data-i18n lang="ja">3.1.5 配色と書体</span><span data-i18n lang="en">3.1.5 Colors and fonts</span></h3>
+      <p data-i18n lang="ja">読み手の画面が暗い配色なら、ダークモードで表示する。キーカラーは、標準の青のほか、デジタル庁のダッシュボードのガイドブックの7系統か、好きな1色から作ったカラーパレットに替えられる。書体は3つ（標準と、Gen Interface JP を使う2つ）から選べる。色の値は OKLCH で書く。</p>
+      <p data-i18n lang="en">If the reader's screen uses a dark color scheme, the report is shown in dark mode. Besides the default blue, the key color can be changed to one of the seven color families in the Digital Agency's dashboard guidebook, or to a palette made from any one color. You can choose from three fonts (the default and two that use Gen Interface JP). Color values are written in OKLCH.</p>
+
+      <h3 id="report-features-title-band"><span data-i18n lang="ja">3.1.6 題名の帯</span><span data-i18n lang="en">3.1.6 Title band</span></h3>
+      <p data-i18n lang="ja">資料の題名を、グレイングラデーション（淡い背景にぼかした色の玉を重ね、粒子の質感を乗せた帯）にできる。色はキーカラーから作るか、用意した10組から選ぶ。読み手の画面が暗い配色なら、暗い背景の帯になる。</p>
+      <p data-i18n lang="en">The report title can be placed on a grain gradient (a band with blurred color orbs on a pale background and a grain texture on top). The colors are made from the key color or picked from 10 prepared sets. If the reader's screen uses a dark color scheme, the band has a dark background.</p>
+
+      <h3 id="report-features-look"><span data-i18n lang="ja">3.1.7 見た目</span><span data-i18n lang="en">3.1.7 Look</span></h3>
+      <p data-i18n lang="ja">標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。この資料は glass で作った。</p>
+      <p data-i18n lang="en">Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look. This report uses glass.</p>
+
+      <h3 id="report-features-components"><span data-i18n lang="ja">3.1.8 部品</span><span data-i18n lang="en">3.1.8 Components</span></h3>
+      <p data-i18n lang="ja">使える部品は、次の8つ。</p>
+      <ul data-i18n lang="ja">
+        <li>目次</li>
+        <li>見出しの「#」のリンク</li>
+        <li>開閉</li>
+        <li>コードの色とコピーのボタン</li>
+        <li>本文の幅の切り替え</li>
+        <li>要点・補足・注意のラベルのアイコン</li>
+        <li>増減のバッジを付けた数字</li>
+        <li>目盛りのメーター</li>
+      </ul>
+      <p data-i18n lang="ja">ページを操作するボタンは、アイコンだけにしてある。部品の一覧は<a href="#parts">付録 A</a> にある。</p>
+      <p data-i18n lang="en">The following eight components are available.</p>
+      <ul data-i18n lang="en">
+        <li>Table of contents</li>
+        <li>"#" links on headings</li>
+        <li>Collapsible sections</li>
+        <li>Code coloring and a copy button for code</li>
+        <li>A toggle for the body width</li>
+        <li>Icons on summary, note, and caution labels</li>
+        <li>Numbers with change badges</li>
+        <li>Meters with a scale</li>
+      </ul>
+      <p data-i18n lang="en">The buttons that operate the page show only icons. The list of components is in <a href="#parts">appendix A</a>.</p>
+
+      <h3 id="report-features-checks"><span data-i18n lang="ja">3.1.9 確認</span><span data-i18n lang="en">3.1.9 Checks</span></h3>
+      <p data-i18n lang="ja">ページを画像にして、はみ出し・図の文字どうしの重なり・書体・文字と背景のコントラスト・比べる相手のない数字とメーターなどを調べる。題名の帯の上の文字は、文字を消して写した画像の明るさで測る。ダークモードでも画像にする。</p>
+      <p data-i18n lang="en">Renders the page as images and checks overflow, overlapping text in diagrams, fonts, contrast between text and background, numbers and meters with nothing to compare against, and so on. Text on the title band is measured against the brightness of an image taken with the text hidden. It also renders images in dark mode.</p>
+
+      <h3 id="report-features-sharing"><span data-i18n lang="ja">3.1.10 共有</span><span data-i18n lang="en">3.1.10 Sharing</span></h3>
+      <p data-i18n lang="ja">頼めば、Claude の Artifact にしてリンクで共有できる。公開した直後は自分だけが見られ、見せる範囲は共有（Share）メニューで決める。</p>
+      <p data-i18n lang="en">On request, the report can be shared by link as a Claude Artifact. Right after publishing, only you can see it. You decide who can see it from the Share menu.</p>
       <p data-i18n lang="ja">この資料では目次の題名の下のパレットのボタン（キーカラーを替える）で、7系統の色を試せる。見た目は glass のまま、図とグラフのキーカラーで描いた所と、目次の上の光のにじみが替わる。目次の今の節の紺は、キーカラーを替えても変わらない。</p>
       <p data-i18n lang="en">In this report, you can try the seven color families with the palette button ("Change key color") under the contents title. The look stays glass, and the parts of diagrams and charts drawn in the key color change, as does the glow above the table of contents. The navy of the current section in the table of contents does not change with the key color.</p>
       <p data-i18n lang="ja">本文は writing の手順で Markdown に書いてから HTML にする。そのため、文章の決まりは writing と同じになる。</p>
@@ -3349,10 +3399,10 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">観点</th><th scope="col">今までの描き方</th><th scope="col">LikeC4</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">書くもの</th><td>図1枚ごとに <code>.mmd</code>（Mermaid）か <code>.json</code>（AWS の構成図）を1つ</td><td>システムのモデルを <code>.c4</code> に1回。図はビューで選ぶ</td></tr>
-            <tr><th scope="row" class="nowrap">合う場面</th><td>図が1〜2枚。AWS のアイコンで描きたい</td><td>同じシステムの図を何枚も描く。モデルを設計書と一緒に残す</td></tr>
-            <tr><th scope="row" class="nowrap">読む人の操作</th><td>拡大して見る</td><td>箱を押すと詳細が出る。全体の図から中の図に切り替えられる。拡大の枠の中では、関係の図・詳細の枠・シーケンス図の手順を追う見方も使える</td></tr>
-            <tr><th scope="row" class="nowrap">要る道具</th><td>スキルの部品だけ</td><td>加えて LikeC4（初めに1回だけ入れる。約 190MB）</td></tr>
+            <tr><th scope="row" class="nowrap">書くもの</th><td>図1枚ごとに <code>.mmd</code>（Mermaid）か <code>.json</code>（AWS の構成図）を1つ</td><td>システムのモデルを <code>.c4</code> に1回書き、図はビューで選ぶ</td></tr>
+            <tr><th scope="row" class="nowrap">合う場面</th><td>図が1〜2枚のときか、AWS のアイコンで描きたいとき</td><td>同じシステムの図を何枚も描くときか、モデルを設計書と一緒に残すとき</td></tr>
+            <tr><th scope="row" class="nowrap">読む人の操作</th><td>拡大して見る</td><td>箱を押して詳細を見たり、全体の図から中の図に切り替えたりできる</td></tr>
+            <tr><th scope="row" class="nowrap">要る道具</th><td>スキルの部品だけ</td><td>加えて LikeC4（約 190MB を初めに1回だけ入れる）</td></tr>
           </tbody>
         </table>
       </div>
@@ -3360,14 +3410,17 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">Aspect</th><th scope="col">Existing way</th><th scope="col">LikeC4</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">What you write</th><td>One <code>.mmd</code> (Mermaid) or <code>.json</code> (AWS architecture diagram) per diagram</td><td>One model of the system in <code>.c4</code>. Each diagram is chosen with a view</td></tr>
-            <tr><th scope="row" class="nowrap">Good for</th><td>One or two diagrams. Diagrams with AWS icons</td><td>Many diagrams of the same system. Keeping the model with the design document</td></tr>
-            <tr><th scope="row" class="nowrap">What readers can do</th><td>Enlarge the diagram</td><td>Select a box to see its details. Switch from the overall view to the inside view. In the enlarged frame, also use the relationships view, the details card, and the step-by-step walkthrough of sequence diagrams</td></tr>
+            <tr><th scope="row" class="nowrap">What you write</th><td>One <code>.mmd</code> (Mermaid) or <code>.json</code> (AWS architecture diagram) per diagram</td><td>One model of the system in <code>.c4</code>, with each diagram chosen as a view</td></tr>
+            <tr><th scope="row" class="nowrap">Good for</th><td>One or two diagrams, or diagrams with AWS icons</td><td>Many diagrams of the same system, or keeping the model with the design document</td></tr>
+            <tr><th scope="row" class="nowrap">What readers can do</th><td>Enlarge the diagram</td><td>Select a box to see its details, or switch from the overall view to the inside view</td></tr>
             <tr><th scope="row" class="nowrap">Tools needed</th><td>Only the skill's packages</td><td>LikeC4 as well (installed once, about 190MB)</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n lang="ja">次の4つの図は design-doc の例と同じ会議室予約システムを、1つの LikeC4 のモデルから描いたものである。</p>
+      <p data-i18n lang="ja">LikeC4 の図は、拡大の枠の中で、関係の図・詳細の枠・シーケンス図の手順を追う見方も使える。</p>
+      <p data-i18n lang="en">In the enlarged frame, LikeC4 diagrams also offer the relationships view, the details card, and the step-by-step walkthrough of sequence diagrams.</p>
+      
+<p data-i18n lang="ja">次の4つの図は design-doc の例と同じ会議室予約システムを、1つの LikeC4 のモデルから描いたものである。</p>
       <p data-i18n lang="en">The next four figures draw the same meeting room reservation system as the design-doc example, from one LikeC4 model.</p>
 
       <p data-i18n lang="ja">図7は、はじめにシステムの全体を出す。箱を押すと、図の下にその箱の説明とつながりが出る。右上に印がある「会議室予約システム」の箱は、詳細の「中の図を見る」で、中の画面・API・データベースの図に切り替わる。図の上の「戻る」で、全体の図に戻る。</p>
@@ -5854,36 +5907,60 @@ yomiyasu" data-shape="rectangle">
       </div>
 
       <h2 id="slides-features"><span data-i18n lang="ja">4.1 できること</span><span data-i18n lang="en">4.1 What it can do</span></h2>
-      <div class="table-wrap" data-i18n lang="ja">
-        <table class="data">
-          <thead><tr><th scope="col">種類</th><th scope="col">できること</th></tr></thead>
-          <tbody>
-            <tr><th scope="row" class="nowrap">テーマ</th><td>dads（標準。report-html と同じ色と書体）・dads-gen・dads-gen-puvi・navy-gold・soft-shadow・glass の6つ。glass は淡い青灰の背景にすりガラスのカードを浮かせ、表紙と章の区切りに、キーカラーから作った光のにじみを置く。キーカラーだけを替えても、表紙と章の区切りは淡い背景のままになる。決めた2色と書体から、新しいテーマも作れる。テーマはそのままで、キーカラーだけを report-html と同じカラーパレットに替えることもできる。色の値は OKLCH で書く</td></tr>
-            <tr><th scope="row" class="nowrap">表紙と章の区切り</th><td>グレイングラデーションにできる。標準は淡い背景で、暗い背景も選べる。色はキーカラーから作るか、report-html と同じ10組から選ぶ</td></tr>
-            <tr><th scope="row" class="nowrap">グランドルール</th><td>1枚に1つのメッセージ。色は黒と2色だけ（グレイングラデーションの表紙と章の区切りの背景は例外）。本文は 48px で、最小 36px。AI が作りがちな形（見出しの頭の「論点4：」のような接頭辞、頭に 0 を付けた番号など）も避ける</td></tr>
-            <tr><th scope="row" class="nowrap">構成</th><td>ピラミッドで組み、1枚ずつの見出しと型を並べた表（ストーリーボード）を見せてから作る。判断してもらう資料には、想定質問への答えを補足資料として付ける</td></tr>
-            <tr><th scope="row" class="nowrap">型と図</th><td>ワイヤーフレームの 83型から、目的に合う1枚の組み立て方を選べる。うち 45型は見本がある。グラフと、関係や流れの図は、スライドに書いたデータから描く。段組み・流れの見出しの上と、関係図・循環・ビジネスモデルのノードには、アイコン（Material Symbols から選んだ 172 個）を置ける。数字には増減のバッジを付けられ、1つの値を上限や目標と比べるときは目盛りのメーターを使う。構成図は LikeC4 でも描ける。スライドでは、箱を横1列に4つまで並べる</td></tr>
-            <tr><th scope="row" class="nowrap">配る資料</th><td>事前に配る資料は、文字を小さくした大きさで作れる。それでも、どの文字も 28px（14pt）より小さくしない</td></tr>
-            <tr><th scope="row" class="nowrap">発表</th><td>キーで送る、1枚の中で順に出す、要素を1つずつ強調する、発表者の画面、印刷で PDF にする。コードは、マウスを乗せると右上に出るボタンでコピーできる。画面の下の操作パネルと、コードの書き換わりを動かして見せる機能は、資料に合うときに、Claude がファイルの大きさを添えて入れるかを聞く</td></tr>
-            <tr><th scope="row" class="nowrap">確認と共有</th><td>全部のスライドを画像にして、小さい文字・テーマにない色・足りないコントラストを調べる。グレイングラデーションの上の文字は、文字を消して写した画像の明るさで測る。頼めば Artifact にして共有できる</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="table-wrap" data-i18n lang="en">
-        <table class="data">
-          <thead><tr><th scope="col">Type</th><th scope="col">What it can do</th></tr></thead>
-          <tbody>
-            <tr><th scope="row" class="nowrap">Themes</th><td>Six themes: dads (the default, with the same colors and fonts as report-html), dads-gen, dads-gen-puvi, navy-gold, soft-shadow, and glass. glass floats frosted-glass cards on a pale blue-gray background, and puts a glow made from the key color on the cover and section slides. When only the key color is changed, the cover and section slides keep the pale background. You can also make a new theme from two chosen colors and a font. You can also keep the theme and change only the key color to the same color palettes as report-html. Color values are written in OKLCH</td></tr>
-            <tr><th scope="row" class="nowrap">Cover and section slides</th><td>Can use a grain gradient. The default is a pale background, and a dark background is also available. The colors are made from the key color or picked from the same 10 sets as report-html</td></tr>
-            <tr><th scope="row" class="nowrap">Ground rules</th><td>One message per slide. Only black and two colors (the background of grain gradient cover and section slides is an exception). Body text is 48px, with a minimum of 36px. It also avoids patterns that AI tends to make (label prefixes at the start of a heading, such as "Point 4:", numbers with a leading 0, and so on)</td></tr>
-            <tr><th scope="row" class="nowrap">Structure</th><td>Builds the structure as a pyramid and shows a table of each slide's heading and type (a storyboard) before making the slides. For material that asks for a decision, it adds answers to expected questions as an appendix</td></tr>
-            <tr><th scope="row" class="nowrap">Types and charts</th><td>You can choose how to compose a slide for your purpose from 83 wireframe types. 45 of them have samples. Charts and relationship or flow diagrams are drawn from data written in the slide. Icons (172 picked from Material Symbols) can be placed above the headings of columns and flow steps, and on the nodes of relationship, cycle, and business model diagrams. Numbers can have change badges, and a meter with a scale compares one value against a limit or target. Architecture diagrams can also be drawn with LikeC4. On slides, place at most four boxes in one row</td></tr>
-            <tr><th scope="row" class="nowrap">Handouts</th><td>Handouts distributed in advance can be made with smaller text. Even then, no text is smaller than 28px (14pt)</td></tr>
-            <tr><th scope="row" class="nowrap">Presenting</th><td>Advance with keys, reveal items in order within a slide, emphasize items one at a time, use a presenter view, and print to PDF. Code can be copied with a button that appears at its top right when you hover over it. For an on-screen control panel and animated code changes, Claude asks whether to add them, with the file size, when they suit the material</td></tr>
-            <tr><th scope="row" class="nowrap">Checks and sharing</th><td>Renders all slides as images and checks for small text, colors not in the theme, and insufficient contrast. Text on a grain gradient is measured against the brightness of an image taken with the text hidden. On request, the slides can be shared as an Artifact</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <p data-i18n lang="ja">slide-html でできることを、次の8種類に分けて書く。</p>
+      <p data-i18n lang="en">What slide-html can do is described below in 8 areas.</p>
+
+      <h3 id="slides-features-themes"><span data-i18n lang="ja">4.1.1 テーマ</span><span data-i18n lang="en">4.1.1 Themes</span></h3>
+      <p data-i18n lang="ja">テーマは、dads（標準。report-html と同じ色と書体）・dads-gen・dads-gen-puvi・navy-gold・soft-shadow・glass の6つから選べる。glass は淡い青灰の背景にすりガラスのカードを浮かせ、表紙と章の区切りに、キーカラーから作った光のにじみを置く。キーカラーだけを替えても、表紙と章の区切りは淡い背景のままになる。</p>
+      <p data-i18n lang="ja">決めた2色と書体から、新しいテーマも作れる。テーマはそのままで、キーカラーだけを report-html と同じカラーパレットに替えることもできる。色の値は OKLCH で書く。</p>
+      <p data-i18n lang="en">You can choose from six themes: dads (the default, with the same colors and fonts as report-html), dads-gen, dads-gen-puvi, navy-gold, soft-shadow, and glass. glass floats frosted-glass cards on a pale blue-gray background, and puts a glow made from the key color on the cover and section slides. When only the key color is changed, the cover and section slides keep the pale background.</p>
+      <p data-i18n lang="en">You can also make a new theme from two chosen colors and a font. You can also keep the theme and change only the key color to the same color palettes as report-html. Color values are written in OKLCH.</p>
+
+      <h3 id="slides-features-cover-and-section-slides"><span data-i18n lang="ja">4.1.2 表紙と章の区切り</span><span data-i18n lang="en">4.1.2 Cover and section slides</span></h3>
+      <p data-i18n lang="ja">表紙と章の区切りは、グレイングラデーションにできる。標準は淡い背景で、暗い背景も選べる。色はキーカラーから作るか、report-html と同じ10組から選ぶ。</p>
+      <p data-i18n lang="en">Cover and section slides can use a grain gradient. The default is a pale background, and a dark background is also available. The colors are made from the key color or picked from the same 10 sets as report-html.</p>
+
+      <h3 id="slides-features-ground-rules"><span data-i18n lang="ja">4.1.3 グランドルール</span><span data-i18n lang="en">4.1.3 Ground rules</span></h3>
+      <p data-i18n lang="ja">1枚には、メッセージを1つだけ書く。色は黒と2色だけを使う（グレイングラデーションの表紙と章の区切りの背景は例外）。本文は 48px にし、小さくても 36px にする。AI が作りがちな形（見出しの頭の「論点4：」のような接頭辞、頭に 0 を付けた番号など）も避ける。</p>
+      <p data-i18n lang="en">Each slide carries only one message. Only black and two colors are used (the background of grain gradient cover and section slides is an exception). Body text is 48px, and never smaller than 36px. It also avoids patterns that AI tends to make (label prefixes at the start of a heading, such as "Point 4:", numbers with a leading 0, and so on).</p>
+
+      <h3 id="slides-features-structure"><span data-i18n lang="ja">4.1.4 構成</span><span data-i18n lang="en">4.1.4 Structure</span></h3>
+      <p data-i18n lang="ja">ピラミッドで組み、1枚ずつの見出しと型を並べた表（ストーリーボード）を見せてから作る。判断してもらう資料には、想定質問への答えを補足資料として付ける。</p>
+      <p data-i18n lang="en">Builds the structure as a pyramid and shows a table of each slide's heading and type (a storyboard) before making the slides. For material that asks for a decision, it adds answers to expected questions as an appendix.</p>
+
+      <h3 id="slides-features-types-and-charts"><span data-i18n lang="ja">4.1.5 型と図</span><span data-i18n lang="en">4.1.5 Types and charts</span></h3>
+      <p data-i18n lang="ja">ワイヤーフレームの 83型から、目的に合う1枚の組み立て方を選べる。うち 45型は見本がある。</p>
+      <p data-i18n lang="ja">グラフと、関係や流れの図は、スライドに書いたデータから描く。段組み・流れの見出しの上と、関係図・循環・ビジネスモデルのノードには、アイコン（Material Symbols から選んだ 172 個）を置ける。数字には増減のバッジを付けられ、1つの値を上限や目標と比べるときは目盛りのメーターを使う。構成図は LikeC4 でも描ける。スライドでは、箱を横1列に4つまで並べる。</p>
+      <p data-i18n lang="en">You can choose how to compose a slide for your purpose from 83 wireframe types. 45 of them have samples.</p>
+      <p data-i18n lang="en">Charts and relationship or flow diagrams are drawn from data written in the slide. Icons (172 picked from Material Symbols) can be placed above the headings of columns and flow steps, and on the nodes of relationship, cycle, and business model diagrams. Numbers can have change badges, and a meter with a scale compares one value against a limit or target. Architecture diagrams can also be drawn with LikeC4. On slides, place at most four boxes in one row.</p>
+
+      <h3 id="slides-features-handouts"><span data-i18n lang="ja">4.1.6 配る資料</span><span data-i18n lang="en">4.1.6 Handouts</span></h3>
+      <p data-i18n lang="ja">事前に配る資料は、文字を小さくした大きさで作れる。それでも、どの文字も 28px（14pt）より小さくしない。</p>
+      <p data-i18n lang="en">Handouts distributed in advance can be made with smaller text. Even then, no text is smaller than 28px (14pt).</p>
+
+      <h3 id="slides-features-presenting"><span data-i18n lang="ja">4.1.7 発表</span><span data-i18n lang="en">4.1.7 Presenting</span></h3>
+      <p data-i18n lang="ja">発表のときに使える機能は、次の5つ。</p>
+      <ul data-i18n lang="ja">
+        <li>キーでスライドを送る</li>
+        <li>1枚の中で要素を順に出す</li>
+        <li>要素を1つずつ強調する</li>
+        <li>発表者の画面を出す</li>
+        <li>印刷して PDF にする</li>
+      </ul>
+      <p data-i18n lang="ja">コードは、マウスを乗せると右上に出るボタンでコピーできる。画面の下の操作パネルと、コードの書き換わりを動かして見せる機能は、資料に合うときに、Claude がファイルの大きさを添えて入れるかを聞く。</p>
+      <p data-i18n lang="en">The following five functions are available when presenting.</p>
+      <ul data-i18n lang="en">
+        <li>Advance slides with keys</li>
+        <li>Reveal items in order within a slide</li>
+        <li>Emphasize items one at a time</li>
+        <li>Show a presenter view</li>
+        <li>Print to PDF</li>
+      </ul>
+      <p data-i18n lang="en">Code can be copied with a button that appears at its top right when you hover over it. For an on-screen control panel and animated code changes, Claude asks whether to add them, with the file size, when they suit the material.</p>
+
+      <h3 id="slides-features-checks-and-sharing"><span data-i18n lang="ja">4.1.8 確認と共有</span><span data-i18n lang="en">4.1.8 Checks and sharing</span></h3>
+      <p data-i18n lang="ja">全部のスライドを画像にして、小さい文字・テーマにない色・足りないコントラストを調べる。グレイングラデーションの上の文字は、文字を消して写した画像の明るさで測る。頼めば Artifact にして共有できる。</p>
+      <p data-i18n lang="en">Renders all slides as images and checks for small text, colors not in the theme, and insufficient contrast. Text on a grain gradient is measured against the brightness of an image taken with the text hidden. On request, the slides can be shared as an Artifact.</p>
 
       <h2 id="slides-requests"><span data-i18n lang="ja">4.2 頼み方</span><span data-i18n lang="en">4.2 How to ask</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
@@ -5942,7 +6019,7 @@ yomiyasu" data-shape="rectangle">
           <thead><tr><th scope="col">文書</th><th scope="col">元のファイル</th><th scope="col">人への見せ方</th><th scope="col">AI への渡し方</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">ADR</th><td><code>docs/adr/</code> の Markdown</td><td>Artifact でレビューしてもらう</td><td>Markdown のパスを渡す</td></tr>
-            <tr><th scope="row" class="nowrap">設計の説明</th><td><code>docs/design/</code> の Markdown と、<code>docs/architecture/</code> の LikeC4 のモデル</td><td>Artifact と LikeC4 の構成図</td><td>Markdown と <code>.c4</code> のパスを渡す。構成は LikeC4 の MCP サーバーで問い合わせる</td></tr>
+            <tr><th scope="row" class="nowrap">設計の説明</th><td><code>docs/design/</code> の Markdown と、<code>docs/architecture/</code> の LikeC4 のモデル</td><td>Artifact と LikeC4 の構成図</td><td>Markdown と <code>.c4</code> のパスを渡し、構成は LikeC4 の MCP サーバーで問い合わせる</td></tr>
             <tr><th scope="row" class="nowrap">PR の土台</th><td>PR の説明文</td><td>必要なら Artifact を添える</td><td><code>gh pr view</code> で読む</td></tr>
             <tr><th scope="row" class="nowrap">変更の理由</th><td>コミットメッセージ</td><td>GitHub の履歴</td><td><code>git log</code> で読む</td></tr>
             <tr><th scope="row" class="nowrap">置き場所と直し方</th><td>README・CLAUDE.md</td><td>そのまま読む</td><td>作業の初めに読む</td></tr>
@@ -5954,7 +6031,7 @@ yomiyasu" data-shape="rectangle">
           <thead><tr><th scope="col">Document</th><th scope="col">Source file</th><th scope="col">Shown to people as</th><th scope="col">Handed to AI as</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">ADR</th><td>Markdown in <code>docs/adr/</code></td><td>An Artifact for review</td><td>The path of the Markdown</td></tr>
-            <tr><th scope="row" class="nowrap">Design explanation</th><td>Markdown in <code>docs/design/</code> and the LikeC4 model in <code>docs/architecture/</code></td><td>An Artifact and LikeC4 architecture diagrams</td><td>The paths of the Markdown and the <code>.c4</code> files. Ask the LikeC4 MCP server about the structure</td></tr>
+            <tr><th scope="row" class="nowrap">Design explanation</th><td>Markdown in <code>docs/design/</code> and the LikeC4 model in <code>docs/architecture/</code></td><td>An Artifact and LikeC4 architecture diagrams</td><td>The paths of the Markdown and the <code>.c4</code> files, plus questions to the LikeC4 MCP server about the structure</td></tr>
             <tr><th scope="row" class="nowrap">PR groundwork</th><td>The PR description</td><td>An Artifact attached when needed</td><td>Read with <code>gh pr view</code></td></tr>
             <tr><th scope="row" class="nowrap">Reasons for changes</th><td>Commit messages</td><td>The history on GitHub</td><td>Read with <code>git log</code></td></tr>
             <tr><th scope="row">Where things are</th><td>README and CLAUDE.md</td><td>Read as is</td><td>Read at the start of the work</td></tr>
@@ -6066,9 +6143,9 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">リポジトリ yasmro/doc-skills を読む権限</th><td class="nowrap">必須</td><td>リポジトリは非公開</td></tr>
             <tr><th scope="row">Claude Code</th><td class="nowrap">必須</td><td>スキルを使う</td></tr>
             <tr><th scope="row">Node.js 20.6 以上</th><td><span class="nowrap">report-html・</span><span class="nowrap">slide-html で必須</span></td><td>図を描く、画像にして確かめる</td></tr>
-            <tr><th scope="row">Google Chrome か Edge</th><td><span class="nowrap">report-html・</span><span class="nowrap">slide-html で必須</span></td><td>画像にして確かめる。どちらもなければ <code>npx playwright-core install chromium</code> で Chromium を入れる</td></tr>
-            <tr><th scope="row">LikeC4 1.61.1</th><td>LikeC4 で構成図を描くときだけ</td><td>初めに1回だけ npm のキャッシュに入れる（約 190MB）。入っていなければ、Claude が入れてよいかを聞く</td></tr>
-            <tr><th scope="row">スキル natural-japanese・yomiyasu</th><td class="nowrap">あれば使う</td><td>writing が本文を書き、推敲するときに使う。なければ、その段を Claude がスキルなしで行い、そのことを報告に書く</td></tr>
+            <tr><th scope="row">Google Chrome か Edge</th><td><span class="nowrap">report-html・</span><span class="nowrap">slide-html で必須</span></td><td>画像にして確かめる</td></tr>
+            <tr><th scope="row">LikeC4 1.61.1</th><td>LikeC4 で構成図を描くときだけ</td><td>構成図を描く</td></tr>
+            <tr><th scope="row">スキル natural-japanese・yomiyasu</th><td class="nowrap">あれば使う</td><td>writing が本文を書き、推敲するときに使う</td></tr>
             <tr><th scope="row">claude.ai のアカウントでログインした Claude Code</th><td class="nowrap">あれば使う</td><td>Artifact で共有する</td></tr>
           </tbody>
         </table>
@@ -6080,15 +6157,29 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">Read access to the yasmro/doc-skills repository</th><td class="nowrap">Required</td><td>The repository is private</td></tr>
             <tr><th scope="row">Claude Code</th><td class="nowrap">Required</td><td>Using the skills</td></tr>
             <tr><th scope="row">Node.js 20.6 or later</th><td>Required for <span class="nowrap">report-html</span> and <span class="nowrap">slide-html</span></td><td>Drawing diagrams and checking with images</td></tr>
-            <tr><th scope="row">Google Chrome or Edge</th><td>Required for <span class="nowrap">report-html</span> and <span class="nowrap">slide-html</span></td><td>Checking with images. If you have neither, install Chromium with <code>npx playwright-core install chromium</code></td></tr>
-            <tr><th scope="row">LikeC4 1.61.1</th><td>Only when drawing architecture diagrams with LikeC4</td><td>Installed once in the npm cache (about 190MB). If it is missing, Claude asks whether it may install it</td></tr>
-            <tr><th scope="row">The natural-japanese and yomiyasu skills</th><td class="nowrap">Used if available</td><td>writing uses them to write and polish the body. Without them, Claude does those steps without the skills and says so in its report</td></tr>
+            <tr><th scope="row">Google Chrome or Edge</th><td>Required for <span class="nowrap">report-html</span> and <span class="nowrap">slide-html</span></td><td>Checking with images</td></tr>
+            <tr><th scope="row">LikeC4 1.61.1</th><td>Only when drawing architecture diagrams with LikeC4</td><td>Drawing architecture diagrams</td></tr>
+            <tr><th scope="row">The natural-japanese and yomiyasu skills</th><td class="nowrap">Used if available</td><td>writing uses them to write and polish the body</td></tr>
             <tr><th scope="row">Claude Code signed in with a claude.ai account</th><td class="nowrap">Used if available</td><td>Sharing as an Artifact</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="setup-install"><span data-i18n lang="ja">6.2 入れ方</span><span data-i18n lang="en">6.2 Installation</span></h2>
+      <p data-i18n lang="ja">表のものがないときの扱いは、次のとおり。</p>
+      <ul data-i18n lang="ja">
+        <li>Chrome も Edge もなければ、<code>npx playwright-core install chromium</code> で Chromium を入れる</li>
+        <li>LikeC4 が入っていなければ、Claude が入れてよいかを聞く（npm のキャッシュに約 190MB を、初めの1回だけ入れる）</li>
+        <li>natural-japanese と yomiyasu がなければ、その作業を Claude がスキルなしで行い、そのことを報告に書く</li>
+      </ul>
+      <p data-i18n lang="en">If something in the table is missing, it is handled as follows.</p>
+      <ul data-i18n lang="en">
+        <li>If you have neither Chrome nor Edge, install Chromium with <code>npx playwright-core install chromium</code></li>
+        <li>If LikeC4 is missing, Claude asks whether it may install it (about 190MB in the npm cache, installed only once)</li>
+        <li>Without natural-japanese and yomiyasu, Claude does that work without the skills and says so in its report</li>
+      </ul>
+      
+      
+<h2 id="setup-install"><span data-i18n lang="ja">6.2 入れ方</span><span data-i18n lang="en">6.2 Installation</span></h2>
       <p data-i18n lang="ja">次のコマンドでリポジトリを置き、4つのスキルへリンクを張る。リポジトリの置き場所 <code>~/src/doc-skills</code> は好きな場所に変えてよい。</p>
       <p data-i18n lang="en">The following commands put the repository on your machine and create links to the four skills. You can change the repository location <code>~/src/doc-skills</code> to anywhere you like.</p>
 <pre><code class="language-bash" data-colored="bash 3d6f982b"><span class="t-key">git </span>clone git@github.com:yasmro/doc-skills.git ~/src/doc-skills
@@ -6129,10 +6220,10 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">要点</th><td><code class="nowrap">.summary</code></td><td>節の結論を書く。1節に1つだけ置く。このページの頭にあるのが見本</td></tr>
-            <tr><th scope="row" class="nowrap">補足</th><td><code class="nowrap">.note</code></td><td>本筋から外れる情報を書く。ラベルの頭にアイコン（<code>info</code>）を置ける</td></tr>
-            <tr><th scope="row" class="nowrap">注意</th><td><code class="nowrap">.note.note-warning</code></td><td>読み手が作業の前に知っておくべきことを書く。ラベルの頭にアイコン（<code>warning</code>）を置ける</td></tr>
-            <tr><th scope="row" class="nowrap">開閉</th><td><code class="nowrap">&lt;details class="details"&gt;</code></td><td>読み飛ばしてよいまとまり（計測の手順、よくある質問、ログなど）をたたんでおく。結論と注意はたたまない</td></tr>
+            <tr><th scope="row" class="nowrap">要点</th><td><code class="nowrap">.summary</code></td><td>節の結論を書き、1節に1つだけ置く</td></tr>
+            <tr><th scope="row" class="nowrap">補足</th><td><code class="nowrap">.note</code></td><td>本筋から外れる情報を書く（ラベルの頭にアイコン <code>info</code> を置ける）</td></tr>
+            <tr><th scope="row" class="nowrap">注意</th><td><code class="nowrap">.note.note-warning</code></td><td>読み手が作業の前に知っておくべきことを書く（ラベルの頭にアイコン <code>warning</code> を置ける）</td></tr>
+            <tr><th scope="row" class="nowrap">開閉</th><td><code class="nowrap">&lt;details class="details"&gt;</code></td><td>結論と注意を除く、読み飛ばしてよいまとまり（計測の手順、よくある質問、ログなど）をたたむ</td></tr>
           </tbody>
         </table>
       </div>
@@ -6140,15 +6231,15 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">Component</th><th scope="col">How to write</th><th scope="col">When to use</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">Summary</th><td><code class="nowrap">.summary</code></td><td>Write the conclusion of a section. Use only one per section. The one at the top of this page is a sample</td></tr>
-            <tr><th scope="row" class="nowrap">Note</th><td><code class="nowrap">.note</code></td><td>Write information that is off the main thread. An icon (<code>info</code>) can be placed at the start of the label</td></tr>
-            <tr><th scope="row" class="nowrap">Caution</th><td><code class="nowrap">.note.note-warning</code></td><td>Write what the reader should know before doing the work. An icon (<code>warning</code>) can be placed at the start of the label</td></tr>
-            <tr><th scope="row" class="nowrap">Collapsible section</th><td><code class="nowrap">&lt;details class="details"&gt;</code></td><td>Fold away parts that can be skipped (measurement steps, FAQs, logs, and so on). Do not fold away conclusions or cautions</td></tr>
+            <tr><th scope="row" class="nowrap">Summary</th><td><code class="nowrap">.summary</code></td><td>Write the conclusion of a section, using only one per section</td></tr>
+            <tr><th scope="row" class="nowrap">Note</th><td><code class="nowrap">.note</code></td><td>Write information that is off the main thread (an <code>info</code> icon can be placed at the start of the label)</td></tr>
+            <tr><th scope="row" class="nowrap">Caution</th><td><code class="nowrap">.note.note-warning</code></td><td>Write what the reader should know before doing the work (a <code>warning</code> icon can be placed at the start of the label)</td></tr>
+            <tr><th scope="row" class="nowrap">Collapsible section</th><td><code class="nowrap">&lt;details class="details"&gt;</code></td><td>Fold away parts that can be skipped (measurement steps, FAQs, logs, and so on), but not conclusions or cautions</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n lang="ja">見本として、補足・注意・開閉を次に置く。</p>
-      <p data-i18n lang="en">As samples, a note, a caution, and a collapsible section follow.</p>
+      <p data-i18n lang="ja">見本として、補足・注意・開閉を次に置く。要点の見本は、このページの頭にある。</p>
+      <p data-i18n lang="en">As samples, a note, a caution, and a collapsible section follow. The summary sample is at the top of this page.</p>
       <div class="note" data-i18n lang="ja">
         <span class="note-label"><span class="icon" data-icon="info"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M459.54-290h45.38v-230h-45.38v230Zm39.73-301.56q7.96-7.57 7.96-19.05 0-11.95-7.85-19.9-7.85-7.95-19.36-7.95-11.9 0-19.58 7.95-7.67 7.95-7.67 19.9 0 11.48 7.94 19.05 7.95 7.56 19.27 7.56 11.33 0 19.29-7.56ZM480.33-100q-78.95 0-147.89-29.92-68.95-29.92-120.76-81.71-51.81-51.79-81.75-120.78Q100-401.39 100-480.43q0-78.66 29.92-147.87 29.92-69.21 81.71-120.52 51.79-51.31 120.78-81.25Q401.39-860 480.43-860q78.66 0 147.87 29.92 69.21 29.92 120.52 81.21 51.31 51.29 81.25 120.63Q860-558.9 860-480.33q0 78.95-29.92 147.89-29.92 68.95-81.21 120.57-51.29 51.63-120.63 81.75Q558.9-100 480.33-100Zm.17-45.39q139.19 0 236.65-97.76 97.46-97.77 97.46-237.35 0-139.19-97.27-236.65-97.27-97.46-237.34-97.46-139.08 0-236.85 97.27-97.76 97.27-97.76 237.34 0 139.08 97.76 236.85 97.77 97.76 237.35 97.76ZM480-480Z"/></svg></span>補足</span>
         <p>部品の見た目は template.html の CSS に入っている。資料を作るときは template.html をコピーして使う。</p>
@@ -6179,10 +6270,10 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">表</th><td><code class="nowrap">.table-wrap</code> ＞ <code class="nowrap">table.data</code></td><td>いくつかの項目を、同じ観点で比べる。数の列は右に寄せ（<code>.num</code>）、推奨の列は <code>.is-recommended</code> で塗って「推奨」のラベルを付ける</td></tr>
-            <tr><th scope="row" class="nowrap">チェックリスト</th><td><code class="nowrap">&lt;ul class="checklist"&gt;</code></td><td>済んだかどうかを並べる。済んだ項目には <code>checked</code> を付ける</td></tr>
+            <tr><th scope="row" class="nowrap">表</th><td><code class="nowrap">.table-wrap</code> ＞ <code class="nowrap">table.data</code></td><td>いくつかの項目を、同じ観点で比べる</td></tr>
+            <tr><th scope="row" class="nowrap">チェックリスト</th><td><code class="nowrap">&lt;ul class="checklist"&gt;</code></td><td>済んだかどうかを並べ、済んだ項目には <code>checked</code> を付ける</td></tr>
             <tr><th scope="row" class="nowrap">丸数字の手順</th><td><code class="nowrap">&lt;ol class="circled"&gt;</code></td><td>図の中の ① などと合わせて読む手順を、図の下に書く</td></tr>
-            <tr><th scope="row" class="nowrap">数字</th><td><code class="nowrap">.kpis</code> ＞ <code class="nowrap">.kpi</code></td><td>大事な数字を 2〜4 個並べる。どの数字にも比べる相手（前の値・目標）を書き、増減は <code>.kpi-delta</code> のバッジにする</td></tr>
+            <tr><th scope="row" class="nowrap">数字</th><td><code class="nowrap">.kpis</code> ＞ <code class="nowrap">.kpi</code></td><td>大事な数字を 2〜4 個、それぞれ比べる相手（前の値・目標）と一緒に並べる</td></tr>
             <tr><th scope="row" class="nowrap">メーター</th><td><code class="nowrap">ul.meters</code></td><td>1つの値を、決まった範囲の目盛りの上に置き、上限や目標の印と比べる</td></tr>
           </tbody>
         </table>
@@ -6191,15 +6282,26 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">Component</th><th scope="col">How to write</th><th scope="col">When to use</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">Table</th><td><code class="nowrap">.table-wrap</code> &gt; <code class="nowrap">table.data</code></td><td>Compare several items from the same viewpoints. Right-align number columns (<code>.num</code>), and shade the recommended column with <code>.is-recommended</code> and add a "Recommended" label</td></tr>
-            <tr><th scope="row" class="nowrap">Checklist</th><td><code class="nowrap">&lt;ul class="checklist"&gt;</code></td><td>List whether things are done. Add <code>checked</code> to items that are done</td></tr>
+            <tr><th scope="row" class="nowrap">Table</th><td><code class="nowrap">.table-wrap</code> &gt; <code class="nowrap">table.data</code></td><td>Compare several items from the same viewpoints</td></tr>
+            <tr><th scope="row" class="nowrap">Checklist</th><td><code class="nowrap">&lt;ul class="checklist"&gt;</code></td><td>List whether things are done, adding <code>checked</code> to items that are done</td></tr>
             <tr><th scope="row" class="nowrap">Circled-number steps</th><td><code class="nowrap">&lt;ol class="circled"&gt;</code></td><td>Write steps below a figure, to be read together with ① and so on in the figure</td></tr>
-            <tr><th scope="row" class="nowrap">Numbers</th><td><code class="nowrap">.kpis</code> &gt; <code class="nowrap">.kpi</code></td><td>Show 2–4 important numbers side by side. Give each number something to compare against (a previous value or a target), and show changes with a <code>.kpi-delta</code> badge</td></tr>
+            <tr><th scope="row" class="nowrap">Numbers</th><td><code class="nowrap">.kpis</code> &gt; <code class="nowrap">.kpi</code></td><td>Show 2–4 important numbers side by side, each with something to compare against (a previous value or a target)</td></tr>
             <tr><th scope="row" class="nowrap">Meter</th><td><code class="nowrap">ul.meters</code></td><td>Place one value on a scale with a fixed range, and compare it with a mark for a limit or target</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n lang="ja">見本として、表・チェックリスト・丸数字の手順を次に置く。表は template.html の見本と同じ中身にした。</p>
+      <p data-i18n lang="ja">表と数字には、次の決まりもある。</p>
+      <ul data-i18n lang="ja">
+        <li>表: 数の列は <code>.num</code> で右に寄せ、推奨の列は <code>.is-recommended</code> で塗って「推奨」のラベルを付ける</li>
+        <li>数字: 増減は <code>.kpi-delta</code> のバッジにする</li>
+      </ul>
+      <p data-i18n lang="en">Tables and numbers also follow these rules.</p>
+      <ul data-i18n lang="en">
+        <li>Tables: right-align number columns with <code>.num</code>, and shade the recommended column with <code>.is-recommended</code> and add a "Recommended" label</li>
+        <li>Numbers: show changes with a <code>.kpi-delta</code> badge</li>
+      </ul>
+      
+<p data-i18n lang="ja">見本として、表・チェックリスト・丸数字の手順を次に置く。表は template.html の見本と同じ中身にした。</p>
       <p data-i18n lang="en">As samples, a table, a checklist, and circled-number steps follow. The table has the same content as the sample in template.html.</p>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
@@ -6281,12 +6383,12 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">優先度</th><td><code class="nowrap">.badge.badge-p0</code>・<code class="nowrap">-p1</code>・<code class="nowrap">-p2</code></td><td>優先度を P0・P1・P2 の文字で示す。番号や種類には使わない</td></tr>
+            <tr><th scope="row" class="nowrap">優先度</th><td><code class="nowrap">.badge.badge-p0</code>・<code class="nowrap">-p1</code>・<code class="nowrap">-p2</code></td><td>優先度を P0・P1・P2 の文字で示し、番号や種類には使わない</td></tr>
             <tr><th scope="row" class="nowrap">状態</th><td><code class="nowrap">.status</code>・<code class="nowrap">.status-done</code>・<code class="nowrap">.status-doing</code></td><td>「未着手」「対応中」「修正済み」などの状態を、文字で示す</td></tr>
-            <tr><th scope="row" class="nowrap">文中の要素</th><td><code class="nowrap">em</code>・<code class="nowrap">mark</code>・<code class="nowrap">kbd</code>・<code class="nowrap">abbr</code>・<code class="nowrap">del</code>・<code class="nowrap">ins</code>・<code class="nowrap">q</code>・<code class="nowrap">blockquote</code>・<code class="nowrap">dl</code>・<code class="nowrap">hr</code></td><td>強調（傍点）、蛍光ペン、キー、略語、削除と追加、引用、定義、区切りに使う</td></tr>
-            <tr><th scope="row" class="nowrap">コード</th><td><code class="nowrap">&lt;pre&gt;&lt;code class="language-…"&gt;</code></td><td>コードを書く。<code>code-colors.mjs</code> で、言語の文法どおりの色を付ける</td></tr>
-            <tr><th scope="row" class="nowrap">コードのコピー</th><td><span class="nowrap">スクリプトが作る</span></td><td>コードの右上に、コピーのボタン（アイコンだけ）が付く。押すと、コードをクリップボードに入れ、アイコンが2秒だけチェックに替わる</td></tr>
-            <tr><th scope="row" class="nowrap">題名の下の補足</th><td><code class="nowrap">.meta</code></td><td>出典・読んだ版・進み具合などを書く。一覧のページの題名の下にあるのが見本</td></tr>
+            <tr><th scope="row" class="nowrap">文中の要素</th><td>表の下の一覧</td><td>語句や段落に、強調・引用などの意味を付ける</td></tr>
+            <tr><th scope="row" class="nowrap">コード</th><td><code class="nowrap">&lt;pre&gt;&lt;code class="language-…"&gt;</code></td><td>コードを書き、<code>code-colors.mjs</code> で言語の文法どおりの色を付ける</td></tr>
+            <tr><th scope="row" class="nowrap">コードのコピー</th><td><span class="nowrap">スクリプトが作る</span></td><td>コードの右上のボタン（アイコンだけ）で、コードをクリップボードに入れる</td></tr>
+            <tr><th scope="row" class="nowrap">題名の下の補足</th><td><code class="nowrap">.meta</code></td><td>出典・読んだ版・進み具合などを書く（見本は一覧のページの題名の下）</td></tr>
           </tbody>
         </table>
       </div>
@@ -6294,17 +6396,58 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">Component</th><th scope="col">How to write</th><th scope="col">When to use</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">Priority</th><td><code class="nowrap">.badge.badge-p0</code>, <code class="nowrap">-p1</code>, <code class="nowrap">-p2</code></td><td>Show priority with the text P0, P1, or P2. Do not use it for numbers or types</td></tr>
+            <tr><th scope="row" class="nowrap">Priority</th><td><code class="nowrap">.badge.badge-p0</code>, <code class="nowrap">-p1</code>, <code class="nowrap">-p2</code></td><td>Show priority with the text P0, P1, or P2, and do not use it for numbers or types</td></tr>
             <tr><th scope="row" class="nowrap">Status</th><td><code class="nowrap">.status</code>, <code class="nowrap">.status-done</code>, <code class="nowrap">.status-doing</code></td><td>Show a status such as "Not started," "In progress," or "Fixed" in text</td></tr>
-            <tr><th scope="row" class="nowrap">Inline elements</th><td><code class="nowrap">em</code>, <code class="nowrap">mark</code>, <code class="nowrap">kbd</code>, <code class="nowrap">abbr</code>, <code class="nowrap">del</code>, <code class="nowrap">ins</code>, <code class="nowrap">q</code>, <code class="nowrap">blockquote</code>, <code class="nowrap">dl</code>, <code class="nowrap">hr</code></td><td>Use for emphasis (emphasis dots in Japanese, italics in English), highlighting, keys, abbreviations, deletions and insertions, quotes, definitions, and dividers</td></tr>
-            <tr><th scope="row" class="nowrap">Code</th><td><code class="nowrap">&lt;pre&gt;&lt;code class="language-…"&gt;</code></td><td>Write code. <code>code-colors.mjs</code> colors it by the language's syntax</td></tr>
-            <tr><th scope="row" class="nowrap">Code copy</th><td><span class="nowrap">Made by the script</span></td><td>A copy button (icon only) is added to the top right of each code block. Press it to copy the code to the clipboard. The icon turns into a check mark for 2 seconds</td></tr>
-            <tr><th scope="row" class="nowrap">Notes under the title</th><td><code class="nowrap">.meta</code></td><td>Write sources, the version you read, progress, and so on. The one under the title on the overview page is a sample</td></tr>
+            <tr><th scope="row" class="nowrap">Inline elements</th><td>The list below the table</td><td>Give words or paragraphs a meaning such as emphasis or quotation</td></tr>
+            <tr><th scope="row" class="nowrap">Code</th><td><code class="nowrap">&lt;pre&gt;&lt;code class="language-…"&gt;</code></td><td>Write code, and color it by the language's syntax with <code>code-colors.mjs</code></td></tr>
+            <tr><th scope="row" class="nowrap">Code copy</th><td><span class="nowrap">Made by the script</span></td><td>Copy the code to the clipboard with the button (icon only) at the top right of each code block</td></tr>
+            <tr><th scope="row" class="nowrap">Notes under the title</th><td><code class="nowrap">.meta</code></td><td>Write sources, the version you read, progress, and so on (a sample is under the title on the overview page)</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n lang="ja">見本として、優先度・状態・文中の要素・コードを次に置く。コードは、右上のコピーのボタンでコピーできる。</p>
-      <p data-i18n lang="en">As samples, priorities, statuses, inline elements, and code follow. You can copy the code with the copy button at its top right.</p>
+      <p data-i18n lang="ja">文中の要素は、語句に付けるものが6つ、段落として置くものが3つある。</p>
+      <ul data-i18n lang="ja">
+        <li>語句に付ける要素
+          <ul>
+            <li><code>em</code>: 強調（傍点）</li>
+            <li><code>mark</code>: 蛍光ペン</li>
+            <li><code>kbd</code>: キー</li>
+            <li><code>abbr</code>: 略語</li>
+            <li><code>del</code>・<code>ins</code>: 削除と追加</li>
+            <li><code>q</code>: 文の中の引用</li>
+          </ul>
+        </li>
+        <li>段落として置く要素
+          <ul>
+            <li><code>blockquote</code>: 段落の引用</li>
+            <li><code>dl</code>: 定義</li>
+            <li><code>hr</code>: 区切り</li>
+          </ul>
+        </li>
+      </ul>
+      <p data-i18n lang="en">Inline elements include six that mark words and three that stand as paragraphs.</p>
+      <ul data-i18n lang="en">
+        <li>Elements that mark words
+          <ul>
+            <li><code>em</code>: emphasis (emphasis dots in Japanese, italics in English)</li>
+            <li><code>mark</code>: highlighting</li>
+            <li><code>kbd</code>: keys</li>
+            <li><code>abbr</code>: abbreviations</li>
+            <li><code>del</code>, <code>ins</code>: deletions and insertions</li>
+            <li><code>q</code>: quotes within a sentence</li>
+          </ul>
+        </li>
+        <li>Elements that stand as paragraphs
+          <ul>
+            <li><code>blockquote</code>: quoted paragraphs</li>
+            <li><code>dl</code>: definitions</li>
+            <li><code>hr</code>: dividers</li>
+          </ul>
+        </li>
+      </ul>
+
+      <p data-i18n lang="ja">見本として、優先度・状態・文中の要素・コードを次に置く。コードは、右上のコピーのボタンでコピーできる。押すと、アイコンが2秒だけチェックに替わる。</p>
+      <p data-i18n lang="en">As samples, priorities, statuses, inline elements, and code follow. You can copy the code with the copy button at its top right. When you press it, the icon turns into a check mark for 2 seconds.</p>
       <p data-i18n lang="ja"><span class="badge badge-p0">P0</span> <span class="badge badge-p1">P1</span> <span class="badge badge-p2">P2</span>　<span class="status">未着手</span> <span class="status status-doing">対応中</span> <span class="status status-done">修正済み</span></p>
       <p data-i18n lang="en"><span class="badge badge-p0">P0</span> <span class="badge badge-p1">P1</span> <span class="badge badge-p2">P2</span>　<span class="status">Not started</span> <span class="status status-doing">In progress</span> <span class="status status-done">Fixed</span></p>
       <p data-i18n lang="ja">文中の要素: <em>傍点</em>、<mark>蛍光ペン</mark>、キーの <kbd>⌘</kbd> + <kbd>F</kbd>、略語の <abbr title="デジタル庁デザインシステム">DADS</abbr>、<del>消した語</del>と<ins>足した語</ins>、<q>引用</q>。</p>
@@ -6334,37 +6477,44 @@ yomiyasu" data-shape="rectangle">
       <h2 id="parts-figures"><span data-i18n lang="ja">A.4 図の部品</span><span data-i18n lang="en">A.4 Diagram components</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
-          <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
+          <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th><th scope="col" class="nowrap">見本</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">図</th><td><code class="nowrap">.figure</code> ＋ <code class="nowrap">figcaption</code></td><td>図の下に「図1　〜」と、図が言っていることを書く。図1〜12 が見本</td></tr>
-            <tr><th scope="row" class="nowrap">図の拡大表示</th><td><span class="nowrap">スクリプトが作る</span></td><td>図の説明の右に、拡大のボタン（虫めがねのアイコン）が付く。押すと開く枠の中で、拡大・縮小・全体・閉じるのボタンと、ドラッグ・ホイール・キー（<kbd>+</kbd>・<kbd>-</kbd>・<kbd>0</kbd>）で見られる。図の空いた所をダブルクリックすると、全体が収まる</td></tr>
-            <tr><th scope="row" class="nowrap">横に送る図</th><td><code class="nowrap">.figure-scroll</code></td><td>本文より広い図を、縮めずに横に送って見せる。図を作るスクリプトが付ける</td></tr>
-            <tr><th scope="row" class="nowrap">AWS の構成図</th><td><code class="nowrap">svg.aws</code>（aws.mjs）</td><td>AWS のサービスのつながりと、アカウント・VPC の境目を描く。図3 が見本</td></tr>
-            <tr><th scope="row" class="nowrap">判断の流れの図</th><td><code class="nowrap">svg.flow</code>（flow.mjs）</td><td>問いに「はい」「いいえ」で答えて行き先が決まる流れを描く。図1 が見本</td></tr>
-            <tr><th scope="row" class="nowrap">時間の流れの図</th><td><code class="nowrap">svg.timeline</code>（timeline.mjs）</td><td>いつ何が起きるかを、横の時間の軸に並べる。図5 が見本</td></tr>
-            <tr><th scope="row" class="nowrap">グラフ</th><td><code class="nowrap">svg.graph</code>（graph.mjs）</td><td>数の大きさ・推移・構成・増減の内訳・2つの値の関係を、JSON から描く。図6 が見本</td></tr>
-            <tr><th scope="row" class="nowrap">LikeC4 の構成図</th><td><code class="nowrap">svg.likec4</code>・<code class="nowrap">.c4-bar</code>・<code class="nowrap">.c4-info</code>（likec4.mjs）</td><td>LikeC4 のモデルのビューを描く。箱を押すと図の下に詳細が出て、中の図がある箱からは、同じ枠の中でその図に切り替わる。拡大の枠の中では、関係の図・詳細の枠・線の小さな枠・つながりの詳細の枠を開ける。動的ビューは、シーケンス図にも描ける。図7〜12 が見本</td></tr>
-            <tr><th scope="row" class="nowrap">やり取りの図</th><td><code class="nowrap">.seq</code>（seq.mjs）</td><td>シーケンス図を「次へ」で1手ずつ送って見せる。Mermaid で書く。LikeC4 のモデルがあれば、動的ビューのシーケンス図（図8）を使う。下に見本を置く</td></tr>
+            <tr><th scope="row" class="nowrap">図</th><td><code class="nowrap">.figure</code> ＋ <code class="nowrap">figcaption</code></td><td>図の下に「図1　〜」と、図が言っていることを書く</td><td class="nowrap">図1〜12</td></tr>
+            <tr><th scope="row" class="nowrap">図の拡大表示</th><td><span class="nowrap">スクリプトが作る</span></td><td>図の説明の右の拡大のボタン（虫めがねのアイコン）で、図を枠の中に大きく開く</td><td class="nowrap">—</td></tr>
+            <tr><th scope="row" class="nowrap">横に送る図</th><td><code class="nowrap">.figure-scroll</code></td><td>本文より広い図を、縮めずに横に送って見せる（図を作るスクリプトが付ける）</td><td class="nowrap">—</td></tr>
+            <tr><th scope="row" class="nowrap">AWS の構成図</th><td><code class="nowrap">svg.aws</code>（aws.mjs）</td><td>AWS のサービスのつながりと、アカウント・VPC の境目を描く</td><td class="nowrap">図3</td></tr>
+            <tr><th scope="row" class="nowrap">判断の流れの図</th><td><code class="nowrap">svg.flow</code>（flow.mjs）</td><td>問いに「はい」「いいえ」で答えて行き先が決まる流れを描く</td><td class="nowrap">図1</td></tr>
+            <tr><th scope="row" class="nowrap">時間の流れの図</th><td><code class="nowrap">svg.timeline</code>（timeline.mjs）</td><td>いつ何が起きるかを、横の時間の軸に並べる</td><td class="nowrap">図5</td></tr>
+            <tr><th scope="row" class="nowrap">グラフ</th><td><code class="nowrap">svg.graph</code>（graph.mjs）</td><td>数の大きさ・推移・構成・増減の内訳・2つの値の関係を、JSON から描く</td><td class="nowrap">図6</td></tr>
+            <tr><th scope="row" class="nowrap">LikeC4 の構成図</th><td><code class="nowrap">svg.likec4</code>・<code class="nowrap">.c4-bar</code>・<code class="nowrap">.c4-info</code>（likec4.mjs）</td><td>LikeC4 のモデルのビューを描く</td><td class="nowrap">図7〜12</td></tr>
+            <tr><th scope="row" class="nowrap">やり取りの図</th><td><code class="nowrap">.seq</code>（seq.mjs）</td><td>Mermaid で書いたシーケンス図を、「次へ」で1手ずつ送って見せる</td><td class="nowrap">この節の最後</td></tr>
           </tbody>
         </table>
       </div>
       <div class="table-wrap" data-i18n lang="en">
         <table class="data">
-          <thead><tr><th scope="col">Component</th><th scope="col">How to write</th><th scope="col">When to use</th></tr></thead>
+          <thead><tr><th scope="col">Component</th><th scope="col">How to write</th><th scope="col">When to use</th><th scope="col" class="nowrap">Sample</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">Figure</th><td><code class="nowrap">.figure</code> + <code class="nowrap">figcaption</code></td><td>Below the figure, write "Figure 1" and what the figure says. Figures 1–12 are samples</td></tr>
-            <tr><th scope="row" class="nowrap">Enlarge</th><td><span class="nowrap">Made by the script</span></td><td>A zoom button (magnifier icon) is added to the right of each figure caption. In the frame it opens, use the zoom in, zoom out, fit, and close buttons, or drag, scroll, or use the keys (<kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd>). Double-click an empty area to fit the whole figure</td></tr>
-            <tr><th scope="row" class="nowrap">Horizontally scrolling figure</th><td><code class="nowrap">.figure-scroll</code></td><td>Shows a figure wider than the body by scrolling it sideways instead of shrinking it. The scripts that make diagrams add it</td></tr>
-            <tr><th scope="row" class="nowrap">AWS architecture diagram</th><td><code class="nowrap">svg.aws</code> (aws.mjs)</td><td>Draws how AWS services connect and the boundaries of accounts and VPCs. Figure 3 is a sample</td></tr>
-            <tr><th scope="row" class="nowrap">Decision flow diagram</th><td><code class="nowrap">svg.flow</code> (flow.mjs)</td><td>Draws a flow where answering "Yes" or "No" to questions decides where you end up. Figure 1 is a sample</td></tr>
-            <tr><th scope="row" class="nowrap">Timeline diagram</th><td><code class="nowrap">svg.timeline</code> (timeline.mjs)</td><td>Lines up when things happen on a horizontal time axis. Figure 5 is a sample</td></tr>
-            <tr><th scope="row" class="nowrap">Chart</th><td><code class="nowrap">svg.graph</code> (graph.mjs)</td><td>Draws sizes, trends, composition, breakdowns of change, and the relationship between two values from JSON. Figure 6 is a sample</td></tr>
-            <tr><th scope="row" class="nowrap">LikeC4 diagram</th><td><code class="nowrap">svg.likec4</code>, <code class="nowrap">.c4-bar</code>, <code class="nowrap">.c4-info</code> (likec4.mjs)</td><td>Draws a view of a LikeC4 model. Selecting a box shows its details below the diagram, and a box with an inside view switches to that view in the same frame. In the enlarged frame, readers can open the relationships view, the details card, the small panel on a line, and the relationship details. Dynamic views can also be drawn as sequence diagrams. Figures 7–12 are samples</td></tr>
-            <tr><th scope="row" class="nowrap">Step-through sequence diagram</th><td><code class="nowrap">.seq</code> (seq.mjs)</td><td>Shows a sequence diagram one step at a time with "Next." Written in Mermaid. If there is a LikeC4 model, use a dynamic view as a sequence diagram (Figure 8) instead. A sample follows below</td></tr>
+            <tr><th scope="row" class="nowrap">Figure</th><td><code class="nowrap">.figure</code> + <code class="nowrap">figcaption</code></td><td>Below the figure, write "Figure 1" and what the figure says</td><td class="nowrap">Figures 1–12</td></tr>
+            <tr><th scope="row" class="nowrap">Enlarge</th><td><span class="nowrap">Made by the script</span></td><td>Open the figure enlarged in a frame with the zoom button (magnifier icon) to the right of its caption</td><td class="nowrap">—</td></tr>
+            <tr><th scope="row" class="nowrap">Horizontally scrolling figure</th><td><code class="nowrap">.figure-scroll</code></td><td>Show a figure wider than the body by scrolling it sideways instead of shrinking it (the scripts that make diagrams add it)</td><td class="nowrap">—</td></tr>
+            <tr><th scope="row" class="nowrap">AWS architecture diagram</th><td><code class="nowrap">svg.aws</code> (aws.mjs)</td><td>Draws how AWS services connect and the boundaries of accounts and VPCs</td><td class="nowrap">Figure 3</td></tr>
+            <tr><th scope="row" class="nowrap">Decision flow diagram</th><td><code class="nowrap">svg.flow</code> (flow.mjs)</td><td>Draws a flow where answering "Yes" or "No" to questions decides where you end up</td><td class="nowrap">Figure 1</td></tr>
+            <tr><th scope="row" class="nowrap">Timeline diagram</th><td><code class="nowrap">svg.timeline</code> (timeline.mjs)</td><td>Lines up when things happen on a horizontal time axis</td><td class="nowrap">Figure 5</td></tr>
+            <tr><th scope="row" class="nowrap">Chart</th><td><code class="nowrap">svg.graph</code> (graph.mjs)</td><td>Draws sizes, trends, composition, breakdowns of change, and the relationship between two values from JSON</td><td class="nowrap">Figure 6</td></tr>
+            <tr><th scope="row" class="nowrap">LikeC4 diagram</th><td><code class="nowrap">svg.likec4</code>, <code class="nowrap">.c4-bar</code>, <code class="nowrap">.c4-info</code> (likec4.mjs)</td><td>Draws a view of a LikeC4 model</td><td class="nowrap">Figures 7–12</td></tr>
+            <tr><th scope="row" class="nowrap">Step-through sequence diagram</th><td><code class="nowrap">.seq</code> (seq.mjs)</td><td>Shows a sequence diagram written in Mermaid one step at a time with "Next"</td><td class="nowrap">End of this section</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n lang="ja">見本として、やり取りの図を次に置く。report-html で資料を頼んでから受け取るまでを、1手ずつ送って見られる。</p>
+      <p data-i18n lang="ja">図の拡大表示の枠では、拡大・縮小・全体・閉じるのボタンと、ドラッグ・ホイール・キー（<kbd>+</kbd>・<kbd>-</kbd>・<kbd>0</kbd>）で図を見られる。図の空いた所をダブルクリックすると、全体が収まる。</p>
+      <p data-i18n lang="en">In the enlarged frame, use the zoom in, zoom out, fit, and close buttons, or drag, scroll, or use the keys (<kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd>). Double-click an empty area to fit the whole figure.</p>
+      <p data-i18n lang="ja">LikeC4 の構成図では、箱を押すと図の下に詳細が出て、中の図がある箱からは、同じ枠の中でその図に切り替わる。拡大の枠の中では、関係の図・詳細の枠・線の小さな枠・つながりの詳細の枠を開ける。動的ビューは、シーケンス図にも描ける。</p>
+      <p data-i18n lang="en">In a LikeC4 diagram, selecting a box shows its details below the diagram, and a box with an inside view switches to that view in the same frame. In the enlarged frame, readers can open the relationships view, the details card, the small panel on a line, and the relationship details. Dynamic views can also be drawn as sequence diagrams.</p>
+      <p data-i18n lang="ja">やり取りの図は、LikeC4 のモデルがあれば、代わりに動的ビューのシーケンス図（図8）を使う。</p>
+      <p data-i18n lang="en">For a step-through sequence diagram, if there is a LikeC4 model, use a dynamic view as a sequence diagram (Figure 8) instead.</p>
+      
+<p data-i18n lang="ja">見本として、やり取りの図を次に置く。report-html で資料を頼んでから受け取るまでを、1手ずつ送って見られる。</p>
       <p data-i18n lang="en">As a sample, a sequence diagram follows. You can step through it from asking for a report with report-html to receiving it.</p>
       <!-- node scripts/seq.mjs seq-request.mmd --lang ja（英語は seq-request-en.mmd と --lang en）の出力 -->
 <div class="seq" data-i18n lang="ja"><div class="seq-controls" hidden><button type="button" data-act="first">最初から</button><button type="button" data-act="prev">前へ</button><button type="button" data-act="next">次へ</button><button type="button" data-act="all">すべて表示</button><span class="seq-count" aria-live="polite"></span></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">資料を頼んでから受け取るまで</p><svg class="seq-svg" viewBox="0 0 800 332" role="img" aria-label="資料を頼んでから受け取るまでのやり取り。登場するのは利用者・Claude Code・report-html。1. 利用者 → Claude Code：「このメモを report-html で資料にして」 2. Claude Code：writing の手順で本文を書く 3. Claude Code → report-html：図を描き、HTML にする 4. report-html → Claude Code：画像にして確かめた結果 5. Claude Code → 利用者：資料のファイルと、確かめた結果"><defs><marker id="seq-659fad-0-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-659fad-0-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><line class="seq-lifeline" x1="133" y1="84" x2="133" y2="326"/><g class="seq-actor"><circle cx="133" cy="30" r="7"/><line x1="133" y1="37" x2="133" y2="52"/><line x1="122" y1="42" x2="144" y2="42"/><line x1="133" y1="52" x2="124" y2="63"/><line x1="133" y1="52" x2="142" y2="63"/></g><text class="seq-head-label" x="133" y="80" text-anchor="middle">利用者</text><line class="seq-lifeline" x1="400" y1="70" x2="400" y2="326"/><rect class="seq-head" x="325" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="400" y="54" text-anchor="middle">Claude Code</text><line class="seq-lifeline" x1="667" y1="70" x2="667" y2="326"/><rect class="seq-head" x="592" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="667" y="54" text-anchor="middle">report-html</text><g class="seq-msg" data-k="1" data-m="seq-659fad-0-m" data-mc="seq-659fad-0-mc"><line x1="137" y1="110" x2="396" y2="110" marker-end="url(#seq-659fad-0-m)"/><text x="118" y="100">1. 「このメモを report-html で資料にして」</text></g><g class="seq-msg is-self" data-k="2"><rect x="287" y="134" width="226" height="26" rx="6"/><text x="297" y="152">2. writing の手順で本文を書く</text></g><g class="seq-msg" data-k="3" data-m="seq-659fad-0-m" data-mc="seq-659fad-0-mc"><line x1="404" y1="198" x2="663" y2="198" marker-end="url(#seq-659fad-0-m)"/><text x="449" y="188">3. 図を描き、HTML にする</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-659fad-0-m" data-mc="seq-659fad-0-mc"><line x1="663" y1="242" x2="404" y2="242" marker-end="url(#seq-659fad-0-m)"/><text x="450" y="232">4. 画像にして確かめた結果</text></g><g class="seq-msg is-reply" data-k="5" data-m="seq-659fad-0-m" data-mc="seq-659fad-0-mc"><line x1="396" y1="286" x2="137" y2="286" marker-end="url(#seq-659fad-0-m)"/><text x="157" y="276">5. 資料のファイルと、確かめた結果</text></g></svg><ol class="seq-steps"><li><span class="seq-who">利用者 → Claude Code</span>「このメモを report-html で資料にして」</li><li><span class="seq-who">Claude Code</span>writing の手順で本文を書く</li><li><span class="seq-who">Claude Code → report-html</span>図を描き、HTML にする</li><li><span class="seq-who">report-html → Claude Code</span>画像にして確かめた結果</li><li><span class="seq-who">Claude Code → 利用者</span>資料のファイルと、確かめた結果</li></ol></div></div>
@@ -6375,14 +6525,14 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">目次</th><td><code class="nowrap">.sidebar</code></td><td>節が3つ以上のときに置く。いまの節と、その下で読んでいる見出しを、送るのに合わせて強調する。左にあるのが見本</td></tr>
-            <tr><th scope="row" class="nowrap">題名の帯</th><td><code class="nowrap">.title-band</code></td><td>資料の題名（最初の節の題名と補足）を囲む。グレイングラデーションを入れたときだけ塗られる</td></tr>
+            <tr><th scope="row" class="nowrap">目次</th><td><code class="nowrap">.sidebar</code></td><td>節が3つ以上のときに置き、送るのに合わせて、いまの節と読んでいる見出しを強調する</td></tr>
+            <tr><th scope="row" class="nowrap">題名の帯</th><td><code class="nowrap">.title-band</code></td><td>資料の題名（最初の節の題名と補足）を囲み、グレイングラデーションを入れたときだけ塗る</td></tr>
             <tr><th scope="row" class="nowrap">目次の題名の下の補足</th><td><code class="nowrap">.sidebar-meta</code></td><td>「2026-12-01 時点」のような短い補足を、1行だけ書く</td></tr>
-            <tr><th scope="row" class="nowrap">見出しのリンク</th><td><span class="nowrap">スクリプトが作る</span></td><td>見出しの左に「#」が付き、押すとその見出しへ移る。Web に置いたページでは、URL もコピーする</td></tr>
-            <tr><th scope="row" class="nowrap">戻るリンク</th><td><code class="nowrap">.backlink</code></td><td>1件分の節の先頭に置き、一覧へ戻す。ページに分けた資料（この資料）では置かない</td></tr>
-            <tr><th scope="row" class="nowrap">本文の幅の切り替え</th><td><code class="nowrap">.width-toggle</code></td><td>左右の矢印のアイコンのボタン。押すと、本文が右の列いっぱいまで広がる</td></tr>
-            <tr><th scope="row" class="nowrap">配色の切り替え</th><td><span class="nowrap">スクリプトが作る</span></td><td>月のアイコンのボタン。押すと、明るい配色と暗い配色が替わる</td></tr>
-            <tr><th scope="row" class="nowrap">言語の切り替え</th><td><span class="nowrap">スクリプトが作る</span></td><td>地球のアイコンのボタン。日英を切り替える資料だけに出る</td></tr>
+            <tr><th scope="row" class="nowrap">見出しのリンク</th><td><span class="nowrap">スクリプトが作る</span></td><td>見出しの左の「#」で、その見出しへ移る（Web に置いたページでは URL もコピーする）</td></tr>
+            <tr><th scope="row" class="nowrap">戻るリンク</th><td><code class="nowrap">.backlink</code></td><td>1件分の節の先頭に置いて一覧へ戻す（ページに分けた資料では置かない）</td></tr>
+            <tr><th scope="row" class="nowrap">本文の幅の切り替え</th><td><code class="nowrap">.width-toggle</code></td><td>左右の矢印のアイコンのボタンで、本文を右の列いっぱいまで広げる</td></tr>
+            <tr><th scope="row" class="nowrap">配色の切り替え</th><td><span class="nowrap">スクリプトが作る</span></td><td>月のアイコンのボタンで、明るい配色と暗い配色を切り替える</td></tr>
+            <tr><th scope="row" class="nowrap">言語の切り替え</th><td><span class="nowrap">スクリプトが作る</span></td><td>地球のアイコンのボタンで日英を切り替える（日英を切り替える資料だけに出る）</td></tr>
           </tbody>
         </table>
       </div>
@@ -6390,14 +6540,14 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">Component</th><th scope="col">How to write</th><th scope="col">When to use</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">Table of contents</th><td><code class="nowrap">.sidebar</code></td><td>Place it when there are three or more sections. As you scroll, it highlights the current section and the heading you are reading under it. The one on the left is a sample</td></tr>
-            <tr><th scope="row" class="nowrap">Title band</th><td><code class="nowrap">.title-band</code></td><td>Wraps the report title (the title and notes of the first section). It is painted only when a grain gradient is added</td></tr>
+            <tr><th scope="row" class="nowrap">Table of contents</th><td><code class="nowrap">.sidebar</code></td><td>Place it when there are three or more sections, and it highlights the current section and the heading you are reading as you scroll</td></tr>
+            <tr><th scope="row" class="nowrap">Title band</th><td><code class="nowrap">.title-band</code></td><td>Wraps the report title (the title and notes of the first section), and is painted only when a grain gradient is added</td></tr>
             <tr><th scope="row" class="nowrap">Note under the contents title</th><td><code class="nowrap">.sidebar-meta</code></td><td>Write one short line, such as "As of 2026-12-01"</td></tr>
-            <tr><th scope="row" class="nowrap">Heading links</th><td><span class="nowrap">Made by the script</span></td><td>A "#" is added to the left of each heading. Press it to go to that heading. On a page on the web, it also copies the URL</td></tr>
-            <tr><th scope="row" class="nowrap">Back link</th><td><code class="nowrap">.backlink</code></td><td>Place it at the top of each item section to go back to the overview. It is not used in reports split into pages (like this one)</td></tr>
-            <tr><th scope="row" class="nowrap">Body width toggle</th><td><code class="nowrap">.width-toggle</code></td><td>A button with a left-right arrow icon. Press it to widen the body to the full right column</td></tr>
-            <tr><th scope="row" class="nowrap">Color scheme toggle</th><td><span class="nowrap">Made by the script</span></td><td>A button with a moon icon. Press it to switch between the light and dark color schemes</td></tr>
-            <tr><th scope="row" class="nowrap">Language toggle</th><td><span class="nowrap">Made by the script</span></td><td>A button with a globe icon. Appears only in reports that switch between Japanese and English</td></tr>
+            <tr><th scope="row" class="nowrap">Heading links</th><td><span class="nowrap">Made by the script</span></td><td>Go to a heading with the "#" on its left (on a page on the web, it also copies the URL)</td></tr>
+            <tr><th scope="row" class="nowrap">Back link</th><td><code class="nowrap">.backlink</code></td><td>Place it at the top of each item section to go back to the overview (not used in reports split into pages)</td></tr>
+            <tr><th scope="row" class="nowrap">Body width toggle</th><td><code class="nowrap">.width-toggle</code></td><td>A button with a left-right arrow icon that widens the body to the full right column</td></tr>
+            <tr><th scope="row" class="nowrap">Color scheme toggle</th><td><span class="nowrap">Made by the script</span></td><td>A button with a moon icon that switches between the light and dark color schemes</td></tr>
+            <tr><th scope="row" class="nowrap">Language toggle</th><td><span class="nowrap">Made by the script</span></td><td>A button with a globe icon that switches between Japanese and English (appears only in reports that switch languages)</td></tr>
           </tbody>
         </table>
       </div>
