@@ -1864,7 +1864,7 @@ dialog.c4d::backdrop { backdrop-filter: blur(var(--c4d-blur)); background: color
 }
 
 /* ============================================================
-   8. 日英を切り替えるとき（本文に data-i18n の要素がある資料。書き方は SKILL.md の「日英を切り替えるとき」）
+   8. 日英を切り替えるとき（本文に data-i18n の要素がある資料。書き方は `bilingual.md` の「日英を切り替えるとき」）
    日本語と英語を並べて書き、どちらにも data-i18n と lang を付ける。いま出す言語でない方を隠す。
    出す言語は html の data-lang（<head> と本文の最初のスクリプトが決める）。スクリプトが動かないときは、html の lang の言語だけを出す。
    印刷も、いま出している言語だけを刷る
@@ -1882,14 +1882,14 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 @media print { .page-tools { display: none; } }
 </style>
 <!-- 見た目の差し替え。空なら上の見た目（白に近いページに、線と見出しで区切る）で出る。キーカラーとグレイングラデーションより前に置く。
-     手で書き換えず、scripts/apply-look.mjs で入れる（SKILL.md の「見た目を選ぶ」） -->
+     手で書き換えず、scripts/apply-look.mjs で入れる（`styling.md` の「見た目を選ぶ」） -->
 <style id="look"></style>
 <!-- キーカラーの差し替え。空なら上の色（デジタル庁デザインシステムの青）で出る。
-     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「キーカラーを選ぶ」） -->
+     手で書き換えず、scripts/apply-colors.mjs で入れる（`styling.md` の「キーカラーを選ぶ」） -->
 <style id="colors"></style>
 <style id="grain"></style>
 <!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Graphik / Inter）で出る。
-     手で書き換えず、scripts/apply-fonts.mjs で入れる（SKILL.md の「書体を選ぶ」） -->
+     手で書き換えず、scripts/apply-fonts.mjs で入れる（`styling.md` の「書体を選ぶ」） -->
 <style id="fonts"></style>
 </head>
 <body>

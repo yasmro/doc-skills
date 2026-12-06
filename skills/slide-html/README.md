@@ -44,17 +44,22 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 
 ## 直すとき
 
-1. 共通のもの（`mermaid.mjs`・`likec4.mjs`・`chart.mjs`・`code-colors.mjs`・`reference/`・report-html と共有する書体の登録）はリポジトリの `shared/` を、スライドだけの型・部品・スクリプトは `template.html` を、色と書体は `themes/` を直す
-2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す
+1. 直す場所を決める。
+   - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`likec4.mjs`・`diagram.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
+   - スライドだけの値・型・部品・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
+   - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
+2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる
 3. `examples/` の見本と手本を `node scripts/check-slides.mjs examples/<名前>.html --steps` で確かめ、出てきた画像（まず `sheet.png`）を見る
 4. 新しい型や部品を足したら、template.html の見本に使う例を足し、SKILL.md にも書く
-5. ワイヤーフレームの型を足したら、`types/handout.html` に見本のスライドを足し、`types.md` の「見本」の列を直す。`npm run build` で `examples/types-handout.html` が作り直される
+5. 追加機能を足すときは、`addons/<名前>/` に、組み立てのスクリプト（`build.mjs`）・見本のスライド（`example-slide.html`）を置く。スライドの HTML には `<!-- @addon <名前> begin -->` 〜 `end -->` の間に入れ、ステップを使うなら部品に `data-steps` を書き、`slide-html:change` の合図を受けて動かす。npm run build で `examples/addon-<名前>.html` ができる。この SKILL.md の「追加機能」の表に、増える大きさと一緒に書く。
+6. 手本を足すときは、`exemplars/<名前>.html` にスライドだけを書く。1行目に `<!-- title: 題名 -->` を書く。`npm run build` で `examples/exemplar-<名前>.html` ができるので、ほかの見本と同じく check-slides.mjs で確かめる。
+7. 型の見本を足すときは、`types/<名前>.html` にスライドだけを書く。頭の注釈に `<!-- title: 題名 -->` と `<!-- theme: テーマ -->` を書き、配る資料の大きさなら `<!-- handout -->` も書く。`npm run build` で、テーマを入れてグラフを描いた `examples/types-<名前>.html` ができる。型を足したら、`types.md` の「見本」の列も直す。
 
 ## ファイル
 
 | ファイル | 中身 |
 |---|---|
-| `SKILL.md` | Claude が読む手順・デザインの決まり・型と部品の使い分け |
+| `SKILL.md` | Claude が読む手順・デザインの決まり・型と部品の使い分け。場面ごとの決まりは、下の `themes.md` などに分けてある |
 | `template.html` | 見本のスライド（13枚）。CSS と型と部品とスクリプトが入っている。スライドはこれをコピーして作る |
 | `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
 | `structure.md` | 構成の決め方（ピラミッド・ストーリーボード・構成を確かめる表・既にある資料の組み直し） |
@@ -62,8 +67,13 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `numbers.md` | 数値とグラフの決まり（素材にない数値を作らない・〈…〉で空ける・グラフの選び方と見た目・chart.mjs の書き方） |
 | `diagrams.md` | 図の部品（chart.mjs で描く関係や流れの図、ヒートマップ、CSS で組む図）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方 |
+| `themes.md` | テーマの作り方・キーカラーだけを替える・グレイングラデーションを入れる・テーマの変数。テーマを作るときなどに Claude が読む |
+| `addons.md` | 追加機能 `magic-move` と `controls` の書き方と入れ方。追加機能を入れると決めたときに Claude が読む |
+| `icons.md` | アイコンの置き方・使える名前・決まり。アイコンを置くときに Claude が読む |
+| `presenting.md` | 発表のときの操作（キーの一覧・URL の `#`・印刷）。利用者に伝えるときに Claude が読む |
+| `artifact.md` | Claude の Artifact にして共有する手順と決まり。頼まれたときに Claude が読む |
 | `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`・`glass`） |
-| `examples/` | テーマごとの見本、カラーパレットごとの見本（`colors-` で始まるもの。テーマは dads）、手本（`exemplar-` で始まるもの）。`npm run build` で作り直す |
+| `examples/` | テーマごとの見本（テーマを選ぶときに、利用者に見せる）、カラーパレットごとの見本（`colors-` で始まるもの。テーマは dads）、手本（`exemplar-` で始まるもの）。`icons.html` は、使えるアイコンを名前付きで並べた一覧。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `types/` | 型の見本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る |
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる。ヒートマップの表に濃さを付ける。report-html の graph.mjs もグラフを描くのに使う（`shared/` の写し） |
@@ -75,6 +85,9 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/make-palette.mjs` | 好きな 1色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |
 | `scripts/palette.mjs` | 用意したカラーパレットと、カラーパレットの計算（`shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
+| `scripts/apply-grain.mjs` | 表紙と章の区切りの背景を、グレイングラデーションにする（`<style id="grain">` の中身を差し替える）。`themes.md` の「グレイングラデーションを入れる」（リポジトリの `shared/` の写し） |
+| `scripts/grain.mjs` | 用意した 10組のグレイングラデーションと、キーカラーから作る計算。apply-grain.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check-slides.mjs が使う（リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
 | `scripts/check-slides.mjs` | スライドを 1枚ずつ画像にし、はみ出し・文字の大きさ・AI が作りがちな形・グラフの描き直し忘れ・〈…〉・コードのコピーのボタン・操作・PDF を調べる |
