@@ -168,8 +168,11 @@ doc-skills/
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
 │   └── writing/
+├── evals/
+│   └── trigger/         … description の発火の検査に使う依頼文（queries.json）と、依頼文が指す仮のファイル（fixtures/）
 └── scripts/
     ├── build.mjs        … shared/ を各スキルに写す
+    ├── trigger-check.py … description の発火の検査（下の「description の発火の検査」）
     ├── import-aws-icons.mjs … AWS 公式のアイコンのパッケージから、使うものを shared/scripts/aws-icons.mjs に取り出す
     └── import-icons.mjs … Material Symbols のパッケージ（@material-symbols/svg-300）から、使うものを shared/scripts/icons-data.mjs に取り出す
 ```
@@ -196,6 +199,48 @@ cd ~/src/doc-skills/skills/slide-html && npm install
 2. リポジトリの直下で `npm run build`（写しと見本を作り直す）
 3. 各スキルの README の手順で見た目を確かめる（report-html なら `check.mjs`、slide-html なら `check-slides.mjs` で画像を見る）
 4. `npm run build:check` で、写しの食い違いがないことを確かめてからコミットする
+
+## description の発火の検査
+
+スキルの description を直したら、依頼文を `claude -p` に流して、呼ばれるべきスキルが呼ばれるかを測る。description は、Claude がスキルを呼ぶかどうかを決める唯一の手がかりなので、言い回しを少し変えただけで、ほかのスキル（nihongo・Claude Docs・pptx など）に依頼を取られることがある。
+
+### 検査の流し方
+
+次のコマンドで流す。Python 3 と Claude Code の CLI（`claude`）が要る。
+
+```bash
+python3 scripts/trigger-check.py --model claude-opus-5-5
+```
+
+- 依頼文は `evals/trigger/queries.json` にある。1件ごとに、呼ばれるべきスキル（`expect`）を書く。どのスキルも呼ばれるべきでない依頼文は `none` にする。`none` の依頼文は、このリポジトリの4つのスキルが呼ばれなければ当たりとする
+- 既定では、34件を3回ずつ、6つ同時に流す（合わせて102回、10分ほど）。1回ごとに `claude -p` を1回実行するので、その分だけプランの使用量が減る
+- 外れた依頼文だけを流し直すときは `--only w3,s5`、回数を変えるときは `--runs 5` を付ける
+- このマシンに入っているスキルと `~/.claude/CLAUDE.md` のまま流す。入っているスキルが違うと、結果も変わる
+
+依頼文が指すファイル（README・負荷試験のメモ・売上の CSV）は `evals/trigger/fixtures/` に置き、一時フォルダに写してから流す。ファイルがないと、Claude はスキルを呼ぶ前に、ファイルの場所を聞き返して終わるためである。依頼文を足すときも、指すファイルがあれば、ここに足す。
+
+書き込みとシェルの道具（Bash・Edit・Write など）は使えなくして流すので、ファイルは変わらない。読むだけの道具（Glob・Grep・Read）は続けさせ、スキルかほかの道具を呼んだ時点で止める。
+
+### 基準の数
+
+2026-12-06 に、PR #74〜#77 を入れた description を Opus 5.5 で流した結果は、次のとおり。description を直したあとは、この数と比べる。
+
+| 期待するスキル | 呼ばれた回数 |
+|---|---|
+| writing | 18回中15回 |
+| report-html | 18回中18回 |
+| slide-html | 18回中17回 |
+| design-doc | 18回中18回 |
+| どれも呼ばれないはず | 30回中30回 |
+
+外れた依頼文は、次の2件だった。どちらも description では直せないので、そのままにしている。
+
+- **w3（README の書き直し）**: 3回とも、README を読んだあとで、どこを直すかを聞き返した。仮の README に、依頼文が言う docker compose の話がないためである
+- **s5（グラフ入りの配る資料）**: 1回だけ、Claude の Artifact の Slides の型に流れた。Artifact の道具は、スライドを頼まれると先に自分の型を案内するためである
+
+### 結果の読み方
+
+1回ごとに、最初に呼ばれたスキルの名前が出る。スキルを呼ばなかったときは `none(...)` と出て、かっこの中に、代わりに呼んだ道具が入る（`none(text)` は文で答えた）。`(after Glob+Read)` は、スキルを呼ぶ前に使った、読むだけの道具の並びである。
 
 ## 依存パッケージとセキュリティ
 
