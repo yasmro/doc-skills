@@ -824,15 +824,21 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
    ここでは何も決めず、ただの囲みにする。グレイングラデーション（scripts/apply-grain.mjs）を入れると、id が grain の style の決まりが、
    暗い背景に光の玉と粒子の質感を重ねて帯を塗る（狭い画面と印刷の決まりも、そこに入る） */
 
-/* --- 要点（1節に1つだけ）。枠では囲まず、青の太い線で示す --- */
+/* --- 要点（1節に1つだけ）。注意（.note-warning）と同じ形（1px の枠・左の 4px の線・角の丸み・余白・ラベルの頭のアイコン）にし、
+   色をキーカラーにする（利用者の指示）。本文の文字は、節の結論なので 18px のまま --- */
 .summary {
   margin: var(--sp-4) 0;
-  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
-  border-left: 4px solid var(--key-900);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--key-900);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: var(--key-50);
 }
 .summary-label {
-  display: block;
-  margin-bottom: var(--sp-1);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
   font-size: 14px;
   font-weight: 700;
   color: var(--key-900);
@@ -1194,7 +1200,7 @@ dialog.zoom.is-walk .zoom-bar { display: none; }
 .note-label { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-weight: 700; color: var(--gray-700); }
 .note p:last-child, .note ul:last-child { margin-bottom: 0; }
 
-/* アイコン（scripts/icons.mjs が SVG を入れる）。補足と注意のラベル（.note-label）の頭だけに置く。色は隣の文字と同じ */
+/* アイコン（scripts/icons.mjs が SVG を入れる）。要点・補足・注意のラベル（.summary-label・.note-label）の頭だけに置く。色は隣の文字と同じ */
 .icon { display: inline-flex; flex: none; width: 24px; height: 24px; }
 .icon svg { width: 100%; height: 100%; }
 
@@ -1885,6 +1891,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
    - ページの背景は、左上から光が差すグラデーション。目次は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）に載せ、
      上の端に青いにじみを置く。本文は枠で囲まず、ページの背景にそのまま置く（利用者の指示。本文を囲むと、図や数字のカードと枠が重なって見えるため）
    - 本文の中の区切りは、標準の見た目と同じく線と見出しにする。図・コード・補足・開閉は、白いカードにして角を丸め、淡い影を付ける
+   - 要点も、注意と同じく四隅を丸め、1px の青の縁を付ける（利用者の指示）
    - カードの縁は、枠線（border）ではなく 1px の影（box-shadow の広がり）で描く。枠線の幅が辺ごとに違うと（注意の左の 4px）、
      丸めた角で線が曲がってそろわないため。枠線は透明にして幅だけ残し、中の余白は標準の見た目と同じにする（利用者の指示）
    - 目次の現在地（いまの節）は、黒に近い紺（--current）で塗る。数字（.kpis）は、細い字（300）のカードにし、強める数字は紺のカードにする
@@ -2012,10 +2019,13 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     .page-nav a:hover { border-color: transparent; box-shadow: 0 0 0 2px var(--key-900), var(--glass-shadow-sm); }
   }
   kbd { border-color: transparent; box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm); }
+  /* 要点は、注意と同じく、四隅を丸め、4 辺とも同じ 1px の青の縁（ラベルと同じ --key-900）にする（利用者の指示）。
+     左の 4px の線は、丸めた角で曲がるので 1px にする。背景・余白・ラベルのアイコンは標準の見た目のまま */
   .summary {
-    padding: var(--sp-2) var(--sp-3);
-    border-radius: 0 16px 16px 0;
-    background: color-mix(in oklab, var(--key-50) 72%, transparent);
+    border-color: transparent;
+    border-left-width: 1px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--key-900), var(--glass-shadow-sm);
   }
 
   /* 表の推奨の行。左の端に斜線の模様を置き、右へ消す */
@@ -2312,11 +2322,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       </ul>
 
       <div class="summary" data-i18n lang="ja">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>doc-skills は Claude Code に日本語の文書・HTML の資料・スライドを作らせるスキル集である。スキルは4つあり、文章は決まった書き方で書き、HTML の資料とスライドは決まった見た目で仕上げる。</p>
       </div>
       <div class="summary" data-i18n lang="en">
-        <span class="summary-label">Summary</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>doc-skills is a set of skills that has Claude Code create Japanese documents, HTML reports, and slides. There are four skills. Text follows a fixed writing style, and HTML reports and slides follow a fixed design.</p>
       </div>
 
@@ -2367,11 +2377,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       <h1 class="page-title" id="choice-title"><span data-i18n lang="ja">1. 使い分け</span><span data-i18n lang="en">1. Choosing a skill</span></h1>
 
       <div class="summary" data-i18n lang="ja">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>使うスキルは依頼に書いた形と、資料の読まれ方で決まる。形を書かない依頼では、writing が最初に形を選ぶ。</p>
       </div>
       <div class="summary" data-i18n lang="en">
-        <span class="summary-label">Summary</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>The skill depends on the form named in the request and on how the material will be read. For a request that does not name a form, writing chooses the form first.</p>
       </div>
 
@@ -2518,11 +2528,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       <h1 class="page-title" id="writing-title"><span data-i18n lang="ja">2. 文章</span><span data-i18n lang="en">2. Writing</span></h1>
 
       <div class="summary" data-i18n lang="ja">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>writing は日本語の文書を書くスキルである。本文は natural-japanese で書き、yomiyasu で1回だけ推敲する。推敲のあとは、意味が変わっていないかを確かめる。要求仕様書と設計書は、design-doc が章立てと書く順を決める。</p>
       </div>
       <div class="summary" data-i18n lang="en">
-        <span class="summary-label">Summary</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>writing is the skill for writing Japanese documents. It writes the body with natural-japanese and polishes it once with yomiyasu. After polishing, it checks that the meaning has not changed. For requirements specifications and design documents, design-doc decides the chapter structure and the order of writing.</p>
       </div>
 
@@ -2802,11 +2812,11 @@ yomiyasu" data-shape="rectangle">
       <h1 class="page-title" id="report-title"><span data-i18n lang="ja">3. 資料</span><span data-i18n lang="en">3. Reports</span></h1>
 
       <div class="summary" data-i18n lang="ja">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>report-html は1人で読む資料を HTML 1ファイルにするスキルである。見た目はデジタル庁デザインシステムの読みやすさのルールに沿い、図は Mermaid・JSON・LikeC4 のモデルから描ける。作ったあとはページを画像にして、表示が崩れていないかを確かめる。</p>
       </div>
       <div class="summary" data-i18n lang="en">
-        <span class="summary-label">Summary</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>report-html is the skill that turns a report read by one person into a single HTML file. Its design follows the readability rules of the Digital Agency Design System, and diagrams can be drawn from Mermaid, JSON, or LikeC4 models. After making the report, it renders the page as images and checks that the layout is not broken.</p>
       </div>
 
@@ -2822,7 +2832,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">配色と書体</th><td>読み手の画面が暗い配色なら、ダークモードで表示する。キーカラーは、標準の青のほか、デジタル庁のダッシュボードのガイドブックの7系統か、好きな1色から作ったカラーパレットに替えられる。書体は3つ（標準と、Gen Interface JP を使う2つ）から選べる。色の値は OKLCH で書く</td></tr>
             <tr><th scope="row" class="nowrap">題名の帯</th><td>資料の題名を、グレイングラデーション（淡い背景にぼかした色の玉を重ね、粒子の質感を乗せた帯）にできる。色はキーカラーから作るか、用意した10組から選ぶ。読み手の画面が暗い配色なら、暗い背景の帯になる</td></tr>
             <tr><th scope="row" class="nowrap">見た目</th><td>標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。この資料は glass で作った</td></tr>
-            <tr><th scope="row" class="nowrap">部品</th><td>目次、見出しの「#」のリンク、開閉、コードの色とコピーのボタン、本文の幅の切り替え、補足と注意のラベルのアイコン、増減のバッジを付けた数字、目盛りのメーター。ページを操作するボタンは、アイコンだけにしてある。部品の一覧は<a href="#parts">付録 A</a> にある</td></tr>
+            <tr><th scope="row" class="nowrap">部品</th><td>目次、見出しの「#」のリンク、開閉、コードの色とコピーのボタン、本文の幅の切り替え、要点・補足・注意のラベルのアイコン、増減のバッジを付けた数字、目盛りのメーター。ページを操作するボタンは、アイコンだけにしてある。部品の一覧は<a href="#parts">付録 A</a> にある</td></tr>
             <tr><th scope="row" class="nowrap">確認</th><td>ページを画像にして、はみ出し・図の文字どうしの重なり・書体・文字と背景のコントラスト・比べる相手のない数字とメーターなどを調べる。題名の帯の上の文字は、文字を消して写した画像の明るさで測る。ダークモードでも画像にする</td></tr>
             <tr><th scope="row" class="nowrap">共有</th><td>頼めば、Claude の Artifact にしてリンクで共有できる。公開した直後は自分だけが見られ、見せる範囲は共有（Share）メニューで決める</td></tr>
           </tbody>
@@ -2839,7 +2849,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">Colors and fonts</th><td>If the reader's screen uses a dark color scheme, the report is shown in dark mode. Besides the default blue, the key color can be changed to one of the seven color families in the Digital Agency's dashboard guidebook, or to a palette made from any one color. You can choose from three fonts (the default and two that use Gen Interface JP). Color values are written in OKLCH</td></tr>
             <tr><th scope="row" class="nowrap">Title band</th><td>The report title can be placed on a grain gradient (a band with blurred color orbs on a pale background and a grain texture on top). The colors are made from the key color or picked from 10 prepared sets. If the reader's screen uses a dark color scheme, the band has a dark background</td></tr>
             <tr><th scope="row" class="nowrap">Look</th><td>Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look. This report uses glass</td></tr>
-            <tr><th scope="row" class="nowrap">Components</th><td>Table of contents, "#" links on headings, collapsible sections, code coloring and a copy button for code, a toggle for the body width, icons on note and caution labels, numbers with change badges, and meters with a scale. The buttons that operate the page show only icons. The list of components is in <a href="#parts">appendix A</a></td></tr>
+            <tr><th scope="row" class="nowrap">Components</th><td>Table of contents, "#" links on headings, collapsible sections, code coloring and a copy button for code, a toggle for the body width, icons on summary, note, and caution labels, numbers with change badges, and meters with a scale. The buttons that operate the page show only icons. The list of components is in <a href="#parts">appendix A</a></td></tr>
             <tr><th scope="row" class="nowrap">Checks</th><td>Renders the page as images and checks overflow, overlapping text in diagrams, fonts, contrast between text and background, numbers and meters with nothing to compare against, and so on. Text on the title band is measured against the brightness of an image taken with the text hidden. It also renders images in dark mode</td></tr>
             <tr><th scope="row" class="nowrap">Sharing</th><td>On request, the report can be shared by link as a Claude Artifact. Right after publishing, only you can see it. You decide who can see it from the Share menu</td></tr>
           </tbody>
@@ -5800,7 +5810,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">英語の読み手にも渡す</th><td>「日英で」「英語でも読めるように」</td></tr>
             <tr><th scope="row">キーカラーを替える</th><td>「キーカラーを緑にして」「会社の色（#2e6b5e）で」</td></tr>
             <tr><th scope="row">題名をグラデーションの帯にする</th><td>「題名をグレイングラデーションの帯にして」「ruby の色で」</td></tr>
-            <tr><th scope="row">補足と注意にアイコンを付ける</th><td>「補足と注意のラベルにアイコンを付けて」</td></tr>
+            <tr><th scope="row">要点・補足・注意にアイコンを付ける</th><td>「要点・補足・注意のラベルにアイコンを付けて」</td></tr>
             <tr><th scope="row">見た目をすりガラスにする</th><td>「glass の見た目で」「ダッシュボードのように」</td></tr>
             <tr><th scope="row">構成図を LikeC4 で描く</th><td>「この構成を LikeC4 で描いて」</td></tr>
             <tr><th scope="row">全体から中へ移れる構成図にする</th><td>「全体の図から中の図に移れるようにして」</td></tr>
@@ -5818,7 +5828,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">Also give it to English readers</th><td>"In Japanese and English" / "So it can also be read in English"</td></tr>
             <tr><th scope="row">Change the key color</th><td>"Make the key color green" / "Use our company color (#2e6b5e)"</td></tr>
             <tr><th scope="row">Put the title on a gradient band</th><td>"Put the title on a grain gradient band" / "Use the ruby colors"</td></tr>
-            <tr><th scope="row">Add icons to notes and cautions</th><td>"Add icons to the note and caution labels"</td></tr>
+            <tr><th scope="row">Add icons to summaries, notes, and cautions</th><td>"Add icons to the summary, note, and caution labels"</td></tr>
             <tr><th scope="row">Use the frosted-glass look</th><td>"Use the glass look" / "Make it look like a dashboard"</td></tr>
             <tr><th scope="row">Draw an architecture diagram with LikeC4</th><td>"Draw this structure with LikeC4"</td></tr>
             <tr><th scope="row">Let readers move from the whole to the inside</th><td>"Let readers switch from the overall diagram to the inside diagram"</td></tr>
@@ -5835,11 +5845,11 @@ yomiyasu" data-shape="rectangle">
       <h1 class="page-title" id="slides-title"><span data-i18n lang="ja">4. スライド</span><span data-i18n lang="en">4. Slides</span></h1>
 
       <div class="summary" data-i18n lang="ja">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>slide-html は発表用のスライドを HTML 1ファイルにするスキルである。色と書体はテーマで変えられ、文字の大きさや色の数の決まり（グランドルール）は、どのテーマでも守る。構成をピラミッドで組む手順と、83型の索引もある。</p>
       </div>
       <div class="summary" data-i18n lang="en">
-        <span class="summary-label">Summary</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>slide-html is the skill that turns presentation slides into a single HTML file. Colors and fonts can be changed with themes, and every theme keeps the rules on text size and the number of colors (the ground rules). It also has steps for building the structure as a pyramid and an index of 83 slide types.</p>
       </div>
 
@@ -5916,11 +5926,11 @@ yomiyasu" data-shape="rectangle">
       <h1 class="page-title" id="dev-title"><span data-i18n lang="ja">5. 開発で使う</span><span data-i18n lang="en">5. Using it in development</span></h1>
 
       <div class="summary" data-i18n lang="ja">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>開発の文書は、元のファイルを1つに決め、人と AI で渡し方を変える。元のファイルは、AI が作業中に読むリポジトリと PR に置く。Artifact は、人が読んで判断するための表示にする。</p>
       </div>
       <div class="summary" data-i18n lang="en">
-        <span class="summary-label">Summary</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>For development documents, decide on one source file and hand it over differently to people and to AI. Keep the source in the repository and the PR, where AI reads while it works. Use the Artifact as a view for people to read and decide.</p>
       </div>
 
@@ -6040,11 +6050,11 @@ yomiyasu" data-shape="rectangle">
       <h1 class="page-title" id="setup-title"><span data-i18n lang="ja">6. セットアップ</span><span data-i18n lang="en">6. Setup</span></h1>
 
       <div class="summary" data-i18n lang="ja">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>リポジトリを手元に置き、Claude Code のスキルの置き場所 <code>~/.claude/skills</code> から、各スキルのフォルダへリンクを張る。report-html と slide-html は、スキルのフォルダで <code>npm install</code> も要る。リポジトリは非公開なので、先に読む権限が要る。</p>
       </div>
       <div class="summary" data-i18n lang="en">
-        <span class="summary-label">Summary</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>Put the repository on your machine and create links from the Claude Code skills folder <code>~/.claude/skills</code> to each skill's folder. report-html and slide-html also need <code>npm install</code> in the skill's folder. The repository is private, so you need read access first.</p>
       </div>
 
@@ -6106,11 +6116,11 @@ yomiyasu" data-shape="rectangle">
       <h1 class="page-title" id="parts-title"><span data-i18n lang="ja">A. 部品集</span><span data-i18n lang="en">A. Components</span></h1>
 
       <div class="summary" data-i18n lang="ja">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>report-html には部品が 30 ある。この付録では本文に置く部品を実際に置いて見せる。図の部品とページの部品は、この資料の中で使っている所を見本として示す。</p>
       </div>
       <div class="summary" data-i18n lang="en">
-        <span class="summary-label">Summary</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>report-html has 30 components. This appendix places the components used in the body so that you can see them. For diagram and page components, it points to where this report uses them as samples.</p>
       </div>
 

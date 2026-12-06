@@ -4,6 +4,7 @@
    - ページの背景は、左上から光が差すグラデーション。目次は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）に載せ、
      上の端に青いにじみを置く。本文は枠で囲まず、ページの背景にそのまま置く（利用者の指示。本文を囲むと、図や数字のカードと枠が重なって見えるため）
    - 本文の中の区切りは、標準の見た目と同じく線と見出しにする。図・コード・補足・開閉は、白いカードにして角を丸め、淡い影を付ける
+   - 要点も、注意と同じく四隅を丸め、1px の青の縁を付ける（利用者の指示）
    - カードの縁は、枠線（border）ではなく 1px の影（box-shadow の広がり）で描く。枠線の幅が辺ごとに違うと（注意の左の 4px）、
      丸めた角で線が曲がってそろわないため。枠線は透明にして幅だけ残し、中の余白は標準の見た目と同じにする（利用者の指示）
    - 目次の現在地（いまの節）は、黒に近い紺（--current）で塗る。数字（.kpis）は、細い字（300）のカードにし、強める数字は紺のカードにする
@@ -131,10 +132,13 @@
     .page-nav a:hover { border-color: transparent; box-shadow: 0 0 0 2px var(--key-900), var(--glass-shadow-sm); }
   }
   kbd { border-color: transparent; box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm); }
+  /* 要点は、注意と同じく、四隅を丸め、4 辺とも同じ 1px の青の縁（ラベルと同じ --key-900）にする（利用者の指示）。
+     左の 4px の線は、丸めた角で曲がるので 1px にする。背景・余白・ラベルのアイコンは標準の見た目のまま */
   .summary {
-    padding: var(--sp-2) var(--sp-3);
-    border-radius: 0 16px 16px 0;
-    background: color-mix(in oklab, var(--key-50) 72%, transparent);
+    border-color: transparent;
+    border-left-width: 1px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--key-900), var(--glass-shadow-sm);
   }
 
   /* 表の推奨の行。左の端に斜線の模様を置き、右へ消す */

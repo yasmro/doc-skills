@@ -823,15 +823,21 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
    ここでは何も決めず、ただの囲みにする。グレイングラデーション（scripts/apply-grain.mjs）を入れると、id が grain の style の決まりが、
    暗い背景に光の玉と粒子の質感を重ねて帯を塗る（狭い画面と印刷の決まりも、そこに入る） */
 
-/* --- 要点（1節に1つだけ）。枠では囲まず、青の太い線で示す --- */
+/* --- 要点（1節に1つだけ）。注意（.note-warning）と同じ形（1px の枠・左の 4px の線・角の丸み・余白・ラベルの頭のアイコン）にし、
+   色をキーカラーにする（利用者の指示）。本文の文字は、節の結論なので 18px のまま --- */
 .summary {
   margin: var(--sp-4) 0;
-  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
-  border-left: 4px solid var(--key-900);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--key-900);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: var(--key-50);
 }
 .summary-label {
-  display: block;
-  margin-bottom: var(--sp-1);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
   font-size: 14px;
   font-weight: 700;
   color: var(--key-900);
@@ -1193,7 +1199,7 @@ dialog.zoom.is-walk .zoom-bar { display: none; }
 .note-label { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-weight: 700; color: var(--gray-700); }
 .note p:last-child, .note ul:last-child { margin-bottom: 0; }
 
-/* アイコン（scripts/icons.mjs が SVG を入れる）。補足と注意のラベル（.note-label）の頭だけに置く。色は隣の文字と同じ */
+/* アイコン（scripts/icons.mjs が SVG を入れる）。要点・補足・注意のラベル（.summary-label・.note-label）の頭だけに置く。色は隣の文字と同じ */
 .icon { display: inline-flex; flex: none; width: 24px; height: 24px; }
 .icon svg { width: 100%; height: 100%; }
 
@@ -1884,6 +1890,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
    - ページの背景は、左上から光が差すグラデーション。目次は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）に載せ、
      上の端に青いにじみを置く。本文は枠で囲まず、ページの背景にそのまま置く（利用者の指示。本文を囲むと、図や数字のカードと枠が重なって見えるため）
    - 本文の中の区切りは、標準の見た目と同じく線と見出しにする。図・コード・補足・開閉は、白いカードにして角を丸め、淡い影を付ける
+   - 要点も、注意と同じく四隅を丸め、1px の青の縁を付ける（利用者の指示）
    - カードの縁は、枠線（border）ではなく 1px の影（box-shadow の広がり）で描く。枠線の幅が辺ごとに違うと（注意の左の 4px）、
      丸めた角で線が曲がってそろわないため。枠線は透明にして幅だけ残し、中の余白は標準の見た目と同じにする（利用者の指示）
    - 目次の現在地（いまの節）は、黒に近い紺（--current）で塗る。数字（.kpis）は、細い字（300）のカードにし、強める数字は紺のカードにする
@@ -2011,10 +2018,13 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     .page-nav a:hover { border-color: transparent; box-shadow: 0 0 0 2px var(--key-900), var(--glass-shadow-sm); }
   }
   kbd { border-color: transparent; box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm); }
+  /* 要点は、注意と同じく、四隅を丸め、4 辺とも同じ 1px の青の縁（ラベルと同じ --key-900）にする（利用者の指示）。
+     左の 4px の線は、丸めた角で曲がるので 1px にする。背景・余白・ラベルのアイコンは標準の見た目のまま */
   .summary {
-    padding: var(--sp-2) var(--sp-3);
-    border-radius: 0 16px 16px 0;
-    background: color-mix(in oklab, var(--key-50) 72%, transparent);
+    border-color: transparent;
+    border-left-width: 1px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--key-900), var(--glass-shadow-sm);
   }
 
   /* 表の推奨の行。左の端に斜線の模様を置き、右へ消す */
@@ -2091,7 +2101,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       </header>
 
       <div class="summary">
-        <span class="summary-label">要点</span>
+        <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
         <p>社内ポータルの画面のうち 3 つが、表示に 3 秒以上かかっている。原因は、データベースへの問い合わせを表の行の数だけくり返していること。まとめて1回で取る案1で直し、<time datetime="2026-12-10">12月10日</time>のリリースに入れる。</p>
       </div>
     </section>
