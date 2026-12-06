@@ -6,7 +6,7 @@
 
 | 図の中身 | 描き方 |
 |---|---|
-| 呼び出しの順番・やり取り（シーケンス図） | LikeC4 のモデルがあれば、動的ビュー（`variant sequence`。likec4.mjs）。モデルがなければ Mermaid（seq.mjs） |
+| 呼び出しの順番・やり取り（シーケンス図） | LikeC4 のモデルがあれば、動的ビュー（`variant sequence`。likec4.mjs）。モデルがなければ Mermaid（mermaid.mjs）。1 手ずつ見せたいときだけ seq.mjs |
 | 処理の流れ・分岐（フローチャート） | Mermaid |
 | 問いに「はい」「いいえ」で答えると行き先が決まる判断 | 判断の流れの図（flow.mjs） |
 | いつ何が起きるか（待ち時間・障害の経過・予定） | 時間の流れの図（timeline.mjs） |
