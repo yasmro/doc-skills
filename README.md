@@ -161,7 +161,7 @@ doc-skills/
 │   │   ├── tokens.css   … 色・背景・余白（言語に依らない）
 │   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通の部品）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・grain.mjs と apply-grain.mjs（グレイングラデーション）・bg-contrast.mjs（画像の上の文字のコントラスト比）・theme-lib.mjs（色の計算）
+│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通のモジュール）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・grain.mjs と apply-grain.mjs（グレイングラデーション）・bg-contrast.mjs（画像の上の文字のコントラスト比）・theme-lib.mjs（色の計算）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
@@ -197,10 +197,10 @@ cd ~/src/doc-skills/skills/slide-html && npm install
 3. 各スキルの README の手順で見た目を確かめる（report-html なら `check.mjs`、slide-html なら `check-slides.mjs` で画像を見る）
 4. `npm run build:check` で、写しの食い違いがないことを確かめてからコミットする
 
-## 依存の部品とセキュリティ
+## 依存パッケージとセキュリティ
 
-- **Dependabot**: 依存の部品に脆弱性が見つかると通知が来て、直す PR が自動で出る。バージョンを上げる PR も、毎週月曜に出る（`.github/dependabot.yml`）。スキルを足して `package.json` が増えたら、この設定の `directories` に足す
-- **PR を取り込む前に**: 部品のバージョンが変わると、図の描かれ方や画像での確認の結果が変わることがある。PR のブランチで、そのスキルのフォルダで `npm install` してから、template と見本の画像を見て（report-html は `check.mjs`、slide-html は `check-slides.mjs`）、崩れていなければ取り込む
+- **Dependabot**: 依存パッケージに脆弱性が見つかると通知が来て、直す PR が自動で出る。バージョンを上げる PR も、毎週月曜に出る（`.github/dependabot.yml`）。スキルを足して `package.json` が増えたら、この設定の `directories` に足す
+- **PR を取り込む前に**: 依存パッケージのバージョンが変わると、図の描かれ方や画像での確認の結果が変わることがある。PR のブランチで、そのスキルのフォルダで `npm install` してから、template と見本の画像を見て（report-html は `check.mjs`、slide-html は `check-slides.mjs`）、崩れていなければ取り込む
 - **main の保護**: 非公開リポジトリのブランチ保護は GitHub Free では使えないため、設定していない
 
 ## 秘密の値の検査（gitleaks）

@@ -29,12 +29,12 @@
 | もの | 確かめ方 | 用途 |
 |---|---|---|
 | Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
-| スクリプトの部品 | スキルのフォルダで `npm install` | 下の 5つが入る |
+| スクリプトの依存パッケージ | スキルのフォルダで `npm install` | 下の 5つが入る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
 `npm install` で入るもの:
 
-| 部品 | バージョン | 用途 |
+| パッケージ | バージョン | 用途 |
 |---|---|---|
 | beautiful-mermaid | 1.1.3 | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
 | playwright-core | 1.65.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
@@ -76,12 +76,12 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 
 1. 直す場所を決める。
    - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。用意した 7つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらもこの下に手順がある）。
-   - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
+   - レポートだけのコンポーネント（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う見た目は、`looks/<名前>.css` を直す。明るい配色の値と、暗い配色の値の 2つの塊（画面の設定で効くものと、`data-theme="dark"` で効くもの）に、同じ値を書く。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したりバージョンを上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す。`fonts/` の書体ごとに `examples/elements-<書体>.html`、`looks/` の見た目ごとに `examples/elements-<見た目>.html`、`blue` を除くカラーパレットごとに `examples/elements-colors-<カラーパレット>.html` もできる
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。日英の切り替えにかかわる所を直したら `examples/bilingual.html` も見る。`aws.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`likec4.mjs` を直したら、見本の図（`examples/*.json` と `examples/likec4-reserve/`）を描き直して本文に貼り直す（本文の中のコメントに、描いたコマンドを書いてある）。書体にかかわる所を直したら `examples/elements-gen.html` も、目次とページの切り替えにかかわる所を直したら `examples/pages.html` も見る
-4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
+4. 新しいコンポーネントを足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「コンポーネントの使い分け」にも書く
 5. コミットする。区切りのよいところでタグを付ける
 
 補足と注意のラベルなどに使うアイコン（Material Symbols）を足すとき・新しいバージョンに替えるとき:
@@ -104,8 +104,8 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 
 | ファイル | 中身 |
 |---|---|
-| `SKILL.md` | Claude が読む手順・デザインの決まり・部品の使い分け。場面ごとの決まりは、下の `styling.md` などに分けてある |
-| `template.html` | 見本のページ。CSS と部品とスクリプトが入っている。資料はこれをコピーして作る |
+| `SKILL.md` | Claude が読む手順・デザインの決まり・コンポーネントの使い分け。場面ごとの決まりは、下の `styling.md` などに分けてある |
+| `template.html` | 見本のページ。CSS とコンポーネントとスクリプトが入っている。資料はこれをコピーして作る |
 | `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi・Graphik と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
 | `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード） |
@@ -132,7 +132,7 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `scripts/likec4.mjs` | LikeC4 のモデル（`.c4`）のビューを、デジタル庁の色の構成図の SVG にする。`--list` でビューの id を出す。配置は LikeC4（`likec4 export json`）が決める（`shared/` の写し） |
 | `scripts/graph.mjs` | JSON で書いたデータから、グラフの SVG を作る。描くのは chart.mjs（`shared/` の写し） |
 | `scripts/chart.mjs` | グラフを描く本体。slide-html と同じもの（`shared/` の写し） |
-| `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs・likec4.mjs が共通に使う部品（文字の幅の見積もりと折り返し・線の道筋・線の名前の置き場所・出力の形）（`shared/` の写し） |
+| `scripts/diagram.mjs` | aws.mjs・flow.mjs・timeline.mjs・graph.mjs・likec4.mjs が共通に使うモジュール（文字の幅の見積もりと折り返し・線の道筋・線の名前の置き場所・出力の形）（`shared/` の写し） |
 | `scripts/aws-icons.mjs` | aws.mjs が使う AWS 公式のアイコン（構成図でよく使う 109個と、まとまりの 8個）。リポジトリの `scripts/import-aws-icons.mjs` が作る（`shared/` の写し） |
 | `scripts/code-colors.mjs` | HTML の中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/icons.mjs` | アイコンの置き場所（`<span class="icon" data-icon="名前">`）に、Material Symbols の SVG を入れる。アイコンがあれば、ライセンスの全文をコメントで入れる。`--list` で名前を出し、`--catalog` で一覧のページを作る。slide-html の chart.mjs も使う（`shared/` の写し） |

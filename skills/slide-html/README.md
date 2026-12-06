@@ -25,7 +25,7 @@
 | もの | 確かめ方 | 用途 |
 |---|---|---|
 | Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
-| スクリプトの部品 | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.65.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 9.0.0（コードの中の文字参照を、ブラウザと同じに読む）。shiki は Node.js 20 以上が要る |
+| スクリプトの依存パッケージ | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.65.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 9.0.0（コードの中の文字参照を、ブラウザと同じに読む）。shiki は Node.js 20 以上が要る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。
@@ -46,12 +46,12 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 
 1. 直す場所を決める。
    - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`likec4.mjs`・`diagram.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
-   - スライドだけの値・型・部品・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
+   - スライドだけの値・型・コンポーネント・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる
 3. `examples/` の見本と手本を `node scripts/check-slides.mjs examples/<名前>.html --steps` で確かめ、出てきた画像（まず `sheet.png`）を見る
-4. 新しい型や部品を足したら、template.html の見本に使う例を足し、SKILL.md にも書く
-5. 追加機能を足すときは、`addons/<名前>/` に、組み立てのスクリプト（`build.mjs`）・見本のスライド（`example-slide.html`）を置く。スライドの HTML には `<!-- @addon <名前> begin -->` 〜 `end -->` の間に入れ、ステップを使うなら部品に `data-steps` を書き、`slide-html:change` の合図を受けて動かす。npm run build で `examples/addon-<名前>.html` ができる。この SKILL.md の「追加機能」の表に、増える大きさと一緒に書く。
+4. 新しい型やコンポーネントを足したら、template.html の見本に使う例を足し、SKILL.md にも書く
+5. 追加機能を足すときは、`addons/<名前>/` に、組み立てのスクリプト（`build.mjs`）・見本のスライド（`example-slide.html`）を置く。スライドの HTML には `<!-- @addon <名前> begin -->` 〜 `end -->` の間に入れ、ステップを使うならコンポーネントに `data-steps` を書き、`slide-html:change` の合図を受けて動かす。npm run build で `examples/addon-<名前>.html` ができる。この SKILL.md の「追加機能」の表に、増える大きさと一緒に書く。
 6. 手本を足すときは、`exemplars/<名前>.html` にスライドだけを書く。1行目に `<!-- title: 題名 -->` を書く。`npm run build` で `examples/exemplar-<名前>.html` ができるので、ほかの見本と同じく check-slides.mjs で確かめる。
 7. 型の見本を足すときは、`types/<名前>.html` にスライドだけを書く。頭の注釈に `<!-- title: 題名 -->` と `<!-- theme: テーマ -->` を書き、配る資料の大きさなら `<!-- handout -->` も書く。`npm run build` で、テーマを入れてグラフを描いた `examples/types-<名前>.html` ができる。型を足したら、`types.md` の「見本」の列も直す。
 
@@ -59,13 +59,13 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 
 | ファイル | 中身 |
 |---|---|
-| `SKILL.md` | Claude が読む手順・デザインの決まり・型と部品の使い分け。場面ごとの決まりは、下の `themes.md` などに分けてある |
-| `template.html` | 見本のスライド（13枚）。CSS と型と部品とスクリプトが入っている。スライドはこれをコピーして作る |
+| `SKILL.md` | Claude が読む手順・デザインの決まり・型とコンポーネントの使い分け。場面ごとの決まりは、下の `themes.md` などに分けてある |
+| `template.html` | 見本のスライド（13枚）。CSS と型とコンポーネントとスクリプトが入っている。スライドはこれをコピーして作る |
 | `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
 | `structure.md` | 構成の決め方（ピラミッド・ストーリーボード・構成を確かめる表・既にある資料の組み直し） |
-| `types.md` | 型の索引（ワイヤーフレームの 83 型を、目的から選ぶ表と、部品での組み方） |
+| `types.md` | 型の索引（ワイヤーフレームの 83 型を、目的から選ぶ表と、コンポーネントでの組み方） |
 | `numbers.md` | 数値とグラフの決まり（素材にない数値を作らない・〈…〉で空ける・グラフの選び方と見た目・chart.mjs の書き方） |
-| `diagrams.md` | 図の部品（chart.mjs で描く関係や流れの図、ヒートマップ、CSS で組む図）の書き方 |
+| `diagrams.md` | 図のコンポーネント（chart.mjs で描く関係や流れの図、ヒートマップ、CSS で組む図）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方 |
 | `themes.md` | テーマの作り方・キーカラーだけを替える・グレイングラデーションを入れる・テーマの変数。テーマを作るときなどに Claude が読む |
 | `addons.md` | 追加機能 `magic-move` と `controls` の書き方と入れ方。追加機能を入れると決めたときに Claude が読む |
@@ -95,7 +95,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/code-colors.mjs` | スライドの中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にする（`shared/` の写し） |
 | `scripts/likec4.mjs` | LikeC4 のモデル（`.c4`）のビューを、構成図の SVG にする。使うときだけ LikeC4 1.61.1 を `npm exec` で入れる（約 190MB）（`shared/` の写し） |
-| `scripts/diagram.mjs` | likec4.mjs が使う部品（`shared/` の写し） |
+| `scripts/diagram.mjs` | likec4.mjs が使うモジュール（`shared/` の写し） |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 
 ## 参考にしたもの
@@ -105,7 +105,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | 利用者が AI の作ったスライドに入れた赤ペンの指摘（2026年11月） | AI が作りがちな形を避ける決まり（見出しの接頭辞・意味のないかぎかっこ・ラベルのくり返し・0 で埋めた番号・飾りの縦線・幅のずれ・長い注釈など）と、その自動の確かめ |
 | 『How to Design Presentation』（利用者のガイド） | 1枚 1 メッセージ、文字の大きさ（24pt・最低 18pt）、黒と 2色、要素ごとに動きを付けない、語の途中で改行しない、吹き出しと矢印の使い方 |
 | ir-onetone-deck（pptx を作るスキル） | ピラミッドとストーリーボードで構成を決める手順、想定質問と補足資料の手順、素材にない数値を作らない決まりと〈…〉、グラフの作法（強調する項目だけキーカラー・凡例なし・0 から伸ばす棒）、キーカラーの使いどころ |
-| デジタル庁の色で作ったスライドのワイヤーフレーム（83 型） | 型の索引（`types.md`）と、目的から型を選ぶ表。部品の形は、グランドルールに合わせて作り直した |
+| デジタル庁の色で作ったスライドのワイヤーフレーム（83 型） | 型の索引（`types.md`）と、目的から型を選ぶ表。コンポーネントの形は、グランドルールに合わせて作り直した |
 | バーバラ・ミント『考える技術・書く技術』、山﨑康司『入門 考える技術・書く技術【スライド編】』 | ピラミッドの原則（ir-onetone-deck を通して。本の文は引用していない） |
 | Financial Times のグラフの選び方（Visual Vocabulary） | データの関係からグラフの型を選ぶ表（ir-onetone-deck を通して） |
 | [池田泰延「JSがこんなに減る！ HTML・CSS最新技術2026」（Vue Fes Japan 2026）](https://ics-ikeda.github.io/261024_vuefes_2026/) | 決まった大きさの画面を縮めて置く作り、1枚の中のステップ、コードの行の強調と吹き出し、ブラウザの枠、章の区切りのスライド、画面の下の操作パネル（追加機能 controls） |

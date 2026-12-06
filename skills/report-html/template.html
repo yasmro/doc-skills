@@ -75,7 +75,7 @@ body {
    （L は小数 2 桁の %、C は小数 4 桁、H は小数 2 桁。scripts/theme-lib.mjs の toOklch で書き直せる）
    ============================================================ */
 :root {
-  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない）。
+  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームコントロールなどを暗くしない）。
      report-html は、tokens-dark.css で暗い配色にも切り替える */
   color-scheme: light;
 
@@ -139,9 +139,9 @@ body {
   --light-only: inline;
   --dark-only: none;
 
-  /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
+  /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗るコンポーネント（コード・補足・バッジ）は白で浮かせる。
      上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
-     --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
+     --page-bg は白との差がとても小さいので、白いコンポーネントには細い枠線（--gray-200）を付けて境目を見せる */
   --page-bg: oklch(98.51% 0 0);
   --surface: oklch(100% 0 0);
 
@@ -333,7 +333,7 @@ a:visited { color: var(--link-visited); }
 a:active { color: var(--link-active); text-decoration-thickness: 1px; }
 
 /* フォーカス（キーボードで選んでいる場所）。デジタル庁デザインシステムの指定（黒の枠＋黄色の縁）。
-   どの部品でも同じ見た目にするので、部品ごとに outline を書かない */
+   どのコンポーネントでも同じ見た目にするので、コンポーネントごとに outline を書かない */
 :focus-visible {
   outline: 4px solid var(--focus-ring);
   outline-offset: 2px;
@@ -365,7 +365,7 @@ pre {
   line-height: 1.6;
 }
 pre code { padding: 0; border: 0; background: none; font-size: inherit; }
-/* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は SKILL.md の「部品の使い分け」）。
+/* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は SKILL.md の「コンポーネントの使い分け」）。
    どれも --surface（白）の上でコントラスト比 4.5:1 以上（いちばん低いコメントで 5.7:1） */
 pre .t-tag, pre .t-key { color: var(--key-900); }
 pre .t-attr, pre .t-prop, pre .t-num { color: var(--purple-800); }
@@ -587,14 +587,14 @@ strong { font-weight: 700; }
 @media print { .width-toggle { display: none; } }
 
 /* ============================================================
-   4. 部品
+   4. コンポーネント
    ============================================================ */
 
 /* --- 見出し --- */
 h1, h2, h3, h4, h5, h6 { margin: 0; line-height: 1.5; }
 
 /* 見出しの役目をするものは、すべて字の間を少し詰める（本文は 0）。
-   見出しの部品を足したときは、ここにも足す */
+   見出しのコンポーネントを足したときは、ここにも足す */
 h1, h2, h3, h4, h5, h6,
 dt,
 .sidebar-title,
@@ -2495,7 +2495,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     stage.style.height = `${Math.max(200, viewH * 0.9 - barH)}px`;
   };
 
-  // LikeC4 の構成図を開いているとき: 開いた図・枠の中の動き・枠に足した部品（図の上の操作と詳細の欄）
+  // LikeC4 の構成図を開いているとき: 開いた図・枠の中の動き・枠に足したコンポーネント（図の上の操作と詳細の欄）
   let c4 = null;
 
   const open = fig => {

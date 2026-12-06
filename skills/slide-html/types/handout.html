@@ -6,7 +6,7 @@
   ここにはスライドだけを書く。npm run build が template.html で包み、テーマ dads-gen を入れ、グラフを描いて
   examples/types-handout.html を作る。どのスライドも、同じ話（本社の会議室の予約の仕組みを入れ替える、経営会議の資料）で作った。
   数値は見本のための仮の値。合計・割合・倍率は、数値どうしで合うように決めてある。
-  各スライドの .kicker は型の名前、話す人のメモは使った部品と、ワイヤーフレームの型の番号。
+  各スライドの .kicker は型の名前、話す人のメモは使ったコンポーネントと、ワイヤーフレームの型の番号。
 -->
 
 <!-- ============ 表紙（型 51） ============ -->
@@ -56,7 +56,7 @@
   </div>
   <p class="takeaway"><b>お願い</b>1月20日の経営会議で、A案と初年度の予算 840万円を承認してほしい。</p>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 54 エグゼクティブサマリ。部品: .split（本論と補足）、.keylines（番号つきの要点）、.kpis.is-stack、.takeaway。要点はピラミッドのキーラインと同じ数（3〜4）にする。数字には必ず比べる相手を添える。</aside>
+  <aside class="notes">型 54 エグゼクティブサマリ。コンポーネント: .split（本論と補足）、.keylines（番号つきの要点）、.kpis.is-stack、.takeaway。要点はピラミッドのキーラインと同じ数（3〜4）にする。数字には必ず比べる相手を添える。</aside>
 </section>
 
 <!-- ============ 前提・スコープ（型 55） ============ -->
@@ -92,7 +92,7 @@
 <section class="slide slide-statement">
   <p class="statement">使われない予約を、<br><em>15分</em>で自動で空ける。</p>
   <p>部屋の入口の端末で使い始めを確かめ、確かめのない予約を空ける。</p>
-  <aside class="notes">型 13 1メッセージ。部品: .slide-statement。見出し（h2）は置かない。</aside>
+  <aside class="notes">型 13 1メッセージ。コンポーネント: .slide-statement。見出し（h2）は置かない。</aside>
 </section>
 
 <!-- ============ 結論＋3つの根拠（型 3） ============ -->
@@ -120,7 +120,7 @@
     </div>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 3 結論＋3つの根拠。部品: .cols.cols-3.is-plain（枠のない段組み）。3つ以上を並べるときは、枠の箱を横に並べない。結論は見出しで言い、段の題名は根拠そのものの文にする（「根拠1」のような番号だけの題名にしない）。段の見出しの上のアイコン（span.icon）は、3つの段のすべてに置く（scripts/icons.mjs が入れる）。</aside>
+  <aside class="notes">型 3 結論＋3つの根拠。コンポーネント: .cols.cols-3.is-plain（枠のない段組み）。3つ以上を並べるときは、枠の箱を横に並べない。結論は見出しで言い、段の題名は根拠そのものの文にする（「根拠1」のような番号だけの題名にしない）。段の見出しの上のアイコン（span.icon）は、3つの段のすべてに置く（scripts/icons.mjs が入れる）。</aside>
 </section>
 
 <!-- ============ 決裁・依頼事項（型 58） ============ -->
@@ -144,7 +144,7 @@
       </div>
     </aside>
   </div>
-  <aside class="notes">型 58 決裁・依頼事項。部品: table.data（強める行は .is-recommended）、.split、.kpis。決めてほしいことと、決まらないときの影響を並べる。</aside>
+  <aside class="notes">型 58 決裁・依頼事項。コンポーネント: table.data（強める行は .is-recommended）、.split、.kpis。決めてほしいことと、決まらないときの影響を並べる。</aside>
 </section>
 
 <!-- ============ まとめ＋次のアクション（型 32） ============ -->
@@ -170,7 +170,7 @@
       </table>
     </div>
   </div>
-  <aside class="notes">型 32 まとめ＋次のアクション。部品: .split.is-half、.keylines、table.data。まとめは本編の要点の言い直し、右は誰がいつまでに何をするか。</aside>
+  <aside class="notes">型 32 まとめ＋次のアクション。コンポーネント: .split.is-half、.keylines、table.data。まとめは本編の要点の言い直し、右は誰がいつまでに何をするか。</aside>
 </section>
 
 <!-- ============ 章 2 ============ -->
@@ -199,7 +199,7 @@
     </aside>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 1 データ＋示唆。部品: .split、.caption（対象・単位・期間）、.figure.chart（chart.mjs の col）、.split-side。グラフは強調する項目（最新の年）だけをキーカラーにし、値は棒の上に書く。</aside>
+  <aside class="notes">型 1 データ＋示唆。コンポーネント: .split、.caption（対象・単位・期間）、.figure.chart（chart.mjs の col）、.split-side。グラフは強調する項目（最新の年）だけをキーカラーにし、値は棒の上に書く。</aside>
 </section>
 
 <!-- ============ 重要数値＋推移グラフ（型 6） ============ -->
@@ -221,7 +221,7 @@
     </aside>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 6 重要数値＋推移グラフ。部品: .figure.chart（line）、.kpis.is-stack。強める数字は、グラフの中で強調する線と同じものにする。数字だけを大きく出す型（型 14）は作らず、この型を使う。</aside>
+  <aside class="notes">型 6 重要数値＋推移グラフ。コンポーネント: .figure.chart（line）、.kpis.is-stack。強める数字は、グラフの中で強調する線と同じものにする。数字だけを大きく出す型（型 14）は作らず、この型を使う。</aside>
 </section>
 
 <!-- ============ 全体数値＋内訳（型 7） ============ -->
@@ -243,7 +243,7 @@
     </aside>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 7 全体数値＋内訳。部品: .figure.chart（hbar。大きい順に並べ替わる）、.kpis.is-stack。全体の数と、内訳で強調する項目の割合を並べる。</aside>
+  <aside class="notes">型 7 全体数値＋内訳。コンポーネント: .figure.chart（hbar。大きい順に並べ替わる）、.kpis.is-stack。全体の数と、内訳で強調する項目の割合を並べる。</aside>
 </section>
 
 <!-- ============ 積み上げ推移（型 61） ============ -->
@@ -256,7 +256,7 @@
   </figure>
   <p class="takeaway"><b>読み方</b>ほかの理由は 1.2倍ほどで、増えた分の多くは取り消し忘れにあたる。</p>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 61 積み上げ推移。部品: .figure.chart（stacked）、.takeaway。強調する段だけをキーカラーにし、段の名前は右の棒の横に直接書く（凡例を使わない）。820÷480＝1.71。</aside>
+  <aside class="notes">型 61 積み上げ推移。コンポーネント: .figure.chart（stacked）、.takeaway。強調する段だけをキーカラーにし、段の名前は右の棒の横に直接書く（凡例を使わない）。820÷480＝1.71。</aside>
 </section>
 
 <!-- ============ ウォーターフォール（型 46） ============ -->
@@ -269,7 +269,7 @@
   </figure>
   <p class="takeaway"><b>2年目から</b>入れ替えの作業がなくなり、年 720万円になる。</p>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 46 ウォーターフォール・増減要因。部品: .figure.chart（waterfall）。減った値は「△」で書く。いちばん大きく減らす要因（追加の賃借）だけをキーカラーにする。1,560＋600＋240−480−240−720＝960。</aside>
+  <aside class="notes">型 46 ウォーターフォール・増減要因。コンポーネント: .figure.chart（waterfall）。減った値は「△」で書く。いちばん大きく減らす要因（追加の賃借）だけをキーカラーにする。1,560＋600＋240−480−240−720＝960。</aside>
 </section>
 
 <!-- ============ 表＋示唆（型 29） ============ -->
@@ -296,7 +296,7 @@
     </aside>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 29 表＋示唆。部品: table.data（強める列は .is-key、合計の行は tr.is-total）、.split-side。一覧で読ませる数値は、図にせず表のまま見せる。</aside>
+  <aside class="notes">型 29 表＋示唆。コンポーネント: table.data（強める列は .is-key、合計の行は tr.is-total）、.split-side。一覧で読ませる数値は、図にせず表のまま見せる。</aside>
 </section>
 
 <!-- ============ ヒートマップ（型 48） ============ -->
@@ -323,7 +323,7 @@
     </aside>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 48 ヒートマップ。部品: table.data.heatmap（chart.mjs が、数のセルに 5 段の濃さを付ける）。数はセルに残し、色だけで読ませない。51÷29＝1.76。</aside>
+  <aside class="notes">型 48 ヒートマップ。コンポーネント: table.data.heatmap（chart.mjs が、数のセルに 5 段の濃さを付ける）。数はセルに残し、色だけで読ませない。51÷29＝1.76。</aside>
 </section>
 
 <!-- ============ 散布図＋象限示唆（型 60） ============ -->
@@ -343,7 +343,7 @@
     </aside>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 60 散布図＋象限示唆。部品: .figure.chart（chart.mjs の scatter。split で平均の点線）。散布図から言えるのは関係まで。平均は x 3.51・y 26.1。</aside>
+  <aside class="notes">型 60 散布図＋象限示唆。コンポーネント: .figure.chart（chart.mjs の scatter。split で平均の点線）。散布図から言えるのは関係まで。平均は x 3.51・y 26.1。</aside>
 </section>
 
 <!-- ============ 章 3 ============ -->
@@ -369,7 +369,7 @@
   </table>
   <p class="takeaway"><b>決め手</b>9月末に追加の賃借をやめられるのは、A案だけ。</p>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 17 選択肢比較表。部品: table.data の列の強調（th・td の .is-key）と「推奨」のラベル。B案の初年度は、改修 420＋保守 480＋手作業 240＋追加の賃借 8か月分 480＝1,620。</aside>
+  <aside class="notes">型 17 選択肢比較表。コンポーネント: table.data の列の強調（th・td の .is-key）と「推奨」のラベル。B案の初年度は、改修 420＋保守 480＋手作業 240＋追加の賃借 8か月分 480＝1,620。</aside>
 </section>
 
 <!-- ============ 左右比較（型 2） ============ -->
@@ -388,7 +388,7 @@
     </div>
   </div>
   <p class="takeaway"><b>B案を選ぶなら</b>9月末の解約をあきらめ、追加の賃借を1年延ばす。</p>
-  <aside class="notes">型 2 左右比較。部品: .cols、.col.is-recommended、.label。2つを並べるときは枠の段組みでよい（3つ以上は .is-plain）。</aside>
+  <aside class="notes">型 2 左右比較。コンポーネント: .cols、.col.is-recommended、.label。2つを並べるときは枠の段組みでよい（3つ以上は .is-plain）。</aside>
 </section>
 
 <!-- ============ Before／After（型 15） ============ -->
@@ -409,7 +409,7 @@
   </div>
   <p class="takeaway"><b>変わらないこと</b>予約の取り方は今と同じで、カレンダーから取る。</p>
   <p class="source">目標は見本のための仮の値</p>
-  <aside class="notes">型 15 Before／After。部品: .cols.is-change（2つの段の間に、変わる向きの矢印が入る）。前と後の差を、同じ観点（予約の残り方・割合）で書く。</aside>
+  <aside class="notes">型 15 Before／After。コンポーネント: .cols.is-change（2つの段の間に、変わる向きの矢印が入る）。前と後の差を、同じ観点（予約の残り方・割合）で書く。</aside>
 </section>
 
 <!-- ============ マトリクス（型 8） ============ -->
@@ -426,7 +426,7 @@
     <p class="matrix-y"><span>大きい</span><b>効き目</b><span>小さい</span></p>
     <p class="matrix-x"><span>少ない</span><b>手間</b><span>多い</span></p>
   </div>
-  <aside class="notes">型 8 マトリクス。部品: .matrix（4つの区画を、上・左、上・右、下・左、下・右の順に書く）。区画の名前は軸の言い換えにせず、すること（取り組む・しない）にする。</aside>
+  <aside class="notes">型 8 マトリクス。コンポーネント: .matrix（4つの区画を、上・左、上・右、下・左、下・右の順に書く）。区画の名前は軸の言い換えにせず、すること（取り組む・しない）にする。</aside>
 </section>
 
 <!-- ============ 全体像・構造分解（型 10） ============ -->
@@ -442,7 +442,7 @@
       <li><div class="tree-node" style="--node-w: 760px"><b>使われ方をまとめる</b>部屋ごとの使い方を、月ごとに総務部へ送る</div></li>
     </ul>
   </div>
-  <aside class="notes">型 10 全体像・構造分解。部品: .tree（左の大本から右へ分ける）、.tree-node.is-root・.is-key。箱の幅は style="--node-w: …" でそろえる。</aside>
+  <aside class="notes">型 10 全体像・構造分解。コンポーネント: .tree（左の大本から右へ分ける）、.tree-node.is-root・.is-key。箱の幅は style="--node-w: …" でそろえる。</aside>
 </section>
 
 <!-- ============ ロジックツリー（型 35） ============ -->
@@ -471,7 +471,7 @@
     </ul>
   </div>
   <p class="source">数値は見本のための仮の値。その他（9%）は省いた</p>
-  <aside class="notes">型 35 ロジックツリー。部品: .tree の入れ子（li の中に ul）。分けた枝は、もれなく、重ならないようにする。省いた枝は出典の欄に書く。41＋31＝72。</aside>
+  <aside class="notes">型 35 ロジックツリー。コンポーネント: .tree の入れ子（li の中に ul）。分けた枝は、もれなく、重ならないようにする。省いた枝は出典の欄に書く。41＋31＝72。</aside>
 </section>
 
 <!-- ============ ピラミッド・階層（型 20） ============ -->
@@ -484,7 +484,7 @@
     <li><div class="pyramid-level"><b>仕組み</b>予約の仕組みと入口の端末</div><p>確かめることと空けることを、人の手を使わずにする</p></li>
     <li><div class="pyramid-level"><b>土台</b>使い方の決まりと手引き</div><p>全社に配り、試す2部署から始める</p></li>
   </ol>
-  <aside class="notes">型 20 ピラミッド・階層。部品: ol.pyramid（上の段ほど狭く、いちばん上をキーカラーで塗る）。各段の右に、その段で何をするかを書く。</aside>
+  <aside class="notes">型 20 ピラミッド・階層。コンポーネント: ol.pyramid（上の段ほど狭く、いちばん上をキーカラーで塗る）。各段の右に、その段で何をするかを書く。</aside>
 </section>
 
 <!-- ============ 相関・関係図（型 25） ============ -->
@@ -495,7 +495,7 @@
     <script type="application/json">{"type": "hub", "alt": "予約の仕組みを中心に、社員・入口の端末・チャット・総務部・情報システム部・経理部がつながる", "width": 1664, "height": 520, "center": {"name": "予約の仕組み", "icon": "calendar_month"}, "nodes": [{"name": "社員", "desc": "予約と取り消し", "icon": "groups"}, {"name": "入口の端末", "desc": "使い始めを知らせる", "icon": "tablet_mac"}, {"name": "チャット", "desc": "空いた部屋を知らせる", "icon": "chat"}, {"name": "総務部", "desc": "使われ方の報告を受ける", "icon": "corporate_fare"}, {"name": "情報システム部", "desc": "設定と保守", "icon": "engineering"}, {"name": "経理部", "desc": "費用を払う", "icon": "payments"}], "emph": "入口の端末"}</script>
   </figure>
   <p class="takeaway"><b>要の所</b>入口の端末の確かめがないと、予約は15分で空く。</p>
-  <aside class="notes">型 25 相関・関係図。部品: .figure.chart（chart.mjs の hub。中央とまわり 2〜6 つを線でつなぐ）。見てほしい相手だけを emph にする。ノードの "icon" に Material Symbols の名前を書くと、名前の左にアイコンが入る（すべてのノードに付けるか、どれにも付けない）。</aside>
+  <aside class="notes">型 25 相関・関係図。コンポーネント: .figure.chart（chart.mjs の hub。中央とまわり 2〜6 つを線でつなぐ）。見てほしい相手だけを emph にする。ノードの "icon" に Material Symbols の名前を書くと、名前の左にアイコンが入る（すべてのノードに付けるか、どれにも付けない）。</aside>
 </section>
 
 <!-- ============ 同心円・対象範囲（型 38） ============ -->
@@ -505,7 +505,7 @@
   <figure class="figure chart">
     <script type="application/json">{"type": "rings", "alt": "内側から、試す2部署、本社の48室、支社の順に広げる", "width": 1664, "height": 560, "rings": [{"name": "試す2部署", "desc": "総務部と営業部。4〜6月"}, {"name": "本社の48室", "desc": "7月から全社で使う"}, {"name": "支社", "desc": "本社の結果を見て、2027年度に決める"}], "emph": 0}</script>
   </figure>
-  <aside class="notes">型 38 同心円・対象範囲。部品: .figure.chart（chart.mjs の rings。内側から書く。desc があれば右に説明を並べる）。</aside>
+  <aside class="notes">型 38 同心円・対象範囲。コンポーネント: .figure.chart（chart.mjs の rings。内側から書く。desc があれば右に説明を並べる）。</aside>
 </section>
 
 <!-- ============ ベン図・重なり（型 39） ============ -->
@@ -526,7 +526,7 @@
       </ul>
     </aside>
   </div>
-  <aside class="notes">型 39 ベン図・重なり。部品: .figure.chart（chart.mjs の venn。2つか3つの円。重なりの名前は overlap）。円の中の名前は短くし、\n で折る。</aside>
+  <aside class="notes">型 39 ベン図・重なり。コンポーネント: .figure.chart（chart.mjs の venn。2つか3つの円。重なりの名前は overlap）。円の中の名前は短くし、\n で折る。</aside>
 </section>
 
 <!-- ============ レイヤー・基盤構造（型 40） ============ -->
@@ -550,7 +550,7 @@
       </ul>
     </aside>
   </div>
-  <aside class="notes">型 40 レイヤー・基盤構造。部品: ol.layers（上の層から書き、番号は CSS が振る。土台は .is-key）。層をまたぐことは .split-side に書く。</aside>
+  <aside class="notes">型 40 レイヤー・基盤構造。コンポーネント: ol.layers（上の層から書き、番号は CSS が振る。土台は .is-key）。層をまたぐことは .split-side に書く。</aside>
 </section>
 
 <!-- ============ 数式分解（型 67） ============ -->
@@ -572,7 +572,7 @@
     </tbody>
   </table>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 67 数式分解。部品: .formula（.kpi を「＝」「×」でつなぐ。結果は .kpi.is-key）と table.data。6,400×0.31＝1,984。前年度の予約は 1,740÷0.27＝6,444。</aside>
+  <aside class="notes">型 67 数式分解。コンポーネント: .formula（.kpi を「＝」「×」でつなぐ。結果は .kpi.is-key）と table.data。6,400×0.31＝1,984。前年度の予約は 1,740÷0.27＝6,444。</aside>
 </section>
 
 <!-- ============ ビジネスモデル（型 68） ============ -->
@@ -583,7 +583,7 @@
     <script type="application/json">{"type": "bizmodel", "alt": "当社は予約の仕組みの会社に月50万円を払って仕組みと端末を借り、社員に空いた部屋を知らせる。ビルの会社への月60万円は9月末でなくなる", "width": 1664, "height": 620, "own": {"name": "当社（総務部）", "desc": "会議室の予約を受け持つ", "functions": ["予約の決まりを決める", "使われ方を毎月見る"]}, "left": [{"name": "予約の仕組みの会社", "desc": "仕組みと端末を貸す"}], "right": [{"name": "社員", "desc": "1,200人"}], "top": {"name": "ビルの会社", "desc": "追加の会議室を貸す"}, "flows": [{"with": "L0", "dir": "in", "kind": "thing", "label": "仕組みと端末"}, {"with": "L0", "dir": "out", "kind": "money", "label": "月 50万円"}, {"with": "R0", "dir": "out", "kind": "info", "label": "空いた部屋の知らせ"}, {"with": "R0", "dir": "in", "kind": "info", "label": "予約と使い始め"}, {"with": "T", "dir": "out", "kind": "money", "label": "月 60万円\n（9月末まで）"}], "emph": "月 60万円\n（9月末まで）"}</script>
   </figure>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 68 ビジネスモデル。部品: .figure.chart（chart.mjs の bizmodel。ir-onetone-deck の仲介の形）。自社は薄いキーカラーの背景の枠、相手は白い箱。お金はキーカラーの太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線。600÷12＝50、720÷12＝60。</aside>
+  <aside class="notes">型 68 ビジネスモデル。コンポーネント: .figure.chart（chart.mjs の bizmodel。ir-onetone-deck の仲介の形）。自社は薄いキーカラーの背景の枠、相手は白い箱。お金はキーカラーの太線、情報・依頼は灰色の細線、モノ・サービスは薄い灰色の線。600÷12＝50、720÷12＝60。</aside>
 </section>
 
 <!-- ============ 組織図・体制図（型 69） ============ -->
@@ -601,7 +601,7 @@
       <li><div class="org-node"><b>各部の窓口</b>説明と問い合わせ</div><ul class="org-members"><li>営業部 1人</li><li>ほかの部 1人ずつ</li></ul></li>
     </ul>
   </div>
-  <aside class="notes">型 69 組織図・体制図。部品: .org（.org-top に責任者と横の事務局、.org-children に部門、.org-members に担当）。横に付く事務局は点線でつながる。</aside>
+  <aside class="notes">型 69 組織図・体制図。コンポーネント: .org（.org-top に責任者と横の事務局、.org-children に部門、.org-members に担当）。横に付く事務局は点線でつながる。</aside>
 </section>
 
 <!-- ============ 章 4 ============ -->
@@ -632,7 +632,7 @@
   </div>
   <p class="takeaway"><b>効き目</b>月の空予約は、1,984件から約 1,160件に減る見込み。</p>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 4 課題・原因・解決。部品: .cols.cols-3.is-plain と .label。3つの段のラベルは、それぞれ違う役目（起きていること・原因・打ち手）なので、くり返しにならない。1,984−820＝1,164。</aside>
+  <aside class="notes">型 4 課題・原因・解決。コンポーネント: .cols.cols-3.is-plain と .label。3つの段のラベルは、それぞれ違う役目（起きていること・原因・打ち手）なので、くり返しにならない。1,984−820＝1,164。</aside>
 </section>
 
 <!-- ============ 顧客の声→論点→施策（型 49） ============ -->
@@ -645,7 +645,7 @@
     <div class="col is-recommended"><h3>施策</h3><ul class="stack"><li class="is-key">確かめのない予約を、15分で空ける</li><li>取り消しを1回の操作にする</li><li>定例の予約を、月1回知らせて見直す</li></ul></div>
   </div>
   <p class="source">社員の声は見本のための仮のもの</p>
-  <aside class="notes">型 49 顧客の声→論点→施策。部品: .cols.cols-3.is-change.is-plain と ul.stack。どの段も同じ数の箱を積み、同じ順の箱が対応するようにする（高さもそろう）。</aside>
+  <aside class="notes">型 49 顧客の声→論点→施策。コンポーネント: .cols.cols-3.is-change.is-plain と ul.stack。どの段も同じ数の箱を積み、同じ順の箱が対応するようにする（高さもそろう）。</aside>
 </section>
 
 <!-- ============ プロセス・手順（型 5） ============ -->
@@ -659,7 +659,7 @@
     <li><span class="icon" data-icon="apartment"></span><h3>本社の全部の部屋で使う</h3><p>7月から・全社</p></li>
   </ol>
   <p class="takeaway"><b>急ぐ理由</b>7月末までに解約を伝えないと、9月末で追加の賃借をやめられない。</p>
-  <aside class="notes">型 5 プロセス・手順。部品: ol.flow（番号と矢印は CSS が付ける）。手順の題名は、それだけで何をするかがわかる句にし、時期と担当は下の文に書く。手順の見出しの上のアイコン（span.icon）は、番号の代わりにしない。</aside>
+  <aside class="notes">型 5 プロセス・手順。コンポーネント: ol.flow（番号と矢印は CSS が付ける）。手順の題名は、それだけで何をするかがわかる句にし、時期と担当は下の文に書く。手順の見出しの上のアイコン（span.icon）は、番号の代わりにしない。</aside>
 </section>
 
 <!-- ============ ロードマップ（型 22） ============ -->
@@ -675,7 +675,7 @@
       <tr><th>判断</th><td>試す2部署を決める</td><td>6月末に、試した結果を経営会議に出す</td><td>支社に広げるかを決める準備をする</td></tr>
     </tbody>
   </table>
-  <aside class="notes">型 22 ロードマップ。部品: table.data と、列の見出しの .step（番号の丸）。段階を列、進める対象を行にする。</aside>
+  <aside class="notes">型 22 ロードマップ。コンポーネント: table.data と、列の見出しの .step（番号の丸）。段階を列、進める対象を行にする。</aside>
 </section>
 
 <!-- ============ 循環・サイクル（型 21） ============ -->
@@ -696,7 +696,7 @@
       </ul>
     </aside>
   </div>
-  <aside class="notes">型 21 循環・サイクル。部品: .figure.chart（chart.mjs の cycle。3〜6 の手順を時計回りにつなぎ、番号を箱の上の丸に書く）。</aside>
+  <aside class="notes">型 21 循環・サイクル。コンポーネント: .figure.chart（chart.mjs の cycle。3〜6 の手順を時計回りにつなぎ、番号を箱の上の丸に書く）。</aside>
 </section>
 
 <!-- ============ スイムレーン（型 41） ============ -->
@@ -706,7 +706,7 @@
   <figure class="figure chart">
     <script type="application/json">{"type": "swimlane", "alt": "社員が予約し、仕組みが確かめを待ち、15分たつと予約を空けて、部屋を探す社員に知らせる", "width": 1664, "height": 560, "lanes": ["予約した社員", "予約の仕組み", "部屋を探す社員"], "steps": ["予約", "開始の時刻", "15分たつ", "知らせ", "取り直し"], "tasks": [{"lane": 0, "step": 0, "name": "部屋を予約する"}, {"lane": 1, "step": 1, "name": "確かめを待つ"}, {"lane": 1, "step": 2, "name": "予約を空ける"}, {"lane": 1, "step": 3, "name": "空きを知らせる"}, {"lane": 2, "step": 4, "name": "部屋を取る"}], "emph": "予約を空ける"}</script>
   </figure>
-  <aside class="notes">型 41 スイムレーン。部品: .figure.chart（chart.mjs の swimlane。行が担当、列が手順。links を省くと、tasks を書いた順につなぐ）。</aside>
+  <aside class="notes">型 41 スイムレーン。コンポーネント: .figure.chart（chart.mjs の swimlane。行が担当、列が手順。links を省くと、tasks を書いた順につなぐ）。</aside>
 </section>
 
 <!-- ============ ガントチャート（型 71） ============ -->
@@ -716,7 +716,7 @@
   <figure class="figure chart">
     <script type="application/json">{"type": "gantt", "alt": "2〜3月に準備し、4〜6月に2部署で試し、7月に全社の予約を移して、9月末に追加の賃借をやめる", "width": 1664, "height": 600, "periods": ["2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月"], "tasks": [{"name": "準備", "group": true, "start": 0, "end": 2}, {"name": "選んで契約する", "start": 0, "end": 1}, {"name": "部屋と端末を設定する", "start": 1, "end": 2}, {"name": "試す", "group": true, "start": 2, "end": 5}, {"name": "2部署で試す", "start": 2, "end": 5, "milestone": 5}, {"name": "広げる", "group": true, "start": 5, "end": 8}, {"name": "全社の予約を移す", "start": 5, "end": 6}, {"name": "解約を伝える", "milestone": 6}, {"name": "追加の賃借をやめる", "milestone": 8}], "emph": "全社の予約を移す"}</script>
   </figure>
-  <aside class="notes">型 71 ガントチャート。部品: .figure.chart（chart.mjs の gantt。start と end は期間の番号で、end は含まない。ひし形は節目）。</aside>
+  <aside class="notes">型 71 ガントチャート。コンポーネント: .figure.chart（chart.mjs の gantt。start と end は期間の番号で、end は含まない。ひし形は節目）。</aside>
 </section>
 
 <!-- ============ システム構成・データフロー（型 73） ============ -->
@@ -728,7 +728,7 @@
     <div class="col is-recommended"><h3>処理（予約の仕組み）</h3><ul class="stack"><li><b>予約を受ける</b><small>空いている部屋を返す</small></li><li class="is-key"><b>15分で空ける</b><small>記録のない予約を消す</small></li><li><b>使われ方をまとめる</b><small>部屋と部署ごと</small></li></ul></div>
     <div class="col"><h3>出力</h3><ul class="stack"><li><b>チャットの知らせ</b><small>空いた部屋</small></li><li><b>月ごとの報告</b><small>総務部へ</small></li><li><b>費用のデータ</b><small>経理部へ</small></li></ul></div>
   </div>
-  <aside class="notes">型 73 システム構成・データフロー。部品: .cols.cols-3.is-change.is-plain と ul.stack。入力・処理・出力を左から並べ、段の間に矢印が入る。</aside>
+  <aside class="notes">型 73 システム構成・データフロー。コンポーネント: .cols.cols-3.is-change.is-plain と ul.stack。入力・処理・出力を左から並べ、段の間に矢印が入る。</aside>
 </section>
 
 <!-- ============ アクションプラン表（型 76） ============ -->
@@ -745,7 +745,7 @@
     </tbody>
   </table>
   <p class="takeaway"><b>次の報告</b>2月末の部長会で、契約と端末の手配の結果を伝える。</p>
-  <aside class="notes">型 76 アクションプラン表。部品: table.data。状況は文字で書き、色分けしたラベルにしない（言葉で言えることを色で言い直さない）。いま見てほしい行だけを .is-recommended で強める。</aside>
+  <aside class="notes">型 76 アクションプラン表。コンポーネント: table.data。状況は文字で書き、色分けしたラベルにしない（言葉で言えることを色で言い直さない）。いま見てほしい行だけを .is-recommended で強める。</aside>
 </section>
 
 <!-- ============ リスク＋対策（型 30） ============ -->
@@ -761,7 +761,7 @@
     </tbody>
   </table>
   <p class="takeaway"><b>見張る数</b>はじめの1か月に、消えた予約を取り直した件数。週ごとに数える。</p>
-  <aside class="notes">型 30 リスク＋対策。部品: table.data。起きやすさと影響を同じ言葉の段階（低い・中・高い）でそろえる。</aside>
+  <aside class="notes">型 30 リスク＋対策。コンポーネント: table.data。起きやすさと影響を同じ言葉の段階（低い・中・高い）でそろえる。</aside>
 </section>
 
 <!-- ============ 優先順位（型 31） ============ -->
@@ -789,7 +789,7 @@
       </ul>
     </aside>
   </div>
-  <aside class="notes">型 31 優先順位。部品: .matrix と .step（番号の丸）。番号は取り組む順。区画の名前は、すること（先にする・しない）にする。</aside>
+  <aside class="notes">型 31 優先順位。コンポーネント: .matrix と .step（番号の丸）。番号は取り組む順。区画の名前は、すること（先にする・しない）にする。</aside>
 </section>
 
 <!-- ============ 章 5 ============ -->
@@ -811,7 +811,7 @@
       <tr><td>B案の費用はなぜ高いのか</td><td>8か月は追加の賃借が続くため。その分が 480万円</td><td>選択肢の比較</td></tr>
     </tbody>
   </table>
-  <aside class="notes">型 80 想定質問（FAQ）。部品: table.data。Q と A のラベルを行ごとにくり返さず、列の見出しで1回だけ言う。想定質問の洗い出し方は appendix.md。</aside>
+  <aside class="notes">型 80 想定質問（FAQ）。コンポーネント: table.data。Q と A のラベルを行ごとにくり返さず、列の見出しで1回だけ言う。想定質問の洗い出し方は appendix.md。</aside>
 </section>
 
 <!-- ============ 参考データ・出典一覧（型 81） ============ -->
@@ -827,5 +827,5 @@
     </tbody>
   </table>
   <p class="source">この見本の数値は、どれも見本のための仮の値</p>
-  <aside class="notes">型 81 参考データ・出典一覧。部品: table.data。本編の出典の欄に書ききれない出所を、1枚にまとめる。</aside>
+  <aside class="notes">型 81 参考データ・出典一覧。コンポーネント: table.data。本編の出典の欄に書ききれない出所を、1枚にまとめる。</aside>
 </section>

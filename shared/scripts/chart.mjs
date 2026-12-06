@@ -126,7 +126,7 @@ function spread(items, gap, top, bottom, lh = 0) {
   return items;
 }
 
-// ---------- SVG の部品 ----------
+// ---------- SVG を組み立てる関数 ----------
 function textEl(x, y, s, { size, anchor = 'start', fill = C.ink, weight = 400, baseline = 'alphabetic' }) {
   const lines = String(s).split('\n');
   const attrs = `x="${r1(x)}" text-anchor="${anchor}" style="fill: ${fill}; font-size: ${size}px; font-weight: ${weight}"`;
@@ -368,7 +368,7 @@ function waterfall(spec, W, H, F) {
   return out;
 }
 
-// ---------- 図の部品（散布図のほかは、数ではなく関係と流れを見せる図） ----------
+// ---------- 図を組み立てる関数（散布図のほかは、数ではなく関係と流れを見せる図） ----------
 
 // 箱。plain: 白い背景と灰色の枠 / key: 薄いキーカラーとキーカラーの太い枠 / fill: キーカラーの塗り / pane: 自社の枠（薄いキーカラーの背景）
 function boxEl(x, y, w, h, kind = 'plain', dashed = false) {

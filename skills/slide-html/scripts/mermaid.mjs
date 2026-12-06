@@ -15,7 +15,7 @@
 //
 // SVG を HTML に直接貼るために、次のように直す:
 //   - 図の中の CSS（text {} や svg {}）を、この図の中だけに効くようにする
-//   - id（矢印の部品など）に図ごとの名前を付け、図が2つ以上あっても取り違えないようにする
+//   - id（矢印のマーカーなど）に図ごとの名前を付け、図が2つ以上あっても取り違えないようにする
 //   - 書体の指定と外部フォントの読み込みを消し、ページ本文の書体と字形の機能（palt など）を受け継ぐようにする
 //   - クラス図の属性・操作の行と ER 図の属性の行の幅を、日本語の字の幅で見積もり直す（下の PATCHES の注釈）
 //   - subgraph と入れ子の状態の見出しが枠に収まるよう、見出しの幅を枠の最小の幅にする（同じ）
@@ -99,7 +99,7 @@ let renderMermaidSVG;
 try {
   ({ renderMermaidSVG } = await import('beautiful-mermaid'));
 } catch {
-  console.error(`図を描く部品（beautiful-mermaid）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
+  console.error(`図を描くパッケージ（beautiful-mermaid）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
   console.error(`入れられないとき（ネットにつながらないなど）は、Mermaid をやめて手描きの SVG で描く${existsSync(join(skillRoot, 'svg-guidelines.md')) ? '（svg-guidelines.md）' : ''}。`);
   process.exit(3);
 }

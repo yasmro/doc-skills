@@ -390,7 +390,7 @@ const anchors = await page.evaluate(() => {
 if (anchors.noLink) problems.push(`「#」のリンクが付いていない見出しがある（${anchors.noLink} 個。ページの最後のスクリプトが無いか、止まっている）`);
 for (const t of anchors.autoId) problems.push(`見出しに id がない（URL が番号になる。英語の短い id を付ける）: 「${t}」`);
 for (const id of anchors.duplicated) problems.push(`同じ id が 2 つ以上ある（リンクの移り先がずれる）: ${id}`);
-// 数字（.kpi）とメーター（.meters の行）は、比べる相手と並べる（SKILL.md の「部品の使い分け」）
+// 数字（.kpi）とメーター（.meters の行）は、比べる相手と並べる（SKILL.md の「コンポーネントの使い分け」）
 const compares = await page.evaluate(() => {
   const label = el => (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
   return {

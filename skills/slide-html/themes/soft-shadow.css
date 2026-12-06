@@ -1,6 +1,6 @@
 /* @theme soft-shadow
-   うすい青灰色の背景に、黒の文字と青。部品を影で浮かせる・へこませる。書体は標準（dads）と同じで、題名は太さ 700
-   影の付け方は「両側の影」: 光は左上から。右下に暗い影、左上に白い光を、同じ大きさでぼかして置く。浮いた部品の背景は、スライドの背景と同じ色。
+   うすい青灰色の背景に、黒の文字と青。コンポーネントを影で浮かせる・へこませる。書体は標準（dads）と同じで、題名は太さ 700
+   影の付け方は「両側の影」: 光は左上から。右下に暗い影、左上に白い光を、同じ大きさでぼかして置く。浮いたコンポーネントの背景は、スライドの背景と同じ色。
    手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、枠線を影に置き換える決まりを足している。
    色を直したら、check-slides.mjs でコントラスト比を確かめる。
    英数字の書体（Report Puvi / Report Graphik / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
@@ -29,7 +29,7 @@
   --on-secondary: oklch(100% 0 0);
   /* 蛍光ペン（mark） */
   --mark: oklch(89.96% 0.0469 270.85);
-  /* 表紙（背景の色に、影を付けた部品の絵を右に置く）と章の区切り（青の塗り） */
+  /* 表紙（背景の色に、影を付けたコンポーネントの絵を右に置く）と章の区切り（青の塗り） */
   --cover-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 1080'%3E%3Cdefs%3E%3Cfilter id='lo' x='-70%25' y='-70%25' width='240%25' height='240%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='12'/%3E%3CfeOffset dx='-12' dy='-12' result='o0'/%3E%3CfeFlood flood-color='oklch(100%25 0 0)' flood-opacity='1'/%3E%3CfeComposite in2='o0' operator='in' result='s0'/%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='12'/%3E%3CfeOffset dx='12' dy='12' result='o1'/%3E%3CfeFlood flood-color='oklch(87.4%25 0.017 259.42)' flood-opacity='1'/%3E%3CfeComposite in2='o1' operator='in' result='s1'/%3E%3CfeMerge%3E%3CfeMergeNode in='s0'/%3E%3CfeMergeNode in='s1'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cfilter id='hi' x='-70%25' y='-70%25' width='240%25' height='240%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='20'/%3E%3CfeOffset dx='-22' dy='-22' result='o0'/%3E%3CfeFlood flood-color='oklch(100%25 0 0)' flood-opacity='1'/%3E%3CfeComposite in2='o0' operator='in' result='s0'/%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='22'/%3E%3CfeOffset dx='24' dy='24' result='o1'/%3E%3CfeFlood flood-color='oklch(84.92%25 0.0201 260.17)' flood-opacity='1'/%3E%3CfeComposite in2='o1' operator='in' result='s1'/%3E%3CfeMerge%3E%3CfeMergeNode in='s0'/%3E%3CfeMergeNode in='s1'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cfilter id='in' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeOffset dx='8' dy='8'/%3E%3CfeGaussianBlur stdDeviation='8' result='b'/%3E%3CfeComposite in='SourceGraphic' in2='b' operator='out' result='c'/%3E%3CfeFlood flood-color='oklch(87.4%25 0.017 259.42)' flood-opacity='1'/%3E%3CfeComposite in2='c' operator='in'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cg fill='oklch(96.53%25 0.0069 247.9)'%3E%3Cg filter='url(%23hi)'%3E%3Crect x='300' y='150' width='300' height='300' rx='52'/%3E%3C/g%3E%3Cg filter='url(%23hi)'%3E%3Crect x='560' y='820' width='240' height='240' rx='42'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Crect x='660' y='200' width='200' height='200' rx='36'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Crect x='130' y='560' width='200' height='200' rx='36'/%3E%3C/g%3E%3Cg filter='url(%23lo)'%3E%3Ccircle cx='300' cy='920' r='44'/%3E%3C/g%3E%3C/g%3E%3Cg fill='oklch(96.53%25 0.0069 247.9)'%3E%3Crect x='390' y='590' width='330' height='140' rx='70'/%3E%3C/g%3E%3Cg fill='oklch(96.53%25 0.0069 247.9)'%3E%3Crect x='390' y='590' width='330' height='140' rx='70' filter='url(%23in)'/%3E%3C/g%3E%3Cg fill='oklch(96.53%25 0.0069 247.9)' filter='url(%23lo)'%3E%3Ccircle cx='650' cy='660' r='58'/%3E%3C/g%3E%3Cg fill='none' stroke='oklch(48.18%25 0.2934 270.34)' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M420 300h60M450 270v60'/%3E%3Cpath d='M735 300l25 25 40-50'/%3E%3C/g%3E%3C/svg%3E") right 40px center / auto 100% no-repeat, oklch(96.53% 0.0069 247.9);
   --cover-ink: oklch(32.11% 0 0);
   --cover-kicker: oklch(48.18% 0.2934 270.34);
@@ -46,18 +46,18 @@
   --radius: 40px;
 
   /* ---- ここから下は、このテーマが足した値（影の付け方） ---- */
-  /* 浮いた部品。背景の色と、影の大きさ 3 つ（小: 吹き出し・キー、中: 段組み・流れ、大: 推奨の段組み・ブラウザの枠） */
+  /* 浮いたコンポーネント。背景の色と、影の大きさ 3 つ（小: 吹き出し・キー、中: 段組み・流れ、大: 推奨の段組み・ブラウザの枠） */
   --raised-bg: oklch(96.53% 0.0069 247.9);
   --raise-1: -8px -8px 16px oklch(100% 0 0), 8px 8px 16px oklch(88.6% 0.0157 257.2);
   --raise-2: -16px -16px 32px oklch(100% 0 0), 16px 16px 32px oklch(87.4% 0.017 259.42);
   --raise-3: -24px -24px 48px oklch(100% 0 0), 28px 28px 56px oklch(84.92% 0.0201 260.17);
   --callout-shadow: -8px -8px 16px oklch(100% 0 0), 8px 8px 16px oklch(88.6% 0.0157 257.2);
   --kbd-shadow: -4px -4px 8px oklch(100% 0 0), 4px 4px 8px oklch(87.4% 0.017 259.42);
-  /* へこんだ部品（コード）。--sink-1 は小さい部品（ブラウザの URL の欄）用 */
+  /* へこんだコンポーネント（コード）。--sink-1 は小さいコンポーネント（ブラウザの URL の欄）用 */
   --sink-bg: oklch(96.53% 0.0069 247.9);
   --sink: inset 10px 10px 20px oklch(87.4% 0.017 259.42), inset -10px -10px 20px oklch(100% 0 0);
   --sink-1: inset 4px 4px 8px oklch(87.4% 0.017 259.42), inset -4px -4px 8px oklch(100% 0 0);
-  /* 役目ごとの割り当て。ふつうの部品（段組み・流れ・次にしてほしいこと）と、弱い方の段組み */
+  /* 役目ごとの割り当て。ふつうのコンポーネント（段組み・流れ・次にしてほしいこと）と、弱い方の段組み */
   --panel-bg: var(--raised-bg);
   --panel-shadow: var(--raise-2);
   --weak-bg: var(--sink-bg);
@@ -70,7 +70,7 @@
 /* 表紙の文字は、右の絵に重ならない幅で折り返す */
 .slide-cover h1, .slide-cover .cover-sub { max-width: 1040px; }
 
-/* 浮いた部品。枠線の代わりに影で形を見せる */
+/* 浮いたコンポーネント。枠線の代わりに影で形を見せる */
 .col { border-color: transparent; background: var(--panel-bg); box-shadow: var(--panel-shadow); }
 .col.is-recommended { border-color: var(--primary); background: var(--raised-bg); box-shadow: var(--raise-3); }
 .col.is-weak { background: var(--weak-bg); box-shadow: var(--weak-shadow); }
@@ -81,7 +81,7 @@
 .callout { background: var(--raised-bg); box-shadow: var(--callout-shadow); }
 .callout::after { background: var(--raised-bg); }
 .slide kbd { border-color: transparent; border-bottom-width: 2px; background: var(--raised-bg); box-shadow: var(--kbd-shadow); }
-/* へこんだ部品 */
+/* へこんだコンポーネント */
 pre.code { border-color: transparent; background: var(--sink-bg); box-shadow: var(--sink); }
 .browser-url { background: var(--sink-bg); box-shadow: var(--sink-1); }
 

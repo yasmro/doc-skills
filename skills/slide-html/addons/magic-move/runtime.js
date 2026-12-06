@@ -18,10 +18,10 @@
 
   const blocks = [];
   for (const el of document.querySelectorAll('.magic-move')) {
-    // 組み立てたあとに足した部品にはデータがない。その部品だけ飛ばし、ほかの部品は動かす（CSS が最後の状態のコードを見せる）
+    // 組み立てたあとに足したコンポーネントにはデータがない。そのコンポーネントだけ飛ばし、ほかのコンポーネントは動かす（CSS が最後の状態のコードを見せる）
     const dataEl = el.querySelector(':scope > .magic-move-data');
     if (!dataEl) {
-      console.warn('Magic Move: 組み立てていない部品がある。node addons/magic-move/build.mjs をもう一度実行すること', el);
+      console.warn('Magic Move: 組み立てていないコンポーネントがある。node addons/magic-move/build.mjs をもう一度実行すること', el);
       continue;
     }
     const data = inflate(JSON.parse(dataEl.textContent));
@@ -68,7 +68,7 @@
   }
   document.addEventListener('slide-html:change', e => update(e.detail.slide, e.detail.index, e.detail.step, e.detail.animate));
 
-  // 一覧と印刷では、全部の部品で最後の状態を出す。戻ったら、今のスライドとステップに合わせ直す
+  // 一覧と印刷では、全部のコンポーネントで最後の状態を出す。戻ったら、今のスライドとステップに合わせ直す
   const showLast = () => blocks.forEach(b => show(b, b.data.states.length - 1, false));
   const restore = () => {
     const d = window.slideDeck;
