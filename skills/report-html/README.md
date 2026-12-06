@@ -72,8 +72,14 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 
 ## 直すとき
 
-1. 直す場所を決める。ほかのスキルと共通のもの（色・余白・書体・`mermaid.mjs`・`seq.mjs`・`code-colors.mjs`・`check.mjs`・`reference/`）はリポジトリの `shared/` を、レポートだけの部品は `template.html` を直す（詳しくは SKILL.md の「デザインを直すとき」）
-2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す
+ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
+
+1. 直す場所を決める。
+   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。用意した 7つの組の値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらもこの下に手順がある）。
+   - レポートだけの部品（目次・要点・一覧の表など）は、`template.html` を直す。
+   - 標準と違う見た目は、`looks/<名前>.css` を直す。明るい配色の値と、暗い配色の値の 2つの塊（画面の設定で効くものと、`data-theme="dark"` で効くもの）に、同じ値を書く。
+   - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したりバージョンを上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
+2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す。`fonts/` の書体ごとに `examples/elements-<書体>.html`、`looks/` の見た目ごとに `examples/elements-<見た目>.html`、`blue` を除くカラーパレットごとに `examples/elements-colors-<カラーパレット>.html` もできる
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。日英の切り替えにかかわる所を直したら `examples/bilingual.html` も見る。`aws.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`likec4.mjs` を直したら、見本の図（`examples/*.json` と `examples/likec4-reserve/`）を描き直して本文に貼り直す（本文の中のコメントに、描いたコマンドを書いてある）。書体にかかわる所を直したら `examples/elements-gen.html` も、目次とページの切り替えにかかわる所を直したら `examples/pages.html` も見る
 4. 新しい部品を足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「部品の使い分け」にも書く
 5. コミットする。区切りのよいところでタグを付ける
@@ -98,7 +104,7 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 
 | ファイル | 中身 |
 |---|---|
-| `SKILL.md` | Claude が読む手順・デザインの決まり・部品の使い分け |
+| `SKILL.md` | Claude が読む手順・デザインの決まり・部品の使い分け。場面ごとの決まりは、下の `styling.md` などに分けてある |
 | `template.html` | 見本のページ。CSS と部品とスクリプトが入っている。資料はこれをコピーして作る |
 | `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi・Graphik と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
@@ -108,8 +114,16 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `scripts/make-palette.mjs` | 好きな 1色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |
 | `scripts/palette.mjs` | 用意したカラーパレットと、カラーパレットの計算（`shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
+| `scripts/apply-grain.mjs` | 題名の帯（`<header class="title-band">`）の背景を、グレイングラデーションにする（`<style id="grain">` の中身を入れ替える）。`styling.md` の「題名の帯とグレイングラデーション」（リポジトリの `shared/` の写し） |
+| `scripts/grain.mjs` | 用意した 10組のグレイングラデーションと、キーカラーから作る計算。apply-grain.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check.mjs が使う（リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
+| `styling.md` | 見た目（`looks/`）・書体（`fonts/`）・キーカラー・題名の帯のグレイングラデーションの選び方と入れ方。標準から変えるときに Claude が読む |
+| `dev-docs.md` | 開発の文書（ADR・設計の説明・PR の土台）の、元のファイルの置き場所と決まり。開発の文書のときに Claude が読む |
+| `pages.md` | 節を 1つずつページに分けて見せる形の使い分け・書き方・確かめ方。ページに分けるときに Claude が読む |
+| `bilingual.md` | 日本語と英語を切り替える形の書き方・確かめ方。日英を切り替えるときに Claude が読む |
+| `artifact.md` | Claude の Artifact にして共有する手順と決まり。頼まれたときに Claude が読む |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1手ずつ送って見られる図にする（`shared/` の写し） |
 | `scripts/aws.mjs` | JSON で書いた配置から、AWS 公式のアイコンを使った構成図の SVG を作る。`--list` で使えるアイコンの名前を出す（`shared/` の写し） |

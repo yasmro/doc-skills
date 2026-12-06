@@ -1864,7 +1864,7 @@ dialog.c4d::backdrop { backdrop-filter: blur(var(--c4d-blur)); background: color
 }
 
 /* ============================================================
-   8. 日英を切り替えるとき（本文に data-i18n の要素がある資料。書き方は SKILL.md の「日英を切り替えるとき」）
+   8. 日英を切り替えるとき（本文に data-i18n の要素がある資料。書き方は `bilingual.md` の「日英を切り替えるとき」）
    日本語と英語を並べて書き、どちらにも data-i18n と lang を付ける。いま出す言語でない方を隠す。
    出す言語は html の data-lang（<head> と本文の最初のスクリプトが決める）。スクリプトが動かないときは、html の lang の言語だけを出す。
    印刷も、いま出している言語だけを刷る
@@ -1882,10 +1882,10 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 @media print { .page-tools { display: none; } }
 </style>
 <!-- 見た目の差し替え。空なら上の見た目（白に近いページに、線と見出しで区切る）で出る。キーカラーとグレイングラデーションより前に置く。
-     手で書き換えず、scripts/apply-look.mjs で入れる（SKILL.md の「見た目を選ぶ」） -->
+     手で書き換えず、scripts/apply-look.mjs で入れる（`styling.md` の「見た目を選ぶ」） -->
 <style id="look"></style>
 <!-- キーカラーの差し替え。空なら上の色（デジタル庁デザインシステムの青）で出る。
-     手で書き換えず、scripts/apply-colors.mjs で入れる（SKILL.md の「キーカラーを選ぶ」） -->
+     手で書き換えず、scripts/apply-colors.mjs で入れる（`styling.md` の「キーカラーを選ぶ」） -->
 <style id="colors"></style>
 <style id="grain">
 /* @grain key light
@@ -2008,7 +2008,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 @media screen { :root[data-theme="dark"] #grain-mono { --title-band-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E") 0 0 / 240px 240px, radial-gradient(in oklab 16% 70% at 84% 38%, oklch(100% 0 0 / 0.9) 0%, oklch(100% 0 0 / 0.774) 16%, oklch(100% 0 0 / 0.504) 36%, oklch(100% 0 0 / 0.234) 58%, oklch(100% 0 0 / 0.063) 80%, oklch(100% 0 0 / 0) 100%), radial-gradient(in oklab 26% 110% at 82% 46%, oklch(85.76% 0 0 / 1) 0%, oklch(85.76% 0 0 / 0.86) 16%, oklch(85.76% 0 0 / 0.56) 36%, oklch(85.76% 0 0 / 0.26) 58%, oklch(85.76% 0 0 / 0.07) 80%, oklch(85.76% 0 0 / 0) 100%), radial-gradient(in oklab 22% 90% at 97% 0%, oklch(63.34% 0 0 / 1) 0%, oklch(63.34% 0 0 / 0.86) 16%, oklch(63.34% 0 0 / 0.56) 36%, oklch(63.34% 0 0 / 0.26) 58%, oklch(63.34% 0 0 / 0.07) 80%, oklch(63.34% 0 0 / 0) 100%), radial-gradient(in oklab 46% 160% at 76% 70%, oklch(40.91% 0 0 / 1) 0%, oklch(40.91% 0 0 / 0.86) 16%, oklch(40.91% 0 0 / 0.56) 36%, oklch(40.91% 0 0 / 0.26) 58%, oklch(40.91% 0 0 / 0.07) 80%, oklch(40.91% 0 0 / 0) 100%), oklch(11.49% 0 0); --title-band-blend: overlay, normal, normal, normal, normal, normal; --title-band-bg-narrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E") 0 0 / 240px 240px, radial-gradient(in oklab 40% 70% at 100% 0%, oklch(63.34% 0 0 / 0.5) 0%, oklch(63.34% 0 0 / 0.43) 16%, oklch(63.34% 0 0 / 0.28) 36%, oklch(63.34% 0 0 / 0.13) 58%, oklch(63.34% 0 0 / 0.035) 80%, oklch(63.34% 0 0 / 0) 100%), radial-gradient(in oklab 70% 120% at 92% 10%, oklch(40.91% 0 0 / 0.8) 0%, oklch(40.91% 0 0 / 0.688) 16%, oklch(40.91% 0 0 / 0.448) 36%, oklch(40.91% 0 0 / 0.208) 58%, oklch(40.91% 0 0 / 0.056) 80%, oklch(40.91% 0 0 / 0) 100%), oklch(11.49% 0 0); --title-band-blend-narrow: overlay, normal, normal, normal; } }
 </style>
 <!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Graphik / Inter）で出る。
-     手で書き換えず、scripts/apply-fonts.mjs で入れる（SKILL.md の「書体を選ぶ」） -->
+     手で書き換えず、scripts/apply-fonts.mjs で入れる（`styling.md` の「書体を選ぶ」） -->
 <style id="fonts"></style>
 </head>
 <body>

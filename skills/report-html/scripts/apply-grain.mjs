@@ -65,7 +65,7 @@ console.log(p.colors.map((c, i) => `  ${ROLES[i]}: ${c}`).join('\n'));
 const notices = [];
 const families = hueFamilies(p.colors);
 if (families > 1) notices.push(`色相が ${families} 系統ある。グランドルールの「色は黒と2色だけ」の例外になる（${isSlide ? '表紙と章の区切り' : '題名の帯'}の背景だけ）。利用者に伝える`);
-if (!isSlide && !/class="title-band"/.test(html)) notices.push('資料に題名の帯（<header class="title-band">）がない。最初の節の h1.page-title と .meta を、これで囲む（SKILL.md の「題名の帯」）');
+if (!isSlide && !/class="title-band"/.test(html)) notices.push('資料に題名の帯（<header class="title-band">）がない。最初の節の h1.page-title と .meta を、これで囲む（`styling.md` の「題名の帯とグレイングラデーション」）');
 if (notices.length) {
   console.log('\n気をつけること:');
   for (const n of notices) console.log(`  - ${n}`);
