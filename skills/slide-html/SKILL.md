@@ -242,6 +242,7 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 | Chrome（または Edge） | check-slides.mjs が「どれも見つからない」と出して終了コード 3 で終わる | 出てきた案内を利用者に伝える。できなければ 7 の確認は飛ばし、目で確かめるよう頼む |
 | writing | スキルの一覧にない | 3 は natural-japanese で書き、yomiyasu で1回だけ推敲する。報告に「writing を使わずに書いた」と書く |
 | natural-japanese・yomiyasu | スキルの一覧にない | 書く・推敲するのは自分で行う。報告にそのことを書く |
+| pptx のスキル（プラグインの `anthropic-skills:pptx`） | スキルの一覧にない（既にある .pptx を組み直すときだけ要る） | .pptx の中の文を読めない。利用者に、本文を Markdown か PDF で渡してもらう。渡してもらえなければ、読めなかったことを報告に書く |
 | Orca（チャットへの表示） | 環境変数 `ORCA_CHAT_SCRATCH_DIR` がない | チャットには表示しない。出力したファイルのパスだけを伝える |
 | Artifact ツール | ツールの一覧にない | Artifact にはしない。出力したファイルのパスだけを伝える |
 | ネット（書体の取り寄せ） | to-artifact.mjs が「書体のファイルを取り寄せられず」と出す | 公開しない（ネットがなければ公開もできない）。つながってからやり直す |
@@ -542,7 +543,7 @@ URL の `#5` や `#5.2`（5枚目のステップ2）で、開くスライドを�
 このスキルは、リポジトリ doc-skills の `skills/slide-html/` にある。
 
 1. 直す場所を決める。
-   - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、`mermaid.mjs`・`likec4.mjs`・`diagram.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`likec4.mjs`・`diagram.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
    - スライドだけの値・型・部品・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行する。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる。
