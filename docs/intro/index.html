@@ -2821,40 +2821,90 @@ yomiyasu" data-shape="rectangle">
       </div>
 
       <h2 id="report-features"><span data-i18n lang="ja">3.1 できること</span><span data-i18n lang="en">3.1 What it can do</span></h2>
-      <div class="table-wrap" data-i18n lang="ja">
-        <table class="data">
-          <thead><tr><th scope="col">種類</th><th scope="col">できること</th></tr></thead>
-          <tbody>
-            <tr><th scope="row" class="nowrap">図</th><td>Mermaid の図（流れ図・シーケンス図・状態遷移図・クラス図・ER 図）、やり取りを1手ずつ見せる図、AWS 公式のアイコンを使った構成図、判断の流れの図、時間の流れの図、手描きの SVG。どの図も、図の説明の右の拡大のボタンで大きくできる。見本は <a href="#report-samples">3.2</a> にある</td></tr>
-            <tr><th scope="row" class="nowrap">グラフ</th><td>棒グラフ・横棒グラフ・折れ線グラフ・積み上げ棒グラフ・ウォーターフォール・散布図を、JSON から描く。slide-html と同じスクリプトで描き、言いたいことの対象だけをキーカラーにする。見本は <a href="#report-samples">3.2</a> にある</td></tr>
-            <tr><th scope="row" class="nowrap">構成図</th><td>今までの描き方（Mermaid・AWS の構成図）か LikeC4 で描く。LikeC4 はシステムを1回モデルに書き、全体の図・中の図・流れの図・配置の図を出す。読む人は、箱を押して詳細を見たり、全体の図から中の図に切り替えたりできる。拡大の枠の中では、LikeC4 と同じに、要素の関係の図・詳細の枠・線の元になった関係を並べた小さな枠も開ける。流れの図はシーケンス図にもでき、拡大の枠の中で手順を1つずつ追える。どちらで描くかを書いていない依頼では、Claude が違いを示して聞く。見本は <a href="#report-structure">3.3</a> にある</td></tr>
-            <tr><th scope="row" class="nowrap">資料の形</th><td>1枚のページのほか、節を1つずつページに分けて切り替える形と、1つの資料の中で日本語と英語を切り替える形を選べる。この資料は章ごとのページに分け、日本語と英語を切り替えられるようにしている</td></tr>
-            <tr><th scope="row" class="nowrap">配色と書体</th><td>読み手の画面が暗い配色なら、ダークモードで表示する。キーカラーは、標準の青のほか、デジタル庁のダッシュボードのガイドブックの7系統か、好きな1色から作ったカラーパレットに替えられる。書体は3つ（標準と、Gen Interface JP を使う2つ）から選べる。色の値は OKLCH で書く</td></tr>
-            <tr><th scope="row" class="nowrap">題名の帯</th><td>資料の題名を、グレイングラデーション（淡い背景にぼかした色の玉を重ね、粒子の質感を乗せた帯）にできる。色はキーカラーから作るか、用意した10組から選ぶ。読み手の画面が暗い配色なら、暗い背景の帯になる</td></tr>
-            <tr><th scope="row" class="nowrap">見た目</th><td>標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。この資料は glass で作った</td></tr>
-            <tr><th scope="row" class="nowrap">部品</th><td>目次、見出しの「#」のリンク、開閉、コードの色とコピーのボタン、本文の幅の切り替え、要点・補足・注意のラベルのアイコン、増減のバッジを付けた数字、目盛りのメーター。ページを操作するボタンは、アイコンだけにしてある。部品の一覧は<a href="#parts">付録 A</a> にある</td></tr>
-            <tr><th scope="row" class="nowrap">確認</th><td>ページを画像にして、はみ出し・図の文字どうしの重なり・書体・文字と背景のコントラスト・比べる相手のない数字とメーターなどを調べる。題名の帯の上の文字は、文字を消して写した画像の明るさで測る。ダークモードでも画像にする</td></tr>
-            <tr><th scope="row" class="nowrap">共有</th><td>頼めば、Claude の Artifact にしてリンクで共有できる。公開した直後は自分だけが見られ、見せる範囲は共有（Share）メニューで決める</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="table-wrap" data-i18n lang="en">
-        <table class="data">
-          <thead><tr><th scope="col">Type</th><th scope="col">What it can do</th></tr></thead>
-          <tbody>
-            <tr><th scope="row" class="nowrap">Diagrams</th><td>Mermaid diagrams (flowcharts, sequence diagrams, state diagrams, class diagrams, ER diagrams), diagrams that show an exchange one step at a time, architecture diagrams with official AWS icons, decision flow diagrams, timeline diagrams, and hand-drawn SVG. Any diagram can be enlarged with the zoom button to the right of its caption. Samples are in <a href="#report-samples">3.2</a></td></tr>
-            <tr><th scope="row" class="nowrap">Charts</th><td>Bar charts, horizontal bar charts, line charts, stacked bar charts, waterfall charts, and scatter plots, drawn from JSON. They are drawn with the same script as slide-html, and only the subject of the message is in the key color. A sample is in <a href="#report-samples">3.2</a></td></tr>
-            <tr><th scope="row" class="nowrap">Architecture diagrams</th><td>Draw them the existing way (Mermaid or AWS architecture diagrams) or with LikeC4. With LikeC4, you describe the system once in a model and get the overall view, the inside view, flow views, and deployment views from it. Readers can select a box to see its details and switch from the overall view to the inside view. In the enlarged frame, readers can also open an element's relationships view, a details card, and a small panel listing the relationships behind a line, as in LikeC4. Flow views can also be drawn as sequence diagrams, and readers can walk through the steps one by one in the enlarged frame. If a request does not say which to use, Claude shows the differences and asks. Samples are in <a href="#report-structure">3.3</a></td></tr>
-            <tr><th scope="row" class="nowrap">Layouts</th><td>Besides a single page, you can split sections into pages that you switch between, and switch between Japanese and English within one report. This report is split into pages by chapter and can be switched between Japanese and English</td></tr>
-            <tr><th scope="row" class="nowrap">Colors and fonts</th><td>If the reader's screen uses a dark color scheme, the report is shown in dark mode. Besides the default blue, the key color can be changed to one of the seven color families in the Digital Agency's dashboard guidebook, or to a palette made from any one color. You can choose from three fonts (the default and two that use Gen Interface JP). Color values are written in OKLCH</td></tr>
-            <tr><th scope="row" class="nowrap">Title band</th><td>The report title can be placed on a grain gradient (a band with blurred color orbs on a pale background and a grain texture on top). The colors are made from the key color or picked from 10 prepared sets. If the reader's screen uses a dark color scheme, the band has a dark background</td></tr>
-            <tr><th scope="row" class="nowrap">Look</th><td>Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look. This report uses glass</td></tr>
-            <tr><th scope="row" class="nowrap">Components</th><td>Table of contents, "#" links on headings, collapsible sections, code coloring and a copy button for code, a toggle for the body width, icons on summary, note, and caution labels, numbers with change badges, and meters with a scale. The buttons that operate the page show only icons. The list of components is in <a href="#parts">appendix A</a></td></tr>
-            <tr><th scope="row" class="nowrap">Checks</th><td>Renders the page as images and checks overflow, overlapping text in diagrams, fonts, contrast between text and background, numbers and meters with nothing to compare against, and so on. Text on the title band is measured against the brightness of an image taken with the text hidden. It also renders images in dark mode</td></tr>
-            <tr><th scope="row" class="nowrap">Sharing</th><td>On request, the report can be shared by link as a Claude Artifact. Right after publishing, only you can see it. You decide who can see it from the Share menu</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <p data-i18n lang="ja">report-html でできることを、次の10種類に分けて書く。</p>
+      <p data-i18n lang="en">What report-html can do is described below in 10 areas.</p>
+
+      <h3 id="report-features-diagrams"><span data-i18n lang="ja">図</span><span data-i18n lang="en">Diagrams</span></h3>
+      <p data-i18n lang="ja">描ける図は、次の6種類。</p>
+      <ul data-i18n lang="ja">
+        <li>Mermaid の図（流れ図・シーケンス図・状態遷移図・クラス図・ER 図）</li>
+        <li>やり取りを1手ずつ見せる図</li>
+        <li>AWS 公式のアイコンを使った構成図</li>
+        <li>判断の流れの図</li>
+        <li>時間の流れの図</li>
+        <li>手描きの SVG</li>
+      </ul>
+      <p data-i18n lang="ja">どの図も、図の説明の右の拡大のボタンで大きくできる。見本は <a href="#report-samples">3.2</a> にある。</p>
+      <p data-i18n lang="en">The following six types of diagrams can be drawn.</p>
+      <ul data-i18n lang="en">
+        <li>Mermaid diagrams (flowcharts, sequence diagrams, state diagrams, class diagrams, ER diagrams)</li>
+        <li>Diagrams that show an exchange one step at a time</li>
+        <li>Architecture diagrams with official AWS icons</li>
+        <li>Decision flow diagrams</li>
+        <li>Timeline diagrams</li>
+        <li>Hand-drawn SVG</li>
+      </ul>
+      <p data-i18n lang="en">Any diagram can be enlarged with the zoom button to the right of its caption. Samples are in <a href="#report-samples">3.2</a>.</p>
+
+      <h3 id="report-features-charts"><span data-i18n lang="ja">グラフ</span><span data-i18n lang="en">Charts</span></h3>
+      <p data-i18n lang="ja">棒グラフ・横棒グラフ・折れ線グラフ・積み上げ棒グラフ・ウォーターフォール・散布図を、JSON から描く。slide-html と同じスクリプトで描き、言いたいことの対象だけをキーカラーにする。見本は <a href="#report-samples">3.2</a> にある。</p>
+      <p data-i18n lang="en">Bar charts, horizontal bar charts, line charts, stacked bar charts, waterfall charts, and scatter plots, drawn from JSON. They are drawn with the same script as slide-html, and only the subject of the message is in the key color. A sample is in <a href="#report-samples">3.2</a>.</p>
+
+      <h3 id="report-features-architecture-diagrams"><span data-i18n lang="ja">構成図</span><span data-i18n lang="en">Architecture diagrams</span></h3>
+      <p data-i18n lang="ja">今までの描き方（Mermaid・AWS の構成図）か LikeC4 で描く。LikeC4 はシステムを1回モデルに書き、全体の図・中の図・流れの図・配置の図を出す。どちらで描くかを書いていない依頼では、Claude が違いを示して聞く。</p>
+      <p data-i18n lang="ja">読む人は、箱を押して詳細を見たり、全体の図から中の図に切り替えたりできる。拡大の枠の中では、LikeC4 と同じに、要素の関係の図・詳細の枠・線の元になった関係を並べた小さな枠も開ける。流れの図はシーケンス図にもでき、拡大の枠の中で手順を1つずつ追える。見本は <a href="#report-structure">3.3</a> にある。</p>
+      <p data-i18n lang="en">Draw them the existing way (Mermaid or AWS architecture diagrams) or with LikeC4. With LikeC4, you describe the system once in a model and get the overall view, the inside view, flow views, and deployment views from it. If a request does not say which to use, Claude shows the differences and asks.</p>
+      <p data-i18n lang="en">Readers can select a box to see its details and switch from the overall view to the inside view. In the enlarged frame, readers can also open an element's relationships view, a details card, and a small panel listing the relationships behind a line, as in LikeC4. Flow views can also be drawn as sequence diagrams, and readers can walk through the steps one by one in the enlarged frame. Samples are in <a href="#report-structure">3.3</a>.</p>
+
+      <h3 id="report-features-layouts"><span data-i18n lang="ja">資料の形</span><span data-i18n lang="en">Layouts</span></h3>
+      <p data-i18n lang="ja">1枚のページのほか、節を1つずつページに分けて切り替える形と、1つの資料の中で日本語と英語を切り替える形を選べる。この資料は章ごとのページに分け、日本語と英語を切り替えられるようにしている。</p>
+      <p data-i18n lang="en">Besides a single page, you can split sections into pages that you switch between, and switch between Japanese and English within one report. This report is split into pages by chapter and can be switched between Japanese and English.</p>
+
+      <h3 id="report-features-colors-and-fonts"><span data-i18n lang="ja">配色と書体</span><span data-i18n lang="en">Colors and fonts</span></h3>
+      <p data-i18n lang="ja">読み手の画面が暗い配色なら、ダークモードで表示する。キーカラーは、標準の青のほか、デジタル庁のダッシュボードのガイドブックの7系統か、好きな1色から作ったカラーパレットに替えられる。書体は3つ（標準と、Gen Interface JP を使う2つ）から選べる。色の値は OKLCH で書く。</p>
+      <p data-i18n lang="en">If the reader's screen uses a dark color scheme, the report is shown in dark mode. Besides the default blue, the key color can be changed to one of the seven color families in the Digital Agency's dashboard guidebook, or to a palette made from any one color. You can choose from three fonts (the default and two that use Gen Interface JP). Color values are written in OKLCH.</p>
+
+      <h3 id="report-features-title-band"><span data-i18n lang="ja">題名の帯</span><span data-i18n lang="en">Title band</span></h3>
+      <p data-i18n lang="ja">資料の題名を、グレイングラデーション（淡い背景にぼかした色の玉を重ね、粒子の質感を乗せた帯）にできる。色はキーカラーから作るか、用意した10組から選ぶ。読み手の画面が暗い配色なら、暗い背景の帯になる。</p>
+      <p data-i18n lang="en">The report title can be placed on a grain gradient (a band with blurred color orbs on a pale background and a grain texture on top). The colors are made from the key color or picked from 10 prepared sets. If the reader's screen uses a dark color scheme, the band has a dark background.</p>
+
+      <h3 id="report-features-look"><span data-i18n lang="ja">見た目</span><span data-i18n lang="en">Look</span></h3>
+      <p data-i18n lang="ja">標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。この資料は glass で作った。</p>
+      <p data-i18n lang="en">Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look. This report uses glass.</p>
+
+      <h3 id="report-features-components"><span data-i18n lang="ja">部品</span><span data-i18n lang="en">Components</span></h3>
+      <p data-i18n lang="ja">使える部品は、次の8つ。</p>
+      <ul data-i18n lang="ja">
+        <li>目次</li>
+        <li>見出しの「#」のリンク</li>
+        <li>開閉</li>
+        <li>コードの色とコピーのボタン</li>
+        <li>本文の幅の切り替え</li>
+        <li>要点・補足・注意のラベルのアイコン</li>
+        <li>増減のバッジを付けた数字</li>
+        <li>目盛りのメーター</li>
+      </ul>
+      <p data-i18n lang="ja">ページを操作するボタンは、アイコンだけにしてある。部品の一覧は<a href="#parts">付録 A</a> にある。</p>
+      <p data-i18n lang="en">The following eight components are available.</p>
+      <ul data-i18n lang="en">
+        <li>Table of contents</li>
+        <li>"#" links on headings</li>
+        <li>Collapsible sections</li>
+        <li>Code coloring and a copy button for code</li>
+        <li>A toggle for the body width</li>
+        <li>Icons on summary, note, and caution labels</li>
+        <li>Numbers with change badges</li>
+        <li>Meters with a scale</li>
+      </ul>
+      <p data-i18n lang="en">The buttons that operate the page show only icons. The list of components is in <a href="#parts">appendix A</a>.</p>
+
+      <h3 id="report-features-checks"><span data-i18n lang="ja">確認</span><span data-i18n lang="en">Checks</span></h3>
+      <p data-i18n lang="ja">ページを画像にして、はみ出し・図の文字どうしの重なり・書体・文字と背景のコントラスト・比べる相手のない数字とメーターなどを調べる。題名の帯の上の文字は、文字を消して写した画像の明るさで測る。ダークモードでも画像にする。</p>
+      <p data-i18n lang="en">Renders the page as images and checks overflow, overlapping text in diagrams, fonts, contrast between text and background, numbers and meters with nothing to compare against, and so on. Text on the title band is measured against the brightness of an image taken with the text hidden. It also renders images in dark mode.</p>
+
+      <h3 id="report-features-sharing"><span data-i18n lang="ja">共有</span><span data-i18n lang="en">Sharing</span></h3>
+      <p data-i18n lang="ja">頼めば、Claude の Artifact にしてリンクで共有できる。公開した直後は自分だけが見られ、見せる範囲は共有（Share）メニューで決める。</p>
+      <p data-i18n lang="en">On request, the report can be shared by link as a Claude Artifact. Right after publishing, only you can see it. You decide who can see it from the Share menu.</p>
       <p data-i18n lang="ja">この資料では目次の題名の下のパレットのボタン（キーカラーを替える）で、7系統の色を試せる。見た目は glass のまま、図とグラフのキーカラーで描いた所と、目次の上の光のにじみが替わる。目次の今の節の紺は、キーカラーを替えても変わらない。</p>
       <p data-i18n lang="en">In this report, you can try the seven color families with the palette button ("Change key color") under the contents title. The look stays glass, and the parts of diagrams and charts drawn in the key color change, as does the glow above the table of contents. The navy of the current section in the table of contents does not change with the key color.</p>
       <p data-i18n lang="ja">本文は writing の手順で Markdown に書いてから HTML にする。そのため、文章の決まりは writing と同じになる。</p>
@@ -5854,36 +5904,60 @@ yomiyasu" data-shape="rectangle">
       </div>
 
       <h2 id="slides-features"><span data-i18n lang="ja">4.1 できること</span><span data-i18n lang="en">4.1 What it can do</span></h2>
-      <div class="table-wrap" data-i18n lang="ja">
-        <table class="data">
-          <thead><tr><th scope="col">種類</th><th scope="col">できること</th></tr></thead>
-          <tbody>
-            <tr><th scope="row" class="nowrap">テーマ</th><td>dads（標準。report-html と同じ色と書体）・dads-gen・dads-gen-puvi・navy-gold・soft-shadow・glass の6つ。glass は淡い青灰の背景にすりガラスのカードを浮かせ、表紙と章の区切りに、キーカラーから作った光のにじみを置く。キーカラーだけを替えても、表紙と章の区切りは淡い背景のままになる。決めた2色と書体から、新しいテーマも作れる。テーマはそのままで、キーカラーだけを report-html と同じカラーパレットに替えることもできる。色の値は OKLCH で書く</td></tr>
-            <tr><th scope="row" class="nowrap">表紙と章の区切り</th><td>グレイングラデーションにできる。標準は淡い背景で、暗い背景も選べる。色はキーカラーから作るか、report-html と同じ10組から選ぶ</td></tr>
-            <tr><th scope="row" class="nowrap">グランドルール</th><td>1枚に1つのメッセージ。色は黒と2色だけ（グレイングラデーションの表紙と章の区切りの背景は例外）。本文は 48px で、最小 36px。AI が作りがちな形（見出しの頭の「論点4：」のような接頭辞、頭に 0 を付けた番号など）も避ける</td></tr>
-            <tr><th scope="row" class="nowrap">構成</th><td>ピラミッドで組み、1枚ずつの見出しと型を並べた表（ストーリーボード）を見せてから作る。判断してもらう資料には、想定質問への答えを補足資料として付ける</td></tr>
-            <tr><th scope="row" class="nowrap">型と図</th><td>ワイヤーフレームの 83型から、目的に合う1枚の組み立て方を選べる。うち 45型は見本がある。グラフと、関係や流れの図は、スライドに書いたデータから描く。段組み・流れの見出しの上と、関係図・循環・ビジネスモデルのノードには、アイコン（Material Symbols から選んだ 172 個）を置ける。数字には増減のバッジを付けられ、1つの値を上限や目標と比べるときは目盛りのメーターを使う。構成図は LikeC4 でも描ける。スライドでは、箱を横1列に4つまで並べる</td></tr>
-            <tr><th scope="row" class="nowrap">配る資料</th><td>事前に配る資料は、文字を小さくした大きさで作れる。それでも、どの文字も 28px（14pt）より小さくしない</td></tr>
-            <tr><th scope="row" class="nowrap">発表</th><td>キーで送る、1枚の中で順に出す、要素を1つずつ強調する、発表者の画面、印刷で PDF にする。コードは、マウスを乗せると右上に出るボタンでコピーできる。画面の下の操作パネルと、コードの書き換わりを動かして見せる機能は、資料に合うときに、Claude がファイルの大きさを添えて入れるかを聞く</td></tr>
-            <tr><th scope="row" class="nowrap">確認と共有</th><td>全部のスライドを画像にして、小さい文字・テーマにない色・足りないコントラストを調べる。グレイングラデーションの上の文字は、文字を消して写した画像の明るさで測る。頼めば Artifact にして共有できる</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="table-wrap" data-i18n lang="en">
-        <table class="data">
-          <thead><tr><th scope="col">Type</th><th scope="col">What it can do</th></tr></thead>
-          <tbody>
-            <tr><th scope="row" class="nowrap">Themes</th><td>Six themes: dads (the default, with the same colors and fonts as report-html), dads-gen, dads-gen-puvi, navy-gold, soft-shadow, and glass. glass floats frosted-glass cards on a pale blue-gray background, and puts a glow made from the key color on the cover and section slides. When only the key color is changed, the cover and section slides keep the pale background. You can also make a new theme from two chosen colors and a font. You can also keep the theme and change only the key color to the same color palettes as report-html. Color values are written in OKLCH</td></tr>
-            <tr><th scope="row" class="nowrap">Cover and section slides</th><td>Can use a grain gradient. The default is a pale background, and a dark background is also available. The colors are made from the key color or picked from the same 10 sets as report-html</td></tr>
-            <tr><th scope="row" class="nowrap">Ground rules</th><td>One message per slide. Only black and two colors (the background of grain gradient cover and section slides is an exception). Body text is 48px, with a minimum of 36px. It also avoids patterns that AI tends to make (label prefixes at the start of a heading, such as "Point 4:", numbers with a leading 0, and so on)</td></tr>
-            <tr><th scope="row" class="nowrap">Structure</th><td>Builds the structure as a pyramid and shows a table of each slide's heading and type (a storyboard) before making the slides. For material that asks for a decision, it adds answers to expected questions as an appendix</td></tr>
-            <tr><th scope="row" class="nowrap">Types and charts</th><td>You can choose how to compose a slide for your purpose from 83 wireframe types. 45 of them have samples. Charts and relationship or flow diagrams are drawn from data written in the slide. Icons (172 picked from Material Symbols) can be placed above the headings of columns and flow steps, and on the nodes of relationship, cycle, and business model diagrams. Numbers can have change badges, and a meter with a scale compares one value against a limit or target. Architecture diagrams can also be drawn with LikeC4. On slides, place at most four boxes in one row</td></tr>
-            <tr><th scope="row" class="nowrap">Handouts</th><td>Handouts distributed in advance can be made with smaller text. Even then, no text is smaller than 28px (14pt)</td></tr>
-            <tr><th scope="row" class="nowrap">Presenting</th><td>Advance with keys, reveal items in order within a slide, emphasize items one at a time, use a presenter view, and print to PDF. Code can be copied with a button that appears at its top right when you hover over it. For an on-screen control panel and animated code changes, Claude asks whether to add them, with the file size, when they suit the material</td></tr>
-            <tr><th scope="row" class="nowrap">Checks and sharing</th><td>Renders all slides as images and checks for small text, colors not in the theme, and insufficient contrast. Text on a grain gradient is measured against the brightness of an image taken with the text hidden. On request, the slides can be shared as an Artifact</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <p data-i18n lang="ja">slide-html でできることを、次の8種類に分けて書く。</p>
+      <p data-i18n lang="en">What slide-html can do is described below in 8 areas.</p>
+
+      <h3 id="slides-features-themes"><span data-i18n lang="ja">テーマ</span><span data-i18n lang="en">Themes</span></h3>
+      <p data-i18n lang="ja">テーマは、dads（標準。report-html と同じ色と書体）・dads-gen・dads-gen-puvi・navy-gold・soft-shadow・glass の6つから選べる。glass は淡い青灰の背景にすりガラスのカードを浮かせ、表紙と章の区切りに、キーカラーから作った光のにじみを置く。キーカラーだけを替えても、表紙と章の区切りは淡い背景のままになる。</p>
+      <p data-i18n lang="ja">決めた2色と書体から、新しいテーマも作れる。テーマはそのままで、キーカラーだけを report-html と同じカラーパレットに替えることもできる。色の値は OKLCH で書く。</p>
+      <p data-i18n lang="en">You can choose from six themes: dads (the default, with the same colors and fonts as report-html), dads-gen, dads-gen-puvi, navy-gold, soft-shadow, and glass. glass floats frosted-glass cards on a pale blue-gray background, and puts a glow made from the key color on the cover and section slides. When only the key color is changed, the cover and section slides keep the pale background.</p>
+      <p data-i18n lang="en">You can also make a new theme from two chosen colors and a font. You can also keep the theme and change only the key color to the same color palettes as report-html. Color values are written in OKLCH.</p>
+
+      <h3 id="slides-features-cover-and-section-slides"><span data-i18n lang="ja">表紙と章の区切り</span><span data-i18n lang="en">Cover and section slides</span></h3>
+      <p data-i18n lang="ja">表紙と章の区切りは、グレイングラデーションにできる。標準は淡い背景で、暗い背景も選べる。色はキーカラーから作るか、report-html と同じ10組から選ぶ。</p>
+      <p data-i18n lang="en">Cover and section slides can use a grain gradient. The default is a pale background, and a dark background is also available. The colors are made from the key color or picked from the same 10 sets as report-html.</p>
+
+      <h3 id="slides-features-ground-rules"><span data-i18n lang="ja">グランドルール</span><span data-i18n lang="en">Ground rules</span></h3>
+      <p data-i18n lang="ja">1枚には、メッセージを1つだけ書く。色は黒と2色だけを使う（グレイングラデーションの表紙と章の区切りの背景は例外）。本文は 48px にし、小さくても 36px にする。AI が作りがちな形（見出しの頭の「論点4：」のような接頭辞、頭に 0 を付けた番号など）も避ける。</p>
+      <p data-i18n lang="en">Each slide carries only one message. Only black and two colors are used (the background of grain gradient cover and section slides is an exception). Body text is 48px, and never smaller than 36px. It also avoids patterns that AI tends to make (label prefixes at the start of a heading, such as "Point 4:", numbers with a leading 0, and so on).</p>
+
+      <h3 id="slides-features-structure"><span data-i18n lang="ja">構成</span><span data-i18n lang="en">Structure</span></h3>
+      <p data-i18n lang="ja">ピラミッドで組み、1枚ずつの見出しと型を並べた表（ストーリーボード）を見せてから作る。判断してもらう資料には、想定質問への答えを補足資料として付ける。</p>
+      <p data-i18n lang="en">Builds the structure as a pyramid and shows a table of each slide's heading and type (a storyboard) before making the slides. For material that asks for a decision, it adds answers to expected questions as an appendix.</p>
+
+      <h3 id="slides-features-types-and-charts"><span data-i18n lang="ja">型と図</span><span data-i18n lang="en">Types and charts</span></h3>
+      <p data-i18n lang="ja">ワイヤーフレームの 83型から、目的に合う1枚の組み立て方を選べる。うち 45型は見本がある。</p>
+      <p data-i18n lang="ja">グラフと、関係や流れの図は、スライドに書いたデータから描く。段組み・流れの見出しの上と、関係図・循環・ビジネスモデルのノードには、アイコン（Material Symbols から選んだ 172 個）を置ける。数字には増減のバッジを付けられ、1つの値を上限や目標と比べるときは目盛りのメーターを使う。構成図は LikeC4 でも描ける。スライドでは、箱を横1列に4つまで並べる。</p>
+      <p data-i18n lang="en">You can choose how to compose a slide for your purpose from 83 wireframe types. 45 of them have samples.</p>
+      <p data-i18n lang="en">Charts and relationship or flow diagrams are drawn from data written in the slide. Icons (172 picked from Material Symbols) can be placed above the headings of columns and flow steps, and on the nodes of relationship, cycle, and business model diagrams. Numbers can have change badges, and a meter with a scale compares one value against a limit or target. Architecture diagrams can also be drawn with LikeC4. On slides, place at most four boxes in one row.</p>
+
+      <h3 id="slides-features-handouts"><span data-i18n lang="ja">配る資料</span><span data-i18n lang="en">Handouts</span></h3>
+      <p data-i18n lang="ja">事前に配る資料は、文字を小さくした大きさで作れる。それでも、どの文字も 28px（14pt）より小さくしない。</p>
+      <p data-i18n lang="en">Handouts distributed in advance can be made with smaller text. Even then, no text is smaller than 28px (14pt).</p>
+
+      <h3 id="slides-features-presenting"><span data-i18n lang="ja">発表</span><span data-i18n lang="en">Presenting</span></h3>
+      <p data-i18n lang="ja">発表のときに使える機能は、次の5つ。</p>
+      <ul data-i18n lang="ja">
+        <li>キーでスライドを送る</li>
+        <li>1枚の中で要素を順に出す</li>
+        <li>要素を1つずつ強調する</li>
+        <li>発表者の画面を出す</li>
+        <li>印刷して PDF にする</li>
+      </ul>
+      <p data-i18n lang="ja">コードは、マウスを乗せると右上に出るボタンでコピーできる。画面の下の操作パネルと、コードの書き換わりを動かして見せる機能は、資料に合うときに、Claude がファイルの大きさを添えて入れるかを聞く。</p>
+      <p data-i18n lang="en">The following five functions are available when presenting.</p>
+      <ul data-i18n lang="en">
+        <li>Advance slides with keys</li>
+        <li>Reveal items in order within a slide</li>
+        <li>Emphasize items one at a time</li>
+        <li>Show a presenter view</li>
+        <li>Print to PDF</li>
+      </ul>
+      <p data-i18n lang="en">Code can be copied with a button that appears at its top right when you hover over it. For an on-screen control panel and animated code changes, Claude asks whether to add them, with the file size, when they suit the material.</p>
+
+      <h3 id="slides-features-checks-and-sharing"><span data-i18n lang="ja">確認と共有</span><span data-i18n lang="en">Checks and sharing</span></h3>
+      <p data-i18n lang="ja">全部のスライドを画像にして、小さい文字・テーマにない色・足りないコントラストを調べる。グレイングラデーションの上の文字は、文字を消して写した画像の明るさで測る。頼めば Artifact にして共有できる。</p>
+      <p data-i18n lang="en">Renders all slides as images and checks for small text, colors not in the theme, and insufficient contrast. Text on a grain gradient is measured against the brightness of an image taken with the text hidden. On request, the slides can be shared as an Artifact.</p>
 
       <h2 id="slides-requests"><span data-i18n lang="ja">4.2 頼み方</span><span data-i18n lang="en">4.2 How to ask</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
