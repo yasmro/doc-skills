@@ -5,7 +5,7 @@
   ここにはスライドだけを書く。npm run build が template.html で包み、テーマ glass を入れ、グラフを描いて
   examples/types-dashboard.html を作る。どのスライドも、同じ話（風力発電所の 7 月の運転報告）で作った。
   数値は見本のための仮の値。増減・差・割合は、数値どうしで合うように決めてある。
-  各スライドの .kicker は章の名前、話す人のメモは使った部品と、ワイヤーフレームの型の番号。
+  各スライドの .kicker は章の名前、話す人のメモは使ったコンポーネントと、ワイヤーフレームの型の番号。
 -->
 
 <!-- ============ 表紙（型 51） ============ -->
@@ -47,7 +47,7 @@
     </div>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 50 KPI ダッシュボード。部品: .kpis（--n: 4）、.kpi-delta（増減のバッジ）。どの数字にも、比べる相手を .kpi-compare に書く。小数を小さく出すときは &lt;small class="kpi-decimal"&gt;。話の中心の数字だけを .is-key にする（テーマ glass では紺のカード）。</aside>
+  <aside class="notes">型 50 KPI ダッシュボード。コンポーネント: .kpis（--n: 4）、.kpi-delta（増減のバッジ）。どの数字にも、比べる相手を .kpi-compare に書く。小数を小さく出すときは &lt;small class="kpi-decimal"&gt;。話の中心の数字だけを .is-key にする（テーマ glass では紺のカード）。</aside>
 </section>
 
 <!-- ============ メーター ============ -->
@@ -83,7 +83,7 @@
     </aside>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 6 重要数値＋推移グラフ。部品: .figure.chart（line）、.kpis.is-stack、.kpi-delta。縦に積んだ数字（.is-stack）は、テーマ glass でもカードにしない（右の枠がカードのため）。</aside>
+  <aside class="notes">型 6 重要数値＋推移グラフ。コンポーネント: .figure.chart（line）、.kpis.is-stack、.kpi-delta。縦に積んだ数字（.is-stack）は、テーマ glass でもカードにしない（右の枠がカードのため）。</aside>
 </section>
 
 <!-- ============ 章扉（型 53） ============ -->
@@ -123,7 +123,7 @@
       <li><h3>3日間、温度を 1 時間ごとに見る</h3></li>
     </ol>
   </div>
-  <aside class="notes">型 5 プロセス・手順。部品: .flow。テーマ glass では、手順の番号を紺の丸にする。</aside>
+  <aside class="notes">型 5 プロセス・手順。コンポーネント: .flow。テーマ glass では、手順の番号を紺の丸にする。</aside>
 </section>
 
 <!-- ============ 章扉（型 53） ============ -->
@@ -147,7 +147,7 @@
     </table>
   </div>
   <p class="source">数値は見本のための仮の値</p>
-  <aside class="notes">型 17 選択肢比較表。部品: table.data（強める列は th・td に .is-key）。テーマ glass では、表をすりガラスのカードに載せる。</aside>
+  <aside class="notes">型 17 選択肢比較表。コンポーネント: table.data（強める列は th・td に .is-key）。テーマ glass では、表をすりガラスのカードに載せる。</aside>
 </section>
 
 <!-- ============ 終わり ============ -->

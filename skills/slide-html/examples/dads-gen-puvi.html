@@ -70,7 +70,7 @@ body {
    （L は小数 2 桁の %、C は小数 4 桁、H は小数 2 桁。scripts/theme-lib.mjs の toOklch で書き直せる）
    ============================================================ */
 :root {
-  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない）。
+  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームコントロールなどを暗くしない）。
      report-html は、tokens-dark.css で暗い配色にも切り替える */
   color-scheme: light;
 
@@ -134,9 +134,9 @@ body {
   --light-only: inline;
   --dark-only: none;
 
-  /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
+  /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗るコンポーネント（コード・補足・バッジ）は白で浮かせる。
      上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
-     --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
+     --page-bg は白との差がとても小さいので、白いコンポーネントには細い枠線（--gray-200）を付けて境目を見せる */
   --page-bg: oklch(98.51% 0 0);
   --surface: oklch(100% 0 0);
 
@@ -297,7 +297,7 @@ body {
   color: var(--primary-text);
   letter-spacing: 0.04em;
 }
-/* ラベルと見出しがひとまとまりに見えるよう、見出しとの間を 16px にする（.slide の部品どうしの間 48px から、32px 詰める）。
+/* ラベルと見出しがひとまとまりに見えるよう、見出しとの間を 16px にする（.slide のコンポーネントどうしの間 48px から、32px 詰める）。
    表紙のラベルと題名の間は、表紙の決まり（4-1）で別に決めている */
 .slide > .kicker { margin-bottom: -32px; }
 /* 見出しの下に置く、大きめの1〜2文 */
@@ -1304,7 +1304,7 @@ table.data td.is-total { font-weight: 700; }
 /* 章の現在地を出した章の区切りでは、右下の大きな番号を敷かない（どちらも今の章を示し、長い題名と重なるため） */
 .slide-section:has(.section-tabs)::after { content: none; }
 
-/* 配る資料では、部品の間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
+/* 配る資料では、コンポーネントの間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
    （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
 .deck.is-handout .slide { gap: 32px; }
 .deck.is-handout .slide > .kicker { margin-bottom: -16px; }
@@ -1361,7 +1361,7 @@ table.data td.is-total { font-weight: 700; }
 }
 
 /* ============================================================
-   6. 画面の上の部品（進み具合・一覧・発表者の画面・操作の説明）
+   6. 画面の上のコンポーネント（進み具合・一覧・発表者の画面・操作の説明）
    ============================================================ */
 .deck-progress {
   position: absolute;
@@ -1443,7 +1443,7 @@ body.is-presenter .deck { display: none; }
 .presenter-meta { display: flex; gap: 32px; font-size: 28px; font-variant-numeric: tabular-nums; }
 .presenter-meta button { font: inherit; color: inherit; background: none; border: 1px solid var(--gray-600); border-radius: 8px; padding: 0 12px; cursor: pointer; }
 
-/* 発表者の画面の中で使うとき（?embed）。操作の部品は出さない */
+/* 発表者の画面の中で使うとき（?embed）。操作のコンポーネントは出さない */
 html.is-frame .deck-progress { display: none; }
 
 /* Orca のチャットなどに埋め込まれたとき。幅に合わせた 16:9 の高さにする */
@@ -1550,7 +1550,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 <section class="slide slide-cover">
   <span class="kicker">doc-skills / slide-html</span>
   <h1>slide-html で作る<br>スライドの見本</h1>
-  <p class="cover-sub">部品と決まりを、ひととおり見る</p>
+  <p class="cover-sub">コンポーネントと決まりを、ひととおり見る</p>
   <p class="cover-meta"><strong>y-ohno</strong>2026年11月5日</p>
   <aside class="notes">表紙。題名は、聞き手が「何の話か」を一目でわかるようにする。</aside>
 </section>
@@ -1804,7 +1804,7 @@ document.querySelectorAll('.demo-switch').forEach(b => b.addEventListener('click
     s.querySelectorAll('pre.code[data-hl]').forEach(p => { n = Math.max(n, parseHl(p.dataset.hl).length); });
     // 強調のステップは、data-focus の最大の次の1回で全体に戻す
     s.querySelectorAll('.focus-group').forEach(g => { const m = maxFocus(g); if (m) n = Math.max(n, m + 1); });
-    // 追加機能（addons/）の部品は、data-steps に押す回数を書いておく
+    // 追加機能（addons/）のコンポーネントは、data-steps に押す回数を書いておく
     s.querySelectorAll('[data-steps]').forEach(el => { n = Math.max(n, Number(el.dataset.steps) || 0); });
     return n;
   });

@@ -145,7 +145,7 @@ for (const [skill, conf] of Object.entries(SKILLS)) {
     const before = read(p);
     const r = spawnSync(process.execPath, [join(dir, 'scripts/code-colors.mjs'), p, ...(checkOnly ? ['--check'] : [])], { encoding: 'utf8' });
     if (r.status === 3) {
-      console.error(`skills/${skill} に、コードの色を付ける部品が入っていない。cd skills/${skill} && npm install を実行すること`);
+      console.error(`skills/${skill} に、コードの色を付けるパッケージが入っていない。cd skills/${skill} && npm install を実行すること`);
       process.exit(1);
     }
     // 付け直しが要るとき以外（知らない言語など）は、code-colors.mjs の知らせをそのまま添える

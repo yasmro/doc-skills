@@ -1,6 +1,6 @@
 // このファイルは shared/scripts/browser.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
-// 画像で確かめるスクリプト（report-html の check.mjs・slide-html の check-slides.mjs）が共通で使う部品
-//   - launchBrowser: 手元の Chrome → Edge → Playwright の Chromium の順に起動する。部品やブラウザがなければ、案内を出して終了コード 3 で終わる
+// 画像で確かめるスクリプト（report-html の check.mjs・slide-html の check-slides.mjs）が共通で使うモジュール
+//   - launchBrowser: 手元の Chrome → Edge → Playwright の Chromium の順に起動する。パッケージやブラウザがなければ、案内を出して終了コード 3 で終わる
 //   - isFontRequest: 外から読み込んでよい書体のファイルか（それ以外への通信は止める）
 //   - platformFonts: 要素の文字が、実際にどの書体で表示されたか（Chrome の開発者向けの機能で取る）
 
@@ -20,7 +20,7 @@ export async function launchBrowser(skillRoot) {
   try {
     ({ chromium } = await import('playwright-core'));
   } catch {
-    console.error(`ブラウザを動かす部品（playwright-core）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
+    console.error(`ブラウザを動かすパッケージ（playwright-core）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
     console.error('入れられないときは、この確認は飛ばし、出力した HTML を自分のブラウザで開いて目で確かめるよう利用者に頼むこと。');
     process.exit(3);
   }

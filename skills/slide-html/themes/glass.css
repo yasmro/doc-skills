@@ -10,7 +10,7 @@
    - 背景は止めた絵（グラデーション）なので、すりガラスのぼかし（backdrop-filter）は使わない。画面・PDF・印刷で同じ見た目になる
    - 表紙と章の区切りの光のにじみは、キーカラー（--primary）から作る。apply-colors.mjs でキーカラーを替えても、表紙と章の区切りは
      この淡い背景のまま塗り（--palette-cover: keep）、にじみだけが新しいキーカラーになる。表紙の絵は、紺・白・灰色だけで描く
-   手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、部品の見た目の決まりを足している。
+   手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、コンポーネントの見た目の決まりを足している。
    色を直したら、check-slides.mjs でコントラスト比を確かめる。
    英数字の書体（Report Puvi / Report Graphik / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
 @import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
@@ -57,7 +57,7 @@
   /* ---- ここから下は、このテーマが足した値 ---- */
   /* スライドの背景。左上から光が差す */
   --glass-bg: radial-gradient(ellipse 90% 80% at 0% 0%, oklch(99% 0.003 250), transparent 70%), linear-gradient(160deg, oklch(96% 0.009 250), oklch(92.5% 0.014 252));
-  /* すりガラスのカード。半透明の白・白い縁・淡く広い影。--glass-shadow-sm は小さい部品（吹き出し・キー・ラベルの付いた箱） */
+  /* すりガラスのカード。半透明の白・白い縁・淡く広い影。--glass-shadow-sm は小さいコンポーネント（吹き出し・キー・ラベルの付いた箱） */
   --glass-panel: oklch(100% 0 0 / 0.62);
   --glass-solid: oklch(99.2% 0.002 250);
   --glass-line: oklch(100% 0 0 / 0.9);
@@ -162,7 +162,7 @@ table.data thead th { padding-top: 28px; }
 /* メーター。帯は白いカードの上の目盛りにし、印は紺にする */
 .meter-bar { --meter-bg: var(--glass-solid); --meter-mark: var(--current); box-shadow: inset 0 0 0 2px var(--glass-line), var(--glass-shadow-sm); }
 
-/* 小さい部品 */
+/* 小さいコンポーネント */
 .callout { background: var(--glass-solid); box-shadow: var(--glass-shadow-sm); }
 .callout::after { background: var(--glass-solid); }
 .browser-bar { background: transparent; }

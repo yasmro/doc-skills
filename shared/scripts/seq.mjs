@@ -201,7 +201,7 @@ function render(scene, label, sid) {
 const en = lang === 'en';
 const scenes = files.map(parse);
 const names = scenes.map((s, i) => labels[i] || s.title || (en ? `Scene ${i + 1}` : `場面 ${i + 1}`));
-// 同じページに図が 2 つ以上あっても、矢印の部品の id が重ならないように、中身から名前を作る
+// 同じページに図が 2 つ以上あっても、矢印のマーカーの id が重ならないように、中身から名前を作る
 const uid = 'seq-' + createHash('sha1').update(files.map(f => readFileSync(f, 'utf8')).join('\n')).digest('hex').slice(0, 6);
 const panels = scenes.map((s, i) => render(s, names[i], `${uid}-${i}`)).join('');
 // タブと操作のボタンは、スクリプトが動いたときだけ出す（hidden を外す）。動かないときは、場面も図もリストも全部見える

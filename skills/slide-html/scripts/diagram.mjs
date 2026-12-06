@@ -1,5 +1,5 @@
 // このファイルは shared/scripts/diagram.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
-// 図を JSON から描くスクリプト（aws.mjs・flow.mjs・timeline.mjs・likec4.mjs）が共通に使う部品。
+// 図を JSON から描くスクリプト（aws.mjs・flow.mjs・timeline.mjs・likec4.mjs）が共通に使うモジュール。
 // - 引数と入力の読み込み、日英の名前の取り出し（cli）
 // - 文字の幅の見積もりと折り返し（textWidth・wrap）
 // - グリッドに置いたノードを結ぶ線の道筋（routeLinks）、線の端の散らし方（spreadPorts）、線の名前の置き場所（placeLabels）

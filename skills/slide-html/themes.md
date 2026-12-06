@@ -1,6 +1,6 @@
 # テーマの作り方・キーカラーの替え方・グレイングラデーション
 
-テーマを新しく作るとき、キーカラーだけを替えるとき、表紙と章の区切りをグレイングラデーションにするとき、部品を足してテーマの変数を使うときに読む。文中の番号は、SKILL.md の手順の番号。
+テーマを新しく作るとき、キーカラーだけを替えるとき、表紙と章の区切りをグレイングラデーションにするとき、コンポーネントを足してテーマの変数を使うときに読む。文中の番号は、SKILL.md の手順の番号。
 
 ## テーマの作り方
 
@@ -81,7 +81,7 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 
 ## テーマの変数
 
-テーマが決める値。template.html の CSS と、足した部品は、これだけを使って色を付ける。色の値は OKLCH（`oklch(L% C H)`）で書く。
+テーマが決める値。template.html の CSS と、足したコンポーネントは、これだけを使って色を付ける。色の値は OKLCH（`oklch(L% C H)`）で書く。
 
 | 変数 | 意味 |
 |---|---|
@@ -89,16 +89,24 @@ node scripts/apply-grain.mjs <出力した HTML> none          # 外す
 | `--paper`・`--paper-sub`・`--rule`・`--rule-strong` | スライドの背景・少し暗い背景（コード・弱い段組み）・線・濃い線 |
 | `--primary-light`・`--primary`・`--primary-dark` | キーカラーのライト（薄い背景）・決めた色（塗り・線）・ダーク |
 | `--primary-text`・`--on-primary` | キーカラーで文字を書くときの色・キーカラーの塗りの上の文字 |
-| `--secondary-*`・`--on-secondary` | セカンダリカラー（同じ5つ）。A 案と B 案のように、2つ目の主体を描き分けるときだけ使う |
+| `--secondary-*`・`--on-secondary` | セカンダリカラー（同じ5つ）で、A 案と B 案のように、2つ目の主体を描き分けるときだけ使う |
 | `--mark` | 蛍光ペン（`mark`） |
-| `--cover-bg`・`--cover-ink`・`--cover-kicker`・`--cover-band` | 表紙の背景・文字・上のラベル・左の帯。左の帯は表紙の塗り方で、飾りの縦線の決まり（`ground-rules.md`）の外に置く |
+| `--cover-bg`・`--cover-ink`・`--cover-kicker`・`--cover-band` | 表紙の背景・文字・上のラベル・左の帯 |
 | `--section-bg`・`--section-ink` | 章の区切りの背景・文字 |
-| `--section-ink-sub` | 章の現在地（`.section-tabs`）の、ほかの章の題名の文字。なくてもよい（文字と背景の色を 82:18 で混ぜた色になる）。混ぜた色が `--section-bg` の上で 4.5:1 に届かないテーマ（navy-gold）は、`--section-ink` と同じ色を決める。make-theme.mjs は自動で決める |
-| `--palette-cover` | `keep` にすると、apply-colors.mjs でキーカラーを替えても、表紙と章の区切りの値（`--cover-*`・`--section-*`）を替えない（glass）。テーマが表紙と章の区切りをキーカラーから作るときに使う。なくてもよい |
-| `--section-tabs` | `on` にすると、どの章の区切りにも章の現在地を出す。なくてもよい（章の区切りに空の `ol.section-tabs` を置いたときだけ出る）。用意したテーマは、どれも決めていない |
-| `--cover-blend`・`--section-image`・`--section-blend` | 表紙の背景の重ね方（background-blend-mode）、章の区切りの背景の上に重ねる画像とその重ね方。テーマでは決めない（グレイングラデーションが使う） |
+| `--section-ink-sub` | 章の現在地（`.section-tabs`）の、ほかの章の題名の文字 |
+| `--palette-cover` | `keep` にすると、apply-colors.mjs でキーカラーを替えても、表紙と章の区切りの値（`--cover-*`・`--section-*`）を替えない（glass） |
+| `--section-tabs` | `on` にすると、どの章の区切りにも章の現在地を出す |
+| `--cover-blend`・`--section-image`・`--section-blend` | 表紙の背景の重ね方（background-blend-mode）、章の区切りの背景の上に重ねる画像とその重ね方 |
 | `--font-body`・`--font-heading`・`--font-mono` | 本文・見出し（表紙・1つのメッセージ・数字も）・コードの書体 |
 | `--heading-weight`・`--heading-tracking` | 見出しの太さと字の間 |
 | `--radius` | 段組み・コード・吹き出し・ブラウザの枠の角の丸み |
 
-テーマは、`:root` の値のあとに、部品の見た目の決まりを足してよい。`soft-shadow` は、影の値（浮いた部品の `--raised-bg`・`--raise-1`〜`--raise-3`、へこんだ部品の `--sink-bg`・`--sink` など）を足し、段組み・流れ・コードなどの枠線を影に置き換えている。`glass` は、キーカラーから作る表紙と章の区切りの光のにじみ（`--section-glow` と `--cover-bg` の中）・背景のグラデーション（`--glass-bg`）・すりガラスのカード（`--glass-panel`・`--glass-line`・`--glass-shadow`）・現在地の紺（`--current`・`--on-current`）・斜線の模様（`--hatch-lines`・`--hatch-fade`）を足し、段組み・流れ・コード・表・数字をカードにしている。決まりを足したテーマは make-theme.mjs では作れないので、手で書く。足した決まりも、グランドルール（文字の最小の大きさ・スライドの余白・コントラスト比）を守る。
+表の行ごとの補足は、次のとおり。
+
+- **`--cover-band`**: 左の帯は表紙の塗り方で、飾りの縦線の決まり（`ground-rules.md`）の外に置く
+- **`--section-ink-sub`**: なくてもよい（文字と背景の色を 82:18 で混ぜた色になる）。混ぜた色が `--section-bg` の上で 4.5:1 に届かないテーマ（navy-gold）は、`--section-ink` と同じ色を決める。make-theme.mjs は自動で決める
+- **`--palette-cover`**: テーマが表紙と章の区切りをキーカラーから作るときに使う。なくてもよい
+- **`--section-tabs`**: なくてもよい（章の区切りに空の `ol.section-tabs` を置いたときだけ出る）。用意したテーマは、どれも決めていない
+- **`--cover-blend`・`--section-image`・`--section-blend`**: テーマでは決めない（グレイングラデーションが使う）
+
+テーマは、`:root` の値のあとに、コンポーネントの見た目の決まりを足してよい。`soft-shadow` は、影の値（浮いたコンポーネントの `--raised-bg`・`--raise-1`〜`--raise-3`、へこんだコンポーネントの `--sink-bg`・`--sink` など）を足し、段組み・流れ・コードなどの枠線を影に置き換えている。`glass` は、キーカラーから作る表紙と章の区切りの光のにじみ（`--section-glow` と `--cover-bg` の中）・背景のグラデーション（`--glass-bg`）・すりガラスのカード（`--glass-panel`・`--glass-line`・`--glass-shadow`）・現在地の紺（`--current`・`--on-current`）・斜線の模様（`--hatch-lines`・`--hatch-fade`）を足し、段組み・流れ・コード・表・数字をカードにしている。決まりを足したテーマは make-theme.mjs では作れないので、手で書く。足した決まりも、グランドルール（文字の最小の大きさ・スライドの余白・コントラスト比）を守る。

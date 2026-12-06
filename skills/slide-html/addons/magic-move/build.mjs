@@ -39,13 +39,13 @@ const before = Buffer.byteLength(html);
 const assetsRe = new RegExp(`\\n?${BEGIN}[\\s\\S]*?${END}\\n?`, 'g');
 const dataRe = /\s*<script type="application\/json" class="magic-move-data">[\s\S]*?<\/script>/g;
 
-// 部品（class に magic-move を含む div）を探す。中に div があってもよいように、div の入れ子を数えて閉じタグを決める。
+// コンポーネント（class に magic-move を含む div）を探す。中に div があってもよいように、div の入れ子を数えて閉じタグを決める。
 // コードは &lt; で書き、埋め込むデータは < を \u003c にしてあるので、中の「<div」はタグだけ
 const OPEN_RE = /<div\b[^>]*\bclass="(?:[^"]*\s)?magic-move(?:\s[^"]*)?"[^>]*>/g;
 function findBlocks(src) {
   const out = [];
   for (const m of src.matchAll(OPEN_RE)) {
-    if (out.length && m.index < out[out.length - 1].end) continue; // 部品の中の部品は数えない
+    if (out.length && m.index < out[out.length - 1].end) continue; // コンポーネントの中のコンポーネントは数えない
     const tagRe = /<\/?div\b[^>]*>/g;
     tagRe.lastIndex = m.index + m[0].length;
     let depth = 1, t;
@@ -54,7 +54,7 @@ function findBlocks(src) {
       if (depth === 0) break;
     }
     if (!t) {
-      console.error(`Magic Move の部品が閉じていない（${src.slice(0, m.index).split('\n').length} 行目の ${m[0]}）。`);
+      console.error(`Magic Move のコンポーネントが閉じていない（${src.slice(0, m.index).split('\n').length} 行目の ${m[0]}）。`);
       process.exit(1);
     }
     const line = src.slice(0, m.index).split('\n').length;
@@ -66,7 +66,7 @@ const setAttr = (tag, name, value) => {
   const stripped = tag.replace(new RegExp(`\\s${name}="[^"]*"`), '');
   return value === null ? stripped : stripped.replace(/>$/, ` ${name}="${value}">`);
 };
-// 見つけた部品を、後ろから順に差し替える（位置で差し込むので、コードの中の $ などを特別に扱わない）
+// 見つけたコンポーネントを、後ろから順に差し替える（位置で差し込むので、コードの中の $ などを特別に扱わない）
 const replaceBlocks = (src, list, make) => list.reduceRight((acc, b) => acc.slice(0, b.start) + make(b) + acc.slice(b.end), src);
 
 if (flag === '--remove') {
@@ -83,7 +83,7 @@ try {
   core = await import('@shikijs/magic-move/core');
   ({ decodeHTML } = await import('entities'));
 } catch {
-  console.error(`Magic Move を組み立てる部品（shiki・@shikijs/magic-move・entities）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
+  console.error(`Magic Move を組み立てるパッケージ（shiki・@shikijs/magic-move・entities）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
   process.exit(3);
 }
 
@@ -92,7 +92,7 @@ const blocks = findBlocks(html).map(b => {
   const int = (n, def) => {
     const v = attr(n) ?? String(def);
     if (!/^\d+$/.test(v)) {
-      console.error(`Magic Move の部品（${b.line} 行目）の ${n}="${v}" は、0 以上の整数で書く。`);
+      console.error(`Magic Move のコンポーネント（${b.line} 行目）の ${n}="${v}" は、0 以上の整数で書く。`);
       process.exit(1);
     }
     return Number(v);
@@ -105,12 +105,12 @@ const blocks = findBlocks(html).map(b => {
 if (!blocks.length) {
   html = html.replace(assetsRe, '\n');
   writeFileSync(target, html);
-  console.log('Magic Move の部品（<div class="magic-move">）がないので、追加機能は入れなかった（入っていれば外した）。');
+  console.log('Magic Move のコンポーネント（<div class="magic-move">）がないので、追加機能は入れなかった（入っていれば外した）。');
   process.exit(0);
 }
 for (const b of blocks) {
   if (b.codes.length < 2) {
-    console.error(`Magic Move の部品（${b.line} 行目）に、コードの状態（<pre class="magic-move-step">）が2つ以上ない（${b.codes.length} 個）。`);
+    console.error(`Magic Move のコンポーネント（${b.line} 行目）に、コードの状態（<pre class="magic-move-step">）が2つ以上ない（${b.codes.length} 個）。`);
     process.exit(1);
   }
 }
@@ -197,6 +197,6 @@ writeFileSync(target, html);
 const after = Buffer.byteLength(html);
 const kb = n => `${(n / 1024).toFixed(1)}KB`;
 console.log(`Magic Move を入れた: ${target}`);
-console.log(`  部品 ${blocks.length} 個（コードの状態 ${blocks.map(b => b.codes.length).join('・')} 個）`);
+console.log(`  コンポーネント ${blocks.length} 個（コードの状態 ${blocks.map(b => b.codes.length).join('・')} 個）`);
 console.log(`  増えた大きさ: 描く部分 ${kb(Buffer.byteLength(assets))}、計算の結果 ${dataBytes.map(kb).join('・')}`);
 console.log(`  ファイルの大きさ: ${kb(before)} → ${kb(after)}`);

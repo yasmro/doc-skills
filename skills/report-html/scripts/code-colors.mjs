@@ -147,7 +147,7 @@ async function load(name, skillRoot) {
   try {
     return await import(name);
   } catch {
-    console.error(`コードの色を付ける部品（${name}）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
+    console.error(`コードの色を付けるパッケージ（${name}）が入っていない。次を実行してから、もう一度実行すること:\n  cd "${skillRoot}" && npm install`);
     process.exit(3);
   }
 }
@@ -186,7 +186,7 @@ async function main() {
     if (plain) console.log(`  言語のないコード ${plain} 個（色を付けていない。付けるときは <code class="language-…"> と書く）`);
   };
 
-  // 色を付けるコードも、色を外すコード（言語を消したもの）もなければ、部品を読み込まずに終わる
+  // 色を付けるコードも、色を外すコード（言語を消したもの）もなければ、パッケージを読み込まずに終わる
   if (!blocks.some(b => b.lang || b.colored !== undefined)) {
     console.log(`色を付けるコードはなかった: ${target}`);
     summary();

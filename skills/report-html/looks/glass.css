@@ -117,7 +117,7 @@
   .nav-sub a[aria-current]::before { background: var(--current); }
   .icon-button { border-radius: 10px; }
 
-  /* 本文の中の部品。角を丸め、1px の影の縁と淡い影で浮かせる */
+  /* 本文の中のコンポーネント。角を丸め、1px の影の縁と淡い影で浮かせる */
   .figure, pre, .note, .details, .page-nav a {
     border-color: transparent;
     border-radius: 16px;

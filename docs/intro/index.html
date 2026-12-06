@@ -76,7 +76,7 @@ body {
    （L は小数 2 桁の %、C は小数 4 桁、H は小数 2 桁。scripts/theme-lib.mjs の toOklch で書き直せる）
    ============================================================ */
 :root {
-  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームの部品などを暗くしない）。
+  /* 明るい配色で表示する（OS やアプリが暗い配色でも、フォームコントロールなどを暗くしない）。
      report-html は、tokens-dark.css で暗い配色にも切り替える */
   color-scheme: light;
 
@@ -140,9 +140,9 @@ body {
   --light-only: inline;
   --dark-only: none;
 
-  /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗る部品（コード・補足・バッジ）は白で浮かせる。
+  /* 背景の色。ページの背景は真っ白より目が疲れにくい薄い灰色にし、その上に乗るコンポーネント（コード・補足・バッジ）は白で浮かせる。
      上に並べた文字の色は、どれも --page-bg の上でもコントラスト比 4.5:1 以上ある（いちばん低い --gray-600 で 5.5:1）。
-     --page-bg は白との差がとても小さいので、白い部品には細い枠線（--gray-200）を付けて境目を見せる */
+     --page-bg は白との差がとても小さいので、白いコンポーネントには細い枠線（--gray-200）を付けて境目を見せる */
   --page-bg: oklch(98.51% 0 0);
   --surface: oklch(100% 0 0);
 
@@ -334,7 +334,7 @@ a:visited { color: var(--link-visited); }
 a:active { color: var(--link-active); text-decoration-thickness: 1px; }
 
 /* フォーカス（キーボードで選んでいる場所）。デジタル庁デザインシステムの指定（黒の枠＋黄色の縁）。
-   どの部品でも同じ見た目にするので、部品ごとに outline を書かない */
+   どのコンポーネントでも同じ見た目にするので、コンポーネントごとに outline を書かない */
 :focus-visible {
   outline: 4px solid var(--focus-ring);
   outline-offset: 2px;
@@ -366,7 +366,7 @@ pre {
   line-height: 1.6;
 }
 pre code { padding: 0; border: 0; background: none; font-size: inherit; }
-/* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は SKILL.md の「部品の使い分け」）。
+/* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は SKILL.md の「コンポーネントの使い分け」）。
    どれも --surface（白）の上でコントラスト比 4.5:1 以上（いちばん低いコメントで 5.7:1） */
 pre .t-tag, pre .t-key { color: var(--key-900); }
 pre .t-attr, pre .t-prop, pre .t-num { color: var(--purple-800); }
@@ -588,14 +588,14 @@ strong { font-weight: 700; }
 @media print { .width-toggle { display: none; } }
 
 /* ============================================================
-   4. 部品
+   4. コンポーネント
    ============================================================ */
 
 /* --- 見出し --- */
 h1, h2, h3, h4, h5, h6 { margin: 0; line-height: 1.5; }
 
 /* 見出しの役目をするものは、すべて字の間を少し詰める（本文は 0）。
-   見出しの部品を足したときは、ここにも足す */
+   見出しのコンポーネントを足したときは、ここにも足す */
 h1, h2, h3, h4, h5, h6,
 dt,
 .sidebar-title,
@@ -2004,7 +2004,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   .nav-sub a[aria-current]::before { background: var(--current); }
   .icon-button { border-radius: 10px; }
 
-  /* 本文の中の部品。角を丸め、1px の影の縁と淡い影で浮かせる */
+  /* 本文の中のコンポーネント。角を丸め、1px の影の縁と淡い影で浮かせる */
   .figure, pre, .note, .details, .page-nav a {
     border-color: transparent;
     border-radius: 16px;
@@ -2067,7 +2067,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 <!-- 書体の差し替え。空なら上の書体（LINE Seed JP と Zoho Puvi / Graphik / Inter）で出る。
      手で書き換えず、scripts/apply-fonts.mjs で入れる（`styling.md` の「書体を選ぶ」） -->
 <style id="fonts"></style>
-<!-- この資料だけに足した「キーカラー」の切り替え（report-html の部品ではない）。make-palette-switch.mjs で作る -->
+<!-- この資料だけに足した「キーカラー」の切り替え（report-html のコンポーネントではない）。make-palette-switch.mjs で作る -->
 <style id="palette-switch">
 /* カラーパレットごとのキーカラー（--key-*）。値は report-html の scripts/palette.mjs の PRESETS */
 :root[data-palette="solid-gray"] {
@@ -2303,7 +2303,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         <li><a href="#slides"><span class="nav-name"><span data-i18n lang="ja">4. スライド</span><span data-i18n lang="en">4. Slides</span></span></a></li>
         <li><a href="#dev"><span class="nav-name"><span data-i18n lang="ja">5. 開発で使う</span><span data-i18n lang="en">5. Using it in development</span></span></a></li>
         <li><a href="#setup"><span class="nav-name"><span data-i18n lang="ja">6. セットアップ</span><span data-i18n lang="en">6. Setup</span></span></a></li>
-        <li><a href="#parts"><span class="nav-name"><span data-i18n lang="ja">A. 部品集</span><span data-i18n lang="en">A. Components</span></span></a></li>
+        <li><a href="#parts"><span class="nav-name"><span data-i18n lang="ja">A. コンポーネント集</span><span data-i18n lang="en">A. Components</span></span></a></li>
       </ul>
     </div>
   </nav>
@@ -2369,7 +2369,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
           </tbody>
         </table>
       </div>
-      <p data-i18n lang="ja">初めて読むときは、1章で使い分けをつかみ、使いたいスキルの章と6章を読む。開発の文書に使うときは、5章も読む。<a href="#parts">付録 A</a> の部品集は、資料に使う部品を探すときに引く。</p>
+      <p data-i18n lang="ja">初めて読むときは、1章で使い分けをつかみ、使いたいスキルの章と6章を読む。開発の文書に使うときは、5章も読む。<a href="#parts">付録 A</a> のコンポーネント集は、資料に使うコンポーネントを探すときに引く。</p>
       <p data-i18n lang="en">If this is your first time, read chapter 1 to see which skill to use. Then read the chapter for the skill you want and chapter 6. If you use them for development documents, also read chapter 5. Use the component catalog in <a href="#parts">appendix A</a> when you look for components for a report.</p>
     </section>
 
@@ -2872,8 +2872,8 @@ yomiyasu" data-shape="rectangle">
       <p data-i18n lang="ja">標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。この資料は glass で作った。</p>
       <p data-i18n lang="en">Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look. This report uses glass.</p>
 
-      <h3 id="report-features-components"><span data-i18n lang="ja">3.1.8 部品</span><span data-i18n lang="en">3.1.8 Components</span></h3>
-      <p data-i18n lang="ja">使える部品は、次の8つ。</p>
+      <h3 id="report-features-components"><span data-i18n lang="ja">3.1.8 コンポーネント</span><span data-i18n lang="en">3.1.8 Components</span></h3>
+      <p data-i18n lang="ja">使えるコンポーネントは、次の8つ。</p>
       <ul data-i18n lang="ja">
         <li>目次</li>
         <li>見出しの「#」のリンク</li>
@@ -2884,7 +2884,7 @@ yomiyasu" data-shape="rectangle">
         <li>増減のバッジを付けた数字</li>
         <li>目盛りのメーター</li>
       </ul>
-      <p data-i18n lang="ja">ページを操作するボタンは、アイコンだけにしてある。部品の一覧は<a href="#parts">付録 A</a> にある。</p>
+      <p data-i18n lang="ja">ページを操作するボタンは、アイコンだけにしてある。コンポーネントの一覧は<a href="#parts">付録 A</a> にある。</p>
       <p data-i18n lang="en">The following eight components are available.</p>
       <ul data-i18n lang="en">
         <li>Table of contents</li>
@@ -3228,7 +3228,7 @@ yomiyasu" data-shape="rectangle">
         <li>PR の題に名前が出るスキルに数えた。2つのスキルの名前が出る PR は、両方に数えた</li>
         <li>題にスキルの名前がない #11 は、slide-html の追加機能 controls を直す PR なので、slide-html に数えた</li>
         <li>題にスキルの名前がない #35〜#39 は、report-html と slide-html が共通に使うスクリプト（mermaid.mjs と chart.mjs）を直す PR なので、両方に数えた</li>
-        <li>題にスキルの名前がない #43 は、report-html と slide-html の両方の部品（playwright-core）の版を上げる PR なので、両方に数えた</li>
+        <li>題にスキルの名前がない #43 は、report-html と slide-html の両方のパッケージ（playwright-core）のバージョンを上げる PR なので、両方に数えた</li>
         <li>題が「writing ほか」の #65 は、writing のほかに design-doc・report-html・slide-html の本文も直す PR なので、4つのスキルに数えた</li>
         <li>スキルを直していない #1（Dependabot と gitleaks の設定）と #46（README）は、数えていない</li>
         <li>日付は日本時間で、週は 11月5日から7日ずつ区切った。最後の週（5週目）は12月3日に始まり、12月5日（#68 をマージした日）までの分を数えた</li>
@@ -3393,7 +3393,7 @@ yomiyasu" data-shape="rectangle">
       </figure>
 
       <h2 id="report-structure"><span data-i18n lang="ja">3.3 構成図</span><span data-i18n lang="en">3.3 Architecture diagrams</span></h2>
-      <p data-i18n lang="ja">構成図は今までの描き方と LikeC4 の2つから選ぶ。LikeC4 は、システムの登場人物と部品、そのつながりを、モデル（<code>.c4</code> のファイル）に1回だけ書く。図にする範囲はモデルの中のビューで選ぶ。2つの描き方の違いは次のとおり。</p>
+      <p data-i18n lang="ja">構成図は今までの描き方と LikeC4 の2つから選ぶ。LikeC4 は、システムの登場人物とコンポーネント、そのつながりを、モデル（<code>.c4</code> のファイル）に1回だけ書く。図にする範囲はモデルの中のビューで選ぶ。2つの描き方の違いは次のとおり。</p>
       <p data-i18n lang="en">Architecture diagrams can be drawn in one of two ways: the existing way or LikeC4. With LikeC4, you write the people, parts, and connections of the system once, in a model (a <code>.c4</code> file). You choose what each diagram shows with views in the model. The two ways differ as follows.</p>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
@@ -3402,7 +3402,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">書くもの</th><td>図1枚ごとに <code>.mmd</code>（Mermaid）か <code>.json</code>（AWS の構成図）を1つ</td><td>システムのモデルを <code>.c4</code> に1回書き、図はビューで選ぶ</td></tr>
             <tr><th scope="row" class="nowrap">合う場面</th><td>図が1〜2枚のときか、AWS のアイコンで描きたいとき</td><td>同じシステムの図を何枚も描くときか、モデルを設計書と一緒に残すとき</td></tr>
             <tr><th scope="row" class="nowrap">読む人の操作</th><td>拡大して見る</td><td>箱を押して詳細を見たり、全体の図から中の図に切り替えたりできる</td></tr>
-            <tr><th scope="row" class="nowrap">要る道具</th><td>スキルの部品だけ</td><td>加えて LikeC4（約 190MB を初めに1回だけ入れる）</td></tr>
+            <tr><th scope="row" class="nowrap">要る道具</th><td>スキルの依存パッケージだけ</td><td>加えて LikeC4（約 190MB を初めに1回だけ入れる）</td></tr>
           </tbody>
         </table>
       </div>
@@ -6204,21 +6204,21 @@ yomiyasu" data-shape="rectangle">
     </section>
 
     <section class="section" id="parts" aria-labelledby="parts-title">
-      <h1 class="page-title" id="parts-title"><span data-i18n lang="ja">A. 部品集</span><span data-i18n lang="en">A. Components</span></h1>
+      <h1 class="page-title" id="parts-title"><span data-i18n lang="ja">A. コンポーネント集</span><span data-i18n lang="en">A. Components</span></h1>
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>report-html には部品が 30 ある。この付録では本文に置く部品を実際に置いて見せる。図の部品とページの部品は、この資料の中で使っている所を見本として示す。</p>
+        <p>report-html にはコンポーネントが 30 ある。この付録では本文に置くコンポーネントを実際に置いて見せる。図のコンポーネントとページのコンポーネントは、この資料の中で使っている所を見本として示す。</p>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
         <p>report-html has 30 components. This appendix places the components used in the body so that you can see them. For diagram and page components, it points to where this report uses them as samples.</p>
       </div>
 
-      <h2 id="parts-boxes"><span data-i18n lang="ja">A.1 囲む部品</span><span data-i18n lang="en">A.1 Boxes</span></h2>
+      <h2 id="parts-boxes"><span data-i18n lang="ja">A.1 囲むコンポーネント</span><span data-i18n lang="en">A.1 Boxes</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
-          <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
+          <thead><tr><th scope="col">コンポーネント</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">要点</th><td><code class="nowrap">.summary</code></td><td>節の結論を書き、1節に1つだけ置く</td></tr>
             <tr><th scope="row" class="nowrap">補足</th><td><code class="nowrap">.note</code></td><td>本筋から外れる情報を書く（ラベルの頭にアイコン <code>info</code> を置ける）</td></tr>
@@ -6242,7 +6242,7 @@ yomiyasu" data-shape="rectangle">
       <p data-i18n lang="en">As samples, a note, a caution, and a collapsible section follow. The summary sample is at the top of this page.</p>
       <div class="note" data-i18n lang="ja">
         <span class="note-label"><span class="icon" data-icon="info"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M459.54-290h45.38v-230h-45.38v230Zm39.73-301.56q7.96-7.57 7.96-19.05 0-11.95-7.85-19.9-7.85-7.95-19.36-7.95-11.9 0-19.58 7.95-7.67 7.95-7.67 19.9 0 11.48 7.94 19.05 7.95 7.56 19.27 7.56 11.33 0 19.29-7.56ZM480.33-100q-78.95 0-147.89-29.92-68.95-29.92-120.76-81.71-51.81-51.79-81.75-120.78Q100-401.39 100-480.43q0-78.66 29.92-147.87 29.92-69.21 81.71-120.52 51.79-51.31 120.78-81.25Q401.39-860 480.43-860q78.66 0 147.87 29.92 69.21 29.92 120.52 81.21 51.31 51.29 81.25 120.63Q860-558.9 860-480.33q0 78.95-29.92 147.89-29.92 68.95-81.21 120.57-51.29 51.63-120.63 81.75Q558.9-100 480.33-100Zm.17-45.39q139.19 0 236.65-97.76 97.46-97.77 97.46-237.35 0-139.19-97.27-236.65-97.27-97.46-237.34-97.46-139.08 0-236.85 97.27-97.76 97.27-97.76 237.34 0 139.08 97.76 236.85 97.77 97.76 237.35 97.76ZM480-480Z"/></svg></span>補足</span>
-        <p>部品の見た目は template.html の CSS に入っている。資料を作るときは template.html をコピーして使う。</p>
+        <p>コンポーネントの見た目は template.html の CSS に入っている。資料を作るときは template.html をコピーして使う。</p>
       </div>
       <div class="note" data-i18n lang="en">
         <span class="note-label"><span class="icon" data-icon="info"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M459.54-290h45.38v-230h-45.38v230Zm39.73-301.56q7.96-7.57 7.96-19.05 0-11.95-7.85-19.9-7.85-7.95-19.36-7.95-11.9 0-19.58 7.95-7.67 7.95-7.67 19.9 0 11.48 7.94 19.05 7.95 7.56 19.27 7.56 11.33 0 19.29-7.56ZM480.33-100q-78.95 0-147.89-29.92-68.95-29.92-120.76-81.71-51.81-51.79-81.75-120.78Q100-401.39 100-480.43q0-78.66 29.92-147.87 29.92-69.21 81.71-120.52 51.79-51.31 120.78-81.25Q401.39-860 480.43-860q78.66 0 147.87 29.92 69.21 29.92 120.52 81.21 51.31 51.29 81.25 120.63Q860-558.9 860-480.33q0 78.95-29.92 147.89-29.92 68.95-81.21 120.57-51.29 51.63-120.63 81.75Q558.9-100 480.33-100Zm.17-45.39q139.19 0 236.65-97.76 97.46-97.77 97.46-237.35 0-139.19-97.27-236.65-97.27-97.46-237.34-97.46-139.08 0-236.85 97.27-97.76 97.27-97.76 237.34 0 139.08 97.76 236.85 97.77 97.76 237.35 97.76ZM480-480Z"/></svg></span>Note</span>
@@ -6250,14 +6250,14 @@ yomiyasu" data-shape="rectangle">
       </div>
       <div class="note note-warning" data-i18n lang="ja">
         <span class="note-label"><span class="icon" data-icon="warning"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M74.62-140 480-840l405.38 700H74.62Zm78.61-45.39h653.54L480-749.23 153.23-185.39Zm347.46-67.41q7.16-7.33 7.16-17.84t-7.34-17.67q-7.34-7.15-17.85-7.15-10.51 0-17.66 7.33-7.15 7.34-7.15 17.85 0 10.51 7.33 17.66 7.34 7.16 17.85 7.16 10.51 0 17.66-7.34Zm-40.54-90.58h45.39v-217.85h-45.39v217.85ZM480-467.31Z"/></svg></span>注意</span>
-        <p>template.html の CSS は書き換えない。足りない部品があるときだけ、CSS の最後に足す。</p>
+        <p>template.html の CSS は書き換えない。足りないコンポーネントがあるときだけ、CSS の最後に足す。</p>
       </div>
       <div class="note note-warning" data-i18n lang="en">
         <span class="note-label"><span class="icon" data-icon="warning"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M74.62-140 480-840l405.38 700H74.62Zm78.61-45.39h653.54L480-749.23 153.23-185.39Zm347.46-67.41q7.16-7.33 7.16-17.84t-7.34-17.67q-7.34-7.15-17.85-7.15-10.51 0-17.66 7.33-7.15 7.34-7.15 17.85 0 10.51 7.33 17.66 7.34 7.16 17.85 7.16 10.51 0 17.66-7.34Zm-40.54-90.58h45.39v-217.85h-45.39v217.85ZM480-467.31Z"/></svg></span>Caution</span>
         <p>Do not rewrite the CSS of template.html. Only when a component is missing, add CSS at the end.</p>
       </div>
       <details class="details" data-i18n lang="ja">
-        <summary id="parts-details-ja">部品の CSS を足すときの決まり</summary>
+        <summary id="parts-details-ja">コンポーネントの CSS を足すときの決まり</summary>
         <p>色と余白は、トークン（<code>var(--…)</code>）だけで書く。ダークモードで色が替わるようにするため。</p>
       </details>
       <details class="details" data-i18n lang="en">
@@ -6268,7 +6268,7 @@ yomiyasu" data-shape="rectangle">
       <h2 id="parts-lists"><span data-i18n lang="ja">A.2 一覧と表</span><span data-i18n lang="en">A.2 Lists and tables</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
-          <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
+          <thead><tr><th scope="col">コンポーネント</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">表</th><td><code class="nowrap">.table-wrap</code> ＞ <code class="nowrap">table.data</code></td><td>いくつかの項目を、同じ観点で比べる</td></tr>
             <tr><th scope="row" class="nowrap">チェックリスト</th><td><code class="nowrap">&lt;ul class="checklist"&gt;</code></td><td>済んだかどうかを並べ、済んだ項目には <code>checked</code> を付ける</td></tr>
@@ -6378,10 +6378,10 @@ yomiyasu" data-shape="rectangle">
         <li style="--value: 52; --target: 80"><span class="meter-label">Memory</span><span class="meter-bar"><span class="meter-target"><span>Limit 80%</span></span></span><span class="meter-value">52<small>%</small></span></li>
       </ul>
 
-      <h2 id="parts-text"><span data-i18n lang="ja">A.3 文字の部品</span><span data-i18n lang="en">A.3 Text components</span></h2>
+      <h2 id="parts-text"><span data-i18n lang="ja">A.3 文字のコンポーネント</span><span data-i18n lang="en">A.3 Text components</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
-          <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
+          <thead><tr><th scope="col">コンポーネント</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">優先度</th><td><code class="nowrap">.badge.badge-p0</code>・<code class="nowrap">-p1</code>・<code class="nowrap">-p2</code></td><td>優先度を P0・P1・P2 の文字で示し、番号や種類には使わない</td></tr>
             <tr><th scope="row" class="nowrap">状態</th><td><code class="nowrap">.status</code>・<code class="nowrap">.status-done</code>・<code class="nowrap">.status-doing</code></td><td>「未着手」「対応中」「修正済み」などの状態を、文字で示す</td></tr>
@@ -6474,10 +6474,10 @@ yomiyasu" data-shape="rectangle">
 <pre data-i18n lang="ja"><code class="language-bash" data-colored="bash 61490a18"><span class="t-key">node </span>scripts/check.mjs &lt;出力した HTML&gt;</code></pre>
 <pre data-i18n lang="en"><code class="language-bash" data-colored="bash 3373af5c"><span class="t-key">node </span>scripts/check.mjs &lt;output HTML&gt;</code></pre>
 
-      <h2 id="parts-figures"><span data-i18n lang="ja">A.4 図の部品</span><span data-i18n lang="en">A.4 Diagram components</span></h2>
+      <h2 id="parts-figures"><span data-i18n lang="ja">A.4 図のコンポーネント</span><span data-i18n lang="en">A.4 Diagram components</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
-          <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th><th scope="col" class="nowrap">見本</th></tr></thead>
+          <thead><tr><th scope="col">コンポーネント</th><th scope="col">書き方</th><th scope="col">使うとき</th><th scope="col" class="nowrap">見本</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">図</th><td><code class="nowrap">.figure</code> ＋ <code class="nowrap">figcaption</code></td><td>図の下に「図1　〜」と、図が言っていることを書く</td><td class="nowrap">図1〜12</td></tr>
             <tr><th scope="row" class="nowrap">図の拡大表示</th><td><span class="nowrap">スクリプトが作る</span></td><td>図の説明の右の拡大のボタン（虫めがねのアイコン）で、図を枠の中に大きく開く</td><td class="nowrap">—</td></tr>
@@ -6520,10 +6520,10 @@ yomiyasu" data-shape="rectangle">
 <div class="seq" data-i18n lang="ja"><div class="seq-controls" hidden><button type="button" data-act="first">最初から</button><button type="button" data-act="prev">前へ</button><button type="button" data-act="next">次へ</button><button type="button" data-act="all">すべて表示</button><span class="seq-count" aria-live="polite"></span></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">資料を頼んでから受け取るまで</p><svg class="seq-svg" viewBox="0 0 800 332" role="img" aria-label="資料を頼んでから受け取るまでのやり取り。登場するのは利用者・Claude Code・report-html。1. 利用者 → Claude Code：「このメモを report-html で資料にして」 2. Claude Code：writing の手順で本文を書く 3. Claude Code → report-html：図を描き、HTML にする 4. report-html → Claude Code：画像にして確かめた結果 5. Claude Code → 利用者：資料のファイルと、確かめた結果"><defs><marker id="seq-659fad-0-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-659fad-0-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><line class="seq-lifeline" x1="133" y1="84" x2="133" y2="326"/><g class="seq-actor"><circle cx="133" cy="30" r="7"/><line x1="133" y1="37" x2="133" y2="52"/><line x1="122" y1="42" x2="144" y2="42"/><line x1="133" y1="52" x2="124" y2="63"/><line x1="133" y1="52" x2="142" y2="63"/></g><text class="seq-head-label" x="133" y="80" text-anchor="middle">利用者</text><line class="seq-lifeline" x1="400" y1="70" x2="400" y2="326"/><rect class="seq-head" x="325" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="400" y="54" text-anchor="middle">Claude Code</text><line class="seq-lifeline" x1="667" y1="70" x2="667" y2="326"/><rect class="seq-head" x="592" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="667" y="54" text-anchor="middle">report-html</text><g class="seq-msg" data-k="1" data-m="seq-659fad-0-m" data-mc="seq-659fad-0-mc"><line x1="137" y1="110" x2="396" y2="110" marker-end="url(#seq-659fad-0-m)"/><text x="118" y="100">1. 「このメモを report-html で資料にして」</text></g><g class="seq-msg is-self" data-k="2"><rect x="287" y="134" width="226" height="26" rx="6"/><text x="297" y="152">2. writing の手順で本文を書く</text></g><g class="seq-msg" data-k="3" data-m="seq-659fad-0-m" data-mc="seq-659fad-0-mc"><line x1="404" y1="198" x2="663" y2="198" marker-end="url(#seq-659fad-0-m)"/><text x="449" y="188">3. 図を描き、HTML にする</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-659fad-0-m" data-mc="seq-659fad-0-mc"><line x1="663" y1="242" x2="404" y2="242" marker-end="url(#seq-659fad-0-m)"/><text x="450" y="232">4. 画像にして確かめた結果</text></g><g class="seq-msg is-reply" data-k="5" data-m="seq-659fad-0-m" data-mc="seq-659fad-0-mc"><line x1="396" y1="286" x2="137" y2="286" marker-end="url(#seq-659fad-0-m)"/><text x="157" y="276">5. 資料のファイルと、確かめた結果</text></g></svg><ol class="seq-steps"><li><span class="seq-who">利用者 → Claude Code</span>「このメモを report-html で資料にして」</li><li><span class="seq-who">Claude Code</span>writing の手順で本文を書く</li><li><span class="seq-who">Claude Code → report-html</span>図を描き、HTML にする</li><li><span class="seq-who">report-html → Claude Code</span>画像にして確かめた結果</li><li><span class="seq-who">Claude Code → 利用者</span>資料のファイルと、確かめた結果</li></ol></div></div>
 <div class="seq" data-i18n lang="en"><div class="seq-controls" hidden><button type="button" data-act="first">Restart</button><button type="button" data-act="prev">Back</button><button type="button" data-act="next">Next</button><button type="button" data-act="all">Show all</button><span class="seq-count" aria-live="polite"></span></div><div class="seq-panel" role="tabpanel"><p class="seq-panel-title">From request to report</p><svg class="seq-svg" viewBox="0 0 800 332" role="img" aria-label="From request to report: the exchange between User, Claude Code, report-html. 1. User → Claude Code: &quot;Use report-html to turn this memo into a report&quot; 2. Claude Code: Write the body following the writing steps 3. Claude Code → report-html: Draw the diagrams and make the HTML 4. report-html → Claude Code: Results of checking with images 5. Claude Code → User: The report file and the check results"><defs><marker id="seq-c2f886-0-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker><marker id="seq-c2f886-0-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="seq-arrowhead is-current" d="M0,0 L10,5 L0,10 z"/></marker></defs><line class="seq-lifeline" x1="133" y1="84" x2="133" y2="326"/><g class="seq-actor"><circle cx="133" cy="30" r="7"/><line x1="133" y1="37" x2="133" y2="52"/><line x1="122" y1="42" x2="144" y2="42"/><line x1="133" y1="52" x2="124" y2="63"/><line x1="133" y1="52" x2="142" y2="63"/></g><text class="seq-head-label" x="133" y="80" text-anchor="middle">User</text><line class="seq-lifeline" x1="400" y1="70" x2="400" y2="326"/><rect class="seq-head" x="325" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="400" y="54" text-anchor="middle">Claude Code</text><line class="seq-lifeline" x1="667" y1="70" x2="667" y2="326"/><rect class="seq-head" x="592" y="28" width="150" height="42" rx="8"/><text class="seq-head-label" x="667" y="54" text-anchor="middle">report-html</text><g class="seq-msg" data-k="1" data-m="seq-c2f886-0-m" data-mc="seq-c2f886-0-mc"><line x1="137" y1="110" x2="396" y2="110" marker-end="url(#seq-c2f886-0-m)"/><text x="57" y="100">1. &quot;Use report-html to turn this memo into a report&quot;</text></g><g class="seq-msg is-self" data-k="2"><rect x="209" y="134" width="383" height="26" rx="6"/><text x="219" y="152">2. Write the body following the writing steps</text></g><g class="seq-msg" data-k="3" data-m="seq-c2f886-0-m" data-mc="seq-c2f886-0-mc"><line x1="404" y1="198" x2="663" y2="198" marker-end="url(#seq-c2f886-0-m)"/><text x="380" y="188">3. Draw the diagrams and make the HTML</text></g><g class="seq-msg is-reply" data-k="4" data-m="seq-c2f886-0-m" data-mc="seq-c2f886-0-mc"><line x1="663" y1="242" x2="404" y2="242" marker-end="url(#seq-c2f886-0-m)"/><text x="396" y="232">4. Results of checking with images</text></g><g class="seq-msg is-reply" data-k="5" data-m="seq-c2f886-0-m" data-mc="seq-c2f886-0-mc"><line x1="396" y1="286" x2="137" y2="286" marker-end="url(#seq-c2f886-0-m)"/><text x="105" y="276">5. The report file and the check results</text></g></svg><ol class="seq-steps"><li><span class="seq-who">User → Claude Code</span>&quot;Use report-html to turn this memo into a report&quot;</li><li><span class="seq-who">Claude Code</span>Write the body following the writing steps</li><li><span class="seq-who">Claude Code → report-html</span>Draw the diagrams and make the HTML</li><li><span class="seq-who">report-html → Claude Code</span>Results of checking with images</li><li><span class="seq-who">Claude Code → User</span>The report file and the check results</li></ol></div></div>
 
-      <h2 id="parts-page"><span data-i18n lang="ja">A.5 ページの部品</span><span data-i18n lang="en">A.5 Page components</span></h2>
+      <h2 id="parts-page"><span data-i18n lang="ja">A.5 ページのコンポーネント</span><span data-i18n lang="en">A.5 Page components</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
-          <thead><tr><th scope="col">部品</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
+          <thead><tr><th scope="col">コンポーネント</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">目次</th><td><code class="nowrap">.sidebar</code></td><td>節が3つ以上のときに置き、送るのに合わせて、いまの節と読んでいる見出しを強調する</td></tr>
             <tr><th scope="row" class="nowrap">題名の帯</th><td><code class="nowrap">.title-band</code></td><td>資料の題名（最初の節の題名と補足）を囲み、グレイングラデーションを入れたときだけ塗る</td></tr>
@@ -6551,7 +6551,7 @@ yomiyasu" data-shape="rectangle">
           </tbody>
         </table>
       </div>
-      <p data-i18n lang="ja">戻るリンクと題名の帯のほかは、この資料の左の目次と、その上のボタンが見本である。どのボタンもアイコンだけで、マウスを乗せると名前が出る。ただし、パレットのボタン（キーカラーを替える）はこの資料だけに足したもので、report-html の部品ではない。</p>
+      <p data-i18n lang="ja">戻るリンクと題名の帯のほかは、この資料の左の目次と、その上のボタンが見本である。どのボタンもアイコンだけで、マウスを乗せると名前が出る。ただし、パレットのボタン（キーカラーを替える）はこの資料だけに足したもので、report-html のコンポーネントではない。</p>
       <p data-i18n lang="en">Except for the back link and the title band, the table of contents on the left and the buttons above it are samples. Every button shows only an icon, and its name appears when you hover over it. However, the palette button ("Change key color") was added only to this report and is not a report-html component.</p>
     </section>
 
@@ -6852,7 +6852,7 @@ yomiyasu" data-shape="rectangle">
     stage.style.height = `${Math.max(200, viewH * 0.9 - barH)}px`;
   };
 
-  // LikeC4 の構成図を開いているとき: 開いた図・枠の中の動き・枠に足した部品（図の上の操作と詳細の欄）
+  // LikeC4 の構成図を開いているとき: 開いた図・枠の中の動き・枠に足したコンポーネント（図の上の操作と詳細の欄）
   let c4 = null;
 
   const open = fig => {
@@ -9950,7 +9950,7 @@ yomiyasu" data-shape="rectangle">
 })();
 </script>
 <script>
-/* この資料だけに足した「キーカラー」の切り替え（report-html の部品ではない。make-palette-switch.mjs で作る）
+/* この資料だけに足した「キーカラー」の切り替え（report-html のコンポーネントではない。make-palette-switch.mjs で作る）
    - 目次の題名の下のボタンの並び（.sidebar-tools）に「キーカラーを替える」を足す。押すと、カラーパレットのボタンが開く
    - 選んだカラーパレットは html の data-palette に書き、ブラウザに覚える。覚えられない環境では、開いている間だけ替わる。青は標準なので書かない */
 (() => {
