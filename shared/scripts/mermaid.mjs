@@ -20,6 +20,7 @@
 //   - subgraph と入れ子の状態の見出しが枠に収まるよう、見出しの幅を枠の最小の幅にする（同じ）
 //   - ER 図の関係の名前の箱を、英字の幅に合わせて広げる（同じ）
 //   - ER 図の左に書いた「0 以上」（`}o`）を読めるようにする（同じ）
+//   - 流れ図と状態遷移図で、主な流れの線がなるべく折れ曲がらないよう、配置の決め方を変える（同じ）
 //   - ER 図で beautiful-mermaid が読めずに捨てた行があれば、その行を挙げて止まる
 //
 // 図を描くのは npm の beautiful-mermaid（MIT）。このスキルのフォルダで `npm install` しておく（README.md の「セットアップ」）
@@ -29,7 +30,7 @@ import { fileURLToPath } from 'url';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// beautiful-mermaid を読み込むときに、次の 4 か所の式を書き換える（PATCHES）。
+// beautiful-mermaid を読み込むときに、次の 6 か所の式を書き換える（PATCHES）。
 // beautiful-mermaid の版を上げて式が変わったら、書き換えずに止まる（気づかないまま直らない状態にしないため）
 //   1. 等幅の文字の幅の見積もり（estimateMonoTextWidth）は、どの字も 1 字 0.6em と数える。
 //      この見積もりを使うのは、クラス図の属性・操作の行と、ER 図の属性の行だけ。日本語の字は 1 字 1em ほどで描かれるので、
@@ -47,6 +48,14 @@ const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 //   4. ER 図の多重度の記号は、字を並べ替えてから見分ける。ところが、左に書く「0 以上」（`}o`）を並べ替えた "o}" を
 //      見分けず、並べ替えた後には出ない "{o" と比べている。そのため、`}o` を書いた関係は何も知らせずに捨てられ、その関係に
 //      しか出ない実体も図から消える。そこで "{o" を "o}" に替える。いま描ける図の出力は変わらない
+//   5・6. 流れ図と状態遷移図の配置の決め方（図全体と、subgraph・入れ子の状態の中）。次の 2 つの設定のため、
+//      まっすぐ引ける線にも折れ曲がりができていた。
+//      - ノードの揃え方（elk.layered.nodePlacement.bk.fixedAlignment）が BALANCED。主な流れのノードが左右にずれて
+//        置かれ、まっすぐ下りられる線にも段差ができる。そこで NONE にし、ELK に揃え方を選ばせる
+//      - 戻る線の扱い（elk.layered.cycleBreaking.strategy）が既定の GREEDY。「差し戻し → 申請中」のような戻る線があると、
+//        戻る先が上の段に置かれ、流れが上下に行き来する。そこで DEPTH_FIRST にし、書いた順に上から並べる
+//      流れ図と状態遷移図 12 枚（見本と、要求仕様書・設計書の例）で、折れ曲がりが合わせて 122 か所から 76 か所に減った。
+//      クラス図・ER 図・シーケンス図は別の設定で配置するので変わらない
 const HEAD_W = '(measureMultilineText(sg.label, FONT_SIZES.groupHeader, FONT_WEIGHTS.groupHeader).width * 1.1 + 24).toFixed(1)';
 const VERTICAL = '(/^(TB|TD|BT)$/.test(graph.direction) && !graph.subgraphs.some(function f(s) { return s.direction !== undefined || s.children.some(f); }))';
 const PATCHES = [
@@ -69,6 +78,16 @@ const PATCHES = [
     what: 'ER 図の多重度の記号の見分け方',
     from: 'if (sorted === "{o" || sorted === "o{") return "zero-many";',
     to: 'if (sorted === "o}" || sorted === "o{") return "zero-many";',
+  },
+  {
+    what: '流れ図と状態遷移図の配置の決め方（図全体）',
+    from: '"elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",\n      "elk.contentAlignment"',
+    to: '"elk.layered.nodePlacement.bk.fixedAlignment": "NONE", "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST",\n      "elk.contentAlignment"',
+  },
+  {
+    what: '流れ図と状態遷移図の配置の決め方（subgraph と入れ子の状態の中）',
+    from: '"elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",\n    "elk.layered.spacing.nodeNodeBetweenLayers"',
+    to: '"elk.layered.nodePlacement.bk.fixedAlignment": "NONE", "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST",\n    "elk.layered.spacing.nodeNodeBetweenLayers"',
   },
 ];
 const BM = join(skillRoot, 'node_modules/beautiful-mermaid/dist/index.js');
