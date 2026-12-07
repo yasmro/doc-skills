@@ -19,5 +19,12 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    # @dagrejs/dagre はメジャーバージョンの更新を出さない。scripts/likec4.mjs が関係の図の並べ方を LikeC4 と同じにするため、
+    # LikeC4 本体（@likec4/diagram）が固定している 1.1.8 に合わせている（3.x にすると箱の位置が変わる）。
+    # 止まるのはバージョンの更新の PR だけ。脆弱性の通知と、脆弱性を直す PR（security updates）は、この設定と関係なく来る。
+    # LikeC4 が dagre を上げたら、この ignore を消して同じバージョンに上げる
+    ignore:
+      - dependency-name: "@dagrejs/dagre"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "deps"
