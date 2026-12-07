@@ -2291,7 +2291,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
   <nav class="sidebar" aria-label="目次">
     <p class="sidebar-title"><span data-i18n lang="ja">doc-skills の紹介</span><span data-i18n lang="en">Introduction to doc-skills</span></p>
-    <p class="sidebar-meta"><span data-i18n lang="ja">2026-12-06 時点</span><span data-i18n lang="en">As of 2026-12-06</span></p>
+    <p class="sidebar-meta"><span data-i18n lang="ja">2026-12-08 時点</span><span data-i18n lang="en">As of 2026-12-08</span></p>
     <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
 
     <div class="nav-group">
@@ -2313,12 +2313,12 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     <section class="section" id="top" aria-labelledby="top-title">
       <h1 class="page-title" id="top-title"><span data-i18n lang="ja">doc-skills の紹介</span><span data-i18n lang="en">Introduction to doc-skills</span></h1>
       <ul class="meta" data-i18n lang="ja">
-        <li><span class="meta-label">対象:</span> リポジトリ yasmro/doc-skills の main（2026-12-06 時点）</li>
-        <li><span class="meta-label">もとにしたもの:</span> マージ済みの PR 76 件（#1、#3〜#63、#65〜#77、#80）と、各スキルの README・SKILL.md。5章は、リポジトリ docs-share で試した結果（2026-12-06）も</li>
+        <li><span class="meta-label">対象:</span> リポジトリ yasmro/doc-skills の main（2026-12-08 時点）</li>
+        <li><span class="meta-label">もとにしたもの:</span> マージ済みの PR 81 件（#1、#3〜#63、#65〜#78、#80〜#84）と、各スキルの README・SKILL.md。5章は、リポジトリ docs-share で試した結果（2026-12-06）も</li>
       </ul>
       <ul class="meta" data-i18n lang="en">
-        <li><span class="meta-label">Scope:</span> The main branch of the yasmro/doc-skills repository (as of 2026-12-06)</li>
-        <li><span class="meta-label">Sources:</span> 76 merged PRs (#1, #3–#63, #65–#77, and #80) and the README and SKILL.md of each skill. Chapter 5 also uses the results of a trial on the docs-share repository (2026-12-06)</li>
+        <li><span class="meta-label">Scope:</span> The main branch of the yasmro/doc-skills repository (as of 2026-12-08)</li>
+        <li><span class="meta-label">Sources:</span> 81 merged PRs (#1, #3–#63, #65–#78, and #80–#84) and the README and SKILL.md of each skill. Chapter 5 also uses the results of a trial on the docs-share repository (2026-12-06)</li>
       </ul>
 
       <div class="summary" data-i18n lang="ja">
@@ -2735,12 +2735,16 @@ yomiyasu" data-shape="rectangle">
       <ul data-i18n lang="ja">
         <li>書き始める前に、文書の大きさを「小」か「大」に決める。ほかのチームのシステムや手順が変わる変更と、戻しにくい変更は「大」にし、すべての章を書く</li>
         <li>図は見せるもので選ぶ。データの関係は ER 図に、クラスの役割と継承はクラス図にし、どれも Mermaid で描く。システムの構成（配置図・パッケージ図）は Mermaid か LikeC4 で描く（<a href="#report-structure">3.3</a>）</li>
+        <li>今の業務をシステムにするときは、ユースケースを洗い出す前に、今の業務の流れをスイムレーン付きの図に描く。そのうえで、業務のどこまでをシステムにするかと、業務の決まりを変えるかを決める</li>
+        <li>ユースケースは、包含・拡張・汎化で整理する。データモデルは「モノとコト」で捉える。状態遷移図は、親の状態・内部遷移・画面遷移図の書き方まで決めてある</li>
         <li>1つの決定だけを残す ADR は、design-doc ではなく writing で書く</li>
         <li>いまはソフトウェアの文書だけを扱う</li>
       </ul>
       <ul data-i18n lang="en">
         <li>Before starting, decide whether the document is "small" or "large." A change that alters other teams' systems or procedures, or that is hard to roll back, is "large," and all chapters are written</li>
         <li>Choose a diagram by what it shows. Use an ER diagram for relationships between data and a class diagram for the roles and inheritance of classes, and draw both with Mermaid. Draw the structure of a system (deployment and package diagrams) with Mermaid or LikeC4 (<a href="#report-structure">3.3</a>)</li>
+        <li>When the current work is to become a system, the current workflow is drawn with swimlanes before listing use cases. Then you decide how much of the work the system takes on and whether the business rules change</li>
+        <li>Use cases are organized with include, extend, and generalization. The data model is viewed as "things and events." For state diagrams, the skill also covers parent states, internal transitions, and screen transition diagrams</li>
         <li>An ADR, which records only one decision, is written with writing, not design-doc</li>
         <li>It currently handles only software documents</li>
       </ul>
@@ -2836,6 +2840,7 @@ yomiyasu" data-shape="rectangle">
         <li>時間の流れの図</li>
         <li>手描きの SVG</li>
       </ul>
+      <p data-i18n lang="ja">Mermaid の流れ図と状態遷移図は、主な流れの線がなるべく折れ曲がらないように配置する。</p>
       <p data-i18n lang="ja">どの図も、図の説明の右の拡大のボタンで大きくできる。見本は <a href="#report-samples">3.2</a> にある。</p>
       <p data-i18n lang="en">The following six types of diagrams can be drawn.</p>
       <ul data-i18n lang="en">
@@ -2846,6 +2851,7 @@ yomiyasu" data-shape="rectangle">
         <li>Timeline diagrams</li>
         <li>Hand-drawn SVG</li>
       </ul>
+      <p data-i18n lang="en">Mermaid flowcharts and state diagrams are laid out so that the lines of the main flow bend as little as possible.</p>
       <p data-i18n lang="en">Any diagram can be enlarged with the zoom button to the right of its caption. Samples are in <a href="#report-samples">3.2</a>.</p>
 
       <h3 id="report-features-charts"><span data-i18n lang="ja">3.1.2 グラフ</span><span data-i18n lang="en">3.1.2 Charts</span></h3>
@@ -6218,6 +6224,20 @@ yomiyasu" data-shape="rectangle">
         <li>The trigger check runs <code>claude -p</code> 102 times, so it takes about 10 minutes and uses that much of your plan's usage</li>
         <li>Compare the results with the baseline in the README. In the 2026-12-06 baseline, none of the four skills was called in the 30 runs of requests that should call none of them</li>
         <li>It runs with the skills installed on your machine (nihongo, Claude Docs, and so on), so the results change if different skills are installed</li>
+      </ul>
+
+      <h2 id="setup-deps"><span data-i18n lang="ja">6.4 依存パッケージの更新</span><span data-i18n lang="en">6.4 Dependency updates</span></h2>
+      <p data-i18n lang="ja">report-html と slide-html の依存パッケージは、Dependabot が毎週月曜に PR で更新する。小さな更新（minor・patch）は、1つの PR にまとめて出る。</p>
+      <p data-i18n lang="en">Dependabot updates the dependencies of report-html and slide-html with PRs every Monday. Small updates (minor and patch) come together in one PR.</p>
+      <ul data-i18n lang="ja">
+        <li><code>@dagrejs/dagre</code> だけは、メジャーバージョンの更新の PR を出さない。LikeC4 の関係の図と同じ並べ方にするため、LikeC4 本体と同じ 1.1.8 に合わせている</li>
+        <li>止めるのは新しいバージョンの PR だけである。脆弱性の通知と、脆弱性を直す PR は来る</li>
+        <li>LikeC4 が dagre を上げたら、<code>.github/dependabot.yml</code> の <code>ignore</code> を消して、同じバージョンに上げる</li>
+      </ul>
+      <ul data-i18n lang="en">
+        <li>Only <code>@dagrejs/dagre</code> gets no PRs for major version updates. It is kept at 1.1.8, the same version as LikeC4 itself, so that relationship views are laid out the same way as in LikeC4</li>
+        <li>Only PRs for new versions are stopped. Vulnerability alerts and PRs that fix vulnerabilities still come</li>
+        <li>When LikeC4 updates dagre, remove the <code>ignore</code> in <code>.github/dependabot.yml</code> and update to the same version</li>
       </ul>
     </section>
 
