@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 作った HTML を手元の Chrome で開き、見た目を画像にして、はみ出しなどを機械的に調べる。
 //
-// 使い方: node scripts/check.mjs <file.html> [出力先フォルダ] [幅]
+// 使い方: node scripts/check.mjs <file.html> [出力先フォルダ] [幅] [--max-chars <字数>]
 //   - ページ全体を 1000px ずつ写し、shot-01.png, shot-02.png ... を作る（Read で開いて目で確かめる）
 //   - 次のものを見つけたら一覧にして出す（見つかったら終了コード 1）
 //       * 横にはみ出している要素
@@ -40,6 +40,11 @@
 //       * 日本語と英語の数が合わない所・日英の両方で出る所（data-i18n の外）の日本語・英語の所に残った日本語を、問題として出す
 //       * 上の調べものは html の lang の言語で行い、もう一方の言語でも開き直して、はみ出し・文字の重なり・コントラスト・拡大表示・やり取りの図を調べ、
 //         en-shot-01.png …（ページに分けた資料では en-page-01-<節の id>-01.png …。言語は ja か en）を作る
+//   - 本文の字数を数え、目安（既定は 2,500字。日本語を 1分に 500字として 5分で読める量）を超えたら問題として出す。
+//     数えないもの: 開閉（<details>）の中（<summary> は数える）・付録（見出しが「付録」か「A.1」のような番号で始まる節）・
+//     コード（<pre>）・図（<figure>・SVG）・目次・ボタン・もう一方の言語（日英の資料）。
+//     ページに分けた資料では、ページごとに数える。日本語でない資料は数えない。
+//     --max-chars <字数> で目安を変える（利用者が長さを決めたとき）。--max-chars 0 で数えない（使い方を調べるための資料）
 //   - 出力先フォルダの既定は /tmp/report-html-shots/<HTML の名前>/
 //
 // 動かすには、このスキルのフォルダで `npm install`（playwright-core が入る）と、Chrome か Edge が要る（README.md の「セットアップ」）。
@@ -55,9 +60,17 @@ import { rgbToHex, toOklch } from './theme-lib.mjs';
 
 const skillRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const [, , input, outArg, widthArg] = process.argv;
-if (!input) {
-  console.error('使い方: node scripts/check.mjs <file.html> [出力先フォルダ] [幅]');
+// 本文の字数の目安。--max-chars <字数> で変え、0 なら数えない
+const args = process.argv.slice(2);
+let maxChars = 2500;
+const maxCharsAt = args.indexOf('--max-chars');
+if (maxCharsAt !== -1) {
+  maxChars = Number(args[maxCharsAt + 1]);
+  args.splice(maxCharsAt, 2);
+}
+const [input, outArg, widthArg] = args;
+if (!input || !Number.isInteger(maxChars) || maxChars < 0) {
+  console.error('使い方: node scripts/check.mjs <file.html> [出力先フォルダ] [幅] [--max-chars <字数>]');
   process.exit(2);
 }
 
@@ -148,6 +161,40 @@ async function grainBandContrast() {
   }
   await page.evaluate(() => document.querySelectorAll('[data-bg-contrast]').forEach(b => b.removeAttribute('data-bg-contrast')));
   return out;
+}
+
+// 本文の字数を数える（ページの中で動かす）。空白は数えない。
+// 開閉の中（<summary> は数える）・付録・コード・図・目次・ボタン・もう一方の言語の所は数えない。
+// 付録は、見出し（h1・h2）が「付録」か「A.1」のような番号で始まる所から、次の同じ階層の見出しまで。
+// ページに分けた資料（<main class="main" data-pages>）は、ページ（main の直下の節）ごとに数える。日本語の資料でなければ null
+function countBodyChars() {
+  const lang = document.documentElement.dataset.lang || document.documentElement.lang || 'ja';
+  if (!lang.startsWith('ja')) return null;
+  const main = document.querySelector('main.main') || document.body;
+  const paged = main.hasAttribute('data-pages');
+  const isAppendix = h => /^\s*(付録|[A-Z]\.\d)/.test(h.textContent);
+  const skip = 'pre, figure, svg, nav, button, script, style, .sidebar, .backlink, [aria-hidden="true"]';
+  const counts = new Map();
+  let inAppendix1 = false, inAppendix2 = false;
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (n.nodeType === Node.ELEMENT_NODE) {
+      if (n.tagName === 'H1') { inAppendix1 = isAppendix(n); inAppendix2 = false; }
+      else if (n.tagName === 'H2') inAppendix2 = isAppendix(n);
+      continue;
+    }
+    if (inAppendix1 || inAppendix2) continue;
+    const el = n.parentElement;
+    if (!el || el.closest(skip)) continue;
+    if (el.closest('details') && !el.closest('summary')) continue;
+    const other = el.closest('[data-i18n][lang]');
+    if (other && !other.lang.startsWith(lang.slice(0, 2))) continue;
+    const len = n.textContent.replace(/\s/g, '').length;
+    if (!len) continue;
+    const key = paged ? (el.closest('.main > .section')?.id ?? '') : '';
+    counts.set(key, (counts.get(key) ?? 0) + len);
+  }
+  return [...counts].map(([id, chars]) => ({ id, chars }));
 }
 
 // SVG の中で、文字どうしが重なっている所を探す（ページの中で動かす）。同じ図の中の文字を 2 つずつ比べ、
@@ -431,6 +478,17 @@ const i18nProblems = await page.evaluate(findI18nProblems);
 const langs = i18nProblems ? ['ja', 'en'] : [];
 const primaryLang = await page.evaluate(() => document.documentElement.dataset.lang || 'ja');
 if (i18nProblems) problems.push(...i18nProblems);
+
+// 本文の字数（目安は 5分で読める量。--max-chars で変える）
+const bodyChars = maxChars ? await page.evaluate(countBodyChars) : null;
+if (bodyChars) {
+  for (const { id, chars } of bodyChars) {
+    if (chars <= maxChars) continue;
+    const where = id ? `ページ #${id} の` : '';
+    problems.push(`${where}本文が ${chars.toLocaleString()}字あり、目安の ${maxChars.toLocaleString()}字を超える（約 ${Math.ceil(chars / 500)}分かかる）。` +
+      '書かないものを消すか、詳細を開閉（<details>）か付録に移す。利用者が長さを決めたなら --max-chars で渡す');
+  }
+}
 
 // 図の色と、文字と背景のコントラスト（明るい配色）
 const fixedColors = await page.evaluate(findFixedFigureColors);
@@ -785,6 +843,11 @@ if (seqShots.length) {
 if (wideShots.length) {
   console.log(`\n横に送って見る図の全体（${wideShots.length} 枚）:`);
   for (const s of wideShots) console.log(`  ${s}`);
+}
+if (bodyChars) {
+  const total = bodyChars.reduce((a, b) => a + b.chars, 0);
+  const perPage = bodyChars.length > 1 ? `（いちばん多いページは ${Math.max(...bodyChars.map(b => b.chars)).toLocaleString()}字）` : '';
+  console.log(`\n本文の字数: ${total.toLocaleString()}字${perPage}。目安は ${maxChars.toLocaleString()}字（開閉の中・付録・コード・図は数えない）`);
 }
 if (notices.length) {
   console.log(`\n注意（直さなくても終わる。見直す）（${notices.length} 件）:`);
