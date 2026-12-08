@@ -50,7 +50,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる
 3. `examples/` の見本と手本を `node scripts/check-slides.mjs examples/<名前>.html --steps` で確かめ、出てきた画像（まず `sheet.png`）を見る
-4. 新しい型やコンポーネントを足したら、template.html の見本に使う例を足し、SKILL.md にも書く
+4. 新しい型やコンポーネントを足したら、template.html の見本に使う例を足し、SKILL.md（型）か `components.md`（コンポーネント）にも書く
 5. 追加機能を足すときは、`addons/<名前>/` に、組み立てのスクリプト（`build.mjs`）・見本のスライド（`example-slide.html`）を置く。スライドの HTML には `<!-- @addon <名前> begin -->` 〜 `end -->` の間に入れ、ステップを使うならコンポーネントに `data-steps` を書き、`slide-html:change` の合図を受けて動かす。npm run build で `examples/addon-<名前>.html` ができる。この SKILL.md の「追加機能」の表に、増える大きさと一緒に書く。
 6. 手本を足すときは、`exemplars/<名前>.html` にスライドだけを書く。1行目に `<!-- title: 題名 -->` を書く。`npm run build` で `examples/exemplar-<名前>.html` ができるので、ほかの見本と同じく check-slides.mjs で確かめる。
 7. 型の見本を足すときは、`types/<名前>.html` にスライドだけを書く。頭の注釈に `<!-- title: 題名 -->` と `<!-- theme: テーマ -->` を書き、配る資料の大きさなら `<!-- handout -->` も書く。`npm run build` で、テーマを入れてグラフを描いた `examples/types-<名前>.html` ができる。型を足したら、`types.md` の「見本」の列も直す。
@@ -59,7 +59,8 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 
 | ファイル | 中身 |
 |---|---|
-| `SKILL.md` | Claude が読む手順・デザインの決まり・型とコンポーネントの使い分け。場面ごとの決まりは、下の `themes.md` などに分けてある |
+| `SKILL.md` | Claude が読む手順・デザインの決まり・型。場面ごとの決まりは、下の `themes.md` などに分けてある |
+| `components.md` | Claude が HTML に流し込むときに読む、コンポーネントの使い分け |
 | `template.html` | 見本のスライド（13枚）。CSS と型とコンポーネントとスクリプトが入っている。スライドはこれをコピーして作る |
 | `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
 | `structure.md` | 構成の決め方（ピラミッド・ストーリーボード・構成を確かめる表・既にある資料の組み直し） |

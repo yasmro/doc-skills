@@ -81,7 +81,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したりバージョンを上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す。`fonts/` の書体ごとに `examples/elements-<書体>.html`、`looks/` の見た目ごとに `examples/elements-<見た目>.html`、`blue` を除くカラーパレットごとに `examples/elements-colors-<カラーパレット>.html` もできる
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。日英の切り替えにかかわる所を直したら `examples/bilingual.html` も見る。`aws.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`likec4.mjs` を直したら、見本の図（`examples/*.json` と `examples/likec4-reserve/`）を描き直して本文に貼り直す（本文の中のコメントに、描いたコマンドを書いてある）。書体にかかわる所を直したら `examples/elements-gen.html` も、目次とページの切り替えにかかわる所を直したら `examples/pages.html` も見る
-4. 新しいコンポーネントを足したら、`examples/elements.body.html` に使う例を足し、SKILL.md の「コンポーネントの使い分け」にも書く
+4. 新しいコンポーネントを足したら、`examples/elements.body.html` に使う例を足し、`components.md` の「コンポーネントの使い分け」にも書く
 5. コミットする。区切りのよいところでタグを付ける
 
 補足と注意のラベルなどに使うアイコン（Material Symbols）を足すとき・新しいバージョンに替えるとき:
@@ -104,7 +104,8 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 
 | ファイル | 中身 |
 |---|---|
-| `SKILL.md` | Claude が読む手順・デザインの決まり・コンポーネントの使い分け。場面ごとの決まりは、下の `styling.md` などに分けてある |
+| `SKILL.md` | Claude が読む手順・デザインの決まり。場面ごとの決まりは、下の `styling.md` などに分けてある |
+| `components.md` | Claude が HTML に流し込むときに読む、コンポーネントの使い分けと目次の決まり |
 | `template.html` | 見本のページ。CSS とコンポーネントとスクリプトが入っている。資料はこれをコピーして作る |
 | `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi・Graphik と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
