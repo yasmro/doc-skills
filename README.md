@@ -86,7 +86,7 @@ writing では次の順に進める。
 doc-skills の紹介資料（日英）は `docs/intro/index.html` にある。report-html で作った HTML で、このファイルが元のファイルである。Markdown の原稿は置いていない。
 
 - 直すときは、`docs/intro/index.html` を直接直す。日本語と英語は同じ HTML の中に並べて書いてあるので、両方を直す
-- 直したら、`skills/report-html/` で `node scripts/check.mjs ../../docs/intro/index.html` を実行し、画像を見て確かめる
+- 直したら、`skills/report-html/` で `node scripts/check.mjs ../../docs/intro/index.html --max-chars 0` を実行し、画像を見て確かめる（紹介資料は使い方を調べるための資料なので、本文の字数の目安を当てない）
 - Artifact で共有するときは、同じフォルダで `node scripts/to-artifact.mjs ../../docs/intro/index.html` を実行し、できた `docs/intro/index.artifact.html` を公開する。このファイルはコミットしない（`.gitignore` に入れてある）
 
 ## Claude の Artifact で共有する
