@@ -29,7 +29,7 @@
 
 | 書くもの | 使うスキル |
 |---|---|
-| チャットの返事、コミットメッセージ、コードのコメント、README を数行だけ直すとき | スキルは使わない。`~/.claude/CLAUDE.md` の決まりで書く |
+| チャットの返事、コミットメッセージ、コードのコメント、README を数行だけ直すとき | スキルは使わない |
 | Markdown の文書（PR の説明文、README、ADR、障害報告、手順書） | writing |
 | 要求仕様書・設計書を書く、レビューする | design-doc で章構成と書く順を決め、本文は writing で書く |
 | 1人で読む資料 | writing で形を選び、report-html で HTML にする |
@@ -59,7 +59,7 @@ writing では次の順に進める。
 - yomiyasu で整えた文は、好みで言い換えない
 - 受け取った文書を直すだけのときに手順 3 を飛ばすのは、yomiyasu の検査が受け取った文書と最終稿を比べるようにするため
 - 道具のスキルがスキルの一覧にないときは、そのステップを自分で行い、そのことを報告に書く
-- 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある
+- 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある。決まった場面でだけ読む決まりは、同じフォルダの `forms.md`（形を選ぶ）・`non-developer.md`（開発者でない読み手）・`revising.md`（利用者の文書を直す）に分けてある
 
 ### スキルごとの点検の仕方
 
