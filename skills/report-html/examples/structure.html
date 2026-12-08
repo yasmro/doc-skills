@@ -365,7 +365,7 @@ pre {
   line-height: 1.6;
 }
 pre code { padding: 0; border: 0; background: none; font-size: inherit; }
-/* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は SKILL.md の「コンポーネントの使い分け」）。
+/* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は components.md の「コンポーネントの使い分け」）。
    どれも --surface（白）の上でコントラスト比 4.5:1 以上（いちばん低いコメントで 5.7:1） */
 pre .t-tag, pre .t-key { color: var(--key-900); }
 pre .t-attr, pre .t-prop, pre .t-num { color: var(--purple-800); }
@@ -434,7 +434,7 @@ strong { font-weight: 700; }
   color: var(--gray-700);
 }
 
-/* 目次のまとまり（.nav-group）。決まりは SKILL.md の「目次の決まり」。
+/* 目次のまとまり（.nav-group）。決まりは components.md の「目次の決まり」。
    文字の左端は、題名・まとまりの名前・項目の名前（印のない目次）・印でそろえる */
 .sidebar {
   /* 印（優先度のバッジ）の列の幅と、項目の名前の頭の位置。目次に印が 1 つでもあれば、どの項目も印の列を空ける */
@@ -5694,7 +5694,7 @@ PostgreSQL" data-shape="cylinder">
 })();
 </script>
 <script>
-/* 目次といまの節、ページに分けた資料の切り替え。目次の決まりは SKILL.md の「目次の決まり」、ページに分けた見た目は CSS の「7.」
+/* 目次といまの節、ページに分けた資料の切り替え。目次の決まりは components.md の「目次の決まり」、ページに分けた見た目は CSS の「7.」
    目次（1 枚の資料でも、ページに分けた資料でも同じ）
    - 目次の項目は、本文の節（.main の直下の .section[id]）へのリンク。いまの節の項目に aria-current を付け、
      その下に節の見出し（節の題名の 1 つ下の段。題名が h1 なら h2、h2 なら h3）を並べる（.nav-sub。見出しが 2 つ以上ある節だけ）
