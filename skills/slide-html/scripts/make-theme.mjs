@@ -11,7 +11,7 @@
 // オプション:
 //   --font-latin "<英数字の書体>"     英数字だけ別の書体にする（例: "Inter"）。省くと日本語の書体の英数字を使う
 //   --font-heading "<見出しの書体>"   見出しだけ別の書体にする（例: "Zen Old Mincho"）。本文はゴシック体のままにする
-//   --font-mono "<コードの書体>"      既定は "Fira Mono"
+//   --font-mono "<コードの書体>"      既定は "Fira Code"
 //   --weights "400;700"              Google Fonts から読む太さ。既定は 400;700（書体が持っていない太さを書くと読み込めない）
 //   --heading-weight 700             見出しの太さ。既定は 700
 //   --ink "oklch(32.11% 0 0)"        文字の黒。既定は oklch(32.11% 0 0)（#333333）
@@ -50,7 +50,7 @@ for (const [k, v] of colorArgs) {
 
 const fontLatin = opt('font-latin');
 const fontHeading = opt('font-heading');
-const fontMono = opt('font-mono', 'Fira Mono');
+const fontMono = opt('font-mono', 'Fira Code');
 const weights = opt('weights', '400;700');
 const headingWeight = opt('heading-weight', '700');
 const ink = toGamut(opt('ink', 'oklch(32.11% 0 0)'));

@@ -13,7 +13,7 @@
    手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、コンポーネントの見た目の決まりを足している。
    色を直したら、check-slides.mjs でコントラスト比を確かめる。
    英数字の書体（Report Puvi / Report Graphik / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
-@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒に、背景に合わせてわずかに青みを足す（彩度 0.02。色みのない黒として数える） */
   --ink: oklch(29% 0.02 262);
@@ -48,7 +48,7 @@
   /* 書体。標準のテーマ（dads）と同じ */
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
   --heading-weight: 700;
   --heading-tracking: -0.02em;
   /* 角の丸み */

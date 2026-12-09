@@ -7,8 +7,8 @@
      Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのスライドとして扱う -->
 <script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
 <title>サンプル: slide-html で作るスライドの見本</title>
-<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
 /* @shared-begin fonts-ja.css
    ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
@@ -45,8 +45,8 @@
      - Report Puvi / Report Graphik / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Graphik、Graphik もなければ Inter
      - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
   --font-sans: 'Report Puvi', 'Report Graphik', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
-  /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  /* 等幅（コード）。Fira Code。Google Fonts から読み込む */
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
 }
 
 body {
@@ -1529,7 +1529,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
    手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、コンポーネントの見た目の決まりを足している。
    色を直したら、check-slides.mjs でコントラスト比を確かめる。
    英数字の書体（Report Puvi / Report Graphik / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
-@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒に、背景に合わせてわずかに青みを足す（彩度 0.02。色みのない黒として数える） */
   --ink: oklch(29% 0.02 262);
@@ -1564,7 +1564,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   /* 書体。標準のテーマ（dads）と同じ */
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
   --heading-weight: 700;
   --heading-tracking: -0.02em;
   /* 角の丸み */

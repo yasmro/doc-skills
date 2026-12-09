@@ -160,4 +160,4 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。作るときだけ使い、ページには入れない |
 | entities | BSD-2-Clause | npm で入れる。作るときだけ使い、ページには入れない |
-| Inter・LINE Seed JP・Fira Mono・Fira Code・Gen Interface JP | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter と、書体を gen・gen-puvi にしたときは Gen Interface JP（使う字を含むファイルだけ）を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |
+| Inter・LINE Seed JP・Fira Code・Gen Interface JP | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter と、書体を gen・gen-puvi にしたときは Gen Interface JP（使う字を含むファイルだけ）を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

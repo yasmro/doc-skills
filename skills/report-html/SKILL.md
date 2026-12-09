@@ -142,7 +142,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 - `id` は URL に出るので、資料を見られない人の目にも触れる。限られた人に見せる資料では、話の中身（金額・取引先の名前など）を `id` に入れない。`item-2-causes` のような、種類だけの名前にする。
 - `<style>` は書き換えない。足りないコンポーネントがあるときだけ、最後に足す。そのときも色・余白はトークン（`var(--...)`）だけを使う。ダークモードで色が替わるようにするため。
 - 手描きの SVG の色も、トークン（`fill="var(--key-50)"` など）で書く（`svg-guidelines.md` の「色の意味」）。
-- 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter の書体ファイル、Google Fonts の LINE Seed JP・Fira Mono・Fira Code、書体を gen にしたときの jsDelivr の Gen Interface JP）。それ以外（CDN のスクリプト・画像の URL など）は読み込まない。
+- 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter の書体ファイル、Google Fonts の LINE Seed JP・Fira Code、書体を gen にしたときの jsDelivr の Gen Interface JP）。それ以外（CDN のスクリプト・画像の URL など）は読み込まない。
 - API キー・トークン・パスワードなどの秘密の値は書かない。必要なら先頭の数文字だけ残して伏せる（例: `sk-ab…`）。
 
 ### 6. 画像にして確かめる
@@ -248,7 +248,7 @@ node scripts/check.mjs <出力した HTML>
 - 気づき方: to-artifact.mjs が「書体のファイルを取り寄せられず」と出す。
 - どうするか: 公開しない（ネットがなければ公開もできない）。つながってからやり直す。
 
-ネットにつながっていないと、書体（Inter・LINE Seed JP・Fira Mono・Gen Interface JP）を Web から読めない。手元に入っている書体か、ヒラギノなどで表示される。崩れではないので、報告に一言添えるだけでよい。
+ネットにつながっていないと、書体（Inter・LINE Seed JP・Fira Code・Gen Interface JP）を Web から読めない。手元に入っている書体か、ヒラギノなどで表示される。崩れではないので、報告に一言添えるだけでよい。
 
 ## デザインの決まり
 
@@ -262,7 +262,7 @@ node scripts/check.mjs <出力した HTML>
 
 ### 書体
 
-英数字は Zoho Puvi（なければ Graphik、それもなければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。太字（700）の英数字は Semibold の字形で出す（日本語の太字は変えない）。日本語は LINE Seed JP、コードは Fira Mono（なければ Fira Code）。
+英数字は Zoho Puvi（なければ Graphik、それもなければ Inter）を `size-adjust: 106%` で大きくして日本語にそろえる（template.html の「0.」で別名を登録している）。太字（700）の英数字は Semibold の字形で出す（日本語の太字は変えない）。日本語は LINE Seed JP、コードは Fira Code。
 
 文字の縁は `antialiased` でなめらかにする。`font-feature-settings` は `"palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10"`（意味は template.html の注釈）。コードには付けない。
 
