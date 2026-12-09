@@ -1306,6 +1306,42 @@ table.data td.is-total { font-weight: 700; }
 /* 章の現在地を出した章の区切りでは、右下の大きな番号を敷かない（どちらも今の章を示し、長い題名と重なるため） */
 .slide-section:has(.section-tabs)::after { content: none; }
 
+/* 4-32. 補足の囲み。補足（.note。灰色の枠）と、注意（.note-warning）・エラー（.note-error）・成功（.note-success）・情報（.note-info）。
+   report-html と同じクラス名。ラベル（.note-label）の頭にアイコンを置いてよい（色は隣の文字と同じ）。
+   注意・エラー・成功・情報の色（黄・赤・緑・薄い青）は、意味が説明なしで伝わる色なので、グランドルールの「黒と2色」の例外にする。
+   キーカラーやテーマを替えても変えない。左だけに太い線は引かず、4 辺とも同じ太さの枠にする（ground-rules.md の「AI が作りがちな形を避ける」）。
+   テーマが .note の見た目を変えても色が残るよう、色の決まりは .note.note-* で書く */
+.note {
+  margin: 0;
+  padding: 32px 40px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.note-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+.note-label > .icon { width: 1.25em; height: 1.25em; }
+.note p { margin: 0; }
+.note p + p { margin-top: 8px; }
+.note.note-warning { border-color: var(--yellow-1100); background: var(--yellow-50); }
+.note.note-warning .note-label { color: var(--yellow-1100); }
+.note.note-error { border-color: var(--red-1000); background: var(--red-50); }
+.note.note-error .note-label { color: var(--red-1000); }
+.note.note-success { border-color: var(--green-900); background: var(--green-50); }
+.note.note-success .note-label { color: var(--green-900); }
+.note.note-info { border-color: var(--light-blue-900); background: var(--light-blue-50); }
+.note.note-info .note-label { color: var(--light-blue-900); }
+/* 囲みを縦に積むときの並び */
+.note-stack { display: flex; flex-direction: column; gap: 32px; }
+
 /* 配る資料では、コンポーネントの間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
    （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
 .deck.is-handout .slide { gap: 32px; }
@@ -1325,6 +1361,8 @@ table.data td.is-total { font-weight: 700; }
 .deck.is-handout .bars { row-gap: 28px; }
 .deck.is-handout .bars-bar { height: 36px; }
 .deck.is-handout .split-side { padding: 32px; }
+.deck.is-handout .note { padding: 24px 32px; }
+.deck.is-handout .note-stack { gap: 24px; }
 .deck.is-handout .kpis { gap: 40px; }
 .deck.is-handout .tree-node { padding: 16px 24px; }
 
@@ -1578,12 +1616,14 @@ pre.code,
 .pyramid-level,
 .org-node,
 .layers > li,
-.stack > li {
+.stack > li,
+.note {
   border: 2px solid var(--glass-line);
   background: var(--glass-panel);
   box-shadow: var(--glass-shadow);
 }
-.tree-node, .pyramid-level, .org-node, .layers > li, .stack > li { box-shadow: var(--glass-shadow-sm); }
+.tree-node, .pyramid-level, .org-node, .layers > li, .stack > li, .note { box-shadow: var(--glass-shadow-sm); }
+/* 注意・エラー・成功・情報の囲みは、色の枠と背景を残す（template.html の .note.note-* が、すりガラスより先に効く） */
 .flow > li { background: var(--glass-panel); }
 
 /* 推奨と強める箱。キーカラーの枠に、斜線の模様を重ねる */

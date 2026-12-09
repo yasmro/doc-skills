@@ -75,6 +75,8 @@
 .col.is-recommended { border-color: var(--primary); background: var(--raised-bg); box-shadow: var(--raise-3); }
 .col.is-weak { background: var(--weak-bg); box-shadow: var(--weak-shadow); }
 .flow > li { background: var(--panel-bg); box-shadow: var(--panel-shadow); }
+/* 補足の囲みは、段組みと同じく影で浮かせる。注意・エラー・成功・情報は、色の枠と背景を残す（template.html の .note.note-* が先に効く） */
+.note { border-color: transparent; background: var(--panel-bg); box-shadow: var(--panel-shadow); }
 .slide-closing .next { background: var(--panel-bg); box-shadow: var(--panel-shadow); }
 .browser { border-color: transparent; background: var(--raised-bg); box-shadow: var(--raise-3); }
 .browser-bar { background: var(--raised-bg); }
