@@ -525,6 +525,32 @@ strong { font-weight: 700; }
   background: var(--key-900);
 }
 
+/* 目次の題名・補足・ボタンの並びは止めたまま、節の一覧（.sidebar-nav）だけをスクロールさせる。
+   .sidebar-nav は HTML に書かない。ページの最後のスクリプトが、最初の .nav-group から最後までを包んで作る。
+   スクリプトが動かないときは、今までどおり目次の全体がスクロールする。
+   画面が狭いとき（「5.」）は目次が本文の上に来るので、一覧だけをスクロールさせない */
+@media screen and (width > 960px) {
+  .sidebar:has(> .sidebar-nav) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  .sidebar:has(> .sidebar-nav) > :not(.sidebar-nav) { flex: none; }
+  .sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* 項目の塗りは文字より左右に 8px 広がる。塗りが切れないよう、目次の左右の余白までを一覧に入れる */
+    margin: 0 calc(-1 * var(--sp-3));
+    padding: 0 var(--sp-3) var(--sp-4);
+    /* 一覧を送ったら（.is-scrolled。スクリプトが付ける）、止めた部分との境に線を引く。線の分の高さは、送る前から取っておく */
+    border-top: 1px solid transparent;
+  }
+  .sidebar-nav.is-scrolled { border-top-color: var(--gray-200); }
+}
+
 .main {
   max-width: calc(800px + var(--sp-8) * 2);
   padding: var(--sp-6) var(--sp-8) var(--sp-8);
@@ -5462,6 +5488,20 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 })();
 </script>
 <script>
+/* 目次の節の一覧（最初の .nav-group から最後まで）を .sidebar-nav で包む。題名・補足・ボタンの並びは止めたまま、
+   一覧だけをスクロールさせる（CSS の「3.」）。一覧を送ったら .is-scrolled を付け、止めた部分との境に線を引く */
+(() => {
+  const sidebar = document.querySelector('.sidebar');
+  const first = sidebar?.querySelector(':scope > .nav-group');
+  if (!first || sidebar.querySelector(':scope > .sidebar-nav')) return;
+  const nav = document.createElement('div');
+  nav.className = 'sidebar-nav';
+  first.before(nav);
+  while (nav.nextSibling) nav.append(nav.nextSibling);
+  nav.addEventListener('scroll', () => nav.classList.toggle('is-scrolled', nav.scrollTop > 0), { passive: true });
+})();
+</script>
+<script>
 /* 本文の幅を、標準と画面いっぱいで切り替える。選んだ幅はブラウザに覚える（保存できない環境では毎回標準で開く） */
 (() => {
   const btn = document.querySelector('.width-toggle');
@@ -5661,6 +5701,17 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     subs.set(section, { ul, items });
   }
 
+  // 目次の一覧だけがスクロールするとき（.sidebar-nav。CSS の「3.」）、いまの項目が一覧の外に出たら、見える所まで送る
+  const navBox = sidebar?.querySelector('.sidebar-nav');
+  const reveal = a => {
+    if (!a || !navBox || navBox.scrollHeight <= navBox.clientHeight) return;
+    const box = navBox.getBoundingClientRect();
+    const r = a.getBoundingClientRect();
+    const gap = 8;
+    if (r.top < box.top + gap) navBox.scrollTop -= box.top + gap - r.top;
+    else if (r.bottom > box.bottom - gap) navBox.scrollTop += r.bottom - (box.bottom - gap);
+  };
+
   // いまの節を変える。変わったら true
   let current = null;
   const setCurrent = section => {
@@ -5673,6 +5724,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       }
     }
     for (const [s, sub] of subs) sub.ul.hidden = s !== section;
+    reveal(links.get(section)?.find(a => a.closest('.nav-list')));
     return true;
   };
 
@@ -5683,6 +5735,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     currentHead?.removeAttribute('aria-current');
     a?.setAttribute('aria-current', 'location');
     currentHead = a;
+    reveal(a);
   };
 
   // 目次や本文のリンクで移った先の見出し。読み手が自分で送り始めるまで、線の決まりより先に強調する
