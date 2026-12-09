@@ -240,12 +240,17 @@ function shapeOf(kind, b, t, dash) {
   const inset = (l, tp, r, bt) => ({ x: x + l, y: y + tp, w: w - l - r, h: h - tp - bt });
   switch (kind) {
     case 'person': {
-      // 頭の丸を、体の箱の上の辺に重ねる
-      const rad = Math.min(16, h * 0.16), top = y + rad * 1.4;
+      // 四角の左に、人のアイコン（丸い頭と台形の胴体）を線の色で塗って置き、名前と説明はその右に書く
+      // （四角に丸が乗った形では、人に見えにくい）
+      const s = 1.25 * Math.min(1, h / 108), px = x + 22 * s, cy = y + h / 2;
+      const hr = 7 * s, neck = cy - 2 * s, foot = cy + 16 * s;
+      const torso = `M${r1(px - 6 * s)},${r1(neck)} L${r1(px + 6 * s)},${r1(neck)} L${r1(px + 12 * s)},${r1(foot)} L${r1(px - 12 * s)},${r1(foot)} Z`;
       return {
-        svg: `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(w)}" height="${r1(y + h - top)}" rx="14" ${paint}/>\n<circle cx="${r1(x + w / 2)}" cy="${r1(y + rad)}" r="${r1(rad)}" ${paint}/>`,
-        inner: inset(12, rad * 2 + 4, 12, 8),
-        corner: { x: x + w - 20, y: top + 6 },
+        svg: `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="8" ${paint}/>\n`
+          + `<circle cx="${r1(px)}" cy="${r1(cy - 12 * s)}" r="${r1(hr)}" fill="${t.line}"/>`
+          + `<path d="${torso}" fill="${t.line}" stroke="${t.line}" stroke-width="2" stroke-linejoin="round"/>`,
+        inner: inset(40 * s, 8, 10, 8),
+        corner: { x: x + w - 16, y: y + 6 },
       };
     }
     case 'storage':
