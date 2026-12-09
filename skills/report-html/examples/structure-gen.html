@@ -1536,11 +1536,14 @@ table.data .is-recommended { background: var(--key-50); }
 .meters > li.is-key .meter-value { color: var(--key-900); }
 
 /* --- 図の拡大表示。ボタンと拡大の枠はページの最後のスクリプトが作る --- */
-.figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-2); }
+/* 図の説明の文（スクリプトが .figcaption-text で包む）は左、「拡大して見る」は右下に置く。
+   説明が長くても、ボタンは次の行に回り込まず、説明の文のほうを折り返す */
+.figure figcaption { display: flex; align-items: flex-end; gap: var(--sp-2); }
+.figcaption-text { flex: 1; min-width: 0; }
 
 /* 「拡大して見る」と、拡大の枠のボタンは、アイコンだけのボタン（.icon-button）。
-   「拡大して見る」は、図の説明の 1 行目の高さの中央にそろえる（（行の高さ 23.8px − ボタン 32px）÷ 2 ≒ −4px） */
-.zoom-open { align-self: flex-start; margin-top: -4px; }
+   「拡大して見る」は、図の説明の最後の行の高さの中央にそろえる（（行の高さ 23.8px − ボタン 32px）÷ 2 ≒ −4px） */
+.zoom-open { margin-left: auto; margin-bottom: -4px; }
 .zoom-open,
 .zoom-bar [data-act="in"] { --icon: var(--icon-zoom-in); }
 .zoom-bar [data-act="out"] { --icon: var(--icon-zoom-out); }
@@ -3089,7 +3092,8 @@ PostgreSQL" data-shape="cylinder">
       layer.replaceChildren(copy(src));
       place(layer.firstElementChild, naturalSize(src));
     }
-    title.textContent = fig.querySelector('figcaption')?.firstChild?.textContent?.trim() || i18n.pick('図', 'Figure');
+    const capText = fig.querySelector('figcaption .figcaption-text');
+    title.textContent = (capText && i18n.textIn(capText, i18n.lang)) || i18n.pick('図', 'Figure');
     dialog.showModal();
     sizeStage();
     fitNow();
@@ -3105,6 +3109,13 @@ PostgreSQL" data-shape="cylinder">
     btn.addEventListener('click', () => open(fig));
     let cap = fig.querySelector('figcaption');
     if (!cap) { cap = document.createElement('figcaption'); fig.append(cap); }
+    // 説明の文を 1 つの要素に包む（文の中の code・a などが、ばらばらの並びの要素にならないように）
+    if (cap.firstChild && !cap.querySelector(':scope > .figcaption-text')) {
+      const text = document.createElement('span');
+      text.className = 'figcaption-text';
+      text.append(...cap.childNodes);
+      cap.append(text);
+    }
     cap.append(btn);
   }
 
