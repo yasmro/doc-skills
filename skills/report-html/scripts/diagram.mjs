@@ -1,5 +1,5 @@
 // このファイルは shared/scripts/diagram.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
-// 図を JSON から描くスクリプト（aws.mjs・flow.mjs・timeline.mjs・likec4.mjs）が共通に使うモジュール。
+// 図を JSON から描くスクリプト（aws.mjs・flow.mjs・timeline.mjs・classes.mjs・swimlane.mjs・states.mjs・likec4.mjs）が共通に使うモジュール。
 // - 引数と入力の読み込み、日英の名前の取り出し（cli）
 // - 文字の幅の見積もりと折り返し（textWidth・wrap）
 // - グリッドに置いたノードを結ぶ線の道筋（routeLinks）、線の端の散らし方（spreadPorts）、線の名前の置き場所（placeLabels）
@@ -149,8 +149,9 @@ const goesOut = (pts, dirs) => {
 //   - colLane・rowLane は、列と行の間の道（0 は 1 列目・1 行目の外、最後は最後の列・行の外）
 //   - avoid は、線が通ると減点する所（まとまりの名前など。{ box, cost }）
 //   - shareable(l, t) が true を返す線どうしは、重なっても減点しない（同じ先へ向かう線を 1 本にまとめるとき）
+//   - extra(l, pts) は、道筋の候補ごとに足す減点（線の種類によって、出入りする辺の好みがあるとき）。線は、links に並べた順に決める
 //   - 線がノードの上を通るときは、warn に「線「a → b」が、ほかのノードの上を通る。<hint>」を渡す
-export function routeLinks(links, { nodes, side, end, colLane, rowLane, avoid = [], shareable = () => false, warn, hint }) {
+export function routeLinks(links, { nodes, side, end, colLane, rowLane, avoid = [], shareable = () => false, extra = () => 0, warn, hint }) {
   const drawn = [];
   for (const l of links) {
     const [A, B] = [l.from, l.to];
@@ -189,7 +190,7 @@ export function routeLinks(links, { nodes, side, end, colLane, rowLane, avoid = 
     let best = null;
     for (const pts of cands) {
       const segs = toSegs(pts);
-      let score = (segs.length - 1) * 30;
+      let score = (segs.length - 1) * 30 + extra(l, pts);
       segs.forEach((s, i) => {
         score += segLen(s) / 20;
         for (const n of nodes) {
@@ -273,7 +274,7 @@ export function spreadPorts(links, slot = () => null) {
   }
 }
 
-// 線の名前の置き場所を決め、名前のある線に labelBox を入れる（名前の幅 labelW は呼ぶ側で入れておく）。
+// 線の名前の置き場所を決め、名前のある線に labelBox を入れる（名前の幅 labelW は呼ぶ側で入れておく。2 行以上の名前は、高さ labelH も入れておく）。
 // 線の区間のうち、名前が収まり、ノード・avoid・ほかの線の名前と重ならず、図の範囲（size の幅と高さ）からはみ出さない区間に置く。
 // at が 'middle' なら長い区間の真ん中（構成図）、'start' なら線の出だし（判断の流れの「はい」「いいえ」）を先に選ぶ
 export function placeLabels(links, { nodes, avoid = [], at = 'middle', size, warn }) {
@@ -286,16 +287,41 @@ export function placeLabels(links, { nodes, avoid = [], at = 'middle', size, war
     const opts = segs.map((s, i) => {
       const heads = (i === segs.length - 1 ? ARROW : 0) + (i === 0 && l.both ? ARROW : 0);
       const room = segLen(s) - heads - 8;
-      const box = { x: (s.x1 + s.x2) / 2 - l.labelW / 2, y: (s.y1 + s.y2) / 2 - LABEL_H / 2, w: l.labelW, h: LABEL_H };
-      return { box, room, fits: room >= (isH(s) ? l.labelW : LABEL_H), first: 1 };
+      const lh = l.labelH ?? LABEL_H;
+      const box = { x: (s.x1 + s.x2) / 2 - l.labelW / 2, y: (s.y1 + s.y2) / 2 - lh / 2, w: l.labelW, h: lh };
+      return { box, room, fits: room >= (isH(s) ? l.labelW : lh), first: 1 };
+    });
+    // 真ん中に置けないときの予備として、区間の中を真ん中から外へ 8px ずつずらした所も候補にする
+    segs.forEach((s, i) => {
+      const lh = l.labelH ?? LABEL_H, need = isH(s) ? l.labelW : lh;
+      const len = segLen(s), tail = i === segs.length - 1 ? ARROW : 0;
+      const half = need / 2 + 4;
+      for (let k = 1; len / 2 - k * 8 >= half + tail || len / 2 - k * 8 >= half; k++) {
+        for (const sign of [-1, 1]) {
+          const t = 0.5 + (sign * k * 8) / len;
+          if (t * len < half || (1 - t) * len < half + tail) continue;
+          opts.push({ box: { x: s.x1 + (s.x2 - s.x1) * t - l.labelW / 2, y: s.y1 + (s.y2 - s.y1) * t - lh / 2, w: l.labelW, h: lh }, room: len - tail - 8, fits: len - tail - 8 >= need, first: 2 });
+        }
+      }
+    });
+    // 線の上に置けないとき（ほかの線の名前と並ぶ線など）の予備として、区間の真ん中の、線のすぐ横も候補にする
+    segs.forEach((s, i) => {
+      const lh = l.labelH ?? LABEL_H, need = isH(s) ? l.labelW : lh;
+      const room = segLen(s) - (i === segs.length - 1 ? ARROW : 0) - 8;
+      const [mx, my] = [(s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2];
+      const boxes = isH(s)
+        ? [{ x: mx - l.labelW / 2, y: my - 6 - lh, w: l.labelW, h: lh }, { x: mx - l.labelW / 2, y: my + 6, w: l.labelW, h: lh }]
+        : [{ x: mx + 6, y: my - lh / 2, w: l.labelW, h: lh }, { x: mx - 6 - l.labelW, y: my - lh / 2, w: l.labelW, h: lh }];
+      for (const box of boxes) opts.push({ box, room, fits: room >= need, first: 3 });
     });
     if (at === 'start') {
       // 出だしの区間の、線の元から少し離れた所
       const s = segs[0], ux = Math.sign(s.x2 - s.x1), uy = Math.sign(s.y2 - s.y1);
-      const off = 6 + (ux ? l.labelW : LABEL_H) / 2;
+      const lh = l.labelH ?? LABEL_H;
+      const off = 6 + (ux ? l.labelW : lh) / 2;
       const cx = s.x1 + ux * off, cy = s.y1 + uy * off;
       const room = segLen(s) - (segs.length === 1 ? ARROW : 0) - 6;
-      opts.unshift({ box: { x: cx - l.labelW / 2, y: cy - LABEL_H / 2, w: l.labelW, h: LABEL_H }, room, fits: room >= (ux ? l.labelW : LABEL_H) + 6, first: 0 });
+      opts.unshift({ box: { x: cx - l.labelW / 2, y: cy - lh / 2, w: l.labelW, h: lh }, room, fits: room >= (ux ? l.labelW : lh) + 6, first: 0 });
     }
     for (const o of opts) {
       o.bad = o.fits ? 0 : 100;
@@ -312,6 +338,149 @@ export function placeLabels(links, { nodes, avoid = [], at = 'middle', size, war
     l.labelBox = best.box;
     labelBoxes.push(best.box);
   }
+}
+
+// --- 色の組（svg-guidelines.md の「色の意味」の表と同じ。classes.mjs・swimlane.mjs・states.mjs が使う） ---
+// line は線と枠、fill は背景、ink は文字（その背景の上で 4.5:1 以上ある色）。ok・bad・warn・info は flow.mjs と同じ名前の別名
+export const TONES = {
+  key: { line: 'var(--key-900, #0017c1)', fill: 'var(--key-50, #e8f1fe)', ink: 'var(--key-900, #0017c1)' },
+  purple: { line: 'var(--purple-800, #5c10be)', fill: 'var(--purple-50, #f1eafa)', ink: 'var(--purple-800, #5c10be)' },
+  green: { line: 'var(--green-900, #115a36)', fill: 'var(--green-50, #e6f5ec)', ink: 'var(--green-900, #115a36)' },
+  yellow: { line: 'var(--yellow-1100, #6e5600)', fill: 'var(--yellow-50, #fbf5e0)', ink: 'var(--yellow-1100, #6e5600)' },
+  red: { line: 'var(--red-1000, #a90000)', fill: 'var(--red-50, #fdeeee)', ink: 'var(--red-1000, #a90000)' },
+  gray: { line: 'var(--gray-420, #949494)', fill: 'var(--gray-50, #f2f2f2)', ink: 'var(--gray-700, #4d4d4d)' },
+};
+const TONE_ALIAS = { ok: 'green', bad: 'red', warn: 'yellow', info: 'key' };
+export const TONE_NAMES = [...Object.keys(TONES), ...Object.keys(TONE_ALIAS)];
+export const toneOf = name => TONES[TONE_ALIAS[name] ?? name];
+export const INK = 'var(--gray-900, #1a1a1a)';
+export const SUB_INK = 'var(--gray-700, #4d4d4d)';
+export const PAPER = 'var(--figure-bg, #ffffff)';
+export const DASH = '5 4';
+
+// --- 問い（ひし形）の名前の折り返し ---
+// 問いは、行の長さをそろえて折り返す（ひし形が横に広がりすぎないように）。
+// 同じ行の数になる折り返し方のうち、語の途中で切らないもの（goodBreak）を選び、その中で幅のいちばん狭いものにする
+export function wrapAsk(label, size, max) {
+  const lines = wrap(label, size, false, max);
+  if (lines.length < 2 || label.includes('\n')) return lines;
+  const badBreaks = ls => ls.slice(1).filter((l, i) => !goodBreak(ls[i], l)).length;
+  let best = { lines, bad: badBreaks(lines) };
+  const total = textWidth(label.replace(/\s+/g, ''), size);
+  for (let m = Math.ceil(total / lines.length); m < max; m += 4) {
+    const even = wrap(label, size, false, m);
+    if (even.length > lines.length) continue;
+    const bad = badBreaks(even);
+    if (bad < best.bad || (bad === best.bad && Math.max(...even.map(l => textWidth(l, size))) < Math.max(...best.lines.map(l => textWidth(l, size))))) best = { lines: even, bad };
+    if (!bad) break;
+  }
+  return best.lines;
+}
+
+// --- 自動の置き場所（層に分ける） ---
+// nodes（id を持つ）と links（元 from と先 to の id。上流から下流へ向くように呼ぶ側で向きをそろえる）から、
+// ノードごとの rank（0 から数える層）と order（層の中の並び）を決める。
+//   - 戻る線（前のノードへ戻る線）は、層を決めるときに数えない。back に「元>先」の形で入れて返す
+//   - 層は、始まり（入ってくる線のないノード）からの、いちばん長い道の長さ。topo は、層を決めた順（上流から）のノードの id
+//   - 層の中の並びは、つながる相手の並びの平均に近い順（線が交わりにくい）。group(n) が同じノードは、近くにまとめる
+export function layers(nodes, links, { group = () => null } = {}) {
+  const ids = nodes.map(n => n.id);
+  const outs = new Map(ids.map(i => [i, []]));
+  const ins = new Map(ids.map(i => [i, []]));
+  for (const l of links) {
+    if (l.from === l.to || !outs.has(l.from) || !outs.has(l.to)) continue;
+    outs.get(l.from).push(l.to);
+    ins.get(l.to).push(l.from);
+  }
+  const back = new Set();
+  const state = new Map();
+  const visit = id => {
+    state.set(id, 1);
+    for (const t of outs.get(id)) {
+      if (state.get(t) === 1) back.add(`${id}>${t}`);
+      else if (!state.has(t)) visit(t);
+    }
+    state.set(id, 2);
+  };
+  for (const id of [...ids.filter(i => !ins.get(i).length), ...ids]) if (!state.has(id)) visit(id);
+  const rank = new Map(ids.map(i => [i, 0]));
+  const indeg = new Map(ids.map(i => [i, ins.get(i).filter(f => !back.has(`${f}>${i}`)).length]));
+  const queue = ids.filter(i => !indeg.get(i));
+  const topo = [];
+  while (queue.length) {
+    const id = queue.shift();
+    topo.push(id);
+    for (const t of outs.get(id)) {
+      if (back.has(`${id}>${t}`)) continue;
+      rank.set(t, Math.max(rank.get(t), rank.get(id) + 1));
+      indeg.set(t, indeg.get(t) - 1);
+      if (!indeg.get(t)) queue.push(t);
+    }
+  }
+  const byRank = [];
+  for (const id of ids) (byRank[rank.get(id)] ??= []).push(id);
+  for (let r = 0; r < byRank.length; r++) byRank[r] ??= [];
+  const pos = new Map();
+  byRank.forEach(list => list.forEach((id, i) => pos.set(id, (i + 0.5) / list.length)));
+  const nbrs = id => [...outs.get(id), ...ins.get(id)];
+  const groupOf = id => group(nodes[ids.indexOf(id)]);
+  for (let sweep = 0; sweep < 6; sweep++) {
+    const down = sweep % 2 === 0;
+    const rs = byRank.map((_, i) => i);
+    for (const r of down ? rs : rs.reverse()) {
+      const list = byRank[r];
+      const key = new Map(list.map(id => {
+        const ns = nbrs(id).filter(t => (down ? rank.get(t) < r : rank.get(t) > r));
+        return [id, ns.length ? ns.reduce((a, t) => a + pos.get(t), 0) / ns.length : pos.get(id)];
+      }));
+      const groupKey = new Map();
+      for (const id of list) {
+        const g = groupOf(id);
+        if (g == null) continue;
+        const mates = list.filter(m => groupOf(m) === g);
+        groupKey.set(id, mates.reduce((a, m) => a + key.get(m), 0) / mates.length);
+      }
+      list.sort((a, b) => (groupKey.get(a) ?? key.get(a)) - (groupKey.get(b) ?? key.get(b)) || key.get(a) - key.get(b) || ids.indexOf(a) - ids.indexOf(b));
+      list.forEach((id, i) => pos.set(id, (i + 0.5) / list.length));
+    }
+  }
+  const order = new Map();
+  byRank.forEach(list => list.forEach((id, i) => order.set(id, i)));
+  return { rank, order, topo, back };
+}
+
+// --- 線の重なりを調べる ---
+// 線（pts を持つ）どうしが同じ道に重なっているときと、交わっているときを、warn に渡す。
+// shareable(a, b) が true の線どうしは、重なってよい（同じ先へ 1 本にまとめた線など）
+export function checkRoutes(links, { warn, shareable = () => false, name = l => `${l.from.id} → ${l.to.id}` }) {
+  const segs = links.map(l => toSegs(l.pts));
+  const crossed = [];
+  for (let i = 0; i < links.length; i++) {
+    for (let j = i + 1; j < links.length; j++) {
+      let over = 0, cross = 0;
+      for (const a of segs[i]) for (const b of segs[j]) {
+        const o = overlap(a, b);
+        if (o > 2) over += o;
+        else if (crosses(a, b)) cross++;
+      }
+      if (over && !shareable(links[i], links[j])) warn(`線「${name(links[i])}」と「${name(links[j])}」が、同じ道に重なっている。置き場所を変えるか、線を減らす`);
+      if (cross) crossed.push(`「${name(links[i])}」と「${name(links[j])}」`);
+    }
+  }
+  if (crossed.length) warn(`線が ${crossed.length} か所で交わっている（${crossed.slice(0, 4).join('・')}${crossed.length > 4 ? ' など' : ''}）。交わりをなくすには、ノードの置き場所を入れ替える`);
+}
+
+// 図の外周の外に出た線の名前の箱があるときに、その分だけ図の範囲を広げる。canvas は { w, h }、boxes は名前の箱。
+// 戻り値の x・y・w・h が、svg の viewBox（と width・height）になる
+export function extent(canvas, boxes, pad = 8) {
+  let x0 = 0, y0 = 0, x1 = canvas.w, y1 = canvas.h;
+  for (const b of boxes) {
+    x0 = Math.min(x0, b.x - pad);
+    y0 = Math.min(y0, b.y - pad);
+    x1 = Math.max(x1, b.x + b.w + pad);
+    y1 = Math.max(y1, b.y + b.h + pad);
+  }
+  return { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) };
 }
 
 // --- SVG を書く ---
