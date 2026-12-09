@@ -5419,12 +5419,12 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     bar.append(count, btn, note, status);
     group.append(bar);
 
+    // 日英の資料では両方の言語の文字を置き、CSS が出し分ける（言語ごとに分けた .decisions の中でも、その言語の文字が出る）
     const showCount = () => {
       const n = questions.filter(answered).length;
-      count.textContent = i18n.pick(`${questions.length}件のうち${n}件に答えた`, `${n} of ${questions.length} answered`);
+      count.replaceChildren(i18n.text(`${questions.length}件のうち${n}件に答えた`, `${n} of ${questions.length} answered`));
     };
     showCount();
-    i18n.onChange(showCount);
 
     group.addEventListener('input', () => {
       try { localStorage.setItem(KEY, JSON.stringify(collect())); } catch (e) { /* 保存できなくても、開いている間は残る */ }
