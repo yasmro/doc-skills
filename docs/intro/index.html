@@ -857,7 +857,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
    暗い背景に光の玉と粒子の質感を重ねて帯を塗る（狭い画面と印刷の決まりも、そこに入る） */
 
 /* --- 要点（1節に1つだけ）。注意（.note-warning）と同じ形（1px の枠・左の 4px の線・角の丸み・余白・ラベルの頭のアイコン）にし、
-   色をキーカラーにする（利用者の指示）。本文の文字は、節の結論なので 18px のまま --- */
+   色をキーカラーにする（利用者の指示）。本文の文字は、補足・注意（.note）と同じ 14px --- */
 .summary {
   margin: var(--sp-4) 0;
   padding: var(--sp-2) var(--sp-3);
@@ -875,9 +875,9 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
   font-weight: 700;
   color: var(--key-900);
 }
-.summary p {
+.summary ul {
   margin: 0;
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -2370,11 +2370,17 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>doc-skills は Claude Code に日本語の文書・HTML の資料・スライドを作らせるスキル集である。スキルは4つあり、文章は決まった書き方で書き、HTML の資料とスライドは決まった見た目で仕上げる。</p>
+        <ul>
+          <li>doc-skills は、Claude Code に日本語の文書・HTML の資料・スライドを作らせるスキル集</li>
+          <li>スキルは4つ。文章は決まった書き方で、HTML の資料とスライドは決まった見た目で仕上げる</li>
+        </ul>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
-        <p>doc-skills is a set of skills that has Claude Code create Japanese documents, HTML reports, and slides. There are four skills. Text follows a fixed writing style, and HTML reports and slides follow a fixed design.</p>
+        <ul>
+          <li>doc-skills: a set of skills that has Claude Code create Japanese documents, HTML reports, and slides</li>
+          <li>Four skills: text follows a fixed writing style, and HTML reports and slides follow a fixed design</li>
+        </ul>
       </div>
 
       <h2 id="top-list"><span data-i18n lang="ja">一覧</span><span data-i18n lang="en">Overview</span></h2>
@@ -2425,11 +2431,17 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>使うスキルは依頼に書いた形と、資料の読まれ方で決まる。形を書かない依頼では、writing が最初に形を選ぶ。</p>
+        <ul>
+          <li>使うスキルは、依頼に書いた形と資料の読まれ方で決定</li>
+          <li>形を書かない依頼では、writing が最初に形を選択</li>
+        </ul>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
-        <p>The skill depends on the form named in the request and on how the material will be read. For a request that does not name a form, writing chooses the form first.</p>
+        <ul>
+          <li>The skill depends on the form named in the request and on how the material will be read</li>
+          <li>No form named: writing chooses the form first</li>
+        </ul>
       </div>
 
       <p data-i18n lang="ja">「スライドにして」「report-html で」のように、形かスキルの名前を書いた依頼では、そのスキルが使われる。「まとめて」「資料にして」のように形を書かない依頼では、図1の流れで使うスキルが決まる。</p>
@@ -2576,11 +2588,19 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>writing は日本語の文書を書くスキルである。本文は natural-japanese で書き、yomiyasu で1回だけ推敲する。推敲のあとは、意味が変わっていないかを確かめる。要求仕様書と設計書は、design-doc が章立てと書く順を決める。</p>
+        <ul>
+          <li>writing は、日本語の文書を書くスキル</li>
+          <li>本文は natural-japanese で執筆し、yomiyasu で推敲は1回だけ。推敲のあとに、意味が変わっていないかを確認</li>
+          <li>要求仕様書と設計書は、design-doc が章立てと書く順を決定</li>
+        </ul>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
-        <p>writing is the skill for writing Japanese documents. It writes the body with natural-japanese and polishes it once with yomiyasu. After polishing, it checks that the meaning has not changed. For requirements specifications and design documents, design-doc decides the chapter structure and the order of writing.</p>
+        <ul>
+          <li>writing: the skill for writing Japanese documents</li>
+          <li>Body written with natural-japanese, polished once with yomiyasu, then checked that the meaning has not changed</li>
+          <li>Requirements specifications and design documents: design-doc decides the chapter structure and the order of writing</li>
+        </ul>
       </div>
 
       <h2 id="writing-flow"><span data-i18n lang="ja">2.1 書く流れ</span><span data-i18n lang="en">2.1 Writing steps</span></h2>
@@ -2874,11 +2894,19 @@ yomiyasu" data-shape="rectangle">
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>report-html は1人で読む資料を HTML 1ファイルにするスキルである。見た目はデジタル庁デザインシステムの読みやすさのルールに沿い、図は Mermaid・JSON・LikeC4 のモデルから描ける。作ったあとはページを画像にして、表示が崩れていないかを確かめる。</p>
+        <ul>
+          <li>report-html は、1人で読む資料を HTML 1ファイルにするスキル</li>
+          <li>見た目はデジタル庁デザインシステムの読みやすさのルールに準拠。図は Mermaid・JSON・LikeC4 のモデルから描画</li>
+          <li>作成後はページを画像にして、表示が崩れていないかを確認</li>
+        </ul>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
-        <p>report-html is the skill that turns a report read by one person into a single HTML file. Its design follows the readability rules of the Digital Agency Design System, and diagrams can be drawn from Mermaid, JSON, or LikeC4 models. After making the report, it renders the page as images and checks that the layout is not broken.</p>
+        <ul>
+          <li>report-html: the skill that turns a report read by one person into a single HTML file</li>
+          <li>Design follows the readability rules of the Digital Agency Design System; diagrams are drawn from Mermaid, JSON, or LikeC4 models</li>
+          <li>After making the report, it renders the page as images and checks that the layout is not broken</li>
+        </ul>
       </div>
 
       <h2 id="report-features"><span data-i18n lang="ja">3.1 できること</span><span data-i18n lang="en">3.1 What it can do</span></h2>
@@ -6366,11 +6394,19 @@ yomiyasu" data-shape="rectangle">
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>slide-html は発表用のスライドを HTML 1ファイルにするスキルである。色と書体はテーマで変えられ、文字の大きさや色の数の決まり（グランドルール）は、どのテーマでも守る。構成をピラミッドで組む手順と、83型の索引もある。</p>
+        <ul>
+          <li>slide-html は、発表用のスライドを HTML 1ファイルにするスキル</li>
+          <li>色と書体はテーマで変更可能。文字の大きさや色の数の決まり（グランドルール）は、どのテーマでも適用</li>
+          <li>構成をピラミッドで組む手順と、83型のインデックスも用意</li>
+        </ul>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
-        <p>slide-html is the skill that turns presentation slides into a single HTML file. Colors and fonts can be changed with themes, and every theme keeps the rules on text size and the number of colors (the ground rules). It also has steps for building the structure as a pyramid and an index of 83 slide types.</p>
+        <ul>
+          <li>slide-html: the skill that turns presentation slides into a single HTML file</li>
+          <li>Colors and fonts change with themes; the ground rules on text size and the number of colors apply to every theme</li>
+          <li>Also provides steps for building the structure as a pyramid and an index of 83 slide types</li>
+        </ul>
       </div>
 
       <h2 id="slides-features"><span data-i18n lang="ja">4.1 できること</span><span data-i18n lang="en">4.1 What it can do</span></h2>
@@ -6475,11 +6511,19 @@ yomiyasu" data-shape="rectangle">
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>開発の文書は、元のファイルを1つに決め、人と AI で渡し方を変える。元のファイルは、AI が作業中に読むリポジトリと PR に置く。Artifact は、人が読んで判断するための表示にする。</p>
+        <ul>
+          <li>開発の文書は、元のファイルを1つに決め、人と AI で渡し方を変更</li>
+          <li>元のファイルの置き場所は、AI が作業中に読むリポジトリと PR</li>
+          <li>Artifact は、人が読んで判断するための表示</li>
+        </ul>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
-        <p>For development documents, decide on one source file and hand it over differently to people and to AI. Keep the source in the repository and the PR, where AI reads while it works. Use the Artifact as a view for people to read and decide.</p>
+        <ul>
+          <li>Development documents: decide on one source file and hand it over differently to people and to AI</li>
+          <li>Source: the repository and the PR, where AI reads while it works</li>
+          <li>Artifact: a view for people to read and decide</li>
+        </ul>
       </div>
 
       <h2 id="dev-sources"><span data-i18n lang="ja">5.1 元のファイル</span><span data-i18n lang="en">5.1 Source files</span></h2>
@@ -6599,11 +6643,19 @@ yomiyasu" data-shape="rectangle">
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>リポジトリを手元に置き、Claude Code のスキルの置き場所 <code>~/.claude/skills</code> から、各スキルのフォルダへリンクを張る。report-html と slide-html は、スキルのフォルダで <code>npm install</code> も要る。リポジトリは非公開なので、先に読む権限が要る。</p>
+        <ul>
+          <li>リポジトリを手元に置き、Claude Code のスキルの置き場所 <code>~/.claude/skills</code> から、各スキルのフォルダへリンクを作成</li>
+          <li>report-html と slide-html は、スキルのフォルダで <code>npm install</code> も必要</li>
+          <li>リポジトリは非公開のため、先に読む権限が必要</li>
+        </ul>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
-        <p>Put the repository on your machine and create links from the Claude Code skills folder <code>~/.claude/skills</code> to each skill's folder. report-html and slide-html also need <code>npm install</code> in the skill's folder. The repository is private, so you need read access first.</p>
+        <ul>
+          <li>Put the repository on your machine and create links from the Claude Code skills folder <code>~/.claude/skills</code> to each skill's folder</li>
+          <li>report-html and slide-html: also run <code>npm install</code> in the skill's folder</li>
+          <li>The repository is private: read access is needed first</li>
+        </ul>
       </div>
 
       <h2 id="setup-requirements"><span data-i18n lang="ja">6.1 要るもの</span><span data-i18n lang="en">6.1 Requirements</span></h2>
@@ -6711,11 +6763,19 @@ yomiyasu" data-shape="rectangle">
 
       <div class="summary" data-i18n lang="ja">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>report-html にはコンポーネントが 30 ある。この付録では本文に置くコンポーネントを実際に置いて見せる。図のコンポーネントとページのコンポーネントは、この資料の中で使っている所を見本として示す。</p>
+        <ul>
+          <li>report-html のコンポーネントは 30 種</li>
+          <li>この付録では、本文に置くコンポーネントを実際に表示</li>
+          <li>図のコンポーネントとページのコンポーネントは、この資料の中で使っている所を見本として提示</li>
+        </ul>
       </div>
       <div class="summary" data-i18n lang="en">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>Summary</span>
-        <p>report-html has 30 components. This appendix places the components used in the body so that you can see them. For diagram and page components, it points to where this report uses them as samples.</p>
+        <ul>
+          <li>report-html: 30 components</li>
+          <li>This appendix: places the components used in the body so that you can see them</li>
+          <li>Diagram and page components: points to where this report uses them as samples</li>
+        </ul>
       </div>
 
       <h2 id="parts-boxes"><span data-i18n lang="ja">A.1 囲むコンポーネント</span><span data-i18n lang="en">A.1 Boxes</span></h2>
@@ -6723,7 +6783,7 @@ yomiyasu" data-shape="rectangle">
         <table class="data">
           <thead><tr><th scope="col">コンポーネント</th><th scope="col">書き方</th><th scope="col">使うとき</th></tr></thead>
           <tbody>
-            <tr><th scope="row" class="nowrap">要点</th><td><code class="nowrap">.summary</code></td><td>節の結論を書き、1節に1つだけ置く</td></tr>
+            <tr><th scope="row" class="nowrap">要点</th><td><code class="nowrap">.summary</code></td><td>節の結論を箇条書き（1つでも箇条書き1つ）で、体言止めで書き、1節に1つだけ置く</td></tr>
             <tr><th scope="row" class="nowrap">補足</th><td><code class="nowrap">.note</code></td><td>本筋から外れる情報を書く（ラベルの頭にアイコン <code>info</code> を置ける）</td></tr>
             <tr><th scope="row" class="nowrap">注意</th><td><code class="nowrap">.note.note-warning</code></td><td>読み手が作業の前に知っておくべきことを書く（ラベルの頭にアイコン <code>warning</code> を置ける）</td></tr>
             <tr><th scope="row" class="nowrap">エラー</th><td><code class="nowrap">.note.note-error</code></td><td>起きた失敗や、確かめて見つかった問題を書く（ラベルの頭にアイコン <code>error</code> を置ける）</td></tr>

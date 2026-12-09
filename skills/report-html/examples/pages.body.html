@@ -39,7 +39,11 @@
 
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>v2.4 には PR が 3 本入る。#101 の上に #102、その上に #103 が積み重なっているので、確認も #101 から始める。テスト環境には 3 本すべてが入っている。</p>
+        <ul>
+          <li>v2.4 に入る PR は 3 本</li>
+          <li>#101 の上に #102、その上に #103 が積み重なっているので、確認は #101 から</li>
+          <li>テスト環境には 3 本すべてを反映済み</li>
+        </ul>
       </div>
 
       <h2 id="top-order">1. 積み順</h2>
@@ -129,7 +133,10 @@
 
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>PR ごとのページに、環境と前提・テスト観点・変わること・既知の制限・未確認のことを、同じ順で載せている。左の一覧で、確かめる PR を選ぶ。</p>
+        <ul>
+          <li>PR ごとのページに、環境と前提・テスト観点・変わること・既知の制限・未確認のことを、同じ順で掲載</li>
+          <li>確かめる PR は、左の一覧から選択</li>
+        </ul>
       </div>
 
       <h2 id="guide-pages">1. ページ</h2>
@@ -224,7 +231,10 @@
 
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>検索の索引を、毎晩 1 回ではなく 1 時間ごとに作り直すようにした。お知らせを出してから検索に出るまでが、最大 1 日から最大 1 時間に縮む。</p>
+        <ul>
+          <li>検索のインデックスを、毎晩 1 回から 1 時間ごとの再作成に変更</li>
+          <li>お知らせを出してから検索に出るまで、最大 1 日から最大 1 時間に短縮</li>
+        </ul>
       </div>
 
       <h2 id="pr-101-env">1. 環境と前提</h2>
@@ -306,7 +316,11 @@
 
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>一覧ページで、表の行の数だけくり返していたデータベースへの問い合わせを、1 回にまとめた。表示は平均 4.8 秒から 1 秒以内になる見込み。同じ日付の行は並び順が変わることがあるので、画面で確かめる。</p>
+        <ul>
+          <li>一覧ページのデータベースへの問い合わせを、表の行の数だけの回数から 1 回に集約</li>
+          <li>表示は平均 4.8 秒から 1 秒以内になる見込み</li>
+          <li>同じ日付の行は並び順が変わることがあるため、画面で要確認</li>
+        </ul>
       </div>
 
       <h2 id="pr-102-env">1. 環境と前提</h2>
@@ -483,7 +497,10 @@
 
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>幅の広い表を、スマートフォンで横に送って見られるようにした。これまでは右の列が画面の外にはみ出し、読めなかった。</p>
+        <ul>
+          <li>幅の広い表を、スマートフォンで横に送って閲覧可能に</li>
+          <li>従来は右の列が画面の外にはみ出し、読めない状態</li>
+        </ul>
       </div>
 
       <h2 id="pr-103-env">1. 環境と前提</h2>

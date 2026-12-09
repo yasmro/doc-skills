@@ -25,7 +25,10 @@
       </header>
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>業務の図は 3 種類を JSON から描ける。業務で扱うものはクラス図、業務の流れはスイムレーン、画面の移り変わりは状態遷移図にする。</p>
+        <ul>
+          <li>業務の図は 3 種類を JSON から描画</li>
+          <li>業務で扱うものはクラス図、業務の流れはスイムレーン、画面の移り変わりは状態遷移図</li>
+        </ul>
       </div>
     </section>
 
@@ -34,7 +37,10 @@
       <h2 id="objects-title">1. 業務で扱うもの</h2>
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>予約・会議室・社員の関係を、クラス図で見せる。関係のあるものを枠でまとめ、未決のものと別の図にあるものは破線にする。</p>
+        <ul>
+          <li>予約・会議室・社員の関係を、クラス図で表示</li>
+          <li>関係のあるものは枠でまとめ、未決のものと別の図にあるものは破線</li>
+        </ul>
       </div>
       <p>継承は三角、集約はひし形で示す。線の端の数は、相手がいくつ付くかを表す（多重度）。</p>
       <!-- node scripts/classes.mjs examples/business-classes.json "<代替テキスト>" の出力 -->
@@ -49,7 +55,10 @@
       <h2 id="flow-title">2. 業務の流れ</h2>
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>誰が何をするかを、担い手ごとの行に並べる。人は青、AI は紫、システムは灰色で、担い手の名前の下に種類の文字も付く。</p>
+        <ul>
+          <li>誰が何をするかを、担い手ごとの行に配置</li>
+          <li>人は青、AI は紫、システムは灰色。担い手の名前の下に種類の文字も表示</li>
+        </ul>
       </div>
       <p>分岐のあとに戻る流れは、点線で示す。</p>
       <!-- node scripts/swimlane.mjs examples/business-swimlane.json "<代替テキスト>" の出力 -->
@@ -64,7 +73,10 @@
       <h2 id="screens-title">3. 画面の移り変わり</h2>
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
-        <p>画面を状態として並べ、画面を変える操作は線で、画面を変えない操作は箱の中の行で示す。行は「操作 / 結果」の形で書く。</p>
+        <ul>
+          <li>画面を状態として配置</li>
+          <li>画面を変える操作は線、画面を変えない操作は箱の中の行。行は「操作 / 結果」の形</li>
+        </ul>
       </div>
       <!-- node scripts/states.mjs examples/business-states.json "<代替テキスト>" の出力 -->
       <figure class="figure">
