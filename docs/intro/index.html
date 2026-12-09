@@ -1537,11 +1537,14 @@ table.data .is-recommended { background: var(--key-50); }
 .meters > li.is-key .meter-value { color: var(--key-900); }
 
 /* --- 図の拡大表示。ボタンと拡大の枠はページの最後のスクリプトが作る --- */
-.figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-2); }
+/* 図の説明の文（スクリプトが .figcaption-text で包む）は左、「拡大して見る」は右下に置く。
+   説明が長くても、ボタンは次の行に回り込まず、説明の文のほうを折り返す */
+.figure figcaption { display: flex; align-items: flex-end; gap: var(--sp-2); }
+.figcaption-text { flex: 1; min-width: 0; }
 
 /* 「拡大して見る」と、拡大の枠のボタンは、アイコンだけのボタン（.icon-button）。
-   「拡大して見る」は、図の説明の 1 行目の高さの中央にそろえる（（行の高さ 23.8px − ボタン 32px）÷ 2 ≒ −4px） */
-.zoom-open { align-self: flex-start; margin-top: -4px; }
+   「拡大して見る」は、図の説明の最後の行の高さの中央にそろえる（（行の高さ 23.8px − ボタン 32px）÷ 2 ≒ −4px） */
+.zoom-open { margin-left: auto; margin-bottom: -4px; }
 .zoom-open,
 .zoom-bar [data-act="in"] { --icon: var(--icon-zoom-in); }
 .zoom-bar [data-act="out"] { --icon: var(--icon-zoom-out); }
@@ -3113,7 +3116,7 @@ yomiyasu" data-shape="rectangle">
       </ul>
       <p data-i18n lang="ja">Mermaid の流れ図と状態遷移図は、主な流れの線がなるべく折れ曲がらないように配置する。</p>
       <p data-i18n lang="ja">業務の図は JSON から描き、Mermaid のクラス図・状態遷移図より多くを描ける。まとまりの枠・未決の印・担い手の色分け・状態の中の操作の行などである。線は重ならない道を選び、重なるときは描いたときに知らせる。</p>
-      <p data-i18n lang="ja">どの図も、図の説明の右の拡大のボタンで大きくできる。見本は <a href="#report-samples">3.2</a> にある。</p>
+      <p data-i18n lang="ja">どの図も、図の説明の右下の拡大のボタンで大きくできる。見本は <a href="#report-samples">3.2</a> にある。</p>
       <p data-i18n lang="en">The following seven types of diagrams can be drawn.</p>
       <ul data-i18n lang="en">
         <li>Mermaid diagrams (flowcharts, sequence diagrams, state diagrams, class diagrams, ER diagrams)</li>
@@ -3126,7 +3129,7 @@ yomiyasu" data-shape="rectangle">
       </ul>
       <p data-i18n lang="en">Mermaid flowcharts and state diagrams are laid out so that the lines of the main flow bend as little as possible.</p>
       <p data-i18n lang="en">Business diagrams are drawn from JSON and can show more than Mermaid class and state diagrams, such as grouping frames, marks for undecided items, colors by actor, and rows of operations inside a state. Lines take paths that do not overlap, and the script reports any overlap when it draws.</p>
-      <p data-i18n lang="en">Any diagram can be enlarged with the zoom button to the right of its caption. Samples are in <a href="#report-samples">3.2</a>.</p>
+      <p data-i18n lang="en">Any diagram can be enlarged with the zoom button at the bottom right of its caption. Samples are in <a href="#report-samples">3.2</a>.</p>
 
       <h3 id="report-features-charts"><span data-i18n lang="ja">3.1.2 グラフ</span><span data-i18n lang="en">3.1.2 Charts</span></h3>
       <p data-i18n lang="ja">棒グラフ・横棒グラフ・折れ線グラフ・積み上げ棒グラフ・ウォーターフォール・散布図を、JSON から描く。slide-html と同じスクリプトで描き、言いたいことの対象だけをキーカラーにする。見本は <a href="#report-samples">3.2</a> にある。</p>
@@ -7323,7 +7326,7 @@ yomiyasu" data-shape="rectangle">
           <thead><tr><th scope="col">コンポーネント</th><th scope="col">書き方</th><th scope="col">使うとき</th><th scope="col" class="nowrap">見本</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">図</th><td><code class="nowrap">.figure</code> ＋ <code class="nowrap">figcaption</code></td><td>図の下に「図1　〜」と、図が言っていることを書く</td><td class="nowrap">図1〜15</td></tr>
-            <tr><th scope="row" class="nowrap">図の拡大表示</th><td><span class="nowrap">スクリプトが作る</span></td><td>図の説明の右の拡大のボタン（虫めがねのアイコン）で、図を枠の中に大きく開く</td><td class="nowrap">—</td></tr>
+            <tr><th scope="row" class="nowrap">図の拡大表示</th><td><span class="nowrap">スクリプトが作る</span></td><td>図の説明の右下の拡大のボタン（虫めがねのアイコン）で、図を枠の中に大きく開く</td><td class="nowrap">—</td></tr>
             <tr><th scope="row" class="nowrap">横に送る図</th><td><code class="nowrap">.figure-scroll</code></td><td>本文より広い図を、縮めずに横に送って見せる（図を作るスクリプトが付ける）</td><td class="nowrap">—</td></tr>
             <tr><th scope="row" class="nowrap">AWS の構成図</th><td><code class="nowrap">svg.aws</code>（aws.mjs）</td><td>AWS のサービスのつながりと、アカウント・VPC の境目を描く</td><td class="nowrap">図3</td></tr>
             <tr><th scope="row" class="nowrap">判断の流れの図</th><td><code class="nowrap">svg.flow</code>（flow.mjs）</td><td>問いに「はい」「いいえ」で答えて行き先が決まる流れを描く</td><td class="nowrap">図1</td></tr>
@@ -7342,7 +7345,7 @@ yomiyasu" data-shape="rectangle">
           <thead><tr><th scope="col">Component</th><th scope="col">How to write</th><th scope="col">When to use</th><th scope="col" class="nowrap">Sample</th></tr></thead>
           <tbody>
             <tr><th scope="row" class="nowrap">Figure</th><td><code class="nowrap">.figure</code> + <code class="nowrap">figcaption</code></td><td>Below the figure, write "Figure 1" and what the figure says</td><td class="nowrap">Figures 1–15</td></tr>
-            <tr><th scope="row" class="nowrap">Enlarge</th><td><span class="nowrap">Made by the script</span></td><td>Open the figure enlarged in a frame with the zoom button (magnifier icon) to the right of its caption</td><td class="nowrap">—</td></tr>
+            <tr><th scope="row" class="nowrap">Enlarge</th><td><span class="nowrap">Made by the script</span></td><td>Open the figure enlarged in a frame with the zoom button (magnifier icon) at the bottom right of its caption</td><td class="nowrap">—</td></tr>
             <tr><th scope="row" class="nowrap">Horizontally scrolling figure</th><td><code class="nowrap">.figure-scroll</code></td><td>Show a figure wider than the body by scrolling it sideways instead of shrinking it (the scripts that make diagrams add it)</td><td class="nowrap">—</td></tr>
             <tr><th scope="row" class="nowrap">AWS architecture diagram</th><td><code class="nowrap">svg.aws</code> (aws.mjs)</td><td>Draws how AWS services connect and the boundaries of accounts and VPCs</td><td class="nowrap">Figure 3</td></tr>
             <tr><th scope="row" class="nowrap">Decision flow diagram</th><td><code class="nowrap">svg.flow</code> (flow.mjs)</td><td>Draws a flow where answering "Yes" or "No" to questions decides where you end up</td><td class="nowrap">Figure 1</td></tr>
@@ -7750,7 +7753,8 @@ yomiyasu" data-shape="rectangle">
       layer.replaceChildren(copy(src));
       place(layer.firstElementChild, naturalSize(src));
     }
-    title.textContent = fig.querySelector('figcaption')?.firstChild?.textContent?.trim() || i18n.pick('図', 'Figure');
+    const capText = fig.querySelector('figcaption .figcaption-text');
+    title.textContent = (capText && i18n.textIn(capText, i18n.lang)) || i18n.pick('図', 'Figure');
     dialog.showModal();
     sizeStage();
     fitNow();
@@ -7766,6 +7770,13 @@ yomiyasu" data-shape="rectangle">
     btn.addEventListener('click', () => open(fig));
     let cap = fig.querySelector('figcaption');
     if (!cap) { cap = document.createElement('figcaption'); fig.append(cap); }
+    // 説明の文を 1 つの要素に包む（文の中の code・a などが、ばらばらの並びの要素にならないように）
+    if (cap.firstChild && !cap.querySelector(':scope > .figcaption-text')) {
+      const text = document.createElement('span');
+      text.className = 'figcaption-text';
+      text.append(...cap.childNodes);
+      cap.append(text);
+    }
     cap.append(btn);
   }
 
