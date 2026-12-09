@@ -2341,10 +2341,38 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     --key-1000: oklch(87.65% 0.0547 92.17);
   }
 }
+:root[data-palette="purple"] {
+  --key-50: oklch(95.42% 0.0209 313.83);
+  --key-100: oklch(92.36% 0.0363 314.64);
+  --key-200: oklch(87.62% 0.0551 314.52);
+  --key-800: oklch(57.78% 0.1705 314.57);
+  --key-900: oklch(52.61% 0.1705 314.65);
+  --key-1000: oklch(45.16% 0.1365 314.6);
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root[data-palette="purple"]:not([data-theme="light"]) {
+    --key-50: oklch(27.58% 0.0811 314.21);
+    --key-100: oklch(32.46% 0.0981 314.51);
+    --key-200: oklch(41.78% 0.1333 315.16);
+    --key-800: oklch(68.9% 0.1504 314.45);
+    --key-900: oklch(78.5% 0.1293 314.84);
+    --key-1000: oklch(87.62% 0.0551 314.52);
+  }
+}
+@media screen {
+  :root[data-palette="purple"][data-theme="dark"] {
+    --key-50: oklch(27.58% 0.0811 314.21);
+    --key-100: oklch(32.46% 0.0981 314.51);
+    --key-200: oklch(41.78% 0.1333 315.16);
+    --key-800: oklch(68.9% 0.1504 314.45);
+    --key-900: oklch(78.5% 0.1293 314.84);
+    --key-1000: oklch(87.62% 0.0551 314.52);
+  }
+}
 /* ボタンの四角の色 */
-:root { --swatch-blue: oklch(38% 0.2449 264.21); --swatch-solid-gray: oklch(42.02% 0 0); --swatch-light-blue: oklch(46.06% 0.1573 256); --swatch-cyan: oklch(49.9% 0.0886 215.96); --swatch-green: oklch(41.47% 0.0918 156.27); --swatch-orange: oklch(51.24% 0.1556 41.68); --swatch-red: oklch(53.47% 0.2194 29.23); --swatch-magenta: oklch(55.75% 0.2299 353.49); --swatch-gold: oklch(52.62% 0.101 91.6); }
-@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --swatch-blue: oklch(78.46% 0.0989 267.55); --swatch-solid-gray: oklch(76.68% 0 0); --swatch-light-blue: oklch(84.17% 0.0872 240.87); --swatch-cyan: oklch(85.55% 0.0998 208.37); --swatch-green: oklch(75.76% 0.1056 159.07); --swatch-orange: oklch(80.2% 0.1282 52.59); --swatch-red: oklch(78.29% 0.1265 20.33); --swatch-magenta: oklch(78.56% 0.1297 353.21); --swatch-gold: oklch(78.43% 0.1295 90.72); } }
-@media screen { :root[data-theme="dark"] { --swatch-blue: oklch(78.46% 0.0989 267.55); --swatch-solid-gray: oklch(76.68% 0 0); --swatch-light-blue: oklch(84.17% 0.0872 240.87); --swatch-cyan: oklch(85.55% 0.0998 208.37); --swatch-green: oklch(75.76% 0.1056 159.07); --swatch-orange: oklch(80.2% 0.1282 52.59); --swatch-red: oklch(78.29% 0.1265 20.33); --swatch-magenta: oklch(78.56% 0.1297 353.21); --swatch-gold: oklch(78.43% 0.1295 90.72); } }
+:root { --swatch-blue: oklch(38% 0.2449 264.21); --swatch-solid-gray: oklch(42.02% 0 0); --swatch-light-blue: oklch(46.06% 0.1573 256); --swatch-cyan: oklch(49.9% 0.0886 215.96); --swatch-green: oklch(41.47% 0.0918 156.27); --swatch-orange: oklch(51.24% 0.1556 41.68); --swatch-red: oklch(53.47% 0.2194 29.23); --swatch-magenta: oklch(55.75% 0.2299 353.49); --swatch-gold: oklch(52.62% 0.101 91.6); --swatch-purple: oklch(52.61% 0.1705 314.65); }
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --swatch-blue: oklch(78.46% 0.0989 267.55); --swatch-solid-gray: oklch(76.68% 0 0); --swatch-light-blue: oklch(84.17% 0.0872 240.87); --swatch-cyan: oklch(85.55% 0.0998 208.37); --swatch-green: oklch(75.76% 0.1056 159.07); --swatch-orange: oklch(80.2% 0.1282 52.59); --swatch-red: oklch(78.29% 0.1265 20.33); --swatch-magenta: oklch(78.56% 0.1297 353.21); --swatch-gold: oklch(78.43% 0.1295 90.72); --swatch-purple: oklch(78.5% 0.1293 314.84); } }
+@media screen { :root[data-theme="dark"] { --swatch-blue: oklch(78.46% 0.0989 267.55); --swatch-solid-gray: oklch(76.68% 0 0); --swatch-light-blue: oklch(84.17% 0.0872 240.87); --swatch-cyan: oklch(85.55% 0.0998 208.37); --swatch-green: oklch(75.76% 0.1056 159.07); --swatch-orange: oklch(80.2% 0.1282 52.59); --swatch-red: oklch(78.29% 0.1265 20.33); --swatch-magenta: oklch(78.56% 0.1297 353.21); --swatch-gold: oklch(78.43% 0.1295 90.72); --swatch-purple: oklch(78.5% 0.1293 314.84); } }
 .palette-option[data-palette="blue"] { --swatch: var(--swatch-blue); }
 .palette-option[data-palette="solid-gray"] { --swatch: var(--swatch-solid-gray); }
 .palette-option[data-palette="light-blue"] { --swatch: var(--swatch-light-blue); }
@@ -2354,6 +2382,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 .palette-option[data-palette="red"] { --swatch: var(--swatch-red); }
 .palette-option[data-palette="magenta"] { --swatch: var(--swatch-magenta); }
 .palette-option[data-palette="gold"] { --swatch: var(--swatch-gold); }
+.palette-option[data-palette="purple"] { --swatch: var(--swatch-purple); }
 /* 「キーカラーを替える」のボタンは、ほかの切り替えのボタンと同じ、アイコンだけのボタン（report-html の .icon-button）にする。
    アイコン（パレットの形）は、report-html の ui-icons.css と同じ描き方（24×24・線の太さ 2）で、この資料だけに足したもの */
 .palette-toggle { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1.1.9-1.9 2-1.9h2a4 4 0 0 0 4-4c0-4.3-4-7.7-9-7.7z'/%3E%3Ccircle cx='7.5' cy='11.5' r='.6'/%3E%3Ccircle cx='10' cy='7.5' r='.6'/%3E%3Ccircle cx='14.5' cy='7.5' r='.6'/%3E%3Ccircle cx='17' cy='11' r='.6'/%3E%3C/svg%3E"); }
@@ -2389,7 +2418,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 .palette-swatch { flex: none; width: 12px; height: 12px; border-radius: 2px; background: var(--swatch); }
 @media print { .palette-toggle, .palette-panel { display: none; } }
 </style>
-<script>try { const p = localStorage.getItem('doc-skills:intro-palette'); if (["solid-gray","light-blue","cyan","green","orange","red","magenta","gold"].includes(p)) document.documentElement.dataset.palette = p; } catch (e) { /* 保存を読めない環境では標準の青で出す */ }</script>
+<script>try { const p = localStorage.getItem('doc-skills:intro-palette'); if (["solid-gray","light-blue","cyan","green","orange","red","magenta","gold","purple"].includes(p)) document.documentElement.dataset.palette = p; } catch (e) { /* 保存を読めない環境では標準の青で出す */ }</script>
 </head>
 <body>
 <div class="layout">
@@ -3016,8 +3045,8 @@ yomiyasu" data-shape="rectangle">
       <p data-i18n lang="en">Besides a single page, you can split sections into pages that you switch between, and switch between Japanese and English within one report. This report is split into pages by chapter and can be switched between Japanese and English.</p>
 
       <h3 id="report-features-colors-and-fonts"><span data-i18n lang="ja">3.1.5 配色と書体</span><span data-i18n lang="en">3.1.5 Colors and fonts</span></h3>
-      <p data-i18n lang="ja">読み手の画面が暗い配色なら、ダークモードで表示する。キーカラーは、標準の青のほか、デジタル庁のダッシュボードのガイドブックの7系統とマゼンタ・ゴールドの9つか、好きな1色から作ったカラーパレットに替えられる。書体は3つ（標準と、Gen Interface JP を使う2つ）から選べる。色の値は OKLCH で書く。</p>
-      <p data-i18n lang="en">If the reader's screen uses a dark color scheme, the report is shown in dark mode. Besides the default blue, the key color can be changed to one of nine palettes (the seven color families in the Digital Agency's dashboard guidebook, magenta, and gold), or to a palette made from any one color. You can choose from three fonts (the default and two that use Gen Interface JP). Color values are written in OKLCH.</p>
+      <p data-i18n lang="ja">読み手の画面が暗い配色なら、ダークモードで表示する。キーカラーは、標準の青のほか、デジタル庁のダッシュボードのガイドブックの7系統とマゼンタ・ゴールド・紫の10個か、好きな1色から作ったカラーパレットに替えられる。書体は3つ（標準と、Gen Interface JP を使う2つ）から選べる。色の値は OKLCH で書く。</p>
+      <p data-i18n lang="en">If the reader's screen uses a dark color scheme, the report is shown in dark mode. Besides the default blue, the key color can be changed to one of ten palettes (the seven color families in the Digital Agency's dashboard guidebook, magenta, gold, and purple), or to a palette made from any one color. You can choose from three fonts (the default and two that use Gen Interface JP). Color values are written in OKLCH.</p>
 
       <h3 id="report-features-title-band"><span data-i18n lang="ja">3.1.6 題名の帯</span><span data-i18n lang="en">3.1.6 Title band</span></h3>
       <p data-i18n lang="ja">資料の題名を、グレイングラデーション（淡い背景にぼかした色の玉を重ね、粒子の質感を乗せた帯）にできる。色はキーカラーから作るか、用意した10組から選ぶ。読み手の画面が暗い配色なら、暗い背景の帯になる。</p>
@@ -3060,8 +3089,8 @@ yomiyasu" data-shape="rectangle">
       <h3 id="report-features-sharing"><span data-i18n lang="ja">3.1.10 共有</span><span data-i18n lang="en">3.1.10 Sharing</span></h3>
       <p data-i18n lang="ja">頼めば、Claude の Artifact にしてリンクで共有できる。公開した直後は自分だけが見られ、見せる範囲は共有（Share）メニューで決める。</p>
       <p data-i18n lang="en">On request, the report can be shared by link as a Claude Artifact. Right after publishing, only you can see it. You decide who can see it from the Share menu.</p>
-      <p data-i18n lang="ja">この資料では目次の題名の下のパレットのボタン（キーカラーを替える）で、9つのカラーパレットの色を試せる。見た目は glass のまま、図とグラフのキーカラーで描いた所と、目次の上の光のにじみが替わる。目次の今の節の紺は、キーカラーを替えても変わらない。</p>
-      <p data-i18n lang="en">In this report, you can try the nine palettes with the palette button ("Change key color") under the contents title. The look stays glass, and the parts of diagrams and charts drawn in the key color change, as does the glow above the table of contents. The navy of the current section in the table of contents does not change with the key color.</p>
+      <p data-i18n lang="ja">この資料では目次の題名の下のパレットのボタン（キーカラーを替える）で、10個のカラーパレットの色を試せる。見た目は glass のまま、図とグラフのキーカラーで描いた所と、目次の上の光のにじみが替わる。目次の今の節の紺は、キーカラーを替えても変わらない。</p>
+      <p data-i18n lang="en">In this report, you can try the ten palettes with the palette button ("Change key color") under the contents title. The look stays glass, and the parts of diagrams and charts drawn in the key color change, as does the glow above the table of contents. The navy of the current section in the table of contents does not change with the key color.</p>
       <p data-i18n lang="ja">本文は writing の手順で Markdown に書いてから HTML にする。そのため、文章の決まりは writing と同じになる。</p>
       <p data-i18n lang="en">The body is written in Markdown following the writing steps and then turned into HTML. So the text follows the same rules as writing.</p>
 
@@ -10651,7 +10680,7 @@ yomiyasu" data-shape="rectangle">
   const i18n = window.docSkillsI18n;
   const KEY = 'doc-skills:intro-palette';
   const root = document.documentElement;
-  const NAMES = [["blue","青（標準）","Blue (default)"],["solid-gray","灰色","Gray"],["light-blue","薄い青","Light blue"],["cyan","シアン","Cyan"],["green","緑","Green"],["orange","オレンジ","Orange"],["red","赤","Red"],["magenta","マゼンタ","Magenta"],["gold","ゴールド","Gold"]];
+  const NAMES = [["blue","青（標準）","Blue (default)"],["solid-gray","灰色","Gray"],["light-blue","薄い青","Light blue"],["cyan","シアン","Cyan"],["green","緑","Green"],["orange","オレンジ","Orange"],["red","赤","Red"],["magenta","マゼンタ","Magenta"],["gold","ゴールド","Gold"],["purple","紫","Purple"]];
   const current = () => root.dataset.palette || 'blue';
 
   const toggle = document.createElement('button');
