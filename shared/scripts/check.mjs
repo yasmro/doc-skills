@@ -317,7 +317,7 @@ await cdp.send('DOM.enable');
 await cdp.send('CSS.enable');
 const fontsUsed = {};
 for (const [name, selector] of [
-  ['本文', '.summary p'],
+  ['本文', '.summary li'],
   ['見出し', 'h2'],
   ['表', 'table.data td'],
   ['手描きの図', '.figure svg text'],

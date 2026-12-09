@@ -868,7 +868,7 @@ dd { margin: 0 0 var(--sp-2) var(--sp-3); }
   font-weight: 700;
   color: var(--key-900);
 }
-.summary p {
+.summary ul {
   margin: 0;
   font-size: 18px;
   line-height: 1.7;
@@ -1969,7 +1969,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
       <div class="summary">
         <span class="summary-label"><span class="icon" data-icon="flag"><svg class="icon-svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false" fill="currentColor"><path d="M220-130v-650h311.46l18.23 84.46H780v338.08H553.62l-18.14-83.85H265.39V-130H220Zm280-438.92Zm92.69 166.07h141.92v-247.3H510.62l-18.24-84.46H265.39v247.92h309.07l18.23 83.84Z"/></svg></span>要点</span>
-        <p>社内ポータルの画面のうち 3 つが、表示に 3 秒以上かかっている。原因は、データベースへの問い合わせを表の行の数だけくり返していること。まとめて1回で取る案1で直し、<time datetime="2026-12-10">12月10日</time>のリリースに入れる。</p>
+        <ul>
+          <li>社内ポータルの画面のうち 3 つで、表示に 3 秒以上</li>
+          <li>原因は、データベースへの問い合わせを表の行の数だけくり返していること</li>
+          <li>まとめて1回で取る案1で修正し、<time datetime="2026-12-10">12月10日</time>のリリースに反映</li>
+        </ul>
       </div>
     </section>
 
