@@ -640,7 +640,7 @@ JSON に書くものは、次のとおり。
 
 ## アイコン（icons.mjs）
 
-要点・補足・注意のラベルの頭に置くアイコン。ラベルの文字を読む前に、どの囲みかを見分けやすくする。アイコンは Material Symbols（Google のアイコン。Outlined・太さ 300）から取り出した 172個で、使える名前は `node scripts/icons.mjs --list` で出る。名前とアイコンを並べた一覧のページは `examples/icons.html`。
+要点・補足・注意・エラー・成功・情報のラベルの頭に置くアイコン。ラベルの文字を読む前に、どの囲みかを見分けやすくする。アイコンは Material Symbols（Google のアイコン。Outlined・太さ 300）から取り出した 172個で、使える名前は `node scripts/icons.mjs --list` で出る。名前とアイコンを並べた一覧のページは `examples/icons.html`。
 
 HTML には、名前だけを書いた空の要素を置く。
 
@@ -657,15 +657,27 @@ HTML には、名前だけを書いた空の要素を置く。
   <span class="note-label"><span class="icon" data-icon="warning"></span>注意</span>
   <p>…</p>
 </div>
+<div class="note note-error">
+  <span class="note-label"><span class="icon" data-icon="error"></span>エラー</span>
+  <p>…</p>
+</div>
+<div class="note note-success">
+  <span class="note-label"><span class="icon" data-icon="check_circle"></span>成功</span>
+  <p>…</p>
+</div>
+<div class="note note-info">
+  <span class="note-label"><span class="icon" data-icon="info"></span>情報</span>
+  <p>…</p>
+</div>
 ```
 
 書いたら `node scripts/icons.mjs <HTML>` を実行する。空の要素の中に `<svg>` が入る。名前を直したら、もう一度実行する（前の `<svg>` は消して入れ直す）。
 
 決まり:
 
-- 置くのは、要点のラベル（`.summary-label`）と、補足と注意のラベル（`.note-label`）の頭だけ。要点には `flag`、補足には `info`、注意には `warning` を使う。優先度のバッジ（P0〜P2）・状態の表示・表・見出し・本文には置かない。
-- ラベルに付けるなら、資料の中のすべての要点・補足・注意に付ける。一部だけに付けない。
-- アイコンは必ず文字と組にする。アイコンだけで意味を伝えない。ラベルの「要点」「補足」「注意」の文字は消さない。
+- 置くのは、要点のラベル（`.summary-label`）と、補足・注意・エラー・成功・情報のラベル（`.note-label`）の頭だけ。要点には `flag`、補足と情報には `info`、注意には `warning`、エラーには `error`、成功には `check_circle` を使う。優先度のバッジ（P0〜P2）・状態の表示・表・見出し・本文には置かない。
+- ラベルに付けるなら、資料の中のすべての要点と `.note-label` に付ける。一部だけに付けない。
+- アイコンは必ず文字と組にする。アイコンだけで意味を伝えない。ラベルの「要点」「補足」「注意」「エラー」「成功」「情報」の文字は消さない。
 - ページを操作するボタン（本文の幅・配色・言語の切り替え、図の拡大、拡大の枠、コードのコピー）のアイコンは、ここの決まりの外にある。スクリプトが作るアイコンだけのボタンで、形は自分で描いたもの（`shared/css/ui-icons.css`）。本文に置くアイコンには使わない。
 - 見出しの飾りにしない。状態（完了・問題・注意）は、いままでどおり文字で書く。下の「読み上げへの配慮」の、記号や絵文字を使わない決まりは、アイコンを使っても変わらない。
 - 色は、隣の文字と同じになる（`fill="currentColor"`）。アイコンだけの色は付けない。大きさは 24px（template.html の `.icon`）。
