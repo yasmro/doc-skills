@@ -35,8 +35,8 @@
      - Report Puvi / Report Graphik / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Graphik、Graphik もなければ Inter
      - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
   --font-sans: 'Report Puvi', 'Report Graphik', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
-  /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  /* 等幅（コード）。Fira Code。Google Fonts から読み込む */
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
 }
 
 body {
