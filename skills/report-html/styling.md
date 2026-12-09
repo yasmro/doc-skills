@@ -39,7 +39,7 @@
 
 - 入れ方は SKILL.md の「5. HTML に流し込む」の 6。標準に戻すときは `gen` の代わりに `default` を渡す。
 - Zoho Puvi と Graphik は Web から読まない（手元の書体だけ。Graphik は macOS のフォントブックからダウンロードする書体）。どちらも手元にない人の画面では、標準は Inter（太字は 600）、gen-puvi は gen と同じ見た目になる。Artifact にしても Puvi と Graphik は埋め込まない。
-- 標準の太字は、Puvi と Graphik では 700 の登録に Semibold のファイルを入れ、Inter（可変フォント）では太さの範囲を 100〜600 にして 700 以上を 600 で描く。この指定は `shared/css/fonts-ja.css` にある（slide-html も同じ）。
+- 標準の太字は、Puvi と Graphik では 700 の登録に Semibold のファイルを入れ、Inter（可変フォント）では太字の範囲を 501〜600 にして 700 以上を 600 で描く。Inter の標準の太さ（400）は日本語より太く浮いて見えるので、細字の範囲を 100〜380 にして 380 で描く（500 も 380 になる）。この指定は `shared/css/fonts-ja.css` にある（slide-html も同じ）。
 - gen と gen-puvi は、jsDelivr の CSS を読み、使う字を含むファイルだけを読み込む。Artifact にするときは、使う字を含むファイルだけを埋め込む（`artifact.md`）。
 
 ## キーカラーを選ぶ
