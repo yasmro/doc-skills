@@ -2361,11 +2361,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       <h1 class="page-title" id="top-title"><span data-i18n lang="ja">doc-skills の紹介</span><span data-i18n lang="en">Introduction to doc-skills</span></h1>
       <ul class="meta" data-i18n lang="ja">
         <li><span class="meta-label">対象:</span> リポジトリ yasmro/doc-skills の main（2026-12-08 時点）</li>
-        <li><span class="meta-label">もとにしたもの:</span> マージ済みの PR 89 件（#1、#3〜#63、#65〜#78、#80〜#86、#88〜#92、#96）と、各スキルの README・SKILL.md。5章は、リポジトリ docs-share で試した結果（2026-12-06）も</li>
+        <li><span class="meta-label">もとにしたもの:</span> マージ済みの PR 98 件（#1、#3〜#63、#65〜#78、#80〜#86、#88〜#102）と、各スキルの README・SKILL.md。5章は、リポジトリ docs-share で試した結果（2026-12-06）も</li>
       </ul>
       <ul class="meta" data-i18n lang="en">
         <li><span class="meta-label">Scope:</span> The main branch of the yasmro/doc-skills repository (as of 2026-12-08)</li>
-        <li><span class="meta-label">Sources:</span> 89 merged PRs (#1, #3–#63, #65–#78, #80–#86, #88–#92, and #96) and the README and SKILL.md of each skill. Chapter 5 also uses the results of a trial on the docs-share repository (2026-12-06)</li>
+        <li><span class="meta-label">Sources:</span> 98 merged PRs (#1, #3–#63, #65–#78, #80–#86, and #88–#102) and the README and SKILL.md of each skill. Chapter 5 also uses the results of a trial on the docs-share repository (2026-12-06)</li>
       </ul>
 
       <div class="summary" data-i18n lang="ja">
@@ -2751,8 +2751,8 @@ yomiyasu" data-shape="rectangle">
       </ul>
 
       <h2 id="writing-rules"><span data-i18n lang="ja">2.2 主な決まり</span><span data-i18n lang="en">2.2 Main rules</span></h2>
-      <p data-i18n lang="ja">writing の決まりのうち、出来上がる文書の形を決めるものは次の7つである。</p>
-      <p data-i18n lang="en">Of the rules in writing, the following seven decide the shape of the finished document.</p>
+      <p data-i18n lang="ja">writing の決まりのうち、出来上がる文書の形を決めるものは次の8つである。</p>
+      <p data-i18n lang="en">Of the rules in writing, the following eight decide the shape of the finished document.</p>
       <div class="table-wrap" data-i18n lang="ja">
         <table class="data">
           <thead><tr><th scope="col">決まり</th><th scope="col">中身</th></tr></thead>
@@ -2762,6 +2762,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">技術文書の型</th><td>ADR・障害報告・PR の説明文・README を、読み手が最初に知りたいことから並べる</td></tr>
             <tr><th scope="row" class="nowrap">推敲の前後</th><td>否定と条件・数値・義務の強さ・主体・確かさ・識別子の6つが、推敲で変わっていないかを確かめる</td></tr>
             <tr><th scope="row" class="nowrap">用語</th><td>同じものは最後まで同じ語で呼び、造語や和語への言い換えではなく、読み手の分野で定着した用語（レコード・カラム・コンポーネントなど）を使う</td></tr>
+            <tr><th scope="row" class="nowrap">たとえ</th><td>「効く」「地図」のようなたとえやくだけた言い方で済ませず、何がどうなるか、何を指すかを書く</td></tr>
             <tr><th scope="row" class="nowrap">書かないもの</th><td>作業の経過・確かめた手順の細部・読み手が知っていることは書かず、見直しでは、消しても読み手の判断や作業が変わらない文を消す</td></tr>
             <tr><th scope="row" class="nowrap">分量の目安</th><td>利用者が長さを言わなければ、PR の説明文などの Markdown は500字（1分）、report-html は2,500字（5分）ほどにする</td></tr>
           </tbody>
@@ -2776,6 +2777,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">Technical document types</th><td>Order ADRs, incident reports, PR descriptions, and READMEs by what the reader wants to know first</td></tr>
             <tr><th scope="row" class="nowrap">Before and after polishing</th><td>Check that polishing did not change these six: negations and conditions, numbers, strength of obligation, actors, certainty, and identifiers</td></tr>
             <tr><th scope="row" class="nowrap">Terms</th><td>Call the same thing by the same word throughout, and use terms established in the reader's field (record, column, component, and so on) instead of coined words or native Japanese rewordings</td></tr>
+            <tr><th scope="row" class="nowrap">Figures of speech</th><td>Do not stop at figures of speech or casual jargon such as "kiku" (to work) or "chizu" (a map); write what happens or what is meant</td></tr>
             <tr><th scope="row" class="nowrap">What not to write</th><td>Leave out the course of the work, the details of the steps you checked, and what the reader already knows, and in the review, delete sentences whose removal would not change the reader's decisions or work</td></tr>
             <tr><th scope="row" class="nowrap">Length guideline</th><td>Unless the user states a length, aim for about 500 characters (1 minute) for Markdown such as PR descriptions and about 2,500 characters (5 minutes) for report-html</td></tr>
           </tbody>
