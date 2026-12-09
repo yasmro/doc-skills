@@ -6388,8 +6388,8 @@ yomiyasu" data-shape="rectangle">
       <p data-i18n lang="en">Cover and section slides can use a grain gradient. The default is a pale background, and a dark background is also available. The colors are made from the key color or picked from the same 10 sets as report-html.</p>
 
       <h3 id="slides-features-ground-rules"><span data-i18n lang="ja">4.1.3 グランドルール</span><span data-i18n lang="en">4.1.3 Ground rules</span></h3>
-      <p data-i18n lang="ja">1枚には、メッセージを1つだけ書く。色は黒と2色だけを使う（グレイングラデーションの表紙と章の区切りの背景は例外）。本文は 48px にし、小さくても 36px にする。AI が作りがちな形（見出しの頭の「論点4：」のような接頭辞、頭に 0 を付けた番号など）も避ける。</p>
-      <p data-i18n lang="en">Each slide carries only one message. Only black and two colors are used (the background of grain gradient cover and section slides is an exception). Body text is 48px, and never smaller than 36px. It also avoids patterns that AI tends to make (label prefixes at the start of a heading, such as "Point 4:", numbers with a leading 0, and so on).</p>
+      <p data-i18n lang="ja">1枚には、メッセージを1つだけ書く。色は黒と2色だけを使う（グレイングラデーションの表紙と章の区切りの背景と、注意・エラー・成功・情報の囲みの色は例外）。本文は 48px にし、小さくても 36px にする。AI が作りがちな形（見出しの頭の「論点4：」のような接頭辞、頭に 0 を付けた番号など）も避ける。</p>
+      <p data-i18n lang="en">Each slide carries only one message. Only black and two colors are used (the background of grain gradient cover and section slides and the colors of caution, error, success, and info boxes are exceptions). Body text is 48px, and never smaller than 36px. It also avoids patterns that AI tends to make (label prefixes at the start of a heading, such as "Point 4:", numbers with a leading 0, and so on).</p>
 
       <h3 id="slides-features-structure"><span data-i18n lang="ja">4.1.4 構成</span><span data-i18n lang="en">4.1.4 Structure</span></h3>
       <p data-i18n lang="ja">ピラミッドで組み、1枚ずつの見出しと型を並べた表（ストーリーボード）を見せてから作る。判断してもらう資料には、想定質問への答えを補足資料として付ける。</p>
@@ -6398,8 +6398,10 @@ yomiyasu" data-shape="rectangle">
       <h3 id="slides-features-types-and-charts"><span data-i18n lang="ja">4.1.5 型と図</span><span data-i18n lang="en">4.1.5 Types and charts</span></h3>
       <p data-i18n lang="ja">ワイヤーフレームの 83型から、目的に合う1枚の組み立て方を選べる。うち 45型は見本がある。</p>
       <p data-i18n lang="ja">グラフと、関係や流れの図は、スライドに書いたデータから描く。段組み・流れの見出しの上と、関係図・循環・ビジネスモデルのノードには、アイコン（Material Symbols から選んだ 172 個）を置ける。数字には増減のバッジを付けられ、1つの値を上限や目標と比べるときは目盛りのメーターを使う。構成図は LikeC4 でも描ける。スライドでは、箱を横1列に4つまで並べる。</p>
+      <p data-i18n lang="ja">補足の囲みは、report-html と同じ5種類（補足・注意・エラー・成功・情報）を使える。注意・エラー・成功・情報は黄・赤・緑・薄い青で、キーカラーやテーマを替えても色は変わらない。</p>
       <p data-i18n lang="en">You can choose how to compose a slide for your purpose from 83 wireframe types. 45 of them have samples.</p>
       <p data-i18n lang="en">Charts and relationship or flow diagrams are drawn from data written in the slide. Icons (172 picked from Material Symbols) can be placed above the headings of columns and flow steps, and on the nodes of relationship, cycle, and business model diagrams. Numbers can have change badges, and a meter with a scale compares one value against a limit or target. Architecture diagrams can also be drawn with LikeC4. On slides, place at most four boxes in one row.</p>
+      <p data-i18n lang="en">The same five boxes as report-html (note, caution, error, success, and info) are available. Caution, error, success, and info are yellow, red, green, and light blue, and their colors stay the same when you change the key color or theme.</p>
 
       <h3 id="slides-features-handouts"><span data-i18n lang="ja">4.1.6 配る資料</span><span data-i18n lang="en">4.1.6 Handouts</span></h3>
       <p data-i18n lang="ja">事前に配る資料は、文字を小さくした大きさで作れる。それでも、どの文字も 28px（14pt）より小さくしない。</p>
@@ -6441,6 +6443,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">キーカラーだけを替える</th><td>「キーカラーを緑にして」「デジタル庁のダッシュボードの色で」</td></tr>
             <tr><th scope="row">表紙をグラデーションにする</th><td>「表紙をグレイングラデーションにして」「neon の暗い背景で」</td></tr>
             <tr><th scope="row">項目にアイコンを付ける</th><td>「3つの段にアイコンを付けて」「関係図のノードにアイコンを入れて」</td></tr>
+            <tr><th scope="row">確かめた結果を囲みで示す</th><td>「確認の結果を、エラーと成功の囲みで見せて」</td></tr>
             <tr><th scope="row">ダッシュボードのように見せる</th><td>「glass のテーマで」「数字とメーターで見せて」</td></tr>
             <tr><th scope="row">構成図を LikeC4 で描く</th><td>「この構成を LikeC4 で1枚にして」</td></tr>
             <tr><th scope="row">既にあるスライドを直す</th><td>「このスライドの構成を直して」</td></tr>
@@ -6458,6 +6461,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">Change only the key color</th><td>"Make the key color green" / "Use the Digital Agency dashboard colors"</td></tr>
             <tr><th scope="row">Put the cover on a gradient</th><td>"Make the cover a grain gradient" / "Use neon with a dark background"</td></tr>
             <tr><th scope="row">Add icons to items</th><td>"Add icons to the three columns" / "Put icons on the nodes of the relationship diagram"</td></tr>
+            <tr><th scope="row">Show check results in boxes</th><td>"Show the check results in error and success boxes"</td></tr>
             <tr><th scope="row">Make it look like a dashboard</th><td>"Use the glass theme" / "Show it with numbers and meters"</td></tr>
             <tr><th scope="row">Draw an architecture diagram with LikeC4</th><td>"Put this structure on one slide with LikeC4"</td></tr>
             <tr><th scope="row">Fix existing slides</th><td>"Fix the structure of these slides"</td></tr>

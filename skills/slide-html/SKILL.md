@@ -42,7 +42,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 
 | ファイル | 中身 | 使う手順 |
 |---|---|---|
-| `template.html` | 見本のスライド（13枚）で、CSS・すべての型とコンポーネント・スライドを動かすスクリプトが入っている | 6 |
+| `template.html` | 見本のスライド（14枚）で、CSS・すべての型とコンポーネント・スライドを動かすスクリプトが入っている | 6 |
 | `themes/` | テーマ（`dads`・`navy-gold`・`soft-shadow`・`glass`・`dads-gen`・`dads-gen-puvi`） | 1・6 |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる（`<style id="theme">` の中身を差し替える） | 6 |
 | `scripts/apply-colors.mjs`・`apply-grain.mjs` | キーカラーだけを替える・表紙と章の区切りの背景をグレイングラデーションにする（`themes.md`） | 6 |
@@ -138,7 +138,7 @@ node scripts/likec4.mjs /tmp/slide-html-work/<資料>/model <ビューの id> "<
 
 - Mermaid の subgraph の見出しを日本語にするときは、英字の id を付けて `subgraph front [利用者の画面]` と書く。日本語の名前だけで書くと、2つ目からの subgraph の見出しが、1つ目の見出しと同じになる
 - 画面の説明は、写真を `.browser`（ブラウザの枠）に入れ、要点を吹き出し（`.callout`）で指す
-- 段組みの段・流れの手順・関係図などのノードに、アイコンを置くときは、`icons.md` を読む
+- 段組みの段・流れの手順・補足の囲みのラベル・関係図などのノードに、アイコンを置くときは、`icons.md` を読む
 
 ### 6. HTML に流し込む
 

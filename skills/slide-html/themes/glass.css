@@ -100,12 +100,14 @@ pre.code,
 .pyramid-level,
 .org-node,
 .layers > li,
-.stack > li {
+.stack > li,
+.note {
   border: 2px solid var(--glass-line);
   background: var(--glass-panel);
   box-shadow: var(--glass-shadow);
 }
-.tree-node, .pyramid-level, .org-node, .layers > li, .stack > li { box-shadow: var(--glass-shadow-sm); }
+.tree-node, .pyramid-level, .org-node, .layers > li, .stack > li, .note { box-shadow: var(--glass-shadow-sm); }
+/* 注意・エラー・成功・情報の囲みは、色の枠と背景を残す（template.html の .note.note-* が、すりガラスより先に効く） */
 .flow > li { background: var(--glass-panel); }
 
 /* 推奨と強める箱。キーカラーの枠に、斜線の模様を重ねる */

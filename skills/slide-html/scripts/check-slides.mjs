@@ -28,7 +28,7 @@
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
 //       * グレイングラデーション（apply-grain.mjs）の表紙と章の区切りで、文字の後ろの背景とのコントラスト比が 4.5:1 に届かない文字
 //         （文字を消して写した画像の明るさで測る。bg-contrast.mjs）。背景の色は「テーマの2色と違う系統の色」に数えない
-//   - 段組みの段（.col）と流れの手順（.flow > li）の外にあるアイコンは、問題にはせず「注意」として出す（終了コードは変えない）
+//   - 段組みの段（.col）・流れの手順（.flow > li）・補足の囲みのラベル（.note-label）の外にあるアイコンは、問題にはせず「注意」として出す（終了コードは変えない）
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
 //     Orca のように埋め込んだときに 16:9 で収まるか（presenter.png・overview.png・embedded.png）
 //   - 追加機能 controls（操作パネル）が入っていれば、ポインターを動かすと出るか、Next で進むかも試す（controls.png）
@@ -425,6 +425,8 @@ for (let i = 0; i < total; i++) {
     };
     for (const el of [slide, ...slide.querySelectorAll('*')]) {
       if (el.closest('.browser-body, .notes') || el.tagName === 'IMG') continue;
+      // 注意・エラー・成功・情報の囲みの色（黄・赤・緑・薄い青）は、グランドルールの「黒と2色」の例外にする（意味が説明なしで伝わる色のため）
+      if (el.closest('.note.note-warning, .note.note-error, .note.note-success, .note.note-info')) continue;
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
       const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
@@ -461,11 +463,11 @@ for (let i = 0; i < total; i++) {
   stats.push({ i: i + 1, chars: r.chars, steps: steps[i], holds: r.holds });
 }
 
-// アイコンの置き場所。置いてよいのは、段組みの段と流れの手順の、見出しの上だけ（図のノードのアイコンは chart.mjs が名前と組にして置く）
-const iconPlaces = await page.evaluate(findIconPlacement, ['.col > .icon', '.flow > li > .icon']);
+// アイコンの置き場所。置いてよいのは、段組みの段と流れの手順の見出しの上と、補足の囲みのラベルの頭だけ（図のノードのアイコンは chart.mjs が名前と組にして置く）
+const iconPlaces = await page.evaluate(findIconPlacement, ['.col > .icon', '.flow > li > .icon', '.note-label > .icon']);
 for (const t of iconPlaces.unpaired) problems.push(`アイコン: 文字と組になっていない（アイコンだけで意味を伝えない）: ${t}`);
 for (const t of iconPlaces.inHeading) problems.push(`アイコン: 見出しの中にある（見出しの飾りにしない）: ${t}`);
-for (const t of iconPlaces.outside) notices.push(`アイコン: 段組みの段（.col）と流れの手順（.flow > li）の外にある。要る場面かを見直す: ${t}`);
+for (const t of iconPlaces.outside) notices.push(`アイコン: 段組みの段（.col）・流れの手順（.flow > li）・補足の囲みのラベル（.note-label）の外にある。要る場面かを見直す: ${t}`);
 
 for (const [color, where] of offColors) problems.push(`色: テーマの2色と違う系統の色 ${color} が使われている（${where}）。色は黒とテーマの2色だけにする（How to Design Presentation）`);
 for (const [part, fonts] of Object.entries(fontsUsed)) {
