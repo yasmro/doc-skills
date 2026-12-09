@@ -35,6 +35,8 @@
     --yellow-1100: oklch(88.27% 0.1638 92.1); /* yellow-300。--yellow-50 の上で 10.0:1 */
     --green-50: oklch(27.95% 0.0495 157.61);
     --green-900: oklch(75.76% 0.1056 159.07); /* green-300。--green-50 の上で 6.9:1 */
+    --light-blue-50: oklch(27.08% 0.0595 255.42);
+    --light-blue-900: oklch(84.17% 0.0872 240.87); /* light-blue-300。--light-blue-50 の上で 9.4:1 */
     --purple-50: oklch(26.47% 0.081 296.91);
     --purple-800: oklch(79.25% 0.1293 303.73);   /* purple-300。--purple-50 の上で 7.8:1 */
     --link: oklch(78.46% 0.0989 267.55);         /* blue-300 */
@@ -78,6 +80,8 @@
     --yellow-1100: oklch(88.27% 0.1638 92.1); /* yellow-300。--yellow-50 の上で 10.0:1 */
     --green-50: oklch(27.95% 0.0495 157.61);
     --green-900: oklch(75.76% 0.1056 159.07); /* green-300。--green-50 の上で 6.9:1 */
+    --light-blue-50: oklch(27.08% 0.0595 255.42);
+    --light-blue-900: oklch(84.17% 0.0872 240.87); /* light-blue-300。--light-blue-50 の上で 9.4:1 */
     --purple-50: oklch(26.47% 0.081 296.91);
     --purple-800: oklch(79.25% 0.1293 303.73);   /* purple-300。--purple-50 の上で 7.8:1 */
     --link: oklch(78.46% 0.0989 267.55);         /* blue-300 */

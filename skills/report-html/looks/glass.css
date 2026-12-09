@@ -128,6 +128,11 @@
   .details[open] > summary { border-radius: 15px 15px 0 0; }
   /* 注意は、黄色の縁を 4 辺とも同じ 1px にする（「注意」のラベルとアイコンで、補足と見分ける） */
   .note-warning { border-left-width: 1px; box-shadow: 0 0 0 1px var(--yellow-1100), var(--glass-shadow-sm); }
+  /* エラー・成功・情報も、注意と同じく、色の縁を 4 辺とも同じ 1px にする */
+  .note-error, .note-success, .note-info { border-left-width: 1px; }
+  .note-error { box-shadow: 0 0 0 1px var(--red-1000), var(--glass-shadow-sm); }
+  .note-success { box-shadow: 0 0 0 1px var(--green-900), var(--glass-shadow-sm); }
+  .note-info { box-shadow: 0 0 0 1px var(--light-blue-900), var(--glass-shadow-sm); }
   @media (hover: hover) {
     .page-nav a:hover { border-color: transparent; box-shadow: 0 0 0 2px var(--key-900), var(--glass-shadow-sm); }
   }
