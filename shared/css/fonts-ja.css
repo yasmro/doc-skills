@@ -9,9 +9,9 @@
      jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
    - 太字（700）の英数字は Semibold の字形で出す。Puvi と Graphik は、700 の登録に Semibold のファイルを入れる。
      Inter は可変フォントなので、同じファイルを太さの範囲を分けて 2 回登録する。
-     細字は 100〜380。400（標準の太さ）を頼むと、範囲の上端の 380 で描かれる（Inter の 400 は、日本語の LINE Seed JP より太く浮いて見えるため）。
+     細字は 100〜360。400（標準の太さ）を頼むと、範囲の上端の 360 で描かれる（Inter の 400 は、日本語の LINE Seed JP より太く浮いて見えるため）。
      太字は 501〜600。700 以上を頼むと 600 で描かれる（見かけだけの太字にはならない）。
-     500 を頼んでも 380 になる（400〜500 を頼むと、まず 500 までの太さを探すため、500 を含む範囲を登録すると 400 もそちらで描かれる）
+     500 を頼んでも 360 になる（400〜500 を頼むと、まず 500 までの太さを探すため、500 を含む範囲を登録すると 400 もそちらで描かれる）
      日本語（LINE Seed JP）の太字は変えない
    - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
      110% だと大文字はそろうが、小文字が 4% ほど大きくなる
@@ -27,7 +27,7 @@
 @font-face { font-family: 'Report Graphik'; font-weight: 500; src: local('Graphik-Medium'), local('Graphik Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Graphik'; font-weight: 600; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Graphik'; font-weight: 700; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
-@font-face { font-family: 'Report Inter'; font-weight: 100 380; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 100 360; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Inter'; font-weight: 501 600; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 
 :root {
