@@ -29,7 +29,7 @@
 //   - 置き場所を自分で決めるときは、すべてのノードに "at": [行, 列]（1 から数える）を書く
 //   - 名前（label）は、日英を切り替える資料では {"ja": "…", "en": "…"} で書ける。「\n」で折り返す所を決められる
 import {
-  cli, escAttr, goodBreak, head, output, pathD, placeLabels, r1, routeLinks, shorten, spreadPorts, svgIdOf, text, textWidth, wrap,
+  cli, escAttr, head, output, pathD, placeLabels, r1, routeLinks, shorten, spreadPorts, svgIdOf, text, textWidth, wrap, wrapAsk,
 } from './diagram.mjs';
 
 // 行き着く先と線の色。文字と線は、組み合わせる背景（50）の上で 4.5:1 以上ある（tokens.css）
@@ -93,28 +93,10 @@ const ROW_GAP = 48; // 行の間（「はい」の名前と矢印の頭が入る
 const MARGIN = 20; // 図の外周
 const GAP = 1; // 線の端とノードの枠の間
 
-// 問いは、行の長さをそろえて折り返す（ひし形が横に広がりすぎないように）。
-// 同じ行の数になる折り返し方のうち、語の途中で切らないもの（goodBreak）を選び、その中で幅のいちばん狭いものにする
-function wrapAsk(label) {
-  const lines = wrap(label, FONT, false, ASK_MAX);
-  if (lines.length < 2 || label.includes('\n')) return lines;
-  const badBreaks = ls => ls.slice(1).filter((l, i) => !goodBreak(ls[i], l)).length;
-  let best = { lines, bad: badBreaks(lines) };
-  const total = textWidth(label.replace(/\s+/g, ''), FONT);
-  for (let m = Math.ceil(total / lines.length); m < ASK_MAX; m += 4) {
-    const even = wrap(label, FONT, false, m);
-    if (even.length > lines.length) continue;
-    const bad = badBreaks(even);
-    if (bad < best.bad || (bad === best.bad && Math.max(...even.map(l => textWidth(l, FONT))) < Math.max(...best.lines.map(l => textWidth(l, FONT))))) best = { lines: even, bad };
-    if (!bad) break;
-  }
-  return best.lines;
-}
-
 // --- ノードの大きさ ---
 for (const n of nodes) {
   const bold = n.kind === 'end';
-  n.lines = n.kind === 'decision' ? wrapAsk(n.label) : wrap(n.label, FONT, bold, TEXT_MAX);
+  n.lines = n.kind === 'decision' ? wrapAsk(n.label, FONT, ASK_MAX) : wrap(n.label, FONT, bold, TEXT_MAX);
   n.textW = Math.ceil(Math.max(...n.lines.map(l => textWidth(l, FONT, bold))));
   const th = n.lines.length * LH;
   if (n.kind === 'decision') {

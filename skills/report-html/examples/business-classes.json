@@ -1,0 +1,165 @@
+{
+  "groups": [
+    {
+      "id": "booking",
+      "label": "予約",
+      "members": [
+        "booking",
+        "regular",
+        "single"
+      ]
+    },
+    {
+      "id": "place",
+      "label": "場所",
+      "members": [
+        "room",
+        "equipment"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "employee",
+      "name": "社員",
+      "attrs": [
+        "社員番号",
+        "氏名",
+        "部署"
+      ],
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "booking",
+      "name": "予約",
+      "sub": "«abstract»",
+      "abstract": true,
+      "attrs": [
+        "予約番号",
+        "開始日時",
+        "終了日時",
+        "状態"
+      ],
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "regular",
+      "name": "定期予約",
+      "attrs": [
+        "繰り返しの規則"
+      ],
+      "at": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "single",
+      "name": "1 回限りの予約",
+      "at": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "room",
+      "name": "会議室",
+      "attrs": [
+        "名前",
+        "階",
+        "定員"
+      ],
+      "at": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "equipment",
+      "name": "設備",
+      "attrs": [
+        "名前",
+        "数"
+      ],
+      "at": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "usage",
+      "name": "利用の記録",
+      "state": "tbd",
+      "attrs": [
+        "使った時間",
+        "残し方は未決"
+      ],
+      "at": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": "hr",
+      "name": "人事システムの社員",
+      "state": "ref",
+      "at": [
+        1,
+        2
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "employee",
+      "to": "booking",
+      "fromMult": "1",
+      "toMult": "0..*",
+      "label": "申し込む"
+    },
+    {
+      "from": "regular",
+      "to": "booking",
+      "kind": "inheritance"
+    },
+    {
+      "from": "single",
+      "to": "booking",
+      "kind": "inheritance"
+    },
+    {
+      "from": "booking",
+      "to": "room",
+      "kind": "arrow",
+      "fromMult": "0..*",
+      "toMult": "1",
+      "label": "使う"
+    },
+    {
+      "from": "room",
+      "to": "equipment",
+      "kind": "aggregation",
+      "fromMult": "1",
+      "toMult": "0..*"
+    },
+    {
+      "from": "booking",
+      "to": "usage",
+      "fromMult": "1",
+      "toMult": "0..1",
+      "tbd": true
+    },
+    {
+      "from": "employee",
+      "to": "hr",
+      "kind": "dependency",
+      "label": "調べる"
+    }
+  ]
+}

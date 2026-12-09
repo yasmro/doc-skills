@@ -1,0 +1,17 @@
+{
+  "direction": "LR",
+  "states": [
+    { "id": "init", "kind": "start" },
+    { "id": "list", "label": "予約の一覧", "actions": ["日付で絞る / 絞った一覧を表示", "並べ替える / 並べ替えた一覧を表示"] },
+    { "id": "form", "label": "予約の入力", "actions": ["会議室を選ぶ / 空き時間を表示"] },
+    { "id": "detail", "label": "予約の詳細", "state": "tbd", "actions": ["参加者を足す / 参加者の一覧に反映"] },
+    { "id": "done", "kind": "end" }
+  ],
+  "transitions": [
+    { "from": "init", "to": "list" },
+    { "from": "list", "to": "form", "label": "「予約する」を押す", "result": "入力の画面を表示" },
+    { "from": "list", "to": "detail", "label": "行を選ぶ", "result": "詳細を表示" },
+    { "from": "form", "to": "list", "label": "登録する", "result": "一覧に反映", "kind": "return" },
+    { "from": "detail", "to": "done", "label": "予約を取り消す" }
+  ]
+}

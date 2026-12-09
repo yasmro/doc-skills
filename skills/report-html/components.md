@@ -68,7 +68,7 @@ LikeC4 の動的ビューに `variant sequence` を書くと、likec4.mjs がシ
 
 ### 横に送る図（`.figure-scroll`）
 
-Mermaid の図と、JSON・LikeC4 のモデルから描く図を包む。本文より広い図は縮めずに横に送る（mermaid.mjs・aws.mjs・flow.mjs・timeline.mjs・graph.mjs・likec4.mjs が付ける）。
+Mermaid の図と、JSON・LikeC4 のモデルから描く図を包む。本文より広い図は縮めずに横に送る（mermaid.mjs・aws.mjs・flow.mjs・timeline.mjs・classes.mjs・swimlane.mjs・states.mjs・graph.mjs・likec4.mjs が付ける）。
 
 ### AWS の構成図（`svg.aws`・aws.mjs が作る）
 
@@ -81,6 +81,10 @@ AWS 公式のアイコンで、サービスのつながりと、アカウント�
 ### 時間の流れの図（`svg.timeline`・timeline.mjs が作る）
 
 上に時間の軸を置き、行ごとに期間の帯と時点の印を並べる。軸は時刻・日付・数のどれでもよい。書き方は `svg-guidelines.md` の「時間の流れの図」。
+
+### 業務の図（`svg.classes`・`svg.swimlane`・`svg.states`。classes.mjs・swimlane.mjs・states.mjs が作る）
+
+クラス図（業務で扱うものの関係。まとまりの枠・多重度・継承・集約・未決の印）、スイムレーン（担い手ごとの行に、作業・分岐・始点・終点・差し戻しの点線）、状態遷移図（状態の箱の中の「操作 / 結果」の行と、遷移の名前）。線は直角に折れ、重ならない道を選ぶ。書き方は `svg-guidelines.md` の「業務の図 3 種」。
 
 ### グラフ（`svg.graph`・graph.mjs が作る）
 

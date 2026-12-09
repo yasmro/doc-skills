@@ -161,7 +161,7 @@ doc-skills/
 │   │   ├── tokens.css   … 色・背景・余白（言語に依らない）
 │   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
-│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通のモジュール）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・grain.mjs と apply-grain.mjs（グレイングラデーション）・bg-contrast.mjs（画像の上の文字のコントラスト比）・theme-lib.mjs（色の計算）
+│   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・classes.mjs・swimlane.mjs・states.mjs（業務の図 3 種。クラス図・スイムレーン・状態遷移図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通のモジュール）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・grain.mjs と apply-grain.mjs（グレイングラデーション）・bg-contrast.mjs（画像の上の文字のコントラスト比）・theme-lib.mjs（色の計算）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
 ├── skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）

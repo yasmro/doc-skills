@@ -5,7 +5,7 @@ description: 調査レポート・報告資料・トリアージ表・設計の�
 
 # report-html
 
-資料を、決まったデザインの HTML 1ファイルに起こすスキル。文章は日本語のスキルで整え、図は Mermaid・JSON から描く図（AWS の構成図・判断の流れ・時間の流れ・グラフ）・LikeC4 のモデル・手描きの SVG で描き、最後に画像にして見た目を確かめる。
+資料を、決まったデザインの HTML 1ファイルに起こすスキル。文章は日本語のスキルで整え、図は Mermaid・JSON から描く図（AWS の構成図・判断の流れ・時間の流れ・業務の図・グラフ）・LikeC4 のモデル・手描きの SVG で描き、最後に画像にして見た目を確かめる。
 
 このスキルのフォルダ（この SKILL.md があるフォルダ。以下「スキルのフォルダ」）にあるもの。置き場所はマシンごとに違ってよい（README.md の「Claude Code で使う」）。全部のファイルの一覧は、README.md の「ファイル」にある。
 
@@ -27,7 +27,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 | ファイル | 中身 | 使う手順 |
 |---|---|---|
 | `template.html` | 毎回これをコピーして使う見本のページ（CSS と、すべてのコンポーネントが入っている） | 5 |
-| `scripts/mermaid.mjs`・`seq.mjs`・`aws.mjs`・`flow.mjs`・`timeline.mjs`・`likec4.mjs`・`graph.mjs` | 図の元（Mermaid・JSON・LikeC4 のモデル）から、HTML に貼れる `<svg>` を作る | 4 |
+| `scripts/mermaid.mjs`・`seq.mjs`・`aws.mjs`・`flow.mjs`・`timeline.mjs`・`classes.mjs`・`swimlane.mjs`・`states.mjs`・`likec4.mjs`・`graph.mjs` | 図の元（Mermaid・JSON・LikeC4 のモデル）から、HTML に貼れる `<svg>` を作る | 4 |
 | `scripts/code-colors.mjs` | HTML の中のコードに、言語の文法どおりの色を付ける | 5 |
 | `scripts/icons.mjs` | HTML の中のアイコンの置き場所に、Material Symbols の `<svg>` を入れる | 5 |
 | `scripts/apply-look.mjs`・`apply-fonts.mjs`・`apply-colors.mjs`・`apply-grain.mjs` | 見た目・書体・キーカラー・題名の帯の背景を差し替える | 5（`styling.md`） |
@@ -81,6 +81,9 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 - システムの構成（使う人・外のシステム・中のコンポーネントと、そのつながり）→ 今までの描き方（Mermaid・aws.mjs）か LikeC4（`scripts/likec4.mjs`。モデルを `.c4` で書く）。利用者がどちらとも言っていなければ、`svg-guidelines.md` の「構成図の描き方を選ぶ」の表で違いを示し、どちらで描くかを聞く
 - 問いに「はい」「いいえ」で答えると行き先が決まる判断 → 判断の流れの図（`scripts/flow.mjs`。ノードと線を JSON で書く）
 - いつ何が起きるか（待ち時間・障害の経過・予定）→ 時間の流れの図（`scripts/timeline.mjs`。行と出来事を JSON で書く）
+- 業務で扱うものの関係（名前・属性・多重度・継承・集約。まとまりの枠・未決の印が要るもの）→ クラス図（`scripts/classes.mjs`。クラスと関係を JSON で書く）。名前・属性・線だけでよいなら Mermaid の classDiagram
+- 担い手ごとの業務の流れ（誰が何をして、どこで分かれ、どこで差し戻すか。人・AI・システムを色で分ける）→ スイムレーン（`scripts/swimlane.mjs`。担い手・ノード・線を JSON で書く）
+- 画面の移り変わり（状態の箱の中に「操作 / 結果」の行を書くもの）→ 状態遷移図（`scripts/states.mjs`。状態と遷移を JSON で書く）。状態が名前だけなら Mermaid の stateDiagram
 - 数の大きさ・推移・構成・増減の内訳・2つの値の関係 → グラフ（`scripts/graph.mjs`。データを JSON で書く。強調する項目だけをキーカラーにし、凡例を使わず名前と値を直接書く）
 
 ### 5. HTML に流し込む
@@ -177,7 +180,7 @@ node scripts/check.mjs <出力した HTML>
 報告は短く、次のものだけ書く。
 
 - 出力したファイルのパス
-- 図の作り方（Mermaid・AWS の構成図・LikeC4 の構成図・判断の流れ・時間の流れ・グラフ・手描き）と、その数
+- 図の作り方（Mermaid・AWS の構成図・LikeC4 の構成図・判断の流れ・時間の流れ・クラス図・スイムレーン・状態遷移図・グラフ・手描き）と、その数
 - 標準と違う見た目・書体・キーカラー・グレイングラデーションを入れたなら、その名前
 - 6 で見つけて直したこと（なければ「なし」）
 - Artifact にしたなら、その URL と公開先の組織（`orgName`）。見せる範囲は、ページの共有（Share）メニューで決めること

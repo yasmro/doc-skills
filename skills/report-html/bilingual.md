@@ -15,7 +15,7 @@
 7. 図は、言語ごとに作って並べる。
    - Mermaid: 日本語と英語の `.mmd` を別の名前で書き（`flow.mmd` と `flow-en.mmd`。名前から図の id を作るので重ねない）、英語は `node scripts/mermaid.mjs flow-en.mmd "<英語の代替テキスト>" --lang en` で作る。`<figure>` ごと言語ごとに並べ、2 のとおり `data-i18n` と `lang` を付ける。
    - やり取りの図: `node scripts/seq.mjs <場面.mmd> --lang ja` と `--lang en` で 1回ずつ作る。外側の `<div class="seq">` に `data-i18n` と `lang` が付く。
-   - JSON から描く図（AWS の構成図・判断の流れ・時間の流れ・グラフ）: 名前を `{"ja": "…", "en": "…"}` で書いた 1つの JSON から、`node scripts/aws.mjs <図.json> "<代替テキスト>"`（`flow.mjs`・`timeline.mjs`・`graph.mjs` も同じ）と `--lang en` で 1回ずつ作る。構成図の凡例とバッジも英語になる。`<figure>` ごと言語ごとに並べる。
+   - JSON から描く図（AWS の構成図・判断の流れ・時間の流れ・クラス図・スイムレーン・状態遷移図・グラフ）: 名前を `{"ja": "…", "en": "…"}` で書いた 1つの JSON から、`node scripts/aws.mjs <図.json> "<代替テキスト>"`（`flow.mjs`・`timeline.mjs`・`classes.mjs`・`swimlane.mjs`・`states.mjs`・`graph.mjs` も同じ）と `--lang en` で 1回ずつ作る。構成図の凡例とバッジも英語になる。`<figure>` ごと言語ごとに並べる。
    - 手描きの SVG: 言語ごとに描き、`<figure>` ごと並べる。英語は日本語と文字の幅が違うので、箱の大きさも描き直す。
 
 英語の文の書き方:

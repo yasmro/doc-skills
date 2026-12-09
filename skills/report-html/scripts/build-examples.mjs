@@ -12,10 +12,12 @@
 //     要素の見本だけは、暗い背景（--dark）の examples/elements-grain-key-dark.html も書き出す
 //   - グレイングラデーションの一覧のページ examples/grain.html も作る（key と用意した 10 組の題名の帯を、淡い背景で並べる。暗い配色では暗い帯になる）
 //   - template.html を直したら、これを実行して見本を作り直し、check.mjs で崩れていないかを確かめる
+//   - 本文の中の「<!-- @figure <スクリプト> <入力.json> "<代替テキスト>" -->」は、そのスクリプトの出力（図）に差し替える（examples/business-sample.body.html の、業務の図 3 種）。
+//     business-sample は、図の見本だけなので、書体・見た目・カラーパレットごとの組は作らない
 //   - 見本の Mermaid の図を描き直すときは、examples/<名前>.mmd を mermaid.mjs にかけ、本文の <div class="figure-scroll"> を差し替える
 //   - 本文のアイコンの置き場所（<span class="icon" data-icon="…">）には、icons.mjs でアイコンを入れる（本文の .body.html は空のまま）
 //   - 使えるアイコンを並べた一覧のページ examples/icons.html も作る（icons.mjs --catalog）
-import { execFileSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -37,12 +39,26 @@ const tail = template.slice(end + endMark.length);
 
 const dir = join(root, 'examples');
 for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
-  const body = readFileSync(join(dir, f), 'utf8').replace(/^<!--.*?-->\n/s, '');
+  const body = readFileSync(join(dir, f), 'utf8').replace(/^<!--.*?-->\n/s, '').replace(/<!-- @figure (\S+) (\S+) "([^"]*)" -->/g, (_, script, json, alt) => {
+    const r = spawnSync(process.execPath, [join(root, 'scripts', script), join(dir, json), alt], { encoding: 'utf8' });
+    if (r.status !== 0) {
+      console.error(`${f}: ${script} ${json} が失敗した:\n${r.stderr}`);
+      process.exit(1);
+    }
+    // 幅の知らせ（横に送って見る図）以外の知らせは、配置に無理があるということなので、止める
+    const problems = r.stderr.split('\n').filter(l => l && !/^この図は幅|^figcaption に|^作業の名前を短く|^クラスの属性を減らす|^状態の行を減らす/.test(l));
+    if (problems.length) {
+      console.error(`${f}: ${script} ${json} の配置に無理がある:\n${problems.join('\n')}`);
+      process.exit(1);
+    }
+    return r.stdout.trimEnd();
+  });
   const title = body.match(/<h1[^>]*>\s*([^<]+?)\s*</)?.[1] ?? '見本';
   const out = join(dir, f.replace(/\.body\.html$/, '.html'));
   writeFileSync(out, head.replace(/<title>.*?<\/title>/, `<title>${title}（見本）</title>`) + body.trim() + tail);
   execFileSync(process.execPath, [join(root, 'scripts/icons.mjs'), out], { stdio: 'pipe' });
   console.log(out);
+  if (f === 'business-sample.body.html') continue; // 図の見本だけ。ほかの組は作らない
   // 書体（fonts/<書体>.css）ごとに、その書体を入れた examples/<名前>-<書体>.html も作る
   for (const font of readdirSync(join(root, 'fonts')).filter(x => x.endsWith('.css')).map(x => x.replace(/\.css$/, ''))) {
     const fontOut = out.replace(/\.html$/, `-${font}.html`);
