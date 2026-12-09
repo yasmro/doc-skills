@@ -34,6 +34,37 @@ report-html の手順 5 で HTML に流し込むときに読む。コンポー�
 
 `<li><label><input type="checkbox" disabled> 項目</label></li>`。済んだ項目は `checked` を付ける。
 
+### 未決論点（`.decisions` ＞ `fieldset.decision`）
+
+読み手に決めてほしい問いを並べ、答えを資料の中で入れてもらう。読み手は答えを入れたあと、「答えをコピー」で Markdown にしてチャットなどに貼って返す。読むだけの一覧なら、チェックリストか表にする。
+
+1つの問いを `fieldset.decision` にし、`.decisions` でまとめる。中身は次の順に置く。
+
+- 問い（`<legend>`）: 決めてほしいことを、それだけで意味がわかる短い文で書く。
+- 説明（`<p class="decision-desc">`、なくてもよい）: 答えで何が変わるかを1〜2文で書く。
+- 選択肢（`.decision-options` ＞ `label.decision-option`）: `<input>` と `<span class="decision-option-text">` を入れる。1つだけ選ぶ問いは `type="radio"`、いくつでも選ぶ問いは `type="checkbox"` にする。選択肢の影響や費用は、`.decision-option-text` の中の `<small>` に書く。推奨する選択肢には `<span class="decision-badge">推奨</span>` を付ける。
+- 自由に書く欄（`label.decision-field`）: `<span>` に欄の名前を書き、複数行なら `<textarea>`、1行なら `<input type="text">` を置く。選択肢と一緒に「理由・条件」を聞くときにも使う。
+
+```html
+<div class="decisions" data-decisions="cache-review">
+  <fieldset class="decision">
+    <legend>部署の一覧のキャッシュを、いつ作り直すか</legend>
+    <p class="decision-desc">画面に出るまでの時間と、負荷が変わる。</p>
+    <div class="decision-options">
+      <label class="decision-option"><input type="radio" name="cache-refresh" value="hourly"><span class="decision-option-text">1 時間ごと<small>最長 1 時間遅れて出る</small></span><span class="decision-badge">推奨</span></label>
+      <label class="decision-option"><input type="radio" name="cache-refresh" value="on-change"><span class="decision-option-text">部署を変えたとき</span></label>
+    </div>
+    <label class="decision-field"><span>理由・条件</span><textarea name="cache-refresh-note" rows="3"></textarea></label>
+  </fieldset>
+</div>
+```
+
+欄には必ず `name` を付ける。ラジオボタンは、同じ問いの選択肢に同じ `name` を付け、問いごとに `name` を変える。`value` には、選択肢を区別する短い英字を書く。
+
+入れた答えは、ブラウザに覚え、開き直すと元に戻る。覚える場所の名前は、`.decisions` の `data-decisions` と欄の `name` で決まる。同じ URL で資料を作り直すときは、問いを替えたら `data-decisions` も替える（前の答えが残らないように）。ブラウザに覚えられない環境では、開いている間だけ残る。
+
+`.decisions` の最後には、スクリプトが答えた数（「3件のうち2件に答えた」）と「答えをコピー」のボタンを置く。コピーする Markdown は、問いごとに「選んだ答え」と自由に書く欄の文を並べ、答えていない問いは「（未回答）」と書く。選択肢の `<small>` と「推奨」のラベルは、コピーする文に入れない。印刷では、ボタンの並びを出さない。
+
 ### 見出しのリンク（スクリプトが作る）
 
 節の題名・h2・h3 の左の余白に「#」が付く。マウスを乗せたときとキーボードで選んだときに出て、マウスのない画面では常に出る。押すとその見出しへ移る。
