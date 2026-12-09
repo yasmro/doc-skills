@@ -10,7 +10,7 @@
         <li><a href="#bg"><span class="nav-name">1. 背景</span><span class="nav-status">h2〜h6・文中の要素</span></a></li>
         <li><a href="#found"><span class="nav-name">2. わかったこと</span><span class="nav-status">表・数字・メーター・補足・注意</span></a></li>
         <li><a href="#fix"><span class="nav-name">3. 直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
-        <li><a href="#next"><span class="nav-name">4. 次にやること</span><span class="nav-status">チェックリスト</span></a></li>
+        <li><a href="#next"><span class="nav-name">4. 次にやること</span><span class="nav-status">チェックリスト・未決論点</span></a></li>
       </ul>
     </div>
   </nav>
@@ -566,6 +566,33 @@
         <li><label><input type="checkbox" disabled> 設定ページの部署の一覧をキャッシュする</label></li>
         <li><label><input type="checkbox" disabled> リリースの翌日に、表示の時間を測り直す</label></li>
       </ul>
+
+      <h3 id="next-decisions">決めてほしいこと</h3>
+      <div class="decisions" data-decisions="elements-sample">
+        <fieldset class="decision">
+          <legend>部署の一覧のキャッシュを、いつ作り直すか</legend>
+          <p class="decision-desc">画面に出るまでの時間と、負荷が変わる。</p>
+          <div class="decision-options">
+            <label class="decision-option"><input type="radio" name="cache-refresh" value="hourly"><span class="decision-option-text">1 時間ごと（いまのまま）<small>部署の変更は、最長 1 時間遅れて出る</small></span><span class="decision-badge">推奨</span></label>
+            <label class="decision-option"><input type="radio" name="cache-refresh" value="on-change"><span class="decision-option-text">部署を変えたとき<small>すぐ出る。作業が 3 日増える</small></span></label>
+            <label class="decision-option"><input type="radio" name="cache-refresh" value="daily"><span class="decision-option-text">毎朝 6 時<small>最長 1 日遅れる</small></span></label>
+          </div>
+          <label class="decision-field"><span>理由・条件</span><textarea name="cache-refresh-note" rows="3" placeholder="選んだ理由や、条件があれば"></textarea></label>
+        </fieldset>
+        <fieldset class="decision">
+          <legend>リリースの翌日に、表示の時間を測り直すページ</legend>
+          <p class="decision-desc">いくつ選んでもよい。1 ページにつき 30 分かかる。</p>
+          <div class="decision-options">
+            <label class="decision-option"><input type="checkbox" name="remeasure" value="list" checked><span class="decision-option-text">一覧ページ</span><span class="decision-badge">推奨</span></label>
+            <label class="decision-option"><input type="checkbox" name="remeasure" value="search"><span class="decision-option-text">検索ページ</span></label>
+            <label class="decision-option"><input type="checkbox" name="remeasure" value="settings"><span class="decision-option-text">設定ページ</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="decision">
+          <legend>リリースを知らせる相手</legend>
+          <label class="decision-field"><span>Slack のチャンネル</span><input type="text" name="notify-channel" placeholder="#portal"></label>
+        </fieldset>
+      </div>
 
       <h3 id="next-contact">問い合わせ先</h3>
       <address>

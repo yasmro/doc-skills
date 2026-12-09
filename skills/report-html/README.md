@@ -99,7 +99,7 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 3. リポジトリの直下で `node scripts/import-aws-icons.mjs <展開したフォルダ> <パッケージの日付（例: 01302026）>` を実行する。`shared/scripts/aws-icons.mjs` が作り直される（手では直さない）
 4. `npm run build` で各スキルに写す
 
-`examples/elements.html` は h1〜h6・表・図・やり取りの図・開閉・チェックリストなど全部の要素を使った見本。直したところ以外が崩れていないかを、ここで見る。
+`examples/elements.html` は h1〜h6・表・図・やり取りの図・開閉・チェックリスト・未決論点など全部の要素を使った見本。直したところ以外が崩れていないかを、ここで見る。
 
 ## ファイル
 
@@ -160,4 +160,4 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。作るときだけ使い、ページには入れない |
 | entities | BSD-2-Clause | npm で入れる。作るときだけ使い、ページには入れない |
-| Inter・LINE Seed JP・Fira Mono・Fira Code・Gen Interface JP | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter と、書体を gen・gen-puvi にしたときは Gen Interface JP（使う字を含むファイルだけ）を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |
+| Inter・LINE Seed JP・Fira Code・Gen Interface JP | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter と、書体を gen・gen-puvi にしたときは Gen Interface JP（使う字を含むファイルだけ）を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

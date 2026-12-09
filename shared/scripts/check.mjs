@@ -13,6 +13,7 @@
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
 //       * 比べる相手（.kpi-compare）のない数字（.kpi）。上限・目標の印（.meter-target）か、値・範囲（--value・--max）のないメーター（.meters）
+//       * 未決論点（.decisions）の書き忘れ: 問い（legend）のない枠・name のない欄・2 つの問いにまたがるラジオボタンの name
 //       * 目次の見出しの一覧（.nav-sub）で、読んでいる見出しが強調されない（見出しへ移って試す）
 //       * 目次の決まり（components.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
 //       * グレイングラデーション（apply-grain.mjs）の題名の帯で、文字の後ろの背景とのコントラスト比が 4.5:1 に届かない文字（画像の明るさで測る）
@@ -448,6 +449,25 @@ const compares = await page.evaluate(() => {
 for (const t of compares.kpi) problems.push(`数字に比べる相手がない（.kpi-compare に前の値・目標などを書く）: 「${t}」`);
 for (const t of compares.meter) problems.push(`メーターに比べる相手がない（.meter-target の中に上限・目標の名前と値を書き、--target に位置を書く）: 「${t}」`);
 for (const t of compares.range) problems.push(`メーターの値か範囲がない（.meters の --max と、各行の --value を書く）: 「${t}」`);
+// 未決論点（.decisions）。答えを覚える・コピーするのに、問い（legend）と欄の name が要る（components.md の「未決論点」）
+const decisions = await page.evaluate(() => {
+  const label = el => (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+  const qs = [...document.querySelectorAll('.decisions fieldset.decision')];
+  const owner = {};
+  const shared = new Set();
+  for (const q of qs) for (const r of q.querySelectorAll('input[type="radio"][name]')) {
+    if (owner[r.name] && owner[r.name] !== q) shared.add(r.name);
+    owner[r.name] = q;
+  }
+  return {
+    noLegend: qs.filter(q => !q.querySelector(':scope > legend')?.textContent.trim()).map(label),
+    noName: [...document.querySelectorAll('.decisions :is(input, textarea)')].filter(el => !el.name).map(el => label(el.closest('label') ?? el.closest('fieldset') ?? el)),
+    shared: [...shared],
+  };
+});
+for (const t of decisions.noLegend) problems.push(`未決論点の問いがない（fieldset.decision の最初に <legend> で問いを書く）: 「${t}」`);
+for (const t of decisions.noName) problems.push(`未決論点の欄に name がない（答えを覚えられない。欄ごとに name を付ける）: 「${t}」`);
+for (const n of decisions.shared) problems.push(`未決論点の 2 つ以上の問いで、ラジオボタンの name が同じ（1 つしか選べなくなる。問いごとに name を変える）: ${n}`);
 
 // 目次の決まり（components.md の「目次の決まり」）。目次があるときだけ調べる
 const toc = await page.evaluate(() => {

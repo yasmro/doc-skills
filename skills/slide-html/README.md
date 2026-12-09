@@ -123,4 +123,4 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | entities | BSD-2-Clause | npm で入れる。組み立てのときだけ使い、スライドには入れない |
 | Material Symbols（npm の `@material-symbols/svg-300` 0.49.0） | Apache-2.0（Google LLC） | 資料でよく使うものだけを `scripts/icons-data.mjs` に入れ、使ったアイコンの SVG だけをスライドに埋め込む。アイコンを入れたスライドには、ライセンスの全文をコメントで入れる |
 | @shikijs/magic-move（Copyright (c) 2021 Pine Wu、Copyright (c) 2023 Anthony Fu） | MIT | npm で入れる。描く部分（renderer.mjs・style.css）だけを、追加機能を入れたスライドに埋め込む。そのとき、ライセンスの全文も一緒に埋め込む |
-| Inter・LINE Seed JP・Fira Mono・Fira Code・Noto Sans JP・Zen Old Mincho・Gen Interface JP | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter と、テーマが dads-gen・dads-gen-puvi なら Gen Interface JP（使う字を含むファイルだけ）を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |
+| Inter・LINE Seed JP・Fira Code・Noto Sans JP・Zen Old Mincho・Gen Interface JP | SIL Open Font License | ページを開いたときに Web から読み込むだけで、リポジトリには入れていない。Artifact 用のファイル（`.artifact.html`）にだけ、Inter と、テーマが dads-gen・dads-gen-puvi なら Gen Interface JP（使う字を含むファイルだけ）を埋め込む（SIL Open Font License は、文書への埋め込みを認めている） |

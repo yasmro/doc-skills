@@ -13,8 +13,8 @@
      どちらもなければ html の lang の言語。日英の資料でないときは、本文の最初のスクリプトが html の lang に戻す -->
 <script>(() => { let l = new URLSearchParams(location.search).get('lang'); if (l !== 'ja' && l !== 'en') { try { l = localStorage.getItem('doc-skills:report-lang'); } catch (e) { l = null; } } if (l === 'ja' || l === 'en') document.documentElement.dataset.lang = l; })();</script>
 
-<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
 /* @shared-begin fonts-ja.css
    ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
@@ -28,7 +28,10 @@
    - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
      jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
    - 太字（700）の英数字は Semibold の字形で出す。Puvi と Graphik は、700 の登録に Semibold のファイルを入れる。
-     Inter は可変フォントなので、太さの範囲を 100〜600 にする。700 以上を頼むと、範囲の上端の 600 で描かれる（見かけだけの太字にはならない）。
+     Inter は可変フォントなので、同じファイルを太さの範囲を分けて 2 回登録する。
+     細字は 100〜360。400（標準の太さ）を頼むと、範囲の上端の 360 で描かれる（Inter の 400 は、日本語の LINE Seed JP より太く浮いて見えるため）。
+     太字は 501〜600。700 以上を頼むと 600 で描かれる（見かけだけの太字にはならない）。
+     500 を頼んでも 360 になる（400〜500 を頼むと、まず 500 までの太さを探すため、500 を含む範囲を登録すると 400 もそちらで描かれる）
      日本語（LINE Seed JP）の太字は変えない
    - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
      110% だと大文字はそろうが、小文字が 4% ほど大きくなる
@@ -44,15 +47,16 @@
 @font-face { font-family: 'Report Graphik'; font-weight: 500; src: local('Graphik-Medium'), local('Graphik Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Graphik'; font-weight: 600; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Graphik'; font-weight: 700; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
-@font-face { font-family: 'Report Inter'; font-weight: 100 600; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 100 360; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 501 600; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 
 :root {
   /* 書体。英数字 → 日本語の順に並べる。英数字の書体は日本語の字を持たないので、日本語は LINE Seed JP で出る
      - Report Puvi / Report Graphik / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Graphik、Graphik もなければ Inter
      - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
   --font-sans: 'Report Puvi', 'Report Graphik', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
-  /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  /* 等幅（コード）。Fira Code。Google Fonts から読み込む */
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
 }
 
 body {
@@ -639,7 +643,7 @@ table.data thead th,
 table.data tbody th,
 .details > summary,
 .zoom-title {
-  letter-spacing: -0.05rem;
+  letter-spacing: -0.03rem;
 }
 
 .page-title {
@@ -804,6 +808,110 @@ input[type="checkbox"] { accent-color: var(--key-900); }
 }
 /* 済んだ項目は文字も薄くする（色だけに頼らず、チェックの印でも示している） */
 .checklist li:has(input:checked) { color: var(--gray-700); }
+
+/* --- 未決論点（.decisions ＞ fieldset.decision）。読み手が答えを入れる欄。
+   選択肢はラジオボタン（1つ選ぶ）かチェックボックス（いくつでも選ぶ）、自由に書く欄は textarea か input。
+   選択肢は枠のある行にし、行のどこを押しても選べる。選んだ行は、枠をキーカラーで太くし、背景を薄く塗る（色だけに頼らず、印でも示す）。
+   答えをブラウザに覚え、Markdown でコピーするボタンは、スクリプトが .decisions の最後に置く --- */
+.decisions { margin: var(--sp-4) 0; }
+.decision {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+  min-width: 0;
+}
+.decision > legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--sp-1);
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.decision > legend + * { clear: left; }
+.decision-desc { margin: 0 0 var(--sp-2); font-size: 14px; color: var(--gray-700); }
+.decision-options { display: grid; gap: var(--sp-1); margin: 0 0 var(--sp-2); padding: 0; list-style: none; }
+.decision-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+  padding: var(--sp-1) 12px;
+  border: 1px solid var(--gray-420);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.decision-option:hover { background: var(--key-50); }
+.decision-option:has(input:checked) { border-color: var(--key-900); box-shadow: inset 0 0 0 1px var(--key-900); background: var(--key-50); }
+.decision-option:has(input:focus-visible) { outline: 2px solid var(--key-900); outline-offset: 2px; }
+.decision-option input { flex: none; position: relative; top: 2px; width: 16px; height: 16px; margin: 0; accent-color: var(--key-900); }
+.decision-option-text { flex: 1; min-width: 0; }
+/* 選択肢の下の小さな説明（影響・費用など） */
+.decision-option small { display: block; font-size: 13px; color: var(--gray-700); }
+/* 推奨の選択肢。「推奨」の文字を書き、薄い青のラベルにする（表の .is-recommended と同じ色） */
+.decision-badge {
+  flex: none;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--key-1000);
+  background: var(--key-100);
+  border-radius: 4px;
+}
+/* 自由に書く欄。名前（span）を上に、欄を下に置く */
+.decision-field { display: grid; gap: 4px; margin: 0; font-size: 14px; font-weight: 700; color: var(--gray-700); }
+.decision-field :is(textarea, input) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--sp-1) 12px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--gray-900);
+  background: var(--surface);
+  border: 1px solid var(--gray-420);
+  border-radius: 6px;
+}
+.decision-field textarea { min-height: 5.2em; resize: vertical; }
+.decision-field :is(textarea, input):focus-visible { outline: 2px solid var(--key-900); outline-offset: 1px; border-color: var(--key-900); }
+.decision-field :is(textarea, input)::placeholder { color: var(--gray-600); }
+/* 答えの数と、コピーのボタン（スクリプトが作る） */
+.decisions-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
+.decisions-count { font-size: 14px; color: var(--gray-700); font-variant-numeric: tabular-nums; }
+.decisions-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--on-fill);
+  background: var(--key-900);
+  border: 1px solid var(--key-900);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.decisions-copy::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icon-copy) center / contain no-repeat;
+  mask: var(--icon-copy) center / contain no-repeat;
+}
+.decisions-copy[data-state="done"]::before { -webkit-mask-image: var(--icon-check); mask-image: var(--icon-check); }
+.decisions-copy[data-state="failed"]::before { -webkit-mask-image: var(--icon-alert); mask-image: var(--icon-alert); }
+.decisions-copy:hover { background: var(--key-1000); border-color: var(--key-1000); }
+.decisions-copy:focus-visible { outline: 2px solid var(--key-900); outline-offset: 2px; }
+.decisions-saved { font-size: 13px; color: var(--gray-600); }
+@media (forced-colors: active) {
+  .decisions-copy::before { forced-color-adjust: none; background: ButtonText; }
+}
 
 /* --- 引用。灰色の線で示す（要点の青の線と見分ける） --- */
 blockquote {
@@ -1778,7 +1886,7 @@ dialog.c4d::backdrop { backdrop-filter: blur(var(--c4d-blur)); background: color
   /* 紙では背景の灰色を刷らない */
   body, .sidebar { background: #ffffff; }
   .layout { display: block; }
-  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast, .details-back, .code-copy { display: none; }
+  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast, .details-back, .code-copy, .decisions-bar { display: none; }
   .code-block > pre { padding-right: var(--sp-3); }
   /* 開閉（.details）は、印刷の直前にページの最後のスクリプトがすべて開く */
   .main { max-width: none; padding: 0; }
@@ -2369,54 +2477,44 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     --key-1000: oklch(87.62% 0.0551 314.52);
   }
 }
-/* ボタンの四角の色 */
+/* 選択欄の左の四角の色 */
 :root { --swatch-blue: oklch(38% 0.2449 264.21); --swatch-solid-gray: oklch(42.02% 0 0); --swatch-light-blue: oklch(46.06% 0.1573 256); --swatch-cyan: oklch(49.9% 0.0886 215.96); --swatch-green: oklch(41.47% 0.0918 156.27); --swatch-orange: oklch(51.24% 0.1556 41.68); --swatch-red: oklch(53.47% 0.2194 29.23); --swatch-magenta: oklch(55.75% 0.2299 353.49); --swatch-gold: oklch(52.62% 0.101 91.6); --swatch-purple: oklch(52.61% 0.1705 314.65); }
 @media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --swatch-blue: oklch(78.46% 0.0989 267.55); --swatch-solid-gray: oklch(76.68% 0 0); --swatch-light-blue: oklch(84.17% 0.0872 240.87); --swatch-cyan: oklch(85.55% 0.0998 208.37); --swatch-green: oklch(75.76% 0.1056 159.07); --swatch-orange: oklch(80.2% 0.1282 52.59); --swatch-red: oklch(78.29% 0.1265 20.33); --swatch-magenta: oklch(78.56% 0.1297 353.21); --swatch-gold: oklch(78.43% 0.1295 90.72); --swatch-purple: oklch(78.5% 0.1293 314.84); } }
 @media screen { :root[data-theme="dark"] { --swatch-blue: oklch(78.46% 0.0989 267.55); --swatch-solid-gray: oklch(76.68% 0 0); --swatch-light-blue: oklch(84.17% 0.0872 240.87); --swatch-cyan: oklch(85.55% 0.0998 208.37); --swatch-green: oklch(75.76% 0.1056 159.07); --swatch-orange: oklch(80.2% 0.1282 52.59); --swatch-red: oklch(78.29% 0.1265 20.33); --swatch-magenta: oklch(78.56% 0.1297 353.21); --swatch-gold: oklch(78.43% 0.1295 90.72); --swatch-purple: oklch(78.5% 0.1293 314.84); } }
-.palette-option[data-palette="blue"] { --swatch: var(--swatch-blue); }
-.palette-option[data-palette="solid-gray"] { --swatch: var(--swatch-solid-gray); }
-.palette-option[data-palette="light-blue"] { --swatch: var(--swatch-light-blue); }
-.palette-option[data-palette="cyan"] { --swatch: var(--swatch-cyan); }
-.palette-option[data-palette="green"] { --swatch: var(--swatch-green); }
-.palette-option[data-palette="orange"] { --swatch: var(--swatch-orange); }
-.palette-option[data-palette="red"] { --swatch: var(--swatch-red); }
-.palette-option[data-palette="magenta"] { --swatch: var(--swatch-magenta); }
-.palette-option[data-palette="gold"] { --swatch: var(--swatch-gold); }
-.palette-option[data-palette="purple"] { --swatch: var(--swatch-purple); }
-/* 「キーカラーを替える」のボタンは、ほかの切り替えのボタンと同じ、アイコンだけのボタン（report-html の .icon-button）にする。
-   アイコン（パレットの形）は、report-html の ui-icons.css と同じ描き方（24×24・線の太さ 2）で、この資料だけに足したもの */
-.palette-toggle { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1.1.9-1.9 2-1.9h2a4 4 0 0 0 4-4c0-4.3-4-7.7-9-7.7z'/%3E%3Ccircle cx='7.5' cy='11.5' r='.6'/%3E%3Ccircle cx='10' cy='7.5' r='.6'/%3E%3Ccircle cx='14.5' cy='7.5' r='.6'/%3E%3Ccircle cx='17' cy='11' r='.6'/%3E%3C/svg%3E"); }
-.palette-toggle[aria-expanded="true"] { color: var(--on-fill); background: var(--key-900); }
-/* 開いたときのカラーパレットのボタン。2 列に並べ、選んでいるカラーパレットは枠をキーカラーで太くする。
-   標準の青は名前が長い（Blue (default)）ので 2 列分の幅にし、どのボタンも名前を折り返さない */
-.palette-panel {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-1);
-  margin: 0 0 var(--sp-3);
-}
-.palette-panel[hidden] { display: none; }
-.palette-option {
+/* キーカラーの選択欄。目次の題名の下のボタンの並びのすぐ下に置く。
+   選択肢の中には色の四角を描けないので、選んでいるカラーパレットの色の四角を、選択欄の左に出す */
+.palette-picker {
   display: flex;
   align-items: center;
   gap: var(--sp-1);
+  margin: 0 0 var(--sp-3);
+}
+.palette-picker .palette-swatch { --swatch: var(--swatch-blue); }
+.palette-picker[data-palette="solid-gray"] .palette-swatch { --swatch: var(--swatch-solid-gray); }
+.palette-picker[data-palette="light-blue"] .palette-swatch { --swatch: var(--swatch-light-blue); }
+.palette-picker[data-palette="cyan"] .palette-swatch { --swatch: var(--swatch-cyan); }
+.palette-picker[data-palette="green"] .palette-swatch { --swatch: var(--swatch-green); }
+.palette-picker[data-palette="orange"] .palette-swatch { --swatch: var(--swatch-orange); }
+.palette-picker[data-palette="red"] .palette-swatch { --swatch: var(--swatch-red); }
+.palette-picker[data-palette="magenta"] .palette-swatch { --swatch: var(--swatch-magenta); }
+.palette-picker[data-palette="gold"] .palette-swatch { --swatch: var(--swatch-gold); }
+.palette-picker[data-palette="purple"] .palette-swatch { --swatch: var(--swatch-purple); }
+.palette-swatch { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--swatch); }
+.palette-select {
+  flex: 1;
+  min-width: 0;
   font: inherit;
   font-size: 13px;
   line-height: 1.4;
   padding: 4px 8px;
-  text-align: left;
-  white-space: nowrap;
   color: var(--gray-900);
   background: var(--surface);
   border: 1px solid var(--gray-420);
   border-radius: 6px;
   cursor: pointer;
 }
-.palette-option[data-palette="blue"] { grid-column: 1 / -1; }
-.palette-option:hover { background: var(--key-50); }
-.palette-option[aria-pressed="true"] { font-weight: 700; border-color: var(--key-900); box-shadow: inset 0 0 0 1px var(--key-900); }
-.palette-swatch { flex: none; width: 12px; height: 12px; border-radius: 2px; background: var(--swatch); }
-@media print { .palette-toggle, .palette-panel { display: none; } }
+.palette-select:hover { border-color: var(--key-900); }
+@media print { .palette-picker { display: none; } }
 </style>
 <script>try { const p = localStorage.getItem('doc-skills:intro-palette'); if (["solid-gray","light-blue","cyan","green","orange","red","magenta","gold","purple"].includes(p)) document.documentElement.dataset.palette = p; } catch (e) { /* 保存を読めない環境では標準の青で出す */ }</script>
 </head>
@@ -3057,7 +3155,7 @@ yomiyasu" data-shape="rectangle">
       <p data-i18n lang="en">Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look. This report uses glass.</p>
 
       <h3 id="report-features-components"><span data-i18n lang="ja">3.1.8 コンポーネント</span><span data-i18n lang="en">3.1.8 Components</span></h3>
-      <p data-i18n lang="ja">使えるコンポーネントは、次の8つ。</p>
+      <p data-i18n lang="ja">使えるコンポーネントは、次の9つ。</p>
       <ul data-i18n lang="ja">
         <li>目次</li>
         <li>見出しの「#」のリンク</li>
@@ -3067,9 +3165,10 @@ yomiyasu" data-shape="rectangle">
         <li>要点・補足・注意のラベルのアイコン</li>
         <li>増減のバッジを付けた数字</li>
         <li>目盛りのメーター</li>
+        <li>未決論点に答えを入れる欄（ラジオボタン・チェックボックス・自由に書く欄）</li>
       </ul>
       <p data-i18n lang="ja">ページを操作するボタンは、アイコンだけにしてある。コンポーネントの一覧は<a href="#parts">付録 A</a> にある。</p>
-      <p data-i18n lang="en">The following eight components are available.</p>
+      <p data-i18n lang="en">The following nine components are available.</p>
       <ul data-i18n lang="en">
         <li>Table of contents</li>
         <li>"#" links on headings</li>
@@ -3079,6 +3178,7 @@ yomiyasu" data-shape="rectangle">
         <li>Icons on summary, note, and caution labels</li>
         <li>Numbers with change badges</li>
         <li>Meters with a scale</li>
+        <li>Fields for answering open questions (radio buttons, checkboxes, and free text)</li>
       </ul>
       <p data-i18n lang="en">The buttons that operate the page show only icons. The list of components is in <a href="#parts">appendix A</a>.</p>
 
@@ -3089,8 +3189,8 @@ yomiyasu" data-shape="rectangle">
       <h3 id="report-features-sharing"><span data-i18n lang="ja">3.1.10 共有</span><span data-i18n lang="en">3.1.10 Sharing</span></h3>
       <p data-i18n lang="ja">頼めば、Claude の Artifact にしてリンクで共有できる。公開した直後は自分だけが見られ、見せる範囲は共有（Share）メニューで決める。</p>
       <p data-i18n lang="en">On request, the report can be shared by link as a Claude Artifact. Right after publishing, only you can see it. You decide who can see it from the Share menu.</p>
-      <p data-i18n lang="ja">この資料では目次の題名の下のパレットのボタン（キーカラーを替える）で、10個のカラーパレットの色を試せる。見た目は glass のまま、図とグラフのキーカラーで描いた所と、目次の上の光のにじみが替わる。目次の今の節の紺は、キーカラーを替えても変わらない。</p>
-      <p data-i18n lang="en">In this report, you can try the ten palettes with the palette button ("Change key color") under the contents title. The look stays glass, and the parts of diagrams and charts drawn in the key color change, as does the glow above the table of contents. The navy of the current section in the table of contents does not change with the key color.</p>
+      <p data-i18n lang="ja">この資料では目次の題名の下のキーカラーの選択欄で、10個のカラーパレットの色を試せる。見た目は glass のまま、図とグラフのキーカラーで描いた所と、目次の上の光のにじみが替わる。目次の今の節の紺は、キーカラーを替えても変わらない。</p>
+      <p data-i18n lang="en">In this report, you can try the ten palettes with the key color menu under the contents title. The look stays glass, and the parts of diagrams and charts drawn in the key color change, as does the glow above the table of contents. The navy of the current section in the table of contents does not change with the key color.</p>
       <p data-i18n lang="ja">本文は writing の手順で Markdown に書いてから HTML にする。そのため、文章の決まりは writing と同じになる。</p>
       <p data-i18n lang="en">The body is written in Markdown following the writing steps and then turned into HTML. So the text follows the same rules as writing.</p>
 
@@ -6963,6 +7063,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">丸数字の手順</th><td><code class="nowrap">&lt;ol class="circled"&gt;</code></td><td>図の中の ① などと合わせて読む手順を、図の下に書く</td></tr>
             <tr><th scope="row" class="nowrap">数字</th><td><code class="nowrap">.kpis</code> ＞ <code class="nowrap">.kpi</code></td><td>大事な数字を 2〜4 個、それぞれ比べる相手（前の値・目標）と一緒に並べる</td></tr>
             <tr><th scope="row" class="nowrap">メーター</th><td><code class="nowrap">ul.meters</code></td><td>1つの値を、決まった範囲の目盛りの上に置き、上限や目標の印と比べる</td></tr>
+            <tr><th scope="row" class="nowrap">未決論点</th><td><code class="nowrap">.decisions</code> ＞ <code class="nowrap">fieldset.decision</code></td><td>決めてほしい問いを並べ、読み手に答えを入れてもらい、Markdown でコピーして返してもらう</td></tr>
           </tbody>
         </table>
       </div>
@@ -6975,6 +7076,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row" class="nowrap">Circled-number steps</th><td><code class="nowrap">&lt;ol class="circled"&gt;</code></td><td>Write steps below a figure, to be read together with ① and so on in the figure</td></tr>
             <tr><th scope="row" class="nowrap">Numbers</th><td><code class="nowrap">.kpis</code> &gt; <code class="nowrap">.kpi</code></td><td>Show 2–4 important numbers side by side, each with something to compare against (a previous value or a target)</td></tr>
             <tr><th scope="row" class="nowrap">Meter</th><td><code class="nowrap">ul.meters</code></td><td>Place one value on a scale with a fixed range, and compare it with a mark for a limit or target</td></tr>
+            <tr><th scope="row" class="nowrap">Open questions</th><td><code class="nowrap">.decisions</code> &gt; <code class="nowrap">fieldset.decision</code></td><td>List questions for the reader to decide, let them enter answers, and have them copy the answers back as Markdown</td></tr>
           </tbody>
         </table>
       </div>
@@ -7065,6 +7167,59 @@ yomiyasu" data-shape="rectangle">
         <li style="--value: 60; --target: 80"><span class="meter-label">Connections</span><span class="meter-bar"><span class="meter-target"><span>Limit 80%</span></span></span><span class="meter-value">60<small>%</small></span></li>
         <li style="--value: 52; --target: 80"><span class="meter-label">Memory</span><span class="meter-bar"><span class="meter-target"><span>Limit 80%</span></span></span><span class="meter-value">52<small>%</small></span></li>
       </ul>
+
+      <p data-i18n lang="ja">未決論点の見本も次に置く。選んだ答えと書いた文は、このブラウザに保存される。「答えをコピー」を押すと、答えを Markdown にしてコピーする。</p>
+      <p data-i18n lang="en">A sample of open questions follows too. Your choices and text are saved in this browser. Press "Copy answers" to copy the answers as Markdown.</p>
+      <div class="decisions" data-decisions="intro-sample-ja" data-i18n lang="ja">
+        <fieldset class="decision">
+          <legend>部署の一覧のキャッシュを、いつ作り直すか</legend>
+          <p class="decision-desc">画面に出るまでの時間と、負荷が変わる。</p>
+          <div class="decision-options">
+            <label class="decision-option"><input type="radio" name="intro-cache-ja" value="hourly"><span class="decision-option-text">1 時間ごと（いまのまま）<small>部署の変更は、最長 1 時間遅れて出る</small></span><span class="decision-badge">推奨</span></label>
+            <label class="decision-option"><input type="radio" name="intro-cache-ja" value="on-change"><span class="decision-option-text">部署を変えたとき<small>すぐ出る。作業が 3 日増える</small></span></label>
+            <label class="decision-option"><input type="radio" name="intro-cache-ja" value="daily"><span class="decision-option-text">毎朝 6 時<small>最長 1 日遅れる</small></span></label>
+          </div>
+          <label class="decision-field"><span>理由・条件</span><textarea name="intro-cache-note-ja" rows="3" placeholder="選んだ理由や、条件があれば"></textarea></label>
+        </fieldset>
+        <fieldset class="decision">
+          <legend>リリースの翌日に、表示の時間を測り直すページ</legend>
+          <p class="decision-desc">いくつ選んでもよい。1 ページにつき 30 分かかる。</p>
+          <div class="decision-options">
+            <label class="decision-option"><input type="checkbox" name="intro-remeasure-ja" value="list"><span class="decision-option-text">一覧ページ</span><span class="decision-badge">推奨</span></label>
+            <label class="decision-option"><input type="checkbox" name="intro-remeasure-ja" value="search"><span class="decision-option-text">検索ページ</span></label>
+            <label class="decision-option"><input type="checkbox" name="intro-remeasure-ja" value="settings"><span class="decision-option-text">設定ページ</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="decision">
+          <legend>リリースを知らせる相手</legend>
+          <label class="decision-field"><span>Slack のチャンネル</span><input type="text" name="intro-notify-ja" placeholder="#portal"></label>
+        </fieldset>
+      </div>
+      <div class="decisions" data-decisions="intro-sample-en" data-i18n lang="en">
+        <fieldset class="decision">
+          <legend>When should the department list cache be rebuilt?</legend>
+          <p class="decision-desc">This changes how soon changes appear and the load.</p>
+          <div class="decision-options">
+            <label class="decision-option"><input type="radio" name="intro-cache-en" value="hourly"><span class="decision-option-text">Every hour (as now)<small>Department changes appear up to 1 hour late</small></span><span class="decision-badge">Recommended</span></label>
+            <label class="decision-option"><input type="radio" name="intro-cache-en" value="on-change"><span class="decision-option-text">When a department changes<small>Appears at once. Adds 3 days of work</small></span></label>
+            <label class="decision-option"><input type="radio" name="intro-cache-en" value="daily"><span class="decision-option-text">Every morning at 6:00<small>Up to 1 day late</small></span></label>
+          </div>
+          <label class="decision-field"><span>Reasons and conditions</span><textarea name="intro-cache-note-en" rows="3" placeholder="Why you chose it, and any conditions"></textarea></label>
+        </fieldset>
+        <fieldset class="decision">
+          <legend>Pages to measure again the day after the release</legend>
+          <p class="decision-desc">Choose as many as you like. Each page takes 30 minutes.</p>
+          <div class="decision-options">
+            <label class="decision-option"><input type="checkbox" name="intro-remeasure-en" value="list"><span class="decision-option-text">List page</span><span class="decision-badge">Recommended</span></label>
+            <label class="decision-option"><input type="checkbox" name="intro-remeasure-en" value="search"><span class="decision-option-text">Search page</span></label>
+            <label class="decision-option"><input type="checkbox" name="intro-remeasure-en" value="settings"><span class="decision-option-text">Settings page</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="decision">
+          <legend>Who to tell about the release</legend>
+          <label class="decision-field"><span>Slack channel</span><input type="text" name="intro-notify-en" placeholder="#portal"></label>
+        </fieldset>
+      </div>
 
       <h2 id="parts-text"><span data-i18n lang="ja">A.3 文字のコンポーネント</span><span data-i18n lang="en">A.3 Text components</span></h2>
       <div class="table-wrap" data-i18n lang="ja">
@@ -7245,8 +7400,8 @@ yomiyasu" data-shape="rectangle">
           </tbody>
         </table>
       </div>
-      <p data-i18n lang="ja">戻るリンクと題名の帯のほかは、この資料の左の目次と、その上のボタンが見本である。どのボタンもアイコンだけで、マウスを乗せると名前が出る。ただし、パレットのボタン（キーカラーを替える）はこの資料だけに足したもので、report-html のコンポーネントではない。</p>
-      <p data-i18n lang="en">Except for the back link and the title band, the table of contents on the left and the buttons above it are samples. Every button shows only an icon, and its name appears when you hover over it. However, the palette button ("Change key color") was added only to this report and is not a report-html component.</p>
+      <p data-i18n lang="ja">戻るリンクと題名の帯のほかは、この資料の左の目次と、その上のボタンが見本である。どのボタンもアイコンだけで、マウスを乗せると名前が出る。ただし、その下のキーカラーの選択欄はこの資料だけに足したもので、report-html のコンポーネントではない。</p>
+      <p data-i18n lang="en">Except for the back link and the title band, the table of contents on the left and the buttons above it are samples. Every button shows only an icon, and its name appears when you hover over it. However, the key color menu below them was added only to this report and is not a report-html component.</p>
     </section>
 
   </main>
@@ -10231,6 +10386,142 @@ yomiyasu" data-shape="rectangle">
 })();
 </script>
 <script>
+/* 未決論点の答え（見た目は CSS の .decisions・.decision）
+   - .decisions の中の欄（ラジオボタン・チェックボックス・textarea・input）に入れた答えを、ブラウザに覚える。開き直すと元に戻す。
+     覚える場所の名前は、.decisions の data-decisions（なければページの URL のパス）と、欄の name で決める。覚えられない環境では、開いている間だけ残る
+   - .decisions の最後に、答えた数（「3件のうち2件に答えた」）と「答えをコピー」のボタンを置く。
+     押すと、問い（legend）ごとに、選んだ選択肢と書いた文を Markdown にしてクリップボードに入れる。答えていない問いは「（未回答）」と書く
+   - コピーの仕方と、結果の見せ方（アイコンを 2 秒替える・読み上げに知らせる）は、コードのコピーと同じ */
+(() => {
+  const groups = [...document.querySelectorAll('.main .decisions')];
+  if (!groups.length) return;
+  const i18n = window.docSkillsI18n;
+  const lang = () => i18n.lang;
+  // 小さな説明（small）・ラベル（推奨・優先度）・見出しのリンクは、答えの文に入れない
+  const textOf = el => {
+    if (!el) return '';
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('small, .badge, .decision-badge, .heading-anchor, input').forEach(x => x.remove());
+    return i18n.textIn(copy, lang());
+  };
+
+  const copy = async (text, box) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const area = document.createElement('textarea');
+      area.className = 'code-copy-area';
+      area.value = text;
+      area.readOnly = true;
+      box.append(area);
+      area.focus({ preventScroll: true });
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { /* 使えないブラウザでは、コピーできなかったことにする */ }
+      area.remove();
+      return ok;
+    }
+  };
+
+  groups.forEach((group, gi) => {
+    const KEY = `doc-skills:decisions:${group.dataset.decisions || location.pathname}:${gi}`;
+    const fields = [...group.querySelectorAll('input, textarea')].filter(el => el.name && !['button', 'submit', 'reset'].includes(el.type));
+    const questions = [...group.querySelectorAll('fieldset.decision')];
+
+    // 覚えた答えを戻す
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    for (const el of fields) {
+      if (!(el.name in saved)) continue;
+      const v = saved[el.name];
+      if (el.type === 'radio') el.checked = v === el.value;
+      else if (el.type === 'checkbox') el.checked = Array.isArray(v) && v.includes(el.value);
+      else el.value = v;
+    }
+
+    const collect = () => {
+      const out = {};
+      for (const el of fields) {
+        if (el.type === 'radio') { if (el.checked) out[el.name] = el.value; else if (!(el.name in out)) out[el.name] = null; }
+        else if (el.type === 'checkbox') { (out[el.name] ||= []); if (el.checked) out[el.name].push(el.value); }
+        else out[el.name] = el.value;
+      }
+      return out;
+    };
+    const answered = q => [...q.querySelectorAll('input, textarea')].some(el => ((el.type === 'radio' || el.type === 'checkbox') ? el.checked : el.value.trim() !== ''));
+
+    const bar = document.createElement('div');
+    bar.className = 'decisions-bar';
+    const count = document.createElement('span');
+    count.className = 'decisions-count';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'decisions-copy';
+    btn.append(i18n.text('答えをコピー', 'Copy answers'));
+    const status = document.createElement('span');
+    status.className = 'code-copy-status';
+    status.setAttribute('role', 'status');
+    const note = document.createElement('span');
+    note.className = 'decisions-saved';
+    note.append(i18n.text('答えはこのブラウザに保存される', 'Answers are saved in this browser'));
+    bar.append(count, btn, note, status);
+    group.append(bar);
+
+    // 日英の資料では両方の言語の文字を置き、CSS が出し分ける（言語ごとに分けた .decisions の中でも、その言語の文字が出る）
+    const showCount = () => {
+      const n = questions.filter(answered).length;
+      count.replaceChildren(i18n.text(`${questions.length}件のうち${n}件に答えた`, `${n} of ${questions.length} answered`));
+    };
+    showCount();
+
+    group.addEventListener('input', () => {
+      try { localStorage.setItem(KEY, JSON.stringify(collect())); } catch (e) { /* 保存できなくても、開いている間は残る */ }
+      showCount();
+    });
+
+    const markdown = () => {
+      const en = lang() === 'en';
+      const title = textOf(document.querySelector('.page-title h1, h1')) || document.title;
+      const lines = [en ? `## Answers to open questions (${title})` : `## 未決論点への答え（${title}）`];
+      questions.forEach((q, i) => {
+        lines.push('', `### ${i + 1}. ${textOf(q.querySelector(':scope > legend'))}`);
+        const chosen = [...q.querySelectorAll('.decision-option input:checked')]
+          .map(el => textOf(el.closest('.decision-option')?.querySelector('.decision-option-text') ?? el.closest('label')));
+        const hasOptions = q.querySelector('.decision-option');
+        if (hasOptions) {
+          const label = en ? 'Choice' : '選んだ答え';
+          if (!chosen.length) lines.push(`- ${label}: ${en ? '(not answered)' : '（未回答）'}`);
+          else if (chosen.length === 1) lines.push(`- ${label}: ${chosen[0]}`);
+          else { lines.push(`- ${label}:`); chosen.forEach(c => lines.push(`  - ${c}`)); }
+        }
+        for (const f of q.querySelectorAll('.decision-field')) {
+          const el = f.querySelector('textarea, input');
+          const name = textOf(f.querySelector('span')) || (en ? 'Note' : '補足');
+          const v = el.value.trim();
+          if (!v) { if (!hasOptions) lines.push(`- ${name}: ${en ? '(not answered)' : '（未回答）'}`); continue; }
+          if (v.includes('\n')) { lines.push(`- ${name}:`); v.split('\n').forEach(l => lines.push(`  ${l}`)); }
+          else lines.push(`- ${name}: ${v}`);
+        }
+      });
+      return lines.join('\n') + '\n';
+    };
+
+    let timer;
+    btn.addEventListener('click', async () => {
+      const ok = await copy(markdown(), bar);
+      btn.focus({ preventScroll: true });
+      btn.dataset.state = ok ? 'done' : 'failed';
+      const [ja, en] = ok ? ['答えをコピーしました', 'Copied the answers'] : ['コピーできませんでした', "Couldn't copy"];
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = i18n.pick(ja, en); });
+      clearTimeout(timer);
+      timer = setTimeout(() => { delete btn.dataset.state; status.textContent = ''; }, 2000);
+    });
+  });
+})();
+</script>
+<script>
 /* 印刷するときは、開閉（.details）をすべて開いて中身も刷る。印刷が終わったら元に戻す */
 (() => {
   let opened = [];
@@ -10671,8 +10962,8 @@ yomiyasu" data-shape="rectangle">
 })();
 </script>
 <script>
-/* この資料だけに足した「キーカラー」の切り替え（report-html のコンポーネントではない。make-palette-switch.mjs で作る）
-   - 目次の題名の下のボタンの並び（.sidebar-tools）に「キーカラーを替える」を足す。押すと、カラーパレットのボタンが開く
+/* この資料だけに足した「キーカラー」の切り替え（report-html のコンポーネントではない）
+   - 目次の題名の下のボタンの並び（.sidebar-tools）のすぐ下に、キーカラーの選択欄（select）を置く。左の四角は、選んでいるカラーパレットの色
    - 選んだカラーパレットは html の data-palette に書き、ブラウザに覚える。覚えられない環境では、開いている間だけ替わる。青は標準なので書かない */
 (() => {
   const tools = document.querySelector('.sidebar .sidebar-tools');
@@ -10683,21 +10974,28 @@ yomiyasu" data-shape="rectangle">
   const NAMES = [["blue","青（標準）","Blue (default)"],["solid-gray","灰色","Gray"],["light-blue","薄い青","Light blue"],["cyan","シアン","Cyan"],["green","緑","Green"],["orange","オレンジ","Orange"],["red","赤","Red"],["magenta","マゼンタ","Magenta"],["gold","ゴールド","Gold"],["purple","紫","Purple"]];
   const current = () => root.dataset.palette || 'blue';
 
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'palette-toggle icon-button';
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-controls', 'palette-panel');
-  i18n.label(toggle, 'キーカラーを替える', 'Change key color');
+  const picker = document.createElement('div');
+  picker.className = 'palette-picker';
+  const swatch = document.createElement('span');
+  swatch.className = 'palette-swatch';
+  swatch.setAttribute('aria-hidden', 'true');
+  const select = document.createElement('select');
+  select.className = 'palette-select';
+  i18n.label(select, 'キーカラー', 'Key color');
+  // 選択肢の文字は 1 つしか持てないので、言語を替えたときに書き直す
+  const options = NAMES.map(([name]) => {
+    const o = document.createElement('option');
+    o.value = name;
+    select.append(o);
+    return o;
+  });
+  const names = () => options.forEach((o, i) => { o.textContent = i18n.pick(NAMES[i][1], NAMES[i][2]); o.lang = i18n.lang; });
+  names();
+  i18n.onChange(names);
 
-  const panel = document.createElement('div');
-  panel.id = 'palette-panel';
-  panel.className = 'palette-panel';
-  panel.setAttribute('role', 'group');
-  i18n.attr(panel, 'aria-label', 'キーカラー', 'Key color');
-  panel.hidden = true;
-  const sync = () => buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.palette === current())));
-  const set = name => {
+  const sync = () => { select.value = current(); picker.dataset.palette = current(); };
+  select.addEventListener('change', () => {
+    const name = select.value;
     if (name === 'blue') delete root.dataset.palette;
     else root.dataset.palette = name;
     try {
@@ -10705,29 +11003,10 @@ yomiyasu" data-shape="rectangle">
       else localStorage.setItem(KEY, name);
     } catch (e) { /* 保存できなくても、開いている間は替わる */ }
     sync();
-  };
-  const buttons = NAMES.map(([name, ja, en]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'palette-option';
-    b.dataset.palette = name;
-    const swatch = document.createElement('span');
-    swatch.className = 'palette-swatch';
-    swatch.setAttribute('aria-hidden', 'true');
-    b.append(swatch, i18n.text(ja, en));
-    b.addEventListener('click', () => set(name));
-    panel.append(b);
-    return b;
   });
-  const close = () => { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
-  toggle.addEventListener('click', () => {
-    if (panel.hidden) { panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); }
-    else close();
-  });
-  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); toggle.focus(); } });
 
-  tools.append(toggle);
-  tools.after(panel);
+  picker.append(swatch, select);
+  tools.after(picker);
   sync();
 })();
 </script>

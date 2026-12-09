@@ -12,8 +12,8 @@
      どちらもなければ html の lang の言語。日英の資料でないときは、本文の最初のスクリプトが html の lang に戻す -->
 <script>(() => { let l = new URLSearchParams(location.search).get('lang'); if (l !== 'ja' && l !== 'en') { try { l = localStorage.getItem('doc-skills:report-lang'); } catch (e) { l = null; } } if (l === 'ja' || l === 'en') document.documentElement.dataset.lang = l; })();</script>
 <title>サンプル: 社内ポータルの一覧ページを速くする（見本）</title>
-<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
 /* @shared-begin fonts-ja.css
    ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
@@ -27,7 +27,10 @@
    - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
      jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
    - 太字（700）の英数字は Semibold の字形で出す。Puvi と Graphik は、700 の登録に Semibold のファイルを入れる。
-     Inter は可変フォントなので、太さの範囲を 100〜600 にする。700 以上を頼むと、範囲の上端の 600 で描かれる（見かけだけの太字にはならない）。
+     Inter は可変フォントなので、同じファイルを太さの範囲を分けて 2 回登録する。
+     細字は 100〜360。400（標準の太さ）を頼むと、範囲の上端の 360 で描かれる（Inter の 400 は、日本語の LINE Seed JP より太く浮いて見えるため）。
+     太字は 501〜600。700 以上を頼むと 600 で描かれる（見かけだけの太字にはならない）。
+     500 を頼んでも 360 になる（400〜500 を頼むと、まず 500 までの太さを探すため、500 を含む範囲を登録すると 400 もそちらで描かれる）
      日本語（LINE Seed JP）の太字は変えない
    - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
      110% だと大文字はそろうが、小文字が 4% ほど大きくなる
@@ -43,15 +46,16 @@
 @font-face { font-family: 'Report Graphik'; font-weight: 500; src: local('Graphik-Medium'), local('Graphik Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Graphik'; font-weight: 600; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Graphik'; font-weight: 700; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
-@font-face { font-family: 'Report Inter'; font-weight: 100 600; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 100 360; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 501 600; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 
 :root {
   /* 書体。英数字 → 日本語の順に並べる。英数字の書体は日本語の字を持たないので、日本語は LINE Seed JP で出る
      - Report Puvi / Report Graphik / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Graphik、Graphik もなければ Inter
      - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
   --font-sans: 'Report Puvi', 'Report Graphik', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
-  /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  /* 等幅（コード）。Fira Code。Google Fonts から読み込む */
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
 }
 
 body {
@@ -638,7 +642,7 @@ table.data thead th,
 table.data tbody th,
 .details > summary,
 .zoom-title {
-  letter-spacing: -0.05rem;
+  letter-spacing: -0.03rem;
 }
 
 .page-title {
@@ -803,6 +807,110 @@ input[type="checkbox"] { accent-color: var(--key-900); }
 }
 /* 済んだ項目は文字も薄くする（色だけに頼らず、チェックの印でも示している） */
 .checklist li:has(input:checked) { color: var(--gray-700); }
+
+/* --- 未決論点（.decisions ＞ fieldset.decision）。読み手が答えを入れる欄。
+   選択肢はラジオボタン（1つ選ぶ）かチェックボックス（いくつでも選ぶ）、自由に書く欄は textarea か input。
+   選択肢は枠のある行にし、行のどこを押しても選べる。選んだ行は、枠をキーカラーで太くし、背景を薄く塗る（色だけに頼らず、印でも示す）。
+   答えをブラウザに覚え、Markdown でコピーするボタンは、スクリプトが .decisions の最後に置く --- */
+.decisions { margin: var(--sp-4) 0; }
+.decision {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--surface);
+  min-width: 0;
+}
+.decision > legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--sp-1);
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.decision > legend + * { clear: left; }
+.decision-desc { margin: 0 0 var(--sp-2); font-size: 14px; color: var(--gray-700); }
+.decision-options { display: grid; gap: var(--sp-1); margin: 0 0 var(--sp-2); padding: 0; list-style: none; }
+.decision-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+  padding: var(--sp-1) 12px;
+  border: 1px solid var(--gray-420);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.decision-option:hover { background: var(--key-50); }
+.decision-option:has(input:checked) { border-color: var(--key-900); box-shadow: inset 0 0 0 1px var(--key-900); background: var(--key-50); }
+.decision-option:has(input:focus-visible) { outline: 2px solid var(--key-900); outline-offset: 2px; }
+.decision-option input { flex: none; position: relative; top: 2px; width: 16px; height: 16px; margin: 0; accent-color: var(--key-900); }
+.decision-option-text { flex: 1; min-width: 0; }
+/* 選択肢の下の小さな説明（影響・費用など） */
+.decision-option small { display: block; font-size: 13px; color: var(--gray-700); }
+/* 推奨の選択肢。「推奨」の文字を書き、薄い青のラベルにする（表の .is-recommended と同じ色） */
+.decision-badge {
+  flex: none;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--key-1000);
+  background: var(--key-100);
+  border-radius: 4px;
+}
+/* 自由に書く欄。名前（span）を上に、欄を下に置く */
+.decision-field { display: grid; gap: 4px; margin: 0; font-size: 14px; font-weight: 700; color: var(--gray-700); }
+.decision-field :is(textarea, input) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--sp-1) 12px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--gray-900);
+  background: var(--surface);
+  border: 1px solid var(--gray-420);
+  border-radius: 6px;
+}
+.decision-field textarea { min-height: 5.2em; resize: vertical; }
+.decision-field :is(textarea, input):focus-visible { outline: 2px solid var(--key-900); outline-offset: 1px; border-color: var(--key-900); }
+.decision-field :is(textarea, input)::placeholder { color: var(--gray-600); }
+/* 答えの数と、コピーのボタン（スクリプトが作る） */
+.decisions-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
+.decisions-count { font-size: 14px; color: var(--gray-700); font-variant-numeric: tabular-nums; }
+.decisions-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--on-fill);
+  background: var(--key-900);
+  border: 1px solid var(--key-900);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.decisions-copy::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icon-copy) center / contain no-repeat;
+  mask: var(--icon-copy) center / contain no-repeat;
+}
+.decisions-copy[data-state="done"]::before { -webkit-mask-image: var(--icon-check); mask-image: var(--icon-check); }
+.decisions-copy[data-state="failed"]::before { -webkit-mask-image: var(--icon-alert); mask-image: var(--icon-alert); }
+.decisions-copy:hover { background: var(--key-1000); border-color: var(--key-1000); }
+.decisions-copy:focus-visible { outline: 2px solid var(--key-900); outline-offset: 2px; }
+.decisions-saved { font-size: 13px; color: var(--gray-600); }
+@media (forced-colors: active) {
+  .decisions-copy::before { forced-color-adjust: none; background: ButtonText; }
+}
 
 /* --- 引用。灰色の線で示す（要点の青の線と見分ける） --- */
 blockquote {
@@ -1777,7 +1885,7 @@ dialog.c4d::backdrop { backdrop-filter: blur(var(--c4d-blur)); background: color
   /* 紙では背景の灰色を刷らない */
   body, .sidebar { background: #ffffff; }
   .layout { display: block; }
-  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast, .details-back, .code-copy { display: none; }
+  .sidebar, .backlink, .zoom-open, .heading-anchor, .copy-toast, .details-back, .code-copy, .decisions-bar { display: none; }
   .code-block > pre { padding-right: var(--sp-3); }
   /* 開閉（.details）は、印刷の直前にページの最後のスクリプトがすべて開く */
   .main { max-width: none; padding: 0; }
@@ -1946,7 +2054,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         <li><a href="#bg"><span class="nav-name">1. 背景</span><span class="nav-status">h2〜h6・文中の要素</span></a></li>
         <li><a href="#found"><span class="nav-name">2. わかったこと</span><span class="nav-status">表・数字・メーター・補足・注意</span></a></li>
         <li><a href="#fix"><span class="nav-name">3. 直し方</span><span class="nav-status">図・コード・開閉</span></a></li>
-        <li><a href="#next"><span class="nav-name">4. 次にやること</span><span class="nav-status">チェックリスト</span></a></li>
+        <li><a href="#next"><span class="nav-name">4. 次にやること</span><span class="nav-status">チェックリスト・未決論点</span></a></li>
       </ul>
     </div>
   </nav>
@@ -2502,6 +2610,33 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         <li><label><input type="checkbox" disabled> 設定ページの部署の一覧をキャッシュする</label></li>
         <li><label><input type="checkbox" disabled> リリースの翌日に、表示の時間を測り直す</label></li>
       </ul>
+
+      <h3 id="next-decisions">決めてほしいこと</h3>
+      <div class="decisions" data-decisions="elements-sample">
+        <fieldset class="decision">
+          <legend>部署の一覧のキャッシュを、いつ作り直すか</legend>
+          <p class="decision-desc">画面に出るまでの時間と、負荷が変わる。</p>
+          <div class="decision-options">
+            <label class="decision-option"><input type="radio" name="cache-refresh" value="hourly"><span class="decision-option-text">1 時間ごと（いまのまま）<small>部署の変更は、最長 1 時間遅れて出る</small></span><span class="decision-badge">推奨</span></label>
+            <label class="decision-option"><input type="radio" name="cache-refresh" value="on-change"><span class="decision-option-text">部署を変えたとき<small>すぐ出る。作業が 3 日増える</small></span></label>
+            <label class="decision-option"><input type="radio" name="cache-refresh" value="daily"><span class="decision-option-text">毎朝 6 時<small>最長 1 日遅れる</small></span></label>
+          </div>
+          <label class="decision-field"><span>理由・条件</span><textarea name="cache-refresh-note" rows="3" placeholder="選んだ理由や、条件があれば"></textarea></label>
+        </fieldset>
+        <fieldset class="decision">
+          <legend>リリースの翌日に、表示の時間を測り直すページ</legend>
+          <p class="decision-desc">いくつ選んでもよい。1 ページにつき 30 分かかる。</p>
+          <div class="decision-options">
+            <label class="decision-option"><input type="checkbox" name="remeasure" value="list" checked><span class="decision-option-text">一覧ページ</span><span class="decision-badge">推奨</span></label>
+            <label class="decision-option"><input type="checkbox" name="remeasure" value="search"><span class="decision-option-text">検索ページ</span></label>
+            <label class="decision-option"><input type="checkbox" name="remeasure" value="settings"><span class="decision-option-text">設定ページ</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="decision">
+          <legend>リリースを知らせる相手</legend>
+          <label class="decision-field"><span>Slack のチャンネル</span><input type="text" name="notify-channel" placeholder="#portal"></label>
+        </fieldset>
+      </div>
 
       <h3 id="next-contact">問い合わせ先</h3>
       <address>
@@ -5488,6 +5623,142 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     });
     box.append(btn);
   }
+})();
+</script>
+<script>
+/* 未決論点の答え（見た目は CSS の .decisions・.decision）
+   - .decisions の中の欄（ラジオボタン・チェックボックス・textarea・input）に入れた答えを、ブラウザに覚える。開き直すと元に戻す。
+     覚える場所の名前は、.decisions の data-decisions（なければページの URL のパス）と、欄の name で決める。覚えられない環境では、開いている間だけ残る
+   - .decisions の最後に、答えた数（「3件のうち2件に答えた」）と「答えをコピー」のボタンを置く。
+     押すと、問い（legend）ごとに、選んだ選択肢と書いた文を Markdown にしてクリップボードに入れる。答えていない問いは「（未回答）」と書く
+   - コピーの仕方と、結果の見せ方（アイコンを 2 秒替える・読み上げに知らせる）は、コードのコピーと同じ */
+(() => {
+  const groups = [...document.querySelectorAll('.main .decisions')];
+  if (!groups.length) return;
+  const i18n = window.docSkillsI18n;
+  const lang = () => i18n.lang;
+  // 小さな説明（small）・ラベル（推奨・優先度）・見出しのリンクは、答えの文に入れない
+  const textOf = el => {
+    if (!el) return '';
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('small, .badge, .decision-badge, .heading-anchor, input').forEach(x => x.remove());
+    return i18n.textIn(copy, lang());
+  };
+
+  const copy = async (text, box) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const area = document.createElement('textarea');
+      area.className = 'code-copy-area';
+      area.value = text;
+      area.readOnly = true;
+      box.append(area);
+      area.focus({ preventScroll: true });
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { /* 使えないブラウザでは、コピーできなかったことにする */ }
+      area.remove();
+      return ok;
+    }
+  };
+
+  groups.forEach((group, gi) => {
+    const KEY = `doc-skills:decisions:${group.dataset.decisions || location.pathname}:${gi}`;
+    const fields = [...group.querySelectorAll('input, textarea')].filter(el => el.name && !['button', 'submit', 'reset'].includes(el.type));
+    const questions = [...group.querySelectorAll('fieldset.decision')];
+
+    // 覚えた答えを戻す
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    for (const el of fields) {
+      if (!(el.name in saved)) continue;
+      const v = saved[el.name];
+      if (el.type === 'radio') el.checked = v === el.value;
+      else if (el.type === 'checkbox') el.checked = Array.isArray(v) && v.includes(el.value);
+      else el.value = v;
+    }
+
+    const collect = () => {
+      const out = {};
+      for (const el of fields) {
+        if (el.type === 'radio') { if (el.checked) out[el.name] = el.value; else if (!(el.name in out)) out[el.name] = null; }
+        else if (el.type === 'checkbox') { (out[el.name] ||= []); if (el.checked) out[el.name].push(el.value); }
+        else out[el.name] = el.value;
+      }
+      return out;
+    };
+    const answered = q => [...q.querySelectorAll('input, textarea')].some(el => ((el.type === 'radio' || el.type === 'checkbox') ? el.checked : el.value.trim() !== ''));
+
+    const bar = document.createElement('div');
+    bar.className = 'decisions-bar';
+    const count = document.createElement('span');
+    count.className = 'decisions-count';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'decisions-copy';
+    btn.append(i18n.text('答えをコピー', 'Copy answers'));
+    const status = document.createElement('span');
+    status.className = 'code-copy-status';
+    status.setAttribute('role', 'status');
+    const note = document.createElement('span');
+    note.className = 'decisions-saved';
+    note.append(i18n.text('答えはこのブラウザに保存される', 'Answers are saved in this browser'));
+    bar.append(count, btn, note, status);
+    group.append(bar);
+
+    // 日英の資料では両方の言語の文字を置き、CSS が出し分ける（言語ごとに分けた .decisions の中でも、その言語の文字が出る）
+    const showCount = () => {
+      const n = questions.filter(answered).length;
+      count.replaceChildren(i18n.text(`${questions.length}件のうち${n}件に答えた`, `${n} of ${questions.length} answered`));
+    };
+    showCount();
+
+    group.addEventListener('input', () => {
+      try { localStorage.setItem(KEY, JSON.stringify(collect())); } catch (e) { /* 保存できなくても、開いている間は残る */ }
+      showCount();
+    });
+
+    const markdown = () => {
+      const en = lang() === 'en';
+      const title = textOf(document.querySelector('.page-title h1, h1')) || document.title;
+      const lines = [en ? `## Answers to open questions (${title})` : `## 未決論点への答え（${title}）`];
+      questions.forEach((q, i) => {
+        lines.push('', `### ${i + 1}. ${textOf(q.querySelector(':scope > legend'))}`);
+        const chosen = [...q.querySelectorAll('.decision-option input:checked')]
+          .map(el => textOf(el.closest('.decision-option')?.querySelector('.decision-option-text') ?? el.closest('label')));
+        const hasOptions = q.querySelector('.decision-option');
+        if (hasOptions) {
+          const label = en ? 'Choice' : '選んだ答え';
+          if (!chosen.length) lines.push(`- ${label}: ${en ? '(not answered)' : '（未回答）'}`);
+          else if (chosen.length === 1) lines.push(`- ${label}: ${chosen[0]}`);
+          else { lines.push(`- ${label}:`); chosen.forEach(c => lines.push(`  - ${c}`)); }
+        }
+        for (const f of q.querySelectorAll('.decision-field')) {
+          const el = f.querySelector('textarea, input');
+          const name = textOf(f.querySelector('span')) || (en ? 'Note' : '補足');
+          const v = el.value.trim();
+          if (!v) { if (!hasOptions) lines.push(`- ${name}: ${en ? '(not answered)' : '（未回答）'}`); continue; }
+          if (v.includes('\n')) { lines.push(`- ${name}:`); v.split('\n').forEach(l => lines.push(`  ${l}`)); }
+          else lines.push(`- ${name}: ${v}`);
+        }
+      });
+      return lines.join('\n') + '\n';
+    };
+
+    let timer;
+    btn.addEventListener('click', async () => {
+      const ok = await copy(markdown(), bar);
+      btn.focus({ preventScroll: true });
+      btn.dataset.state = ok ? 'done' : 'failed';
+      const [ja, en] = ok ? ['答えをコピーしました', 'Copied the answers'] : ['コピーできませんでした', "Couldn't copy"];
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = i18n.pick(ja, en); });
+      clearTimeout(timer);
+      timer = setTimeout(() => { delete btn.dataset.state; status.textContent = ''; }, 2000);
+    });
+  });
 })();
 </script>
 <script>

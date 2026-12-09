@@ -7,8 +7,8 @@
      Claude の Artifact（to-artifact.mjs が目印の <meta> を入れる）は、枠の中でも画面いっぱいに開くので、ふつうのスライドとして扱う -->
 <script>if (document.querySelector('meta[name="doc-skills:host"][content="artifact"]')) document.documentElement.classList.add('is-artifact'); else if (window.self !== window.top && !/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embedded');</script>
 <title>手本: AI に任せる範囲と進め方</title>
-<!-- 書体。日本語は LINE Seed JP、コードは Fira Mono / Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&amp;family=Fira+Mono:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
+<!-- 書体。日本語は LINE Seed JP、コードは Fira Code（Google Fonts）。英数字（Zoho Puvi・Graphik・Inter）は <style> の 0. で登録する -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&amp;family=Fira+Code:wght@400;700&amp;display=swap">
 <style>
 /* @shared-begin fonts-ja.css
    ここから @shared-end までは shared/css/fonts-ja.css の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する */
@@ -22,7 +22,10 @@
    - Report Inter: rsms.me の Inter（可変フォント）。読み込めないとき（Orca など、rsms.me を許していない表示先）は、
      jsDelivr にある同じファイル（npm の inter-ui 4.1.1。中身は rsms.me のものと同じ）を読む
    - 太字（700）の英数字は Semibold の字形で出す。Puvi と Graphik は、700 の登録に Semibold のファイルを入れる。
-     Inter は可変フォントなので、太さの範囲を 100〜600 にする。700 以上を頼むと、範囲の上端の 600 で描かれる（見かけだけの太字にはならない）。
+     Inter は可変フォントなので、同じファイルを太さの範囲を分けて 2 回登録する。
+     細字は 100〜360。400（標準の太さ）を頼むと、範囲の上端の 360 で描かれる（Inter の 400 は、日本語の LINE Seed JP より太く浮いて見えるため）。
+     太字は 501〜600。700 以上を頼むと 600 で描かれる（見かけだけの太字にはならない）。
+     500 を頼んでも 360 になる（400〜500 を頼むと、まず 500 までの太さを探すため、500 を含む範囲を登録すると 400 もそちらで描かれる）
      日本語（LINE Seed JP）の太字は変えない
    - 106% は、LINE Seed JP に含まれる英字（日本語に合わせて作られたもの）に、大文字と小文字の高さが両方近くなる値。
      110% だと大文字はそろうが、小文字が 4% ほど大きくなる
@@ -38,15 +41,16 @@
 @font-face { font-family: 'Report Graphik'; font-weight: 500; src: local('Graphik-Medium'), local('Graphik Medium'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Graphik'; font-weight: 600; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 @font-face { font-family: 'Report Graphik'; font-weight: 700; src: local('Graphik-Semibold'), local('Graphik Semibold'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
-@font-face { font-family: 'Report Inter'; font-weight: 100 600; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 100 360; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
+@font-face { font-family: 'Report Inter'; font-weight: 501 600; font-display: swap; src: url('https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1') format('woff2'), url('https://cdn.jsdelivr.net/npm/inter-ui@4.1.1/variable/InterVariable.woff2') format('woff2'); size-adjust: 106%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-2019, U+201C-201D, U+20AC, U+2122; }
 
 :root {
   /* 書体。英数字 → 日本語の順に並べる。英数字の書体は日本語の字を持たないので、日本語は LINE Seed JP で出る
      - Report Puvi / Report Graphik / Report Inter: 0. で登録した、大きさを合わせた英数字の書体。Zoho Puvi が手元になければ Graphik、Graphik もなければ Inter
      - LINE Seed JP_OTF: 手元に入っている LINE Seed JP の名前。LINE Seed JP: Google Fonts から読み込む名前 */
   --font-sans: 'Report Puvi', 'Report Graphik', 'Report Inter', 'LINE Seed JP_OTF', 'LINE Seed JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
-  /* 等幅（コード）。Fira Mono を先に使い、読み込めなければ Fira Code。どちらも Google Fonts から読み込む */
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  /* 等幅（コード）。Fira Code。Google Fonts から読み込む */
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
 }
 
 body {
@@ -1516,9 +1520,9 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 <style id="theme">
 /* @theme dads
    標準のテーマ。デジタル庁デザインシステムの青と紫、書体は report-html と同じ LINE Seed JP と Zoho Puvi / Graphik / Inter
-   色の値は design-tokens 2.1.0 から写し、同じ色になる OKLCH に書き直したもの。コードは Fira Mono。
+   色の値は design-tokens 2.1.0 から写し、同じ色になる OKLCH に書き直したもの。コードは Fira Code。
    英数字の書体（Report Puvi / Report Graphik / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
-@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
   --ink: oklch(32.11% 0 0);
@@ -1553,7 +1557,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
   /* 書体 */
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
   --heading-weight: 700;
   --heading-tracking: -0.02em;
   /* 角の丸み */

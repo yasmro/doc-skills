@@ -2,7 +2,7 @@
    How to Design Presentation の見た目に近いテーマ。金色と紺、見出しは明朝体（Zen Old Mincho）、本文は Noto Sans JP
    make-theme.mjs で作った（--name navy-gold --primary #917A39 --secondary #1F3A5F --font-ja "Noto Sans JP" --font-heading "Zen Old Mincho" --cover dark --section primary --radius 8 --about "How to Design Presentation の見た目に近いテーマ。金色と紺、見出しは明朝体（Zen Old Mincho）、本文は Noto Sans JP" --force）。
    色を直すときは、このファイルを手で書き換えず、make-theme.mjs をもう一度実行する */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Zen+Old+Mincho:wght@400;700&family=Fira+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Zen+Old+Mincho:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字） */
   --ink: oklch(32.11% 0 0);
@@ -39,7 +39,7 @@
   /* 書体 */
   --font-body: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-heading: 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
-  --font-mono: 'Fira Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
   --heading-weight: 700;
   --heading-tracking: 0;
   /* 角の丸み */

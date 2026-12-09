@@ -4,7 +4,7 @@
    手で書いたテーマ（make-theme.mjs では作れない）。:root の値のあとに、枠線を影に置き換える決まりを足している。
    色を直したら、check-slides.mjs でコントラスト比を確かめる。
    英数字の書体（Report Puvi / Report Graphik / Report Inter）と --font-sans は、template.html の fonts-ja.css の写しで登録している */
-@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
 :root {
   /* 黒（文字）。少し薄めの黒 #333333（How to Design Presentation） */
   --ink: oklch(32.11% 0 0);
@@ -39,7 +39,7 @@
   /* 書体。標準のテーマ（dads）と同じ。題名と見出しは、ふつうの太字（700） */
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
-  --font-mono: 'Fira Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
   --heading-weight: 700;
   --heading-tracking: -0.02em;
   /* 角の丸み */
