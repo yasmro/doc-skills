@@ -76,7 +76,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
 ほかのスキル（スライドなど）と共通のものは、リポジトリの `shared/` にまとめてある。
 
 1. 直す場所を決める。
-   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`classes.mjs`・`swimlane.mjs`・`states.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。用意した 8つのカラーパレットの値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらもこの下に手順がある）。
+   - 色・背景・余白（`shared/css/tokens.css`）、ダークモードの色（`shared/css/tokens-dark.css`。2つの塊に同じ値を書く。色はどちらも OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`seq.mjs`・`aws.mjs`・`aws-icons.mjs`・`flow.mjs`・`timeline.mjs`・`classes.mjs`・`swimlane.mjs`・`states.mjs`・`likec4.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`check.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレット（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。用意した 9つのカラーパレットの値は、`shared/scripts/palette.mjs` の `PRESETS` にある。template.html の中の「@shared-begin 〜 @shared-end」の範囲と、このスキルの中の `scripts/` の同じ名前のファイルと `reference/` は shared/ の写しで、ここを直しても次の組み立てで上書きされる。AWS のアイコンを足すときは、リポジトリの `scripts/import-aws-icons.mjs` で取り出し直す。補足と注意のラベルなどに使うアイコン（Material Symbols）を足すときは、`scripts/import-icons.mjs` で取り出し直す（どちらもこの下に手順がある）。
    - レポートだけのコンポーネント（目次・要点・一覧の表など）は、`template.html` を直す。
    - 標準と違う見た目は、`looks/<名前>.css` を直す。明るい配色の値と、暗い配色の値の 2つの塊（画面の設定で効くものと、`data-theme="dark"` で効くもの）に、同じ値を書く。
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したりバージョンを上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
@@ -112,7 +112,7 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
 | `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード） |
 | `scripts/apply-look.mjs` | 資料の見た目を、`looks/` の見た目に差し替える |
-| `scripts/apply-colors.mjs` | 資料のキーカラーを、カラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統・マゼンタと、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
+| `scripts/apply-colors.mjs` | 資料のキーカラーを、カラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統・マゼンタ・ゴールドと、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
 | `scripts/make-palette.mjs` | 好きな 1色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |
 | `scripts/palette.mjs` | 用意したカラーパレットと、カラーパレットの計算（`shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
