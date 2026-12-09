@@ -82,7 +82,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/icons-data.mjs` | icons.mjs と chart.mjs が使うアイコン（Material Symbols の Outlined・太さ 300 から 172個）と、ライセンスの全文。リポジトリの `scripts/import-icons.mjs` が作る（`shared/` の写し） |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる |
 | `scripts/make-theme.mjs` | 決めた2色と書体からテーマを作り、コントラスト比を確かめる |
-| `scripts/apply-colors.mjs` | テーマはそのままで、キーカラーだけをカラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統・マゼンタ・ゴールドと、make-palette.mjs で作ったもの）に替える（`shared/` の写し） |
+| `scripts/apply-colors.mjs` | テーマはそのままで、キーカラーだけをカラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統・マゼンタ・ゴールド・紫と、make-palette.mjs で作ったもの）に替える（`shared/` の写し） |
 | `scripts/make-palette.mjs` | 好きな 1色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |
 | `scripts/palette.mjs` | 用意したカラーパレットと、カラーパレットの計算（`shared/` の写し） |
 | `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
