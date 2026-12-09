@@ -1,0 +1,77 @@
+<!-- 業務の図の見本の本文。図は scripts/build-examples.mjs が「@figure」の行から作る（classes.mjs・swimlane.mjs・states.mjs と、examples/business-*.json）。CSS とスクリプトも build-examples.mjs が template.html から取って組み立てる -->
+<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title">業務の図の見本</p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
+    <div class="nav-group">
+      <ul class="nav-list">
+        <li><a href="#top"><span class="nav-name">要点</span><span class="nav-status">3 種類の図</span></a></li>
+        <li><a href="#objects"><span class="nav-name">1. 業務で扱うもの</span><span class="nav-status">クラス図</span></a></li>
+        <li><a href="#flow"><span class="nav-name">2. 業務の流れ</span><span class="nav-status">スイムレーン</span></a></li>
+        <li><a href="#screens"><span class="nav-name">3. 画面の移り変わり</span><span class="nav-status">状態遷移図</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <section class="section" id="top" aria-labelledby="top-title">
+      <header class="title-band">
+        <h1 class="page-title" id="top-title">業務の図の見本: 会議室の予約</h1>
+        <ul class="meta">
+          <li><span class="meta-label">図:</span> classes.mjs・swimlane.mjs・states.mjs</li>
+        </ul>
+      </header>
+      <div class="summary">
+        <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
+        <p>業務の図は 3 種類を JSON から描ける。業務で扱うものはクラス図、業務の流れはスイムレーン、画面の移り変わりは状態遷移図にする。</p>
+      </div>
+    </section>
+
+    <section class="section" id="objects" aria-labelledby="objects-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="objects-title">1. 業務で扱うもの</h2>
+      <div class="summary">
+        <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
+        <p>予約・会議室・社員の関係を、クラス図で見せる。関係のあるものを枠でまとめ、未決のものと別の図にあるものは破線にする。</p>
+      </div>
+      <p>継承は三角、集約はひし形で示す。線の端の数は、相手がいくつ付くかを表す（多重度）。</p>
+      <!-- node scripts/classes.mjs examples/business-classes.json "<代替テキスト>" の出力 -->
+      <figure class="figure">
+<!-- @figure classes.mjs business-classes.json "会議室の予約で扱うものの関係。社員は予約を 0 件以上申し込む。予約は定期予約と 1 回限りの予約に分かれ、1 つの会議室を使う。会議室は設備を 0 個以上持つ。予約には利用の記録が付くが、残し方は未決。社員は人事システムの社員を調べる" -->
+        <figcaption>図1　会議室の予約で扱うものの関係（クラス図）</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="flow" aria-labelledby="flow-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="flow-title">2. 業務の流れ</h2>
+      <div class="summary">
+        <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
+        <p>誰が何をするかを、担い手ごとの行に並べる。人は青、AI は紫、システムは灰色で、担い手の名前の下に種類の文字も付く。</p>
+      </div>
+      <p>分岐のあとに戻る流れは、点線で示す。</p>
+      <!-- node scripts/swimlane.mjs examples/business-swimlane.json "<代替テキスト>" の出力 -->
+      <figure class="figure">
+<!-- @figure swimlane.mjs business-swimlane.json "会議室を予約する流れ。社員が日時と人数を入れて予約し、予約システムが登録する。同じ時間に別の予約があれば、AI アシスタントが空いている会議室を提案し、社員が選び直して登録し直す。なければ予定表に予定を送り、予約が済む" -->
+        <figcaption>図2　会議室を予約する流れ（スイムレーン。横に送って見られます）</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="screens" aria-labelledby="screens-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="screens-title">3. 画面の移り変わり</h2>
+      <div class="summary">
+        <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
+        <p>画面を状態として並べ、画面を変える操作は線で、画面を変えない操作は箱の中の行で示す。行は「操作 / 結果」の形で書く。</p>
+      </div>
+      <!-- node scripts/states.mjs examples/business-states.json "<代替テキスト>" の出力 -->
+      <figure class="figure">
+<!-- @figure states.mjs business-states.json "予約の画面の移り変わり。始点から予約の一覧に入る。一覧では日付で絞る・並べ替えるができる。「予約する」を押すと予約の入力に進み、登録すると一覧に戻る。行を選ぶと予約の詳細に進み、予約を取り消すと終わる。詳細の扱いは未決" -->
+        <figcaption>図3　予約の画面の移り変わり（状態遷移図）</figcaption>
+      </figure>
+    </section>
+
+  </main>
+</div>

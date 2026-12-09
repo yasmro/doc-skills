@@ -1,0 +1,110 @@
+{
+  "direction": "horizontal",
+  "lanes": [
+    {
+      "id": "employee",
+      "label": "社員",
+      "kind": "human"
+    },
+    {
+      "id": "ai",
+      "label": "AI アシスタント",
+      "kind": "ai"
+    },
+    {
+      "id": "system",
+      "label": "予約システム",
+      "kind": "system"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "lane": "employee",
+      "kind": "start",
+      "label": "会議室が要る"
+    },
+    {
+      "id": "ask",
+      "lane": "employee",
+      "n": "①",
+      "label": "日時と人数を入れて予約する"
+    },
+    {
+      "id": "save",
+      "lane": "system",
+      "n": "②",
+      "tool": "予約 API",
+      "label": "予約を登録する"
+    },
+    {
+      "id": "dup",
+      "lane": "system",
+      "kind": "decision",
+      "label": "同じ時間に別の予約があるか"
+    },
+    {
+      "id": "suggest",
+      "lane": "ai",
+      "n": "③",
+      "label": "空いている会議室を提案する"
+    },
+    {
+      "id": "pick",
+      "lane": "employee",
+      "n": "④",
+      "label": "提案から選ぶ"
+    },
+    {
+      "id": "send",
+      "lane": "system",
+      "n": "⑤",
+      "tool": "予定表のサービス",
+      "label": "予定表に予定を送る"
+    },
+    {
+      "id": "done",
+      "lane": "system",
+      "kind": "end",
+      "label": "予約が済んだ"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "dup"
+    },
+    {
+      "from": "dup",
+      "to": "suggest",
+      "label": "はい"
+    },
+    {
+      "from": "dup",
+      "to": "send",
+      "label": "いいえ"
+    },
+    {
+      "from": "suggest",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "save",
+      "label": "選び直して登録",
+      "kind": "return"
+    },
+    {
+      "from": "send",
+      "to": "done"
+    }
+  ]
+}
