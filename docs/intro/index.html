@@ -2217,6 +2217,99 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   .sidebar { height: auto; margin: var(--sp-1) var(--sp-1) 0; }
   .is-embedded .sidebar { height: auto; }
 }
+
+/* @look rim
+   glass のカードとボタンの縁を、左上が白く光り右下へ青灰に沈む縁にする（光る縁）
+   @extends glass
+   利用者が見本に見せた、ガラスの音楽プレーヤーの画像（2026年12月）の縁取りを取り入れたもの。glass と並べて選べるようにした（利用者の指示）。
+   apply-look.mjs は、@extends に書いた looks/glass.css を先に入れ、このファイルをそのあとに入れる。glass を直すと、rim にも反映される
+   - 縁は、1px のグラデーションを、縁の形に切り抜いて描く（::after に mask を掛ける）。::before は、ボタンのアイコンと目次のにじみが使っているので使わない
+   - 縁の色は、左上の白から、右下の明るさ 90% の青灰へ変える。右下は、利用者が 3 つの濃さ（78%・86%・90%）から選んだもの
+   - 面の上の内側に、白い 1px の線（--rim-top）を引く。光が上から当たって見えるようにするため
+   - 明るい配色では、カードの面を真っ白からわずかに青灰（98.9%）にする。白い縁が、面との差で見えるようにするため
+   - 面は単色のままにする（背景に画像を置くと、check.mjs がその中のコントラストを調べないため）。面に明暗を付ける案は採らなかった
+   - 要点・注意・エラー・成功・情報・強める数字は、色の縁を残し、光る縁を薄く（0.6）重ねる
+   - 補足・注意・エラー・成功・情報の囲みと要点は、左上から右下へ、その色から面の色へ近づく淡いグラデーションにする（利用者の指示）。
+     ::before に描き、背景には左上の色を単色で置く（check.mjs が、いちばん濃い所でコントラスト比を確かめる）
+   - アイコンのボタンは、濃い青の枠線をやめ、キーカラーの光る縁・上の白い線・小さな影で浮かせる。角は 12px
+   - 目次（.sidebar）は position: sticky のままにする（sticky も ::after の位置の基準になる） */
+@media screen {
+  :root {
+    /* 縁: 左上が白く光り、右下へ向かって青灰に沈む */
+    --rim: linear-gradient(145deg, oklch(100% 0 0), oklch(100% 0 0 / 0.6) 30%, oklch(93% 0.008 252) 70%, oklch(90% 0.01 252));
+    /* カードの面を、わずかに青灰にする。白い縁が、面との差で光って見えるようにするため */
+    --surface: oklch(98.9% 0.004 252);
+    --figure-bg: var(--surface);
+    --rim-key: linear-gradient(145deg, color-mix(in oklab, var(--key-900) 35%, white), var(--key-900) 55%);
+    --rim-top: inset 0 1px 0 oklch(100% 0 0 / 0.9);
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --rim: linear-gradient(145deg, oklch(100% 0 0 / 0.42), oklch(100% 0 0 / 0.08) 42%, oklch(100% 0 0 / 0.04) 62%, oklch(100% 0 0 / 0.2));
+    --rim-top: inset 0 1px 0 oklch(100% 0 0 / 0.12);
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    --rim: linear-gradient(145deg, oklch(100% 0 0 / 0.42), oklch(100% 0 0 / 0.08) 42%, oklch(100% 0 0 / 0.04) 62%, oklch(100% 0 0 / 0.2));
+    --rim-top: inset 0 1px 0 oklch(100% 0 0 / 0.12);
+  }
+  /* 縁は ::after に描く（::before は、ボタンのアイコンと目次のにじみが使っている）。
+     背景には画像を置かないので、check.mjs のコントラストの検査はカードの中も今まで通り効く */
+  /* 縁の位置の基準にする。目次は sticky のまま、コードのコピーのボタンは absolute のままにする（どちらも ::after の基準になる） */
+  .figure, pre, .note, .details, .page-nav a, .kpi, .summary, .icon-button:not(.code-copy) { position: relative; }
+  :is(.figure, pre, .note, .details, .page-nav a, .kpi, .summary, .sidebar, .icon-button)::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  /* 平らな 1px の縁は消し、上の内側の白い線と影だけを残す */
+  .figure, pre, .details, .page-nav a, kbd, .note:not(.note-warning, .note-error, .note-success, .note-info) { box-shadow: var(--rim-top), var(--glass-shadow-sm); }
+  .kpi { box-shadow: var(--rim-top), var(--glass-shadow-sm); }
+  .sidebar { box-shadow: var(--rim-top), var(--glass-shadow); }
+  /* 色のある縁（要点・注意など）は、その色の縁を残し、光る縁を上に重ねる */
+  .summary::after, .note-warning::after, .note-error::after, .note-success::after, .note-info::after, .kpi.is-key::after { opacity: 0.6; }
+  /* ボタンは丸みを足し、縁と白い線と小さな影で浮かせる */
+  .icon-button {
+    border-color: transparent;
+    border-radius: 12px;
+    box-shadow: var(--rim-top), 0 6px 12px -8px oklch(42% 0.06 255 / 0.45), 0 1px 2px oklch(42% 0.06 255 / 0.12);
+  }
+  .icon-button::after { background: var(--rim-key); }
+  /* 補足・注意・エラー・成功・情報の囲みと要点は、左上をその色の枠で少し濃くし、右下へカードの面の色に近づける淡いグラデーションにする（利用者の指示）。
+     グラデーションは ::before に描き、背景には左上の色（いちばん濃い所）を単色で置く。check.mjs は背景が画像の要素の中を調べないため。
+     右下ほど面の色に近づき、文字とのコントラスト比は上がるので、単色で調べた値が下限になる */
+  .note { --note-tint: var(--gray-50); --note-edge: var(--gray-700); }
+  .note-warning { --note-tint: var(--yellow-50); --note-edge: var(--yellow-1100); }
+  .note-error { --note-tint: var(--red-50); --note-edge: var(--red-1000); }
+  .note-success { --note-tint: var(--green-50); --note-edge: var(--green-900); }
+  .note-info { --note-tint: var(--light-blue-50); --note-edge: var(--light-blue-900); }
+  .summary { --note-tint: var(--key-50); --note-edge: var(--key-900); }
+  :is(.note, .summary) {
+    isolation: isolate;
+    background-color: color-mix(in oklab, var(--note-edge) 6%, var(--note-tint));
+  }
+  :is(.note, .summary)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(135deg, color-mix(in oklab, var(--note-edge) 6%, var(--note-tint)), var(--note-tint) 30%, color-mix(in oklab, var(--note-tint) 25%, var(--surface)));
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .page-nav a:hover { box-shadow: 0 0 0 2px var(--key-900), var(--glass-shadow-sm); }
+  }
+}
 </style>
 <!-- キーカラーの差し替え。空なら上の色（デジタル庁デザインシステムの青）で出る。
      手で書き換えず、scripts/apply-colors.mjs で入れる（`styling.md` の「キーカラーを選ぶ」） -->
@@ -3154,8 +3247,10 @@ yomiyasu" data-shape="rectangle">
       <p data-i18n lang="en">The report title can be placed on a grain gradient (a band with blurred color orbs on a pale background and a grain texture on top). The colors are made from the key color or picked from 10 prepared sets. If the reader's screen uses a dark color scheme, the band has a dark background.</p>
 
       <h3 id="report-features-look"><span data-i18n lang="ja">3.1.7 見た目</span><span data-i18n lang="en">3.1.7 Look</span></h3>
-      <p data-i18n lang="ja">標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。この資料は glass で作った。</p>
-      <p data-i18n lang="en">Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look. This report uses glass.</p>
+      <p data-i18n lang="ja">標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。</p>
+      <p data-i18n lang="ja">rim は、glass のカードとボタンの縁を、左上が白く光り右下へ青灰に沈む縁にした見た目。補足・注意・要点などの囲みは、左上から右下へ淡くなるグラデーションにする。この資料は rim で作った。</p>
+      <p data-i18n lang="en">Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look.</p>
+      <p data-i18n lang="en">rim takes glass and gives cards and buttons a lit edge: white at the top left, sinking into blue-gray toward the bottom right. Boxes such as notes, cautions, and the summary get a light gradient that fades from the top left to the bottom right. This report uses rim.</p>
 
       <h3 id="report-features-components"><span data-i18n lang="ja">3.1.8 コンポーネント</span><span data-i18n lang="en">3.1.8 Components</span></h3>
       <p data-i18n lang="ja">使えるコンポーネントは、次の9つ。</p>
@@ -3192,8 +3287,8 @@ yomiyasu" data-shape="rectangle">
       <h3 id="report-features-sharing"><span data-i18n lang="ja">3.1.10 共有</span><span data-i18n lang="en">3.1.10 Sharing</span></h3>
       <p data-i18n lang="ja">頼めば、Claude の Artifact にしてリンクで共有できる。公開した直後は自分だけが見られ、見せる範囲は共有（Share）メニューで決める。</p>
       <p data-i18n lang="en">On request, the report can be shared by link as a Claude Artifact. Right after publishing, only you can see it. You decide who can see it from the Share menu.</p>
-      <p data-i18n lang="ja">この資料では目次の題名の下のキーカラーの選択欄で、10個のカラーパレットの色を試せる。見た目は glass のまま、図とグラフのキーカラーで描いた所と、目次の上の光のにじみが替わる。目次の今の節の紺は、キーカラーを替えても変わらない。</p>
-      <p data-i18n lang="en">In this report, you can try the ten palettes with the key color menu under the contents title. The look stays glass, and the parts of diagrams and charts drawn in the key color change, as does the glow above the table of contents. The navy of the current section in the table of contents does not change with the key color.</p>
+      <p data-i18n lang="ja">この資料では目次の題名の下のキーカラーの選択欄で、10個のカラーパレットの色を試せる。見た目は rim のまま、図とグラフのキーカラーで描いた所と、目次の上の光のにじみが替わる。目次の今の節の紺は、キーカラーを替えても変わらない。</p>
+      <p data-i18n lang="en">In this report, you can try the ten palettes with the key color menu under the contents title. The look stays rim, and the parts of diagrams and charts drawn in the key color change, as does the glow above the table of contents. The navy of the current section in the table of contents does not change with the key color.</p>
       <p data-i18n lang="ja">本文は writing の手順で Markdown に書いてから HTML にする。そのため、文章の決まりは writing と同じになる。</p>
       <p data-i18n lang="en">The body is written in Markdown following the writing steps and then turned into HTML. So the text follows the same rules as writing.</p>
 
@@ -6556,6 +6651,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">題名をグラデーションの帯にする</th><td>「題名をグレイングラデーションの帯にして」「ruby の色で」</td></tr>
             <tr><th scope="row">要点・補足・注意にアイコンを付ける</th><td>「要点・補足・注意のラベルにアイコンを付けて」</td></tr>
             <tr><th scope="row">見た目をすりガラスにする</th><td>「glass の見た目で」「ダッシュボードのように」</td></tr>
+            <tr><th scope="row">カードの縁を光らせる</th><td>「rim の見た目で」「光る縁で」</td></tr>
             <tr><th scope="row">業務の流れを担い手ごとに描く</th><td>「この業務の流れをスイムレーンで描いて」</td></tr>
             <tr><th scope="row">構成図を LikeC4 で描く</th><td>「この構成を LikeC4 で描いて」</td></tr>
             <tr><th scope="row">全体から中へ移れる構成図にする</th><td>「全体の図から中の図に移れるようにして」</td></tr>
@@ -6575,6 +6671,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">Put the title on a gradient band</th><td>"Put the title on a grain gradient band" / "Use the ruby colors"</td></tr>
             <tr><th scope="row">Add icons to summaries, notes, and cautions</th><td>"Add icons to the summary, note, and caution labels"</td></tr>
             <tr><th scope="row">Use the frosted-glass look</th><td>"Use the glass look" / "Make it look like a dashboard"</td></tr>
+            <tr><th scope="row">Give cards a lit edge</th><td>"Use the rim look" / "With lit edges"</td></tr>
             <tr><th scope="row">Draw a business flow by actor</th><td>"Draw this business flow as a swimlane diagram"</td></tr>
             <tr><th scope="row">Draw an architecture diagram with LikeC4</th><td>"Draw this structure with LikeC4"</td></tr>
             <tr><th scope="row">Let readers move from the whole to the inside</th><td>"Let readers switch from the overall diagram to the inside diagram"</td></tr>
@@ -6612,9 +6709,9 @@ yomiyasu" data-shape="rectangle">
       <p data-i18n lang="en">What slide-html can do is described below in 8 areas.</p>
 
       <h3 id="slides-features-themes"><span data-i18n lang="ja">4.1.1 テーマ</span><span data-i18n lang="en">4.1.1 Themes</span></h3>
-      <p data-i18n lang="ja">テーマは、dads（標準。report-html と同じ色と書体）・dads-gen・dads-gen-puvi・navy-gold・soft-shadow・glass の6つから選べる。glass は淡い青灰の背景にすりガラスのカードを浮かせ、表紙と章の区切りに、キーカラーから作った光のにじみを置く。キーカラーだけを替えても、表紙と章の区切りは淡い背景のままになる。</p>
+      <p data-i18n lang="ja">テーマは、dads（標準。report-html と同じ色と書体）・dads-gen・dads-gen-puvi・navy-gold・soft-shadow・glass・rim の7つから選べる。glass は淡い青灰の背景にすりガラスのカードを浮かせ、表紙と章の区切りに、キーカラーから作った光のにじみを置く。rim は、glass のカードの縁を光る縁にし、補足・注意・要点を淡いグラデーションにする。キーカラーだけを替えても、glass と rim の表紙と章の区切りは淡い背景のままになる。</p>
       <p data-i18n lang="ja">決めた2色と書体から、新しいテーマも作れる。テーマはそのままで、キーカラーだけを report-html と同じカラーパレットに替えることもできる。色の値は OKLCH で書く。</p>
-      <p data-i18n lang="en">You can choose from six themes: dads (the default, with the same colors and fonts as report-html), dads-gen, dads-gen-puvi, navy-gold, soft-shadow, and glass. glass floats frosted-glass cards on a pale blue-gray background, and puts a glow made from the key color on the cover and section slides. When only the key color is changed, the cover and section slides keep the pale background.</p>
+      <p data-i18n lang="en">You can choose from seven themes: dads (the default, with the same colors and fonts as report-html), dads-gen, dads-gen-puvi, navy-gold, soft-shadow, glass, and rim. glass floats frosted-glass cards on a pale blue-gray background, and puts a glow made from the key color on the cover and section slides. rim gives the glass cards a lit edge, and gives notes, cautions, and the summary a light gradient. When only the key color is changed, the cover and section slides of glass and rim keep the pale background.</p>
       <p data-i18n lang="en">You can also make a new theme from two chosen colors and a font. You can also keep the theme and change only the key color to the same color palettes as report-html. Color values are written in OKLCH.</p>
 
       <h3 id="slides-features-cover-and-section-slides"><span data-i18n lang="ja">4.1.2 表紙と章の区切り</span><span data-i18n lang="en">4.1.2 Cover and section slides</span></h3>
@@ -6679,6 +6776,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">項目にアイコンを付ける</th><td>「3つの段にアイコンを付けて」「関係図のノードにアイコンを入れて」</td></tr>
             <tr><th scope="row">確かめた結果を囲みで示す</th><td>「確認の結果を、エラーと成功の囲みで見せて」</td></tr>
             <tr><th scope="row">ダッシュボードのように見せる</th><td>「glass のテーマで」「数字とメーターで見せて」</td></tr>
+            <tr><th scope="row">カードの縁を光らせる</th><td>「rim のテーマで」「光る縁で」</td></tr>
             <tr><th scope="row">構成図を LikeC4 で描く</th><td>「この構成を LikeC4 で1枚にして」</td></tr>
             <tr><th scope="row">既にあるスライドを直す</th><td>「このスライドの構成を直して」</td></tr>
           </tbody>
@@ -6697,6 +6795,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">Add icons to items</th><td>"Add icons to the three columns" / "Put icons on the nodes of the relationship diagram"</td></tr>
             <tr><th scope="row">Show check results in boxes</th><td>"Show the check results in error and success boxes"</td></tr>
             <tr><th scope="row">Make it look like a dashboard</th><td>"Use the glass theme" / "Show it with numbers and meters"</td></tr>
+            <tr><th scope="row">Give cards a lit edge</th><td>"Use the rim theme" / "With lit edges"</td></tr>
             <tr><th scope="row">Draw an architecture diagram with LikeC4</th><td>"Put this structure on one slide with LikeC4"</td></tr>
             <tr><th scope="row">Fix existing slides</th><td>"Fix the structure of these slides"</td></tr>
           </tbody>

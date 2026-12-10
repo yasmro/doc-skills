@@ -32,7 +32,14 @@ if (name !== 'default' && !existsSync(lookPath)) {
   console.error(`見た目「${name}」がない。node scripts/apply-look.mjs --list で一覧を見る。`);
   process.exit(1);
 }
-const css = name === 'default' ? '' : `\n${readFileSync(lookPath, 'utf8').trim()}\n`;
+// 見た目の頭のコメントに「@extends <見た目>」とあれば、その見た目を先に入れ、このファイルをあとに入れる（rim は glass の上に光る縁を重ねる）
+const readLook = (n, seen = []) => {
+  if (seen.includes(n)) throw new Error(`見た目の @extends が巡回している: ${[...seen, n].join(' → ')}`);
+  const text = readFileSync(join(looksDir, `${n}.css`), 'utf8').trim();
+  const base = text.match(/^\/\*[\s\S]*?\*\//)?.[0].match(/@extends (\S+)/)?.[1];
+  return base ? `${readLook(base, [...seen, n])}\n\n${text}` : text;
+};
+const css = name === 'default' ? '' : `\n${readLook(name)}\n`;
 const html = readFileSync(target, 'utf8');
 const re = /(<style id="look">)[\s\S]*?(<\/style>)/;
 // 見た目を差し替える場所のない古い HTML には、キーカラーの差し替えの前（なければ </head> の前）に足す。
