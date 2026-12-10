@@ -148,6 +148,20 @@ node scripts/apply-grain.mjs <HTML> ruby --dark   # 用意した 10 組から選
 - 画像にあった円グラフ・ドーナツ・円のゲージ・鮮やかな 3 色のグラフは、グランドルール（黒と2色・円グラフを使わない）に合わないので取り入れていない
 - 見本は、slide-html の `examples/types-dashboard.html`（風力発電所の運転報告の 12 枚）と `examples/glass.html`、report-html の `examples/<見本>-glass.html`
 
+### 光る縁の見た目（rim）
+
+glass と並べて、カードとボタンの縁を光る縁にした見た目（rim）も選べる。利用者が見本に見せたガラスの音楽プレーヤーの画像の縁取りを取り入れたもの。縁は、左上が白く光り、右下へ明るさ 90% の青灰に沈む。面の上の内側には白い線を引く。色・背景・現在地・斜線は glass と同じ。
+
+| スキル | 入れ方 | 替わる所 |
+|---|---|---|
+| slide-html | テーマ `rim`（`node scripts/apply-theme.mjs <HTML> rim`） | 段組み・流れ・コード・表・数字・補足のカードの縁（色の枠のある囲みと強める箱は glass のまま） |
+| report-html | 見た目 `rim`（`node scripts/apply-look.mjs <HTML> rim`） | 目次のカード・図・コード・補足・開閉・数字・ページ送りの縁と、アイコンのボタン |
+
+- rim のファイルには、glass との違いだけを書いた。頭のコメントの `@extends glass` を見て、apply-theme.mjs と apply-look.mjs が glass を先に入れる。glass を直すと、rim にも反映される
+- カードの面は単色のままにした。面に明暗を付けると、文字の後ろが画像になり、report-html のコントラスト比の検査が効かなくなるため
+- 補足・注意・エラー・成功・情報の囲みと要点（slide-html では `.takeaway`）は、左上から右下へ、その色から白（暗い配色では面の色）に近づく淡いグラデーションにした。report-html では `::before` に描き、背景には左上の色を単色で置いて、検査が効くようにした
+- 見本は、slide-html の `examples/rim.html`、report-html の `examples/<見本>-rim.html`
+
 ## 言語
 
 資料は日本語で書く。report-html は、1 つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の `bilingual.md`）。英語の文の書き方は、いまはそのファイルの短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。

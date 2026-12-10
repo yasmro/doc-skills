@@ -30,7 +30,14 @@ if (!existsSync(themePath)) {
   console.error(`テーマ「${themeArg}」がない。node scripts/apply-theme.mjs --list で一覧を見るか、make-theme.mjs で作る。`);
   process.exit(1);
 }
-const theme = readFileSync(themePath, 'utf8').trim();
+// テーマの頭のコメントに「@extends <テーマ>」とあれば、そのテーマを先に入れ、このファイルをあとに入れる（rim は glass の上に光る縁を重ねる）
+const readTheme = (path, seen = []) => {
+  if (seen.includes(path)) throw new Error(`テーマの @extends が巡回している: ${[...seen, path].join(' → ')}`);
+  const text = readFileSync(path, 'utf8').trim();
+  const base = text.match(/^\/\*[\s\S]*?\*\//)?.[0].match(/@extends (\S+)/)?.[1];
+  return base ? `${readTheme(join(themesDir, `${base}.css`), [...seen, path])}\n\n${text}` : text;
+};
+const theme = readTheme(themePath);
 const html = readFileSync(target, 'utf8');
 const re = /(<style id="theme">)[\s\S]*?(<\/style>)/;
 if (!re.test(html)) {
