@@ -5,6 +5,7 @@
    report-html の見た目 rim と同じ縁。apply-theme.mjs は、@extends に書いた themes/glass.css を先に入れ、このファイルをそのあとに入れる。glass を直すと、rim にも反映される
    - 縁は、2px のグラデーションを、縁の形に切り抜いて描く（::after に mask を掛ける）。色は、左上の白から、右下の明るさ 90% の青灰へ変える（右下は利用者が選んだ濃さ）
    - glass の 2px の白い枠線は透明にして幅だけ残し、上に光る縁を重ねる。面の上の内側には、白い 2px の線（--rim-top）を引く
+   - コードと画面の枠（pre.code・.browser）は、はみ出しを切る枠なので、縁を枠の内側に収める
    - 流れ（.flow > li）は ::after を矢印に使っているので、枠線そのものを光る縁にする（面を不透明にし、枠線の下にだけグラデーションを敷く）
    - 吹き出し（.callout）は ::after を尾に使っているので、glass のまま
    - 注意・エラー・成功・情報の囲み・強める数字・推奨の箱は、色の枠を残し、光る縁を重ねない
@@ -36,9 +37,7 @@ table.data {
 :is(.tree-node:not(.is-key, .is-root), .pyramid-level, .org-node, .layers > li:not(.is-key), .stack > li:not(.is-key), .note:not(.note-warning, .note-error, .note-success, .note-info), .takeaway) { box-shadow: var(--rim-top), var(--glass-shadow-sm); }
 :is(
   .col:not(.is-recommended, .is-weak),
-  pre.code,
   .split-side,
-  .browser,
   .kpis:not(.is-stack) > .kpi:not(.is-key),
   .tree-node:not(.is-key, .is-root),
   .matrix-grid,
@@ -54,6 +53,21 @@ table.data {
   position: absolute;
   inset: -2px;
   border-radius: inherit;
+  padding: 2px;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* コードと画面の枠は、はみ出しを切る枠（overflow: hidden）なので、外に広げた縁は切られて見えない。
+   縁は枠の内側に収め、透明な枠線の部分には背景を塗らない（見た目の端と縁をそろえる） */
+:is(pre.code, .browser) { background-clip: padding-box; }
+:is(pre.code, .browser)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--radius) - 2px);
   padding: 2px;
   background: var(--rim);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
