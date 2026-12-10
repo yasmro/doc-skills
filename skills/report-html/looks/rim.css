@@ -4,6 +4,8 @@
    利用者が見本に見せた、ガラスの音楽プレーヤーの画像（2026年12月）の縁取りを取り入れたもの。glass と並べて選べるようにした（利用者の指示）。
    apply-look.mjs は、@extends に書いた looks/glass.css を先に入れ、このファイルをそのあとに入れる。glass を直すと、rim にも反映される
    - 縁は、1px のグラデーションを、縁の形に切り抜いて描く（::after に mask を掛ける）。::before は、ボタンのアイコンと目次のにじみが使っているので使わない
+   - 縁は要素の 1px 外まで広げて描く。中身を送れる枠や、はみ出しを切る枠では、スクロールバーが出たり縁が切られたりするので、
+     コードは包み（.code-block）に描き、目次は枠の内側に収める
    - 縁の色は、左上の白から、右下の明るさ 90% の青灰へ変える。右下は、利用者が 3 つの濃さ（78%・86%・90%）から選んだもの
    - 面の上の内側に、白い 1px の線（--rim-top）を引く。光が上から当たって見えるようにするため
    - 明るい配色では、カードの面を真っ白からわずかに青灰（98.9%）にする。白い縁が、面との差で見えるようにするため
@@ -38,12 +40,30 @@
   /* 縁は ::after に描く（::before は、ボタンのアイコンと目次のにじみが使っている）。
      背景には画像を置かないので、check.mjs のコントラストの検査はカードの中も今まで通り効く */
   /* 縁の位置の基準にする。目次は sticky のまま、コードのコピーのボタンは absolute のままにする（どちらも ::after の基準になる） */
-  .figure, pre, .note, .details, .page-nav a, .kpi, .summary, .icon-button:not(.code-copy) { position: relative; }
-  :is(.figure, pre, .note, .details, .page-nav a, .kpi, .summary, .sidebar, .icon-button)::after {
+  .figure, .code-block, .note, .details, .page-nav a, .kpi, .summary, .icon-button:not(.code-copy) { position: relative; }
+  /* コード（pre）は横に送れる枠なので、縁は包み（.code-block）に描く。pre に描くと、1px のはみ出しでスクロールバーが出て、
+     横に送ると縁も一緒に動くため（利用者の指摘） */
+  .code-block { border-radius: 16px; }
+  :is(.figure, .code-block, .note, .details, .page-nav a, .kpi, .summary, .icon-button)::after {
     content: "";
     position: absolute;
     inset: -1px;
     border-radius: inherit;
+    padding: 1px;
+    background: var(--rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  /* 目次は、はみ出しを切る枠（overflow: hidden）なので、外に広げた縁は切られて見えない。縁は枠の内側に収め、
+     透明な枠線の部分には背景を塗らない（見た目の端と縁をそろえる） */
+  .sidebar { background-clip: padding-box; }
+  .sidebar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 23px;
     padding: 1px;
     background: var(--rim);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
