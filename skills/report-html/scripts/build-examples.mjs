@@ -16,6 +16,7 @@
 //     business-sample は、図の見本だけなので、書体・見た目・カラーパレットごとの組は作らない
 //   - 見本の Mermaid の図を描き直すときは、examples/<名前>.mmd を mermaid.mjs にかけ、本文の <div class="figure-scroll"> を差し替える
 //   - 本文のアイコンの置き場所（<span class="icon" data-icon="…">）には、icons.mjs でアイコンを入れる（本文の .body.html は空のまま）
+//   - 本文の数式（class="math"）は、math.mjs で SVG にする（examples/math-sample.body.html。数式の見本だけなので、business-sample と同じく、ほかの組は作らない）
 //   - 使えるアイコンを並べた一覧のページ examples/icons.html も作る（icons.mjs --catalog）
 import { execFileSync, spawnSync } from 'child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'fs';
@@ -57,8 +58,9 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.body.html'))) {
   const out = join(dir, f.replace(/\.body\.html$/, '.html'));
   writeFileSync(out, head.replace(/<title>.*?<\/title>/, `<title>${title}（見本）</title>`) + body.trim() + tail);
   execFileSync(process.execPath, [join(root, 'scripts/icons.mjs'), out], { stdio: 'pipe' });
+  execFileSync(process.execPath, [join(root, 'scripts/math.mjs'), out], { stdio: 'pipe' }); // 数式があれば SVG にする（なければ何もしない）
   console.log(out);
-  if (f === 'business-sample.body.html') continue; // 図の見本だけ。ほかの組は作らない
+  if (f === 'business-sample.body.html' || f === 'math-sample.body.html') continue; // 図・数式の見本だけ。ほかの組は作らない
   // 書体（fonts/<書体>.css）ごとに、その書体を入れた examples/<名前>-<書体>.html も作る
   for (const font of readdirSync(join(root, 'fonts')).filter(x => x.endsWith('.css')).map(x => x.replace(/\.css$/, ''))) {
     const fontOut = out.replace(/\.html$/, `-${font}.html`);

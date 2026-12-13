@@ -148,6 +148,7 @@ if (existsSync(typesDir)) {
     if (theme !== 'dads') apply(out, theme);
     execFileSync(process.execPath, [join(root, 'scripts/icons.mjs'), out], { stdio: 'pipe' });
     execFileSync(process.execPath, [join(root, 'scripts/chart.mjs'), out], { stdio: 'pipe' });
+    execFileSync(process.execPath, [join(root, 'scripts/math.mjs'), out], { stdio: 'pipe' }); // 数式があれば SVG にする（なければ何もしない）
     console.log(`型の見本: skills/slide-html/examples/types-${f}（テーマ ${theme}${handout ? '・配る資料の大きさ' : ''}）`);
   }
 }
