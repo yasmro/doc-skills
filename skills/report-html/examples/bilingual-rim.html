@@ -375,6 +375,11 @@ pre {
   line-height: 1.6;
 }
 pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+/* 数式。scripts/math.mjs が、class="math" の要素に SVG を入れる。色は文字の色、大きさは周りの文字に合わせる（SVG の単位が ex） */
+.math svg { max-width: none; overflow: visible; }
+span.math { white-space: nowrap; }
+div.math { margin: var(--sp-3) 0; overflow-x: auto; text-align: center; font-size: 1.1em; }
+@media print { div.math { overflow: visible; } }
 /* コードの色。scripts/code-colors.mjs が、語の種類ごとの class を付ける（書き方は components.md の「コンポーネントの使い分け」）。
    どれも --surface（白）の上でコントラスト比 4.5:1 以上（いちばん低いコメントで 5.7:1） */
 pre .t-tag, pre .t-key { color: var(--key-900); }

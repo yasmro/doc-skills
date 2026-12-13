@@ -49,6 +49,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる | 5・6 |
 | `scripts/mermaid.mjs`・`likec4.mjs` | Mermaid・LikeC4 のモデルから、図の `<svg>` を作る | 5 |
 | `scripts/code-colors.mjs` | スライドの中のコードに、言語の文法どおりの色を付ける | 6 |
+| `scripts/math.mjs` | スライドの中の LaTeX の数式（`class="math"`）を、SVG にして埋め込む | 6 |
 | `scripts/icons.mjs` | アイコンの置き場所に、Material Symbols の `<svg>` を入れる（`icons.md`） | 6 |
 | `scripts/check-slides.mjs` | スライドを1枚ずつ画像にし、はみ出し・小さすぎる文字・箇条書きの数・色と書体・AI が作りがちな形・グラフ・〈…〉・コードのコピーのボタン・操作・PDF を調べる | 7 |
 | `scripts/to-artifact.mjs` | スライドを、Claude の Artifact で公開できる形に作り替えて確かめる | `artifact.md` |
@@ -153,6 +154,13 @@ node scripts/likec4.mjs /tmp/slide-html-work/<資料>/model <ビューの id> "<
    cd <スキルのフォルダ>
    node scripts/code-colors.mjs <出力した HTML>
    ```
+
+   元の Markdown に LaTeX の数式があれば、同じ工程で描く。数式（LaTeX）は、Markdown の `$…$`（行の中）と `$$…$$`（独立した行）を、HTML の `<span class="math">…</span>` と `<div class="math">…</div>` にして書く。中身は LaTeX だけで、`<` `>` `&` は `&lt;` `&gt;` `&amp;` で書く。HTML にしたら、次を実行して SVG にする。数式を直したら、もう一度実行する。
+
+   ```bash
+   node scripts/math.mjs <出力した HTML>
+   ```
+   書き方の詳しい決まりは `components.md` の「数式」。
 
 6. グラフがあれば描く（`node scripts/chart.mjs <出力した HTML>`）。データを直したら、もう一度実行する。
 7. アイコンを置いたら入れる（`node scripts/icons.mjs <出力した HTML>`。`icons.md` を読む）。名前を直したら、もう一度実行する。図のノードのアイコンは、6 の chart.mjs が入れる。

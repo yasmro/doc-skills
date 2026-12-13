@@ -25,7 +25,7 @@
 | もの | 確かめ方 | 用途 |
 |---|---|---|
 | Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
-| スクリプトの依存パッケージ | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.65.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 9.0.0（コードの中の文字参照を、ブラウザと同じに読む）。shiki は Node.js 20 以上が要る |
+| スクリプトの依存パッケージ | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.65.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 9.0.0（コードの中の文字参照を、ブラウザと同じに読む）・mathjax-full 3.2.2（LaTeX の数式を SVG にする）。shiki は Node.js 20 以上が要る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。
@@ -45,7 +45,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 ## 直すとき
 
 1. 直す場所を決める。
-   - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`likec4.mjs`・`diagram.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
+   - 色・背景・余白（`shared/css/tokens.css`。色は OKLCH で書く）、書体と字形の機能（`shared/css/fonts-ja.css`）、ページを操作するボタンのアイコン（`shared/css/ui-icons.css`）、`mermaid.mjs`・`likec4.mjs`・`diagram.mjs`・`chart.mjs`・`icons.mjs`・`icons-data.mjs`・`code-colors.mjs`・`math.mjs`・`browser.mjs`・`to-artifact.mjs`・`reference/` と、カラーパレットと色の計算（`palette.mjs`・`apply-colors.mjs`・`make-palette.mjs`・`theme-lib.mjs`）と、グレイングラデーション（`grain.mjs`・`apply-grain.mjs`・`bg-contrast.mjs`）は、リポジトリの `shared/` を直す。template.html の「@shared-begin 〜 @shared-end」の範囲は写しで、ここを直しても次の組み立てで上書きされる。
    - スライドだけの値・型・コンポーネント・スクリプトは、`template.html` を直す。色はテーマの変数だけで書く。
    - テーマは `themes/<名前>.css`。make-theme.mjs で作ったものは、手で直さずに `--force` を付けて作り直す。
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しを作り直す。template.html に標準のテーマが入り、`examples/` にテーマごとの見本ができる
@@ -94,6 +94,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/check-slides.mjs` | スライドを 1枚ずつ画像にし、はみ出し・文字の大きさ・AI が作りがちな形・グラフの描き直し忘れ・〈…〉・コードのコピーのボタン・操作・PDF を調べる |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/code-colors.mjs` | スライドの中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |
+| `scripts/math.mjs` | スライドの中の LaTeX の数式（`class="math"`）を、SVG にして埋め込む（`shared/` の写し） |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にする（`shared/` の写し） |
 | `scripts/likec4.mjs` | LikeC4 のモデル（`.c4`）のビューを、構成図の SVG にする。使うときだけ LikeC4 1.61.1 を `npm exec` で入れる（約 190MB）（`shared/` の写し） |
 | `scripts/diagram.mjs` | likec4.mjs が使うモジュール（`shared/` の写し） |
@@ -120,6 +121,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | LikeC4（npm の `likec4` 1.61.1） | MIT | likec4.mjs が `npm exec` で動かし、配置だけを受け取る。スライドには入れない |
 | playwright-core | Apache-2.0 | npm で入れる |
 | shiki | MIT | npm で入れる。組み立てのときだけ使い、スライドには入れない |
+| mathjax-full | Apache-2.0 | npm で入れる。組み立てのときだけ使い、スライドには入れない（数式の字の形は SVG の線にして埋め込む） |
 | entities | BSD-2-Clause | npm で入れる。組み立てのときだけ使い、スライドには入れない |
 | Material Symbols（npm の `@material-symbols/svg-300` 0.49.0） | Apache-2.0（Google LLC） | 資料でよく使うものだけを `scripts/icons-data.mjs` に入れ、使ったアイコンの SVG だけをスライドに埋め込む。アイコンを入れたスライドには、ライセンスの全文をコメントで入れる |
 | @shikijs/magic-move（Copyright (c) 2021 Pine Wu、Copyright (c) 2023 Anthony Fu） | MIT | npm で入れる。描く部分（renderer.mjs・style.css）だけを、追加機能を入れたスライドに埋め込む。そのとき、ライセンスの全文も一緒に埋め込む |

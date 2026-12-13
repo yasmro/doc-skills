@@ -57,6 +57,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
 import { findIconPlacement, iconProblems } from './icons.mjs';
+import { mathProblems } from './math.mjs';
 import { contrastOverImage } from './bg-contrast.mjs';
 import { rgbToHex, toOklch } from './theme-lib.mjs';
 
@@ -402,6 +403,9 @@ for (const c of codes) {
   const p = lang && colorProblem({ lang, colored: c.colored, text: c.text });
   if (p) problems.push(`${p}（node scripts/code-colors.mjs <HTML> を実行する）: 「${c.text.trim().replace(/\s+/g, ' ').slice(0, 30)}」`);
 }
+
+// 数式（scripts/math.mjs）。SVG にし忘れた数式
+for (const p of mathProblems(readFileSync(htmlPath, 'utf8'))) problems.push(p);
 
 // コードのコピー。コピーのボタンが付いていないコード（ページの最後のスクリプトを消したときなど）
 // 選ぶコードは、template.html のコードのコピーのスクリプトと同じ（変えるときは両方を直す）
