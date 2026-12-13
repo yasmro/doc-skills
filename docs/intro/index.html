@@ -2046,9 +2046,13 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 /* @look glass
    淡い青灰の背景に、目次をすりガラスのカードで浮かせる。目次の現在地と強める数字は黒に近い紺、推奨の行は斜線の模様
    利用者が見本に見せたダッシュボードの画像 5 枚（2026年12月）から、共通する見た目を取り出したもの。slide-html のテーマ glass と同じ色の組。
-   - ページの背景は、左上から光が差すグラデーション。目次は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）に載せ、
+   - ページの背景は、淡い青灰（明るさ 94〜96.5%）に、左上から白い光が差し、右下にキーカラーのにじみを置いたグラデーション。背景に色の幅がないと、
+     半透明のカードが透けて見えないため（利用者が、3 つの濃さから中間を選んだ）。目次は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）に載せ、
      上の端に青いにじみを置く。本文は枠で囲まず、ページの背景にそのまま置く（利用者の指示。本文を囲むと、図や数字のカードと枠が重なって見えるため）
-   - 本文の中の区切りは、標準の見た目と同じく線と見出しにする。図・コード・補足・開閉は、白いカードにして角を丸め、淡い影を付ける
+   - 本文の中の区切りは、標準の見た目と同じく線と見出しにする。図・コード・補足・開閉は、カードにして角を丸め、淡い影を付ける。
+     コード・開閉・数字・未決論点は半透明の白（--glass-card）で背景を透かし、下の内側に淡い影を入れて厚みを出す。メーターの帯はくぼませる（--glass-well）。
+     数字のカードの受け皿・書く欄のくぼみ・選択肢の影は、付けない（利用者の指示）
+   - 補足・注意・エラー・成功・情報の囲みと要点は、左上から右下へ、その色から淡い色へ近づくグラデーションにする（利用者の指示）
    - 要点も、注意と同じく四隅を丸め、1px の青の縁を付ける（利用者の指示）
    - カードの縁は、枠線（border）ではなく 1px の影（box-shadow の広がり）で描く。枠線の幅が辺ごとに違うと（注意の左の 4px）、
      丸めた角で線が曲がってそろわないため。枠線は透明にして幅だけ残し、中の余白は標準の見た目と同じにする（利用者の指示）
@@ -2062,16 +2066,19 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
    文字の色はトークンのまま。どれも、文字の後ろの背景に対して 4.5:1 以上ある（check.mjs が明るい配色と暗い配色の両方で確かめる） */
 @media screen {
   :root {
-    /* 明るい配色の背景は、標準の見た目のページ（oklch(98.51% 0 0)）に近い明るさにし、青みをわずかに足す（利用者の指示） */
-    --page-bg: oklch(97.2% 0.006 252);
+    /* --page-bg は、背景のグラデーションのいちばん暗い所の色。check.mjs は、半透明のカードをこの色に重ねて、コントラスト比を確かめる */
+    --page-bg: oklch(94% 0.012 250);
     --surface: oklch(100% 0 0);
     --figure-bg: var(--surface);
-    --glass-bg: radial-gradient(ellipse 90% 70% at 0% 0%, oklch(100% 0 0), transparent 70%), linear-gradient(160deg, oklch(98.8% 0.003 250), oklch(97.2% 0.006 252));
-    --glass-panel: oklch(100% 0 0 / 0.72);
-    --glass-line: oklch(93% 0.007 252);
-    --glass-edge: oklch(92% 0.008 252);
+    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(100% 0 0 / 0.78), transparent 72%), radial-gradient(ellipse 55% 55% at 100% 100%, color-mix(in oklab, var(--key-200) 30%, transparent), transparent 72%), linear-gradient(160deg, oklch(96.5% 0.008 250), oklch(94% 0.012 250));
+    --glass-panel: oklch(100% 0 0 / 0.5);
+    --glass-card: oklch(100% 0 0 / 0.6);
+    --glass-line: oklch(100% 0 0 / 0.75);
+    --glass-edge: oklch(100% 0 0 / 0.8);
     --glass-shadow: 0 32px 64px -32px oklch(42% 0.06 255 / 0.32), 0 2px 10px -4px oklch(42% 0.06 255 / 0.12);
-    --glass-shadow-sm: 0 12px 24px -16px oklch(42% 0.06 255 / 0.3), 0 1px 4px -2px oklch(42% 0.06 255 / 0.1);
+    --glass-shadow-sm: 0 14px 28px -18px oklch(42% 0.06 255 / 0.34), 0 1px 3px -1px oklch(42% 0.06 255 / 0.1), inset 0 -1px 0 oklch(42% 0.06 255 / 0.07);
+    --glass-well: oklch(42% 0.04 255 / 0.05);
+    --glass-well-shadow: inset 0 1px 3px oklch(42% 0.06 255 / 0.16), inset 0 0 0 1px oklch(42% 0.06 255 / 0.05), 0 1px 0 oklch(100% 0 0 / 0.85);
     --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, color-mix(in oklab, var(--key-200) 80%, transparent), transparent 72%);
     --current: oklch(25% 0.028 265);
     --on-current: oklch(100% 0 0);
@@ -2081,14 +2088,17 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page-bg: oklch(19% 0.012 262);
-    --surface: oklch(25% 0.014 260);
-    --glass-bg: radial-gradient(ellipse 90% 70% at 0% 0%, oklch(30% 0.025 258), transparent 70%), linear-gradient(160deg, oklch(22% 0.016 260), oklch(17% 0.012 262));
-    --glass-panel: oklch(26% 0.016 260 / 0.72);
+    --page-bg: oklch(19% 0.014 262);
+    --surface: oklch(24% 0.014 260);
+    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(33% 0.035 258 / 0.9), transparent 72%), radial-gradient(ellipse 55% 55% at 100% 100%, color-mix(in oklab, var(--key-200) 12%, transparent), transparent 72%), linear-gradient(160deg, oklch(25% 0.02 260), oklch(19% 0.014 262));
+    --glass-panel: oklch(100% 0 0 / 0.06);
+    --glass-card: oklch(100% 0 0 / 0.07);
     --glass-line: oklch(100% 0 0 / 0.08);
     --glass-edge: oklch(100% 0 0 / 0.1);
     --glass-shadow: 0 32px 64px -32px oklch(0% 0 0 / 0.6), 0 2px 10px -4px oklch(0% 0 0 / 0.4);
-    --glass-shadow-sm: 0 12px 24px -16px oklch(0% 0 0 / 0.6), 0 1px 4px -2px oklch(0% 0 0 / 0.4);
+    --glass-shadow-sm: 0 14px 28px -18px oklch(0% 0 0 / 0.6), 0 1px 3px -1px oklch(0% 0 0 / 0.4), inset 0 -1px 0 oklch(0% 0 0 / 0.25);
+    --glass-well: oklch(0% 0 0 / 0.22);
+    --glass-well-shadow: inset 0 1px 3px oklch(0% 0 0 / 0.5), inset 0 0 0 1px oklch(0% 0 0 / 0.2), 0 1px 0 oklch(100% 0 0 / 0.07);
     --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, color-mix(in oklab, var(--key-200) 40%, transparent), transparent 72%);
     --current: oklch(92% 0.012 255);
     --on-current: oklch(22% 0.03 265);
@@ -2098,14 +2108,17 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 }
 @media screen {
   :root[data-theme="dark"] {
-    --page-bg: oklch(19% 0.012 262);
-    --surface: oklch(25% 0.014 260);
-    --glass-bg: radial-gradient(ellipse 90% 70% at 0% 0%, oklch(30% 0.025 258), transparent 70%), linear-gradient(160deg, oklch(22% 0.016 260), oklch(17% 0.012 262));
-    --glass-panel: oklch(26% 0.016 260 / 0.72);
+    --page-bg: oklch(19% 0.014 262);
+    --surface: oklch(24% 0.014 260);
+    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(33% 0.035 258 / 0.9), transparent 72%), radial-gradient(ellipse 55% 55% at 100% 100%, color-mix(in oklab, var(--key-200) 12%, transparent), transparent 72%), linear-gradient(160deg, oklch(25% 0.02 260), oklch(19% 0.014 262));
+    --glass-panel: oklch(100% 0 0 / 0.06);
+    --glass-card: oklch(100% 0 0 / 0.07);
     --glass-line: oklch(100% 0 0 / 0.08);
     --glass-edge: oklch(100% 0 0 / 0.1);
     --glass-shadow: 0 32px 64px -32px oklch(0% 0 0 / 0.6), 0 2px 10px -4px oklch(0% 0 0 / 0.4);
-    --glass-shadow-sm: 0 12px 24px -16px oklch(0% 0 0 / 0.6), 0 1px 4px -2px oklch(0% 0 0 / 0.4);
+    --glass-shadow-sm: 0 14px 28px -18px oklch(0% 0 0 / 0.6), 0 1px 3px -1px oklch(0% 0 0 / 0.4), inset 0 -1px 0 oklch(0% 0 0 / 0.25);
+    --glass-well: oklch(0% 0 0 / 0.22);
+    --glass-well-shadow: inset 0 1px 3px oklch(0% 0 0 / 0.5), inset 0 0 0 1px oklch(0% 0 0 / 0.2), 0 1px 0 oklch(100% 0 0 / 0.07);
     --glass-glow: radial-gradient(ellipse 100% 80% at 60% 0%, color-mix(in oklab, var(--key-200) 40%, transparent), transparent 72%);
     --current: oklch(92% 0.012 255);
     --on-current: oklch(22% 0.03 265);
@@ -2168,6 +2181,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     border-radius: 16px;
     box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm);
   }
+  /* コード・補足・開閉・前後のページのリンクは、半透明の白にして、ページの背景を透かす。図は、中の SVG が面の色（--figure-bg）で線を隠すので、単色のままにする */
+  pre, .note, .details, .page-nav a { background: var(--glass-card); }
   .code-block > pre { border-radius: 16px; }
   .details > summary { border-radius: 15px; }
   .details[open] > summary { border-radius: 15px 15px 0 0; }
@@ -2191,6 +2206,30 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     box-shadow: 0 0 0 1px var(--key-900), var(--glass-shadow-sm);
   }
 
+  /* 補足・注意・エラー・成功・情報の囲みと要点は、左上をその色の枠で少し濃くし、右下へ淡い色（その色と面の色の中間）に近づけるグラデーションにする（利用者の指示）。
+     グラデーションは ::before に描き、背景には左上の色（いちばん濃い所）を単色で置く。check.mjs は背景が画像の要素の中を調べないため。
+     右下ほど淡い色に近づき、文字とのコントラスト比は上がるので、単色で調べた値が下限になる */
+  .note { --note-tint: var(--gray-50); --note-edge: var(--gray-700); }
+  .note-warning { --note-tint: var(--yellow-50); --note-edge: var(--yellow-1100); }
+  .note-error { --note-tint: var(--red-50); --note-edge: var(--red-1000); }
+  .note-success { --note-tint: var(--green-50); --note-edge: var(--green-900); }
+  .note-info { --note-tint: var(--light-blue-50); --note-edge: var(--light-blue-900); }
+  .summary { --note-tint: var(--key-50); --note-edge: var(--key-900); }
+  :is(.note, .summary) {
+    position: relative;
+    isolation: isolate;
+    background-color: color-mix(in oklab, var(--note-edge) 6%, var(--note-tint));
+  }
+  :is(.note, .summary)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(135deg, color-mix(in oklab, var(--note-edge) 6%, var(--note-tint)), var(--note-tint) 40%, color-mix(in oklab, var(--note-tint) 55%, var(--surface)));
+    pointer-events: none;
+  }
+
   /* 表の推奨の行。左の端に斜線の模様を置き、右へ消す */
   table.data tr.is-recommended { background: linear-gradient(to right, transparent, var(--key-50) 240px), var(--hatch-lines), var(--key-50); }
 
@@ -2200,7 +2239,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     padding: var(--sp-3);
     border: 1px solid transparent;
     border-radius: 20px;
-    background: var(--surface);
+    background: var(--glass-card);
     box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm);
   }
   .kpi.is-key { background: var(--current); box-shadow: 0 0 0 1px var(--current), var(--glass-shadow-sm); }
@@ -2212,7 +2251,14 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   .kpi.is-key .kpi-delta { background: color-mix(in oklab, var(--on-current) 16%, transparent); color: var(--on-current); }
 
   /* メーター。帯は白いカードの上の目盛りにし、印は紺にする */
-  .meter-bar { box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm); }
+  /* メーターの帯は、くぼませる */
+  .meter-bar { background: var(--glass-well); box-shadow: var(--glass-well-shadow); }
+  /* 書く欄は白のままにし、角だけ丸める。くぼませて灰色にすると、入力できない欄（disabled）に見えるため（利用者の指摘）。
+     枠線も残す（操作できる欄の境目は、背景と 3:1 以上の差が要るため） */
+  .decision-field :is(textarea, input) { border-radius: 12px; }
+  /* 未決論点の囲みは、ほかのカードと同じ半透明の面にする。選択肢は、角を丸めた半透明の面にする（枠線は残し、影は付けない。利用者の指示） */
+  .decision { border-color: transparent; border-radius: 20px; background: var(--glass-card); box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-sm); }
+  .decision-option { border-radius: 12px; background: var(--glass-card); }
   .meter-bar { --meter-mark: var(--current); }
 }
 
@@ -2236,8 +2282,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
    - 明るい配色では、カードの面を真っ白からわずかに青灰（98.9%）にする。白い縁が、面との差で見えるようにするため
    - 面は単色のままにする（背景に画像を置くと、check.mjs がその中のコントラストを調べないため）。面に明暗を付ける案は採らなかった
    - 要点・注意・エラー・成功・情報・強める数字は、色の縁を残し、光る縁を薄く（0.6）重ねる
-   - 補足・注意・エラー・成功・情報の囲みと要点は、左上から右下へ、その色から面の色へ近づく淡いグラデーションにする（利用者の指示）。
-     ::before に描き、背景には左上の色を単色で置く（check.mjs が、いちばん濃い所でコントラスト比を確かめる）
+   - 補足・注意・エラー・成功・情報の囲みと要点のグラデーションは、glass に移した（glass と rim の違いは、縁だけ）
    - アイコンのボタンは、濃い青の枠線をやめ、キーカラーの光る縁・上の白い線・小さな影で浮かせる。角は 12px
    - 目次（.sidebar）は position: sticky のままにする（sticky も ::after の位置の基準になる） */
 @media screen {
@@ -2265,11 +2310,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   /* 縁は ::after に描く（::before は、ボタンのアイコンと目次のにじみが使っている）。
      背景には画像を置かないので、check.mjs のコントラストの検査はカードの中も今まで通り効く */
   /* 縁の位置の基準にする。目次は sticky のまま、コードのコピーのボタンは absolute のままにする（どちらも ::after の基準になる） */
-  .figure, .code-block, .note, .details, .page-nav a, .kpi, .summary, .icon-button:not(.code-copy) { position: relative; }
+  .figure, .code-block, .note, .details, .page-nav a, .kpi, .summary, .decision, .icon-button:not(.code-copy) { position: relative; }
   /* コード（pre）は横に送れる枠なので、縁は包み（.code-block）に描く。pre に描くと、1px のはみ出しでスクロールバーが出て、
      横に送ると縁も一緒に動くため（利用者の指摘） */
   .code-block { border-radius: 16px; }
-  :is(.figure, .code-block, .note, .details, .page-nav a, .kpi, .summary, .icon-button)::after {
+  :is(.figure, .code-block, .note, .details, .page-nav a, .kpi, .summary, .decision, .icon-button)::after {
     content: "";
     position: absolute;
     inset: -1px;
@@ -2298,7 +2343,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   }
   /* 平らな 1px の縁は消し、上の内側の白い線と影だけを残す */
   .figure, pre, .details, .page-nav a, kbd, .note:not(.note-warning, .note-error, .note-success, .note-info) { box-shadow: var(--rim-top), var(--glass-shadow-sm); }
-  .kpi { box-shadow: var(--rim-top), var(--glass-shadow-sm); }
+  .kpi, .decision { box-shadow: var(--rim-top), var(--glass-shadow-sm); }
   .sidebar { box-shadow: var(--rim-top), var(--glass-shadow); }
   /* 色のある縁（要点・注意など）は、その色の縁を残し、光る縁を上に重ねる */
   .summary::after, .note-warning::after, .note-error::after, .note-success::after, .note-info::after, .kpi.is-key::after { opacity: 0.6; }
@@ -2309,28 +2354,6 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     box-shadow: var(--rim-top), 0 6px 12px -8px oklch(42% 0.06 255 / 0.45), 0 1px 2px oklch(42% 0.06 255 / 0.12);
   }
   .icon-button::after { background: var(--rim-key); }
-  /* 補足・注意・エラー・成功・情報の囲みと要点は、左上をその色の枠で少し濃くし、右下へカードの面の色に近づける淡いグラデーションにする（利用者の指示）。
-     グラデーションは ::before に描き、背景には左上の色（いちばん濃い所）を単色で置く。check.mjs は背景が画像の要素の中を調べないため。
-     右下ほど面の色に近づき、文字とのコントラスト比は上がるので、単色で調べた値が下限になる */
-  .note { --note-tint: var(--gray-50); --note-edge: var(--gray-700); }
-  .note-warning { --note-tint: var(--yellow-50); --note-edge: var(--yellow-1100); }
-  .note-error { --note-tint: var(--red-50); --note-edge: var(--red-1000); }
-  .note-success { --note-tint: var(--green-50); --note-edge: var(--green-900); }
-  .note-info { --note-tint: var(--light-blue-50); --note-edge: var(--light-blue-900); }
-  .summary { --note-tint: var(--key-50); --note-edge: var(--key-900); }
-  :is(.note, .summary) {
-    isolation: isolate;
-    background-color: color-mix(in oklab, var(--note-edge) 6%, var(--note-tint));
-  }
-  :is(.note, .summary)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(135deg, color-mix(in oklab, var(--note-edge) 6%, var(--note-tint)), var(--note-tint) 30%, color-mix(in oklab, var(--note-tint) 25%, var(--surface)));
-    pointer-events: none;
-  }
   @media (hover: hover) {
     .page-nav a:hover { box-shadow: 0 0 0 2px var(--key-900), var(--glass-shadow-sm); }
   }

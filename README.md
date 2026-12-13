@@ -146,6 +146,8 @@ node scripts/apply-grain.mjs <HTML> ruby --dark   # 用意した 10 組から選
 - slide-html の章の現在地（`.section-tabs`。全部の章の題名を並べ、今の章だけを濃く太く出す）は、頼まれたときだけ、章の区切りに空の `ol.section-tabs` を置いて出す。どのテーマも、標準では出さない
 - キーカラー（apply-colors.mjs）を替えると、glass の光のにじみも新しいキーカラーになる。slide-html の glass では、表紙と章の区切りは淡い背景のまま塗る（ほかのテーマでは、キーカラーで塗る）
 - 画像にあった円グラフ・ドーナツ・円のゲージ・鮮やかな 3 色のグラフは、グランドルール（黒と2色・円グラフを使わない）に合わないので取り入れていない
+- 背景は淡い青灰（明るさ 94〜96.5%）で、左上から白い光が差し、右下にキーカラーのにじみを置く。カードは半透明の白にして背景を透かし、下の内側に淡い影を入れて厚みを出す。メーターの帯はくぼませる。report-html の図のカードは、単色の白のままにした（図の中の SVG が、面の色で線を隠すため）
+- 補足・注意・エラー・成功・情報の囲みと要点（slide-html では `.takeaway`）は、左上から右下へ、その色から淡い色に近づくグラデーションにした。report-html では `::before` に描き、背景には左上の色を単色で置いて、検査が効くようにした
 - 見本は、slide-html の `examples/types-dashboard.html`（風力発電所の運転報告の 12 枚）と `examples/glass.html`、report-html の `examples/<見本>-glass.html`
 
 ### 光る縁の見た目（rim）
@@ -158,8 +160,7 @@ glass と並べて、カードとボタンの縁を光る縁にした見た目�
 | report-html | 見た目 `rim`（`node scripts/apply-look.mjs <HTML> rim`） | 目次のカード・図・コード・補足・開閉・数字・ページ送りの縁と、アイコンのボタン |
 
 - rim のファイルには、glass との違いだけを書いた。頭のコメントの `@extends glass` を見て、apply-theme.mjs と apply-look.mjs が glass を先に入れる。glass を直すと、rim にも反映される
-- カードの面は単色のままにした。面に明暗を付けると、文字の後ろが画像になり、report-html のコントラスト比の検査が効かなくなるため
-- 補足・注意・エラー・成功・情報の囲みと要点（slide-html では `.takeaway`）は、左上から右下へ、その色から白（暗い配色では面の色）に近づく淡いグラデーションにした。report-html では `::before` に描き、背景には左上の色を単色で置いて、検査が効くようにした
+- カードの面には画像を置かない。面に明暗を付けると、文字の後ろが画像になり、report-html のコントラスト比の検査が効かなくなるため
 - 見本は、slide-html の `examples/rim.html`、report-html の `examples/<見本>-rim.html`
 
 ## 言語
