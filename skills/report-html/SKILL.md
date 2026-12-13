@@ -29,6 +29,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 | `template.html` | 毎回これをコピーして使う見本のページ（CSS と、すべてのコンポーネントが入っている） | 5 |
 | `scripts/mermaid.mjs`・`seq.mjs`・`aws.mjs`・`flow.mjs`・`timeline.mjs`・`classes.mjs`・`swimlane.mjs`・`states.mjs`・`likec4.mjs`・`graph.mjs` | 図の元（Mermaid・JSON・LikeC4 のモデル）から、HTML に貼れる `<svg>` を作る | 4 |
 | `scripts/code-colors.mjs` | HTML の中のコードに、言語の文法どおりの色を付ける | 5 |
+| `scripts/math.mjs` | HTML の中の LaTeX の数式（`class="math"`）を、SVG にして埋め込む | 5 |
 | `scripts/icons.mjs` | HTML の中のアイコンの置き場所に、Material Symbols の `<svg>` を入れる | 5 |
 | `scripts/apply-look.mjs`・`apply-fonts.mjs`・`apply-colors.mjs`・`apply-grain.mjs` | 見た目・書体・キーカラー・題名の帯の背景を差し替える | 5（`styling.md`） |
 | `scripts/check.mjs` | HTML を画像にして、はみ出し・コントラスト・目次の決まりなどを調べる | 6 |
@@ -98,6 +99,13 @@ SKILL.md が読むよう指す .md と、いつ読むか:
    cd <スキルのフォルダ>
    node scripts/code-colors.mjs <出力した HTML>
    ```
+
+   本文の Markdown に LaTeX の数式があれば、同じ工程で描く。数式（LaTeX）は、Markdown の `$…$`（行の中）と `$$…$$`（独立した行）を、HTML の `<span class="math">…</span>` と `<div class="math">…</div>` にして書く。中身は LaTeX だけで、`<` `>` `&` は `&lt;` `&gt;` `&amp;` で書く。HTML にしたら、次を実行して SVG にする。数式を直したら、もう一度実行する。
+
+   ```bash
+   node scripts/math.mjs <出力した HTML>
+   ```
+   書き方の詳しい決まりは `components.md` の「数式」。
 
 6. 見た目を標準から変えるときは、`apply-look.mjs` で入れる（`styling.md` の「見た目を選ぶ」）。`<style id="look">` は手で書き換えない。
 
@@ -200,7 +208,7 @@ node scripts/check.mjs <出力した HTML>
 
 ### スクリプトの依存パッケージ（`node_modules`）
 
-- 気づき方: mermaid.mjs・code-colors.mjs・check.mjs のどれかが「パッケージが入っていない」と出して終了コード 3 で終わる。
+- 気づき方: mermaid.mjs・code-colors.mjs・math.mjs・check.mjs のどれかが「パッケージが入っていない」と出して終了コード 3 で終わる。
 - どうするか: 出てきたコマンド（スキルのフォルダで `npm install`）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ上の項（Node.js）と同じにする。
 
 ### LikeC4

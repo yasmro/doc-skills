@@ -1,0 +1,37 @@
+<!-- title: 型の見本（数式） -->
+<!-- theme: dads -->
+<!--
+  数式の見本。数式は、class="math" の要素に LaTeX を書く（文の中は <span>、独立した行は <div>）。
+  npm run build が template.html で包み、scripts/math.mjs で SVG にして examples/types-math.html を作る。
+  中の < > & は、&lt; &gt; &amp; で書く。
+-->
+
+<!-- ============ 表紙 ============ -->
+<section class="slide slide-cover">
+  <span class="kicker">数式の見本</span>
+  <h1>矩形波は、奇数の正弦波の和で表せる</h1>
+  <p class="cover-sub">フーリエ級数の最初の式</p>
+  <aside class="notes">数式は class="math" の要素に LaTeX で書き、math.mjs で SVG にする。</aside>
+</section>
+
+<!-- ============ 式を1つ見せる ============ -->
+<section class="slide">
+  <span class="kicker">フーリエ級数</span>
+  <h2>矩形波の級数は、<span class="math">k</span> が奇数の項だけを足す</h2>
+  <div class="body is-center">
+    <div class="math">f(x) = \frac{4}{\pi} \sum_{k\ \mathrm{odd}} \frac{\sin kx}{k}</div>
+    <p>1 周期の平均は 0、振幅は <span class="math">\pm 1</span>。</p>
+  </div>
+  <aside class="notes">独立した行の数式は &lt;div class="math"&gt;、文の中の数式は &lt;span class="math"&gt;。</aside>
+</section>
+
+<!-- ============ 書き方 ============ -->
+<section class="slide">
+  <span class="kicker">書き方</span>
+  <h2>独立した行は <code>div</code>、文の中は <code>span</code> に、LaTeX を書く</h2>
+  <div class="body is-center">
+    <div class="math">\int_0^{\pi} f\,dx = \pi, \qquad \begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}</div>
+    <p>元の LaTeX は <code>data-tex</code> に残る。直したら、math.mjs をもう一度実行する。</p>
+  </div>
+  <aside class="notes">行列の &amp; は &amp;amp; で書く。知らない命令は、math.mjs が止まって知らせる。</aside>
+</section>

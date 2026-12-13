@@ -1,0 +1,66 @@
+<!-- 数式の見本の本文。数式は、class="math" の要素に LaTeX を書いておき、scripts/build-examples.mjs が scripts/math.mjs で SVG にする。CSS とスクリプトも build-examples.mjs が template.html から取って組み立てる -->
+<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title">数式の見本</p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
+    <div class="nav-group">
+      <ul class="nav-list">
+        <li><a href="#top"><span class="nav-name">要点</span><span class="nav-status">2 種類の書き方</span></a></li>
+        <li><a href="#inline"><span class="nav-name">1. 文の中の数式</span><span class="nav-status">$…$</span></a></li>
+        <li><a href="#block"><span class="nav-name">2. 独立した行の数式</span><span class="nav-status">$$…$$</span></a></li>
+        <li><a href="#howto"><span class="nav-name">3. HTML への書き方</span><span class="nav-status">math.mjs</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <section class="section" id="top" aria-labelledby="top-title">
+      <header class="title-band">
+        <h1 class="page-title" id="top-title">数式の見本: 矩形波のフーリエ級数</h1>
+        <ul class="meta">
+          <li><span class="meta-label">数式:</span> math.mjs（MathJax の SVG 出力）</li>
+        </ul>
+      </header>
+      <div class="summary">
+        <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
+        <ul>
+          <li>Markdown の LaTeX は、HTML の <code>class="math"</code> の要素に書き、math.mjs で SVG にする</li>
+          <li>文の中は <code>&lt;span&gt;</code>、独立した行は <code>&lt;div&gt;</code></li>
+          <li>色と大きさは、周りの文字に合わせて変わる</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="inline" aria-labelledby="inline-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="inline-title">1. 文の中の数式</h2>
+      <p>矩形波は、奇数の <span class="math">k</span> だけを足した正弦波の和で表せる。1 周期の平均は <span class="math">\frac{1}{2\pi}\int_0^{2\pi} f(x)\,dx = 0</span> で、振幅は <span class="math">\pm 1</span> である。</p>
+      <p>項を <span class="math">n</span> 個まで足した近似は、<span class="math">n \to \infty</span> で矩形波に近づく。</p>
+    </section>
+
+    <section class="section" id="block" aria-labelledby="block-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="block-title">2. 独立した行の数式</h2>
+      <p>矩形波のフーリエ級数は、次のとおり。</p>
+      <div class="math">f(x) = \frac{4}{\pi} \sum_{k\ \mathrm{odd}} \frac{\sin kx}{k}</div>
+      <p>半周期の積分は、次のとおり。</p>
+      <div class="math">\int_0^{\pi} f\,dx = \pi</div>
+      <p>行列や場合分けも書ける。</p>
+      <div class="math">\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}
+        \qquad
+        f(x) = \begin{cases} 1 &amp; (0 &lt; x &lt; \pi) \\ -1 &amp; (\pi &lt; x &lt; 2\pi) \end{cases}</div>
+    </section>
+
+    <section class="section" id="howto" aria-labelledby="howto-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="howto-title">3. HTML への書き方</h2>
+      <p>Markdown の <code>$…$</code> は <code>&lt;span class="math"&gt;</code> に、<code>$$…$$</code> は <code>&lt;div class="math"&gt;</code> にする。中の <code>&lt;</code> <code>&gt;</code> <code>&amp;</code> は、文字参照で書く。</p>
+      <pre><code>&lt;div class="math"&gt;\begin{pmatrix} a &amp;amp; b \\ c &amp;amp; d \end{pmatrix}&lt;/div&gt;</code></pre>
+      <p>書いたあとに、次のコマンドで SVG にする。</p>
+      <pre><code>node scripts/math.mjs &lt;出力した HTML&gt;</code></pre>
+    </section>
+
+  </main>
+</div>
