@@ -2046,7 +2046,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 /* @look glass
    淡い青灰の背景に、目次をすりガラスのカードで浮かせる。目次の現在地と強める数字は黒に近い紺、推奨の行は斜線の模様
    利用者が見本に見せたダッシュボードの画像 5 枚（2026年12月）から、共通する見た目を取り出したもの。slide-html のテーマ glass と同じ色の組。
-   - ページの背景は、淡い青灰（明るさ 94〜96.5%）に、左上から白い光が差し、右下にキーカラーのにじみを置いたグラデーション。背景に色の幅がないと、
+   - ページの背景は、淡い青灰（明るさ 94〜96.5%）に、左上から白い光が差すグラデーション。右下のキーカラーのにじみは、色が強すぎるので置かない（利用者の指示）。背景に色の幅がないと、
      半透明のカードが透けて見えないため（利用者が、3 つの濃さから中間を選んだ）。目次は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）に載せ、
      上の端に青いにじみを置く。本文は枠で囲まず、ページの背景にそのまま置く（利用者の指示。本文を囲むと、図や数字のカードと枠が重なって見えるため）
    - 本文の中の区切りは、標準の見た目と同じく線と見出しにする。図・コード・補足・開閉は、カードにして角を丸め、淡い影を付ける。
@@ -2070,7 +2070,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     --page-bg: oklch(94% 0.012 250);
     --surface: oklch(100% 0 0);
     --figure-bg: var(--surface);
-    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(100% 0 0 / 0.78), transparent 72%), radial-gradient(ellipse 55% 55% at 100% 100%, color-mix(in oklab, var(--key-200) 30%, transparent), transparent 72%), linear-gradient(160deg, oklch(96.5% 0.008 250), oklch(94% 0.012 250));
+    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(100% 0 0 / 0.78), transparent 72%), linear-gradient(160deg, oklch(96.5% 0.008 250), oklch(94% 0.012 250));
     --glass-panel: oklch(100% 0 0 / 0.5);
     --glass-card: oklch(100% 0 0 / 0.6);
     --glass-line: oklch(100% 0 0 / 0.75);
@@ -2090,7 +2090,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   :root:not([data-theme="light"]) {
     --page-bg: oklch(19% 0.014 262);
     --surface: oklch(24% 0.014 260);
-    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(33% 0.035 258 / 0.9), transparent 72%), radial-gradient(ellipse 55% 55% at 100% 100%, color-mix(in oklab, var(--key-200) 12%, transparent), transparent 72%), linear-gradient(160deg, oklch(25% 0.02 260), oklch(19% 0.014 262));
+    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(33% 0.035 258 / 0.9), transparent 72%), linear-gradient(160deg, oklch(25% 0.02 260), oklch(19% 0.014 262));
     --glass-panel: oklch(100% 0 0 / 0.06);
     --glass-card: oklch(100% 0 0 / 0.07);
     --glass-line: oklch(100% 0 0 / 0.08);
@@ -2110,7 +2110,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   :root[data-theme="dark"] {
     --page-bg: oklch(19% 0.014 262);
     --surface: oklch(24% 0.014 260);
-    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(33% 0.035 258 / 0.9), transparent 72%), radial-gradient(ellipse 55% 55% at 100% 100%, color-mix(in oklab, var(--key-200) 12%, transparent), transparent 72%), linear-gradient(160deg, oklch(25% 0.02 260), oklch(19% 0.014 262));
+    --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(33% 0.035 258 / 0.9), transparent 72%), linear-gradient(160deg, oklch(25% 0.02 260), oklch(19% 0.014 262));
     --glass-panel: oklch(100% 0 0 / 0.06);
     --glass-card: oklch(100% 0 0 / 0.07);
     --glass-line: oklch(100% 0 0 / 0.08);

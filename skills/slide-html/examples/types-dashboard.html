@@ -1526,7 +1526,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 /* @theme glass
    淡い青灰の背景に、すりガラスのカードを浮かせる。現在地と強める数字は黒に近い紺、推奨は斜線の模様（ハッチング）。章の区切りは淡い背景に今の章の題名だけを出す
    利用者が見本に見せたダッシュボードの画像 5 枚（2026年12月）から、共通する見た目を取り出したもの。
-   - 背景は、淡い青灰（明るさ 94〜96.5%）に、左上から白い光が差し、右下にキーカラーのにじみを置いたグラデーション。段組み・流れ・コード・数字は、
+   - 背景は、淡い青灰（明るさ 94〜96.5%）に、左上から白い光が差すグラデーション。右下のキーカラーのにじみは置かない（利用者の指示）。段組み・流れ・コード・数字は、
      半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）にする。カードの下の内側に淡い影を入れて厚みを出し、メーターの帯はくぼませる
    - 補足・注意・エラー・成功・情報の囲みと要点（.takeaway）は、左上から右下へ、その色から淡い色へ近づくグラデーションにする（利用者の指示）
    - 現在地（流れと目次の番号・強める数字・ラベル・次にしてほしいこと）は、黒に近い紺（--current）で塗る。紺は黒の仲間として扱う
@@ -1583,7 +1583,7 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 
   /* ---- ここから下は、このテーマが足した値 ---- */
   /* スライドの背景。左上から光が差す */
-  --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(100% 0 0 / 0.78), transparent 72%), radial-gradient(ellipse 55% 55% at 100% 100%, color-mix(in oklab, var(--primary-light) 60%, transparent), transparent 72%), linear-gradient(160deg, oklch(96.5% 0.008 250), oklch(94% 0.012 250));
+  --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(100% 0 0 / 0.78), transparent 72%), linear-gradient(160deg, oklch(96.5% 0.008 250), oklch(94% 0.012 250));
   /* すりガラスのカード。半透明の白・白い縁・淡く広い影。--glass-shadow-sm は小さいコンポーネント（吹き出し・キー・ラベルの付いた箱） */
   --glass-panel: oklch(100% 0 0 / 0.55);
   --glass-solid: oklch(99.2% 0.002 250);
