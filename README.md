@@ -229,7 +229,7 @@ python3 scripts/trigger-check.py --model claude-opus-5-5
 ```
 
 - 依頼文は `evals/trigger/queries.json` にある。1件ごとに、呼ばれるべきスキル（`expect`）を書く。どのスキルも呼ばれるべきでない依頼文は `none` にする。`none` の依頼文は、このリポジトリの4つのスキルが呼ばれなければ当たりとする
-- 既定では、34件を3回ずつ、6つ同時に流す（合わせて102回、10分ほど）。1回ごとに `claude -p` を1回実行するので、その分だけプランの使用量が減る
+- 既定では、37件を3回ずつ、6つ同時に流す（合わせて111回、10分ほど）。1回ごとに `claude -p` を1回実行するので、その分だけプランの使用量が減る
 - 外れた依頼文だけを流し直すときは `--only w3,s5`、回数を変えるときは `--runs 5` を付ける
 - このマシンに入っているスキルと `~/.claude/CLAUDE.md` のまま流す。入っているスキルが違うと、結果も変わる
 
@@ -239,20 +239,22 @@ python3 scripts/trigger-check.py --model claude-opus-5-5
 
 ### 基準の数
 
-2026-12-06 に、PR #74〜#77 を入れた description を Opus 5.5 で流した結果は、次のとおり。description を直したあとは、この数と比べる。
+2026-12-14 に、校正の依頼文（w7〜w9）と、校正で呼ばれるように直した writing の description を入れて、Opus 5.5 で流した結果は、次のとおり。description を直したあとは、この数と比べる。
 
 | 期待するスキル | 呼ばれた回数 |
 |---|---|
-| writing | 18回中15回 |
+| writing | 27回中26回 |
 | report-html | 18回中18回 |
-| slide-html | 18回中17回 |
+| slide-html | 18回中16回 |
 | design-doc | 18回中18回 |
 | どれも呼ばれないはず | 30回中30回 |
 
+校正の依頼文 w7〜w9 は、description を直す前は9回中5回だった（w7 の「校正して」は3回とも、スキルを呼ばずに自分で直した）。直したあとは9回中9回になった。
+
 外れた依頼文は次の2件だった。どちらも description では直せないので、そのままにしている。
 
-- w3（README の書き直し）: 3回とも、README を読んだあとで、どこを直すかを聞き返した。仮の README に、依頼文が言う docker compose の話がないためである。2026-12-14 に、fixtures に `compose.yaml` と `Dockerfile` を足した。w3 を5回流すと、5回とも writing が呼ばれた（README を扱うもう1件の n9 も、5回ともどのスキルも呼ばれなかった）
-- s5（グラフ入りの配る資料）: 1回だけ、Claude の Artifact の Slides の型に流れた。Artifact の道具はスライドを頼まれると先に自分の型を案内するためである
+- w3（README の書き直し）: 1回だけ、ファイルを読み続けて、スキルを呼ぶ前に終わった。以前は、仮の README に docker compose の話がなく、どこを直すかを聞き返していた。fixtures に `compose.yaml` と `Dockerfile` を足してからは、外れは3回中1回以下になっている
+- s5（グラフ入りの配る資料）: 3回中2回、Claude の Artifact の道具（`list_artifacts`）に流れた。Artifact の道具はスライドを頼まれると先に自分の型を案内するためである
 
 ### 結果の読み方
 
