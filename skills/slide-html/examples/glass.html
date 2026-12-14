@@ -641,6 +641,11 @@ body {
 }
 .flow h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
 
+/* 数式。scripts/math.mjs が、class="math" の要素に SVG を入れる。色は文字の色、大きさは周りの文字に合わせる（SVG の単位が ex） */
+.math svg { max-width: none; overflow: visible; }
+span.math { white-space: nowrap; }
+div.math { margin: 0.5em 0; text-align: center; font-size: 1.15em; }
+
 /* 4-8. コード。行を強調し、吹き出しで説明する */
 .code-area {
   display: grid;
@@ -1521,7 +1526,9 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 /* @theme glass
    淡い青灰の背景に、すりガラスのカードを浮かせる。現在地と強める数字は黒に近い紺、推奨は斜線の模様（ハッチング）。章の区切りは淡い背景に今の章の題名だけを出す
    利用者が見本に見せたダッシュボードの画像 5 枚（2026年12月）から、共通する見た目を取り出したもの。
-   - 背景は、左上から光が差すグラデーション。段組み・流れ・コード・数字は、半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）にする
+   - 背景は、淡い青灰（明るさ 94〜96.5%）に、左上から白い光が差すグラデーション。右下のキーカラーのにじみは置かない（利用者の指示）。段組み・流れ・コード・数字は、
+     半透明の白に白い縁と淡く広い影を付けたカード（すりガラス）にする。カードの下の内側に淡い影を入れて厚みを出し、メーターの帯はくぼませる
+   - 補足・注意・エラー・成功・情報の囲みと要点（.takeaway）は、左上から右下へ、その色から淡い色へ近づくグラデーションにする（利用者の指示）
    - 現在地（流れと目次の番号・強める数字・ラベル・次にしてほしいこと）は、黒に近い紺（--current）で塗る。紺は黒の仲間として扱う
    - 推奨と強める箱は、キーカラーの枠に、細い斜線の模様（--hatch-lines）を重ねる。斜線は箱の上の端だけに置き、下へ消す（本文の後ろに線を通さない。利用者が選んだ形）。
      表の推奨の行は高さが足りないので、行の左の端から右へ消す。弱い方の段組みは、点線の枠だけにする
@@ -1576,13 +1583,16 @@ html.is-embedded body { aspect-ratio: 16 / 9; position: relative; }
 
   /* ---- ここから下は、このテーマが足した値 ---- */
   /* スライドの背景。左上から光が差す */
-  --glass-bg: radial-gradient(ellipse 90% 80% at 0% 0%, oklch(99% 0.003 250), transparent 70%), linear-gradient(160deg, oklch(96% 0.009 250), oklch(92.5% 0.014 252));
+  --glass-bg: radial-gradient(ellipse 60% 55% at 14% 0%, oklch(100% 0 0 / 0.78), transparent 72%), linear-gradient(160deg, oklch(96.5% 0.008 250), oklch(94% 0.012 250));
   /* すりガラスのカード。半透明の白・白い縁・淡く広い影。--glass-shadow-sm は小さいコンポーネント（吹き出し・キー・ラベルの付いた箱） */
-  --glass-panel: oklch(100% 0 0 / 0.62);
+  --glass-panel: oklch(100% 0 0 / 0.55);
   --glass-solid: oklch(99.2% 0.002 250);
   --glass-line: oklch(100% 0 0 / 0.9);
-  --glass-shadow: 0 40px 72px -32px oklch(42% 0.06 255 / 0.34), 0 4px 14px -6px oklch(42% 0.06 255 / 0.14);
-  --glass-shadow-sm: 0 20px 36px -20px oklch(42% 0.06 255 / 0.34), 0 2px 8px -4px oklch(42% 0.06 255 / 0.12);
+  --glass-shadow: 0 40px 72px -32px oklch(42% 0.06 255 / 0.34), 0 4px 14px -6px oklch(42% 0.06 255 / 0.14), inset 0 -2px 0 oklch(42% 0.06 255 / 0.07);
+  --glass-shadow-sm: 0 20px 36px -20px oklch(42% 0.06 255 / 0.34), 0 2px 8px -4px oklch(42% 0.06 255 / 0.12), inset 0 -2px 0 oklch(42% 0.06 255 / 0.07);
+  /* くぼんだ面（メーターの帯）。背景よりわずかに暗くし、内側に影を落とす。カードの下の内側の淡い影（上の 2 行の inset）は、カードの厚み */
+  --glass-well: oklch(42% 0.04 255 / 0.05);
+  --glass-well-shadow: inset 0 2px 6px oklch(42% 0.06 255 / 0.16), inset 0 0 0 2px oklch(42% 0.06 255 / 0.05), 0 2px 0 oklch(100% 0 0 / 0.85);
   /* 現在地。黒に近い紺と、その上の文字。彩度は 0.03 より低くし、色みのない黒として数える（どのキーカラーでも、テーマの2色の外の色にならない） */
   --current: oklch(25% 0.028 265);
   --on-current: oklch(100% 0 0);
@@ -1681,8 +1691,8 @@ table.data thead th { padding-top: 28px; }
 .kpis:not(.is-stack) > .kpi.is-key :is(.kpi-label, .kpi-compare) { color: var(--on-current-sub); }
 .kpis:not(.is-stack) > .kpi.is-key .kpi-delta { background: oklch(100% 0 0 / 0.16); color: var(--on-current); }
 
-/* メーター。帯は白いカードの上の目盛りにし、印は紺にする */
-.meter-bar { --meter-bg: var(--glass-solid); --meter-mark: var(--current); box-shadow: inset 0 0 0 2px var(--glass-line), var(--glass-shadow-sm); }
+/* メーター。帯はくぼませ、印は紺にする */
+.meter-bar { --meter-bg: var(--glass-well); --meter-mark: var(--current); box-shadow: var(--glass-well-shadow); }
 
 /* 小さいコンポーネント */
 .callout { background: var(--glass-solid); box-shadow: var(--glass-shadow-sm); }
@@ -1692,6 +1702,17 @@ table.data thead th { padding-top: 28px; }
 .slide kbd { border-color: var(--glass-line); background: var(--glass-solid); box-shadow: var(--glass-shadow-sm); }
 .slide code:not(pre code) { background: oklch(100% 0 0 / 0.66); }
 .takeaway { border: 2px solid var(--glass-line); background: var(--glass-panel); box-shadow: var(--glass-shadow-sm); }
+
+/* 補足・注意・エラー・成功・情報の囲みと、要点（.takeaway）。左上をその色の枠で少し濃くし、右下へ淡い色（その色と白の中間）に近づける（利用者の指示） */
+.slide .note { --note-tint: var(--gray-50); --note-edge: var(--gray-700); }
+.slide .note.note-warning { --note-tint: var(--yellow-50); --note-edge: var(--yellow-1100); }
+.slide .note.note-error { --note-tint: var(--red-50); --note-edge: var(--red-1000); }
+.slide .note.note-success { --note-tint: var(--green-50); --note-edge: var(--green-900); }
+.slide .note.note-info { --note-tint: var(--light-blue-50); --note-edge: var(--light-blue-900); }
+.slide .takeaway { --note-tint: var(--primary-light); --note-edge: var(--primary); }
+.slide :is(.note, .takeaway) {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--note-edge) 6%, var(--note-tint)), var(--note-tint) 40%, color-mix(in oklab, var(--note-tint) 55%, oklch(100% 0 0)));
+}
 </style>
 <!-- @theme-end -->
 <!-- キーカラーの差し替え。空ならテーマの色で出る。テーマのあとに置き、キーカラー・蛍光ペン・表紙・章の区切りだけを替える。

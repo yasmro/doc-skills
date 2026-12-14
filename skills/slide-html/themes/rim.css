@@ -9,7 +9,7 @@
    - 流れ（.flow > li）は ::after を矢印に使っているので、枠線そのものを光る縁にする（面を不透明にし、枠線の下にだけグラデーションを敷く）
    - 吹き出し（.callout）は ::after を尾に使っているので、glass のまま
    - 注意・エラー・成功・情報の囲み・強める数字・推奨の箱は、色の枠を残し、光る縁を重ねない
-   - 補足・注意・エラー・成功・情報の囲みと要点（.takeaway）は、左上から右下へ、その色から白に近づく淡いグラデーションにする（利用者の指示）。check-slides.mjs はグラデーションの中の色でもコントラスト比を確かめる */
+   - 補足・注意・エラー・成功・情報の囲みと要点（.takeaway）のグラデーションは、glass に移した（glass と rim の違いは、縁だけ） */
 :root {
   --rim: linear-gradient(145deg, oklch(100% 0 0), oklch(100% 0 0 / 0.6) 30%, oklch(93% 0.008 252) 70%, oklch(90% 0.01 252));
   --rim-top: inset 0 2px 0 oklch(100% 0 0 / 0.9);
@@ -84,15 +84,4 @@ table.data {
   border-color: transparent;
   background: linear-gradient(var(--glass-solid) 0 0) padding-box, var(--rim) border-box;
   box-shadow: var(--rim-top), var(--glass-shadow);
-}
-
-/* 補足・注意・エラー・成功・情報の囲みと、要点（.takeaway）。左上をその色の枠で少し濃くし、右下へ白に近づける（利用者の指示） */
-.slide .note { --note-tint: var(--gray-50); --note-edge: var(--gray-700); }
-.slide .note.note-warning { --note-tint: var(--yellow-50); --note-edge: var(--yellow-1100); }
-.slide .note.note-error { --note-tint: var(--red-50); --note-edge: var(--red-1000); }
-.slide .note.note-success { --note-tint: var(--green-50); --note-edge: var(--green-900); }
-.slide .note.note-info { --note-tint: var(--light-blue-50); --note-edge: var(--light-blue-900); }
-.slide .takeaway { --note-tint: var(--primary-light); --note-edge: var(--primary); }
-.slide :is(.note, .takeaway) {
-  background: linear-gradient(135deg, color-mix(in oklab, var(--note-edge) 6%, var(--note-tint)), var(--note-tint) 30%, color-mix(in oklab, var(--note-tint) 25%, oklch(100% 0 0)));
 }

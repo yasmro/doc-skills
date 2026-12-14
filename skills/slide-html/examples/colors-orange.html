@@ -641,6 +641,11 @@ body {
 }
 .flow h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.3; }
 
+/* 数式。scripts/math.mjs が、class="math" の要素に SVG を入れる。色は文字の色、大きさは周りの文字に合わせる（SVG の単位が ex） */
+.math svg { max-width: none; overflow: visible; }
+span.math { white-space: nowrap; }
+div.math { margin: 0.5em 0; text-align: center; font-size: 1.15em; }
+
 /* 4-8. コード。行を強調し、吹き出しで説明する */
 .code-area {
   display: grid;

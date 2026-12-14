@@ -49,6 +49,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる | 5・6 |
 | `scripts/mermaid.mjs`・`likec4.mjs` | Mermaid・LikeC4 のモデルから、図の `<svg>` を作る | 5 |
 | `scripts/code-colors.mjs` | スライドの中のコードに、言語の文法どおりの色を付ける | 6 |
+| `scripts/math.mjs` | スライドの中の LaTeX の数式（`class="math"`）を、SVG にして埋め込む | 6 |
 | `scripts/icons.mjs` | アイコンの置き場所に、Material Symbols の `<svg>` を入れる（`icons.md`） | 6 |
 | `scripts/check-slides.mjs` | スライドを1枚ずつ画像にし、はみ出し・小さすぎる文字・箇条書きの数・色と書体・AI が作りがちな形・グラフ・〈…〉・コードのコピーのボタン・操作・PDF を調べる | 7 |
 | `scripts/to-artifact.mjs` | スライドを、Claude の Artifact で公開できる形に作り替えて確かめる | `artifact.md` |
@@ -61,8 +62,8 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 - **`dads`**: 標準。デジタル庁の青と紫。書体は日本語が LINE Seed JP、英数字が Zoho Puvi。Puvi がなければ Graphik、それもなければ Inter。太字（700）の英数字は Semibold の字形で、日本語の太字は変えない
 - **`navy-gold`**: ガイドの見た目に近い金色と紺・明朝の見出し
 - **`soft-shadow`**: うすい青灰色の背景と青。コンポーネントを影で浮かせる。書体は dads と同じで、題名は太さ 700
-- **`glass`**: 淡い青灰の背景に、すりガラスのカードを浮かせる。現在地と強める数字は黒に近い紺、推奨は上の端の斜線の模様。章の区切りは淡い背景に今の章の題名だけを出す。書体は dads と同じ
-- **`rim`**: glass のカードの縁を、左上が白く光り右下へ青灰に沈む縁（光る縁）にする。補足・注意・エラー・成功・情報の囲みと要点（`.takeaway`）は、淡いグラデーションにする。ほかは glass と同じ
+- **`glass`**: 淡い青灰の背景に、すりガラスのカードを浮かせる。現在地と強める数字は黒に近い紺、推奨は上の端の斜線の模様。補足・注意・エラー・成功・情報の囲みと要点（`.takeaway`）は、淡いグラデーションにする。メーターの帯はくぼませる。章の区切りは淡い背景に今の章の題名だけを出す。書体は dads と同じ
+- **`rim`**: glass のカードの縁を、左上が白く光り右下へ青灰に沈む縁（光る縁）にする。ほかは glass と同じ
 - **`dads-gen`**: dads と同じ色で、書体を Gen Interface JP にしたもの
 - **`dads-gen-puvi`**: dads-gen の英数字を Zoho Puvi にしたもの。Puvi がなければ Graphik、どちらも手元になければ dads-gen と同じ見た目。太字の英数字は dads と同じく Semibold の字形
 
@@ -153,6 +154,13 @@ node scripts/likec4.mjs /tmp/slide-html-work/<資料>/model <ビューの id> "<
    cd <スキルのフォルダ>
    node scripts/code-colors.mjs <出力した HTML>
    ```
+
+   元の Markdown に LaTeX の数式があれば、同じ工程で描く。数式（LaTeX）は、Markdown の `$…$`（行の中）と `$$…$$`（独立した行）を、HTML の `<span class="math">…</span>` と `<div class="math">…</div>` にして書く。中身は LaTeX だけで、`<` `>` `&` は `&lt;` `&gt;` `&amp;` で書く。HTML にしたら、次を実行して SVG にする。数式を直したら、もう一度実行する。
+
+   ```bash
+   node scripts/math.mjs <出力した HTML>
+   ```
+   書き方の詳しい決まりは `components.md` の「数式」。
 
 6. グラフがあれば描く（`node scripts/chart.mjs <出力した HTML>`）。データを直したら、もう一度実行する。
 7. アイコンを置いたら入れる（`node scripts/icons.mjs <出力した HTML>`。`icons.md` を読む）。名前を直したら、もう一度実行する。図のノードのアイコンは、6 の chart.mjs が入れる。

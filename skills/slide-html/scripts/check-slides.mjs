@@ -43,6 +43,7 @@ import { isFontRequest, launchBrowser, platformFonts } from './browser.mjs';
 import { colorProblem, langOf } from './code-colors.mjs';
 import { chartProblems } from './chart.mjs';
 import { findIconPlacement, iconProblems } from './icons.mjs';
+import { mathProblems } from './math.mjs';
 import { contrastOverImage } from './bg-contrast.mjs';
 import { CONTRAST_PAIRS, NEUTRAL_CHROMA, THEME_VARS, contrast, hueDiff, hueOf, isPrimaryLike, toOklch } from './theme-lib.mjs';
 
@@ -462,6 +463,9 @@ for (let i = 0; i < total; i++) {
   }
   stats.push({ i: i + 1, chars: r.chars, steps: steps[i], holds: r.holds });
 }
+
+// 数式（scripts/math.mjs）。SVG にし忘れた数式
+for (const p of mathProblems(htmlText)) problems.push(p);
 
 // アイコンの置き場所。置いてよいのは、段組みの段と流れの手順の見出しの上と、補足の囲みのラベルの頭だけ（図のノードのアイコンは chart.mjs が名前と組にして置く）
 const iconPlaces = await page.evaluate(findIconPlacement, ['.col > .icon', '.flow > li > .icon', '.note-label > .icon']);
