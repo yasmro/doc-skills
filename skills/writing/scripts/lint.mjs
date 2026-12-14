@@ -13,7 +13,8 @@
 // 引用は書き換えないため（「7. 表記」の「強調と引用」）。
 // 指摘は目安で、すべてが誤りとは限らない。「fix」の付かない指摘は、文脈を読んで直すかを決める。
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 // ---- 決まり ----
 // id: 指摘の名前 / section: SKILL.md の節 / re: 見つける正規表現（g を付ける）
@@ -161,7 +162,7 @@ function maskLine(line) {
   return out;
 }
 
-function lintText(text, { fix, notationOnly }) {
+export function lintText(text, { fix = false, notationOnly = false } = {}) {
   const lines = text.split('\n');
   const findings = [];
   const fixed = [];
@@ -220,39 +221,45 @@ function lintText(text, { fix, notationOnly }) {
 }
 
 // ---- 実行 ----
-const args = process.argv.slice(2);
-const opts = { fix: args.includes('--fix'), json: args.includes('--json'), notationOnly: args.includes('--notation-only') };
-const files = args.filter((a) => !a.startsWith('--'));
-if (files.length === 0) {
-  console.error('使い方: node scripts/lint.mjs [--fix [--notation-only]] [--json] <ファイル>...（- で標準入力）');
-  process.exit(2);
-}
+// フック（hooks/lint-on-write.mjs）から import したときは、ここを動かさない
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+if (isMain) main();
 
-let total = 0;
-const report = [];
-for (const file of files) {
-  const src = readFileSync(file === '-' ? 0 : file, 'utf8');
-  const r = lintText(src, opts);
-  total += r.findings.length;
-  if (opts.fix) {
-    if (file === '-') process.stdout.write(r.text);
-    else if (r.fixed.length) writeFileSync(file, r.text);
+function main() {
+  const args = process.argv.slice(2);
+  const opts = { fix: args.includes('--fix'), json: args.includes('--json'), notationOnly: args.includes('--notation-only') };
+  const files = args.filter((a) => !a.startsWith('--'));
+  if (files.length === 0) {
+    console.error('使い方: node scripts/lint.mjs [--fix [--notation-only]] [--json] <ファイル>...（- で標準入力）');
+    process.exit(2);
   }
-  report.push({ file, ...r, text: undefined });
-}
 
-const out = opts.fix && files.includes('-') ? process.stderr : process.stdout;
-if (opts.json) {
-  out.write(JSON.stringify(report, null, 2) + '\n');
-} else {
-  for (const r of report) {
-    for (const f of r.fixed) out.write(`${r.file}:${f.line} 直した [${f.rule}]「${f.before}」→「${f.after}」（${f.section}）\n`);
-    for (const f of r.findings) {
-      const pos = f.line ? `${r.file}:${f.line}:${f.col}` : r.file;
-      out.write(`${pos} [${f.rule}]${f.fixable ? '（--fix で直る）' : ''} ${f.message}: 「${f.context}」\n`);
+  let total = 0;
+  const report = [];
+  for (const file of files) {
+    const src = readFileSync(file === '-' ? 0 : file, 'utf8');
+    const r = lintText(src, opts);
+    total += r.findings.length;
+    if (opts.fix) {
+      if (file === '-') process.stdout.write(r.text);
+      else if (r.fixed.length) writeFileSync(file, r.text);
     }
+    report.push({ file, ...r, text: undefined });
   }
-  const fixedCount = report.reduce((n, r) => n + r.fixed.length, 0);
-  out.write(`指摘 ${total}件${opts.fix ? `、直した所 ${fixedCount}件` : ''}\n`);
+
+  const out = opts.fix && files.includes('-') ? process.stderr : process.stdout;
+  if (opts.json) {
+    out.write(JSON.stringify(report, null, 2) + '\n');
+  } else {
+    for (const r of report) {
+      for (const f of r.fixed) out.write(`${r.file}:${f.line} 直した [${f.rule}]「${f.before}」→「${f.after}」（${f.section}）\n`);
+      for (const f of r.findings) {
+        const pos = f.line ? `${r.file}:${f.line}:${f.col}` : r.file;
+        out.write(`${pos} [${f.rule}]${f.fixable ? '（--fix で直る）' : ''} ${f.message}: 「${f.context}」\n`);
+      }
+    }
+    const fixedCount = report.reduce((n, r) => n + r.fixed.length, 0);
+    out.write(`指摘 ${total}件${opts.fix ? `、直した所 ${fixedCount}件` : ''}\n`);
+  }
+  process.exit(total > 0 ? 1 : 0);
 }
-process.exit(total > 0 ? 1 : 0);
