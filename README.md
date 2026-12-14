@@ -233,7 +233,7 @@ python3 scripts/trigger-check.py --model claude-opus-5-5
 - 外れた依頼文だけを流し直すときは `--only w3,s5`、回数を変えるときは `--runs 5` を付ける
 - このマシンに入っているスキルと `~/.claude/CLAUDE.md` のまま流す。入っているスキルが違うと、結果も変わる
 
-依頼文が指すファイル（README・負荷試験のメモ・売上の CSV）は `evals/trigger/fixtures/` に置き、一時フォルダに写してから流す。ファイルがないと、Claude はスキルを呼ぶ前に、ファイルの場所を聞き返して終わるためである。依頼文を足すときも、指すファイルがあれば、ここに足す。
+依頼文が指すファイル（README と docker compose の設定・負荷試験のメモ・売上の CSV）は `evals/trigger/fixtures/` に置き、一時フォルダに写してから流す。ファイルがないと、Claude はスキルを呼ぶ前に、ファイルの場所を聞き返して終わるためである。依頼文を足すときも、指すファイルがあれば、ここに足す。
 
 書き込みとシェルの道具（Bash・Edit・Write など）は使えなくして流すので、ファイルは変わらない。読むだけの道具（Glob・Grep・Read）は続けさせ、スキルかほかの道具を呼んだ時点で止める。
 
@@ -251,7 +251,7 @@ python3 scripts/trigger-check.py --model claude-opus-5-5
 
 外れた依頼文は次の2件だった。どちらも description では直せないので、そのままにしている。
 
-- w3（README の書き直し）: 3回とも、README を読んだあとで、どこを直すかを聞き返した。仮の README に、依頼文が言う docker compose の話がないためである
+- w3（README の書き直し）: 3回とも、README を読んだあとで、どこを直すかを聞き返した。仮の README に、依頼文が言う docker compose の話がないためである。2026-12-14 に、fixtures に `compose.yaml` と `Dockerfile` を足した。w3 を5回流すと、5回とも writing が呼ばれた（README を扱うもう1件の n9 も、5回ともどのスキルも呼ばれなかった）
 - s5（グラフ入りの配る資料）: 1回だけ、Claude の Artifact の Slides の型に流れた。Artifact の道具はスライドを頼まれると先に自分の型を案内するためである
 
 ### 結果の読み方
