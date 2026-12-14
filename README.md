@@ -67,7 +67,7 @@ writing では次の順に進める。
 
 | スキル | 入手元 | 名前なしで使う場面 | 役割 | 機械の点検（スクリプト） | 止めるか |
 |---|---|---|---|---|---|
-| writing | doc-skills | 文書を書く・直す | 形を選び、書き、見直す。手順の中で natural-japanese と yomiyasu を呼ぶ | なし。natural-japanese と yomiyasu のものを使う | — |
+| writing | doc-skills | 文書を書く・直す | 形を選び、書き、見直す。手順の中で natural-japanese と yomiyasu を呼ぶ | `scripts/lint.mjs`（表記。全角の英数字・数のコンマ・「ヶ」・「することができる」・文語の名残など）。ほかは natural-japanese と yomiyasu のものを使う | 止めない。指摘を出すだけ（`--fix` で直し方が一つに決まるものを直す） |
 | design-doc | doc-skills | 要求仕様書・設計書を書く・レビューする | 章立てと書く順を決める。本文は writing で書く | なし | — |
 | report-html・slide-html | doc-skills | 資料・スライドを作る | HTML にする。本文は writing で書く | `check.mjs`・`check-slides.mjs`。見た目（はみ出し・コントラスト・文字の大きさ）と、スライドでは AI が作りがちな形を調べる | 問題があれば終了コード 1 |
 | natural-japanese | coji/natural-japanese | なし。writing の手順 3 が呼ぶ | 本文を書く・直す・採点する | `lint.py`（禁止語・翻訳調・文の長さなど）・`calques.py`（たとえの動詞）・`newfacts.py`（直したあとに増えた数値と固有名詞） | 止めない。指摘を出すだけ |
@@ -182,7 +182,7 @@ doc-skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
-│   └── writing/
+│   └── writing/         … 文章だけのスキル。表記は scripts/lint.mjs（Node.js だけで動く）で調べる
 ├── evals/
 │   └── trigger/         … description の発火の検査に使う依頼文（queries.json）と、依頼文が指す仮のファイル（fixtures/）
 └── scripts/
