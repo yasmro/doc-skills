@@ -67,7 +67,7 @@ writing では次の順に進める。
 
 | スキル | 入手元 | 名前なしで使う場面 | 役割 | 機械の点検（スクリプト） | 止めるか |
 |---|---|---|---|---|---|
-| writing | doc-skills | 文書を書く・直す | 形を選び、書き、見直す。手順の中で natural-japanese と yomiyasu を呼ぶ | なし。natural-japanese と yomiyasu のものを使う | — |
+| writing | doc-skills | 文書を書く・直す | 形を選び、書き、見直す。手順の中で natural-japanese と yomiyasu を呼ぶ | `scripts/lint.mjs`（表記。全角の英数字・数のコンマ・「ヶ」・「することができる」・文語の名残など）。ほかは natural-japanese と yomiyasu のものを使う | 止めない。指摘を出すだけ（`--fix` で直し方が一つに決まるものを直す） |
 | design-doc | doc-skills | 要求仕様書・設計書を書く・レビューする | 章立てと書く順を決める。本文は writing で書く | なし | — |
 | report-html・slide-html | doc-skills | 資料・スライドを作る | HTML にする。本文は writing で書く | `check.mjs`・`check-slides.mjs`。見た目（はみ出し・コントラスト・文字の大きさ）と、スライドでは AI が作りがちな形を調べる | 問題があれば終了コード 1 |
 | natural-japanese | coji/natural-japanese | なし。writing の手順 3 が呼ぶ | 本文を書く・直す・採点する | `lint.py`（禁止語・翻訳調・文の長さなど）・`calques.py`（たとえの動詞）・`newfacts.py`（直したあとに増えた数値と固有名詞） | 止めない。指摘を出すだけ |
@@ -182,7 +182,7 @@ doc-skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
-│   └── writing/
+│   └── writing/         … 文章だけのスキル。表記は scripts/lint.mjs（Node.js だけで動く）で調べる
 ├── evals/
 │   └── trigger/         … description の発火の検査に使う依頼文（queries.json）と、依頼文が指す仮のファイル（fixtures/）
 └── scripts/
@@ -229,7 +229,7 @@ python3 scripts/trigger-check.py --model claude-opus-5-5
 ```
 
 - 依頼文は `evals/trigger/queries.json` にある。1件ごとに、呼ばれるべきスキル（`expect`）を書く。どのスキルも呼ばれるべきでない依頼文は `none` にする。`none` の依頼文は、このリポジトリの4つのスキルが呼ばれなければ当たりとする
-- 既定では、34件を3回ずつ、6つ同時に流す（合わせて102回、10分ほど）。1回ごとに `claude -p` を1回実行するので、その分だけプランの使用量が減る
+- 既定では、37件を3回ずつ、6つ同時に流す（合わせて111回、10分ほど）。1回ごとに `claude -p` を1回実行するので、その分だけプランの使用量が減る
 - 外れた依頼文だけを流し直すときは `--only w3,s5`、回数を変えるときは `--runs 5` を付ける
 - このマシンに入っているスキルと `~/.claude/CLAUDE.md` のまま流す。入っているスキルが違うと、結果も変わる
 
@@ -239,20 +239,22 @@ python3 scripts/trigger-check.py --model claude-opus-5-5
 
 ### 基準の数
 
-2026-12-06 に、PR #74〜#77 を入れた description を Opus 5.5 で流した結果は、次のとおり。description を直したあとは、この数と比べる。
+2026-12-14 に、校正の依頼文（w7〜w9）と、校正で呼ばれるように直した writing の description を入れて、Opus 5.5 で流した結果は、次のとおり。description を直したあとは、この数と比べる。
 
 | 期待するスキル | 呼ばれた回数 |
 |---|---|
-| writing | 18回中15回 |
+| writing | 27回中26回 |
 | report-html | 18回中18回 |
-| slide-html | 18回中17回 |
+| slide-html | 18回中16回 |
 | design-doc | 18回中18回 |
 | どれも呼ばれないはず | 30回中30回 |
 
+校正の依頼文 w7〜w9 は、description を直す前は9回中5回だった（w7 の「校正して」は3回とも、スキルを呼ばずに自分で直した）。直したあとは9回中9回になった。
+
 外れた依頼文は次の2件だった。どちらも description では直せないので、そのままにしている。
 
-- w3（README の書き直し）: 3回とも、README を読んだあとで、どこを直すかを聞き返した。仮の README に、依頼文が言う docker compose の話がないためである。2026-12-14 に、fixtures に `compose.yaml` と `Dockerfile` を足した。w3 を5回流すと、5回とも writing が呼ばれた（README を扱うもう1件の n9 も、5回ともどのスキルも呼ばれなかった）
-- s5（グラフ入りの配る資料）: 1回だけ、Claude の Artifact の Slides の型に流れた。Artifact の道具はスライドを頼まれると先に自分の型を案内するためである
+- w3（README の書き直し）: 1回だけ、ファイルを読み続けて、スキルを呼ぶ前に終わった。以前は、仮の README に docker compose の話がなく、どこを直すかを聞き返していた。fixtures に `compose.yaml` と `Dockerfile` を足してからは、外れは3回中1回以下になっている
+- s5（グラフ入りの配る資料）: 3回中2回、Claude の Artifact の道具（`list_artifacts`）に流れた。Artifact の道具はスライドを頼まれると先に自分の型を案内するためである
 
 ### 結果の読み方
 
