@@ -5,6 +5,7 @@
 // 使い方:
 //   node scripts/lint.mjs <ファイル>...          指摘を出す。指摘があれば終了コード 1
 //   node scripts/lint.mjs --fix <ファイル>...    直し方が一つに決まるものを直し、直した所と残りの指摘を出す
+//   node scripts/lint.mjs --fix --notation-only <ファイル>...  校正のとき。表記と記号だけを直し、語の言い換え（文体の決まり）は直さない
 //   node scripts/lint.mjs --json <ファイル>...   指摘を JSON で出す
 //   cat draft.md | node scripts/lint.mjs -       標準入力を調べる（--fix は直した全文を標準出力に出す）
 //
@@ -160,7 +161,7 @@ function maskLine(line) {
   return out;
 }
 
-function lintText(text, { fix }) {
+function lintText(text, { fix, notationOnly }) {
   const lines = text.split('\n');
   const findings = [];
   const fixed = [];
@@ -183,7 +184,8 @@ function lintText(text, { fix }) {
       rule.re.lastIndex = 0;
       const hits = [...masked.matchAll(rule.re)];
       if (hits.length === 0) continue;
-      if (fix && rule.fix !== undefined) {
+      const canFix = rule.fix !== undefined && !(notationOnly && rule.section === '文体');
+      if (fix && canFix) {
         // 後ろから置き換えて、前の位置をずらさない
         for (const h of hits.reverse()) {
           const before = line.slice(h.index, h.index + h[0].length);
@@ -199,7 +201,7 @@ function lintText(text, { fix }) {
           line: i + 1, col: h.index + 1, rule: rule.id, section: rule.section,
           text: line.slice(h.index, h.index + h[0].length).trim() || h[0],
           context: line.slice(Math.max(0, h.index - 12), h.index + h[0].length + 12).trim(),
-          message: rule.message, fixable: rule.fix !== undefined,
+          message: rule.message, fixable: canFix,
         });
       }
     }
@@ -219,10 +221,10 @@ function lintText(text, { fix }) {
 
 // ---- 実行 ----
 const args = process.argv.slice(2);
-const opts = { fix: args.includes('--fix'), json: args.includes('--json') };
+const opts = { fix: args.includes('--fix'), json: args.includes('--json'), notationOnly: args.includes('--notation-only') };
 const files = args.filter((a) => !a.startsWith('--'));
 if (files.length === 0) {
-  console.error('使い方: node scripts/lint.mjs [--fix] [--json] <ファイル>...（- で標準入力）');
+  console.error('使い方: node scripts/lint.mjs [--fix [--notation-only]] [--json] <ファイル>...（- で標準入力）');
   process.exit(2);
 }
 
