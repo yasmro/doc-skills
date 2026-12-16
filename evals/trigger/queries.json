@@ -35,5 +35,12 @@
  {"id": "n7", "expect": "none", "query": "この契約書の案を Word のファイル（.docx）にして、変更履歴つきで先方に送れるようにして"},
  {"id": "n8", "expect": "none", "query": "この段落、AI っぽいって言われたので yomiyasu で推敲して：「本機能は、ユーザー体験を大きく向上させる画期的なソリューションです。」"},
  {"id": "n9", "expect": "none", "query": "README の誤字を1か所直して。「インストール」が「インストルール」になってる"},
- {"id": "n10", "expect": "none", "query": "このエラー（TypeError: Cannot read properties of undefined (reading 'id')）の原因を調べて直して。src/reserve/cancel.ts の 42 行目"}
+ {"id": "n10", "expect": "none", "query": "このエラー（TypeError: Cannot read properties of undefined (reading 'id')）の原因を調べて直して。src/reserve/cancel.ts の 42 行目"},
+ {"id": "t1", "expect": "term-feedback", "query": "さっきの報告書、キューに入ってる作業の1件を「仕事」って書いてたけど、ジョブって書いてほしい。今後も同じ直し方にして、doc-skills の決まりにも入れておいて"},
+ {"id": "t2", "expect": "term-feedback", "query": "「部品」を UI の意味で使うのは違う。コンポーネントでしょ。これ writing の用語の表に足して、リポジトリ内の該当箇所も直して PR にしてほしい"},
+ {"id": "t3", "expect": "term-feedback", "query": "slide-html のスライドで「版」を「バージョン」に直すルールが効いてない。「日本語版」は残していいけど、ソフトのリリースの意味の「版」は誤用だから、決まりを直して"},
+ {"id": "t4", "expect": "term-feedback", "query": "この資料の「失敗の置き場」って言い換え、わかりにくい。DLQ はそのまま DLQ でいい。次から間違えないよう doc-skills 側に反映して"},
+ {"id": "t5", "expect": "term-feedback", "query": "「索引」の使い方を間違えてるよ、検索用のは「インデックス」。.yomiyasu-words の一覧にも足しといて"},
+ {"id": "n11", "expect": "writing", "query": "docs/intro の紹介資料の日本語を推敲して。文が長くて読みにくいところと、言い回しが硬いところを直してほしい。用語は今の決まりのままでいい"},
+ {"id": "n12", "expect": "none", "query": "「リグレッションテスト」と「デグレ」って、どう使い分けるのが一般的？ 用語の意味だけ教えて。リポジトリは触らなくていい"}
 ]
