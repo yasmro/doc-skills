@@ -183,7 +183,7 @@ doc-skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
-│   ├── term-feedback/   … 文章だけのスキル。用語の指摘を、writing の決まりと既存の文書に反映する PR を作る
+│   ├── term-feedback/   … 用語の指摘を、writing の決まりと既存の文書に反映する PR を作る。語の置き換えは scripts/replace.mjs（Node.js だけで動く）
 │   └── writing/         … 文章だけのスキル。表記は scripts/lint.mjs（Node.js だけで動く）で調べる
 ├── evals/
 │   └── trigger/         … description の発火の検査に使う依頼文（queries.json）と、依頼文が指す仮のファイル（fixtures/）
