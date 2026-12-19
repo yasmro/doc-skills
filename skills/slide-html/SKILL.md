@@ -32,7 +32,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 | `numbers.md` | 数値とグラフ（素材にない数値を作らない決まり、わからない値の〈…〉、グラフの選び方と見た目、`chart.mjs` の書き方） | 数値やグラフがあるとき（手順 0・2・5） |
 | `diagrams.md` | 図のコンポーネント（関係や流れの図、ヒートマップ、CSS で組む図の書き方） | 手順 5 で図を作るとき |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方 | 手順 8 |
-| `themes.md` | テーマの作り方・キーカラーだけを替える・グレイングラデーションを入れる・テーマの変数 | テーマを作るとき・キーカラーを替えるとき・グレイングラデーションを入れるとき・コンポーネントを足すとき（手順 1・6） |
+| `themes.md` | テーマの作り方・キーカラーだけを替える・グレイングラデーションを入れる・リキッドグラデーションを入れる・テーマの変数 | テーマを作るとき・キーカラーを替えるとき・グレイングラデーションかリキッドグラデーションを入れるとき・コンポーネントを足すとき（手順 1・6） |
 | `addons.md` | 追加機能 `magic-move` と `controls` の書き方と入れ方 | 追加機能を入れると決めたとき（手順 6 の 8） |
 | `icons.md` | アイコンの置き方・使える名前・決まり | アイコンを置くとき（手順 5・6 の 7） |
 | `presenting.md` | 発表のときの操作（キーの一覧・URL の `#`・印刷） | 手順 9 の報告で、利用者に伝えるとき |
@@ -45,7 +45,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 | `template.html` | 見本のスライド（14枚）で、CSS・すべての型とコンポーネント・スライドを動かすスクリプトが入っている | 6 |
 | `themes/` | テーマ（`dads`・`navy-gold`・`soft-shadow`・`glass`・`rim`・`dads-gen`・`dads-gen-puvi`） | 1・6 |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる（`<style id="theme">` の中身を差し替える） | 6 |
-| `scripts/apply-colors.mjs`・`apply-grain.mjs` | キーカラーだけを替える・表紙と章の区切りの背景をグレイングラデーションにする（`themes.md`） | 6 |
+| `scripts/apply-colors.mjs`・`apply-grain.mjs`・`apply-liquid.mjs` | キーカラーだけを替える・表紙と章の区切りの背景をグレイングラデーションかリキッドグラデーションにする（`themes.md`） | 6 |
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる | 5・6 |
 | `scripts/mermaid.mjs`・`likec4.mjs` | Mermaid・LikeC4 のモデルから、図の `<svg>` を作る | 5 |
 | `scripts/code-colors.mjs` | スライドの中のコードに、言語の文法どおりの色を付ける | 6 |
@@ -85,7 +85,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 
 ### 1. テーマと追加機能を決める
 
-下の「テーマ」の手順で、使うテーマを決める。テーマを新しく作る・キーカラーだけを替える・グレイングラデーションを入れるときは、`themes.md` を読む。新しく作ったテーマは、利用者に examples の見本か、作った HTML の表紙と1〜2枚を見せて確かめてもらう。
+下の「テーマ」の手順で、使うテーマを決める。テーマを新しく作る・キーカラーだけを替える・グレイングラデーションかリキッドグラデーションを入れるときは、`themes.md` を読む。新しく作ったテーマは、利用者に examples の見本か、作った HTML の表紙と1〜2枚を見せて確かめてもらう。
 
 次に、下の「追加機能」の表を見る。資料の中身か、0 で聞いた共有の仕方に合う追加機能があれば、**入れるかどうかを利用者に聞く**。聞くときは、何ができるようになるかと、ファイルがどれだけ大きくなるかを、0 で聞いた共有の仕方と合わせて伝える。合うものがなければ聞かない。追加機能は、利用者が入れると答えたときだけ入れる。
 
@@ -144,7 +144,7 @@ node scripts/likec4.mjs /tmp/slide-html-work/<資料>/model <ビューの id> "<
 
 ### 6. HTML に流し込む
 
-1. `template.html` を出力先にコピーし、1 で決めたテーマを入れる（`node scripts/apply-theme.mjs <出力した HTML> <テーマ>`。dads なら要らない）。キーカラーだけを替えると決めたら、テーマのあとにカラーパレットも入れる（`node scripts/apply-colors.mjs <出力した HTML> <カラーパレット>`。`themes.md` の「キーカラーだけを替える」）。表紙と章の区切りをグレイングラデーションにすると決めたら、最後に入れる（`node scripts/apply-grain.mjs <出力した HTML> key`。`themes.md` の「グレイングラデーションを入れる」）。配る資料なら、`<main class="deck">` を `<main class="deck is-handout">` にする（配る資料の大きさ）。
+1. `template.html` を出力先にコピーし、1 で決めたテーマを入れる（`node scripts/apply-theme.mjs <出力した HTML> <テーマ>`。dads なら要らない）。キーカラーだけを替えると決めたら、テーマのあとにカラーパレットも入れる（`node scripts/apply-colors.mjs <出力した HTML> <カラーパレット>`。`themes.md` の「キーカラーだけを替える」）。表紙と章の区切りをグレイングラデーションにすると決めたら、最後に入れる（`node scripts/apply-grain.mjs <出力した HTML> key`。`themes.md` の「グレイングラデーションを入れる」）。リキッドグラデーションにすると決めたら、グレイングラデーションの代わりに入れる（`node scripts/apply-liquid.mjs <出力した HTML> key`。`themes.md` の「リキッドグラデーションを入れる」）。配る資料なら、`<main class="deck">` を `<main class="deck is-handout">` にする（配る資料の大きさ）。
 2. `<main class="deck">` の中のスライド（`<section class="slide …">`）を、3〜5 の中身に差し替える。型は下の「スライドの型」から選び、コンポーネントは `components.md` を読んで選ぶ。使わない型の見本は消す。
 3. 話す人のメモは、各スライドの最後に `<aside class="notes">…</aside>` で書く。発表者の画面（P キー）にだけ出る。
 4. 見本の画面（11枚目）の CSS とスクリプト（`<!-- 見本の画面…` のところ）は、使わなければ消す。
@@ -170,7 +170,7 @@ node scripts/likec4.mjs /tmp/slide-html-work/<資料>/model <ビューの id> "<
 
 - 最後の `<script>`（スライドを動かすスクリプトと、コードのコピー）は消さない・書き換えない。ページ番号・章の番号・目次の中身と、コードのコピーのボタンは、このスクリプトが入れるので書かなくてよい。
 - `<style>` は書き換えない。足りないコンポーネントがあるときだけ、最後の `<style>` に足す。色はテーマの変数（`--ink`・`--primary` など。`themes.md` の「テーマの変数」）だけを使い、色の値（`#...`）を直接書かない。文字は `--fs-*` の大きさだけを使う。
-- `<style id="theme">`・`<style id="colors">`・`<style id="grain">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で、キーカラーだけを変えるときは apply-colors.mjs で、グレイングラデーションは apply-grain.mjs で入れ直す。テーマを入れ直してもカラーパレットは残るが、apply-colors.mjs ももう一度実行する（キーカラーの文字の濃さを、新しいテーマの背景に合わせて決め直すため）。
+- `<style id="theme">`・`<style id="colors">`・`<style id="grain">` の中は手で書き換えない。テーマを変えるときは apply-theme.mjs で、キーカラーだけを変えるときは apply-colors.mjs で、グレイングラデーションは apply-grain.mjs で、リキッドグラデーションは apply-liquid.mjs で入れ直す（どちらも `<style id="grain">` に入る）。テーマを入れ直してもカラーパレットは残るが、apply-colors.mjs ももう一度実行する（キーカラーの文字の濃さを、新しいテーマの背景に合わせて決め直すため）。
 - 外部から読み込んでよいのは書体の配信元だけ（rsms.me と jsDelivr の Inter、Google Fonts、テーマ dads-gen・dads-gen-puvi の jsDelivr の Gen Interface JP）。画像は同じフォルダに置くか、data URL で埋め込む。
 - API キー・トークン・パスワードなどの秘密の値は書かない。画面の写真に写っているときも伏せる。
 
@@ -318,7 +318,7 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 - **書体だけ指定された**: dads と同じ色で、書体を Gen Interface JP（Inter と Noto Sans JP を合わせたもの。Noto Sans JP はデジタル庁デザインシステムの書体）にしたテーマ。「Zoho Puvi と Gen Interface JP で」なら `dads-gen-puvi`（英数字だけ Puvi）
 - **雰囲気だけ言われた**: 合うものがなければ、`themes.md` の「テーマの作り方」で作る
 
-テーマを新しく作る・キーカラーだけを替える・グレイングラデーションを入れるときは、`themes.md` を読む。
+テーマを新しく作る・キーカラーだけを替える・グレイングラデーションかリキッドグラデーションを入れるときは、`themes.md` を読む。
 
 ## 追加機能
 

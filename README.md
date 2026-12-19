@@ -133,6 +133,18 @@ node scripts/apply-grain.mjs <HTML> ruby --dark   # 用意した 10 組から選
 - 用意した 10組は、作者が見本に選んだ Grain Orbs の色を OKLCH で書いたもの。値と計算は `shared/scripts/grain.mjs` にある
 - 文字の後ろのコントラスト比は、check.mjs と check-slides.mjs が、文字を消して写した画像の明るさで確かめる（`shared/scripts/bg-contrast.mjs`）
 
+## リキッドグラデーション
+
+slide-html では、表紙と章の区切りに、暗い背景に色の光が霧のようににじんで広がる背景（リキッドグラデーション）も入れられる。グレイングラデーションと並ぶ 2つ目の背景で、スライドに入れられるのはどちらか 1つ。形は、下から色が立ちのぼる `rise`（光は右寄りの弧の縁で終わる）と、右上が明るく左下へ暗く沈む `fall` の 2つで、文字は白。スライドを開くと光が一度だけ流れて止まり、動きを減らす設定・PDF・印刷では、止まったあとの形になる。report-html には入れない。
+
+```bash
+node scripts/apply-liquid.mjs <HTML> key          # キーカラーから作る（形は rise。--fall で fall）
+node scripts/apply-liquid.mjs <HTML> aurora       # 用意した 14 組から選ぶ（--list で一覧）
+```
+
+- 用意した 14組は、作者が見本に選んだ 2つの連作（Dark Horizon の 10組・35mm Cinema の 4組）の色を OKLCH で書いたもの。値と計算は `shared/scripts/liquid.mjs` にある
+- 文字の後ろのコントラスト比は、check-slides.mjs が、光が止まったあとの画像で確かめる
+
 ## すりガラスの見た目（glass）
 
 両方のスキルで、淡い青灰の背景に、すりガラスのカードを浮かせる見た目（glass）を選べる。作者が見本に選んだダッシュボードの画像 5枚から、共通する見た目を取り出したもの。現在地と強める数字は黒に近い紺で塗り、推奨の所には細い斜線の模様（ハッチング）を端だけに置く。標準の見た目は変わらない。

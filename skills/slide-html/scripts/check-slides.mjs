@@ -26,7 +26,7 @@
 //         値を〈…〉で空けたのに、数を書いた図を置いたスライド
 //       * テーマ（グランドルールの色の決まり）: 文字と背景のコントラスト比が 4.5:1 に届かない組み合わせ（章の現在地のほかの章の題名も）、
 //         原色に近い2色、テーマの2色と違う系統の色がスライドに使われている所、テーマの書体を読めていない所
-//       * グレイングラデーション（apply-grain.mjs）の表紙と章の区切りで、文字の後ろの背景とのコントラスト比が 4.5:1 に届かない文字
+//       * グレイングラデーション（apply-grain.mjs）・リキッドグラデーション（apply-liquid.mjs）の表紙と章の区切りで、文字の後ろの背景とのコントラスト比が 4.5:1 に届かない文字
 //         （文字を消して写した画像の明るさで測る。bg-contrast.mjs）。背景の色は「テーマの2色と違う系統の色」に数えない
 //   - 段組みの段（.col）・流れの手順（.flow > li）・補足の囲みのラベル（.note-label）の外にあるアイコンは、問題にはせず「注意」として出す（終了コードは変えない）
 //   - 操作も試す: → で進むか、End で最後に行くか、O で一覧になるか、発表者の画面（?presenter）が出るか、
@@ -124,7 +124,7 @@ const theme = await page.evaluate(names => {
   const coverColors = (cover.match(/color-mix\((?:[^()]|\([^()]*\))*\)|#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|oklch\([^)]*\)/gi) || []).map(window.__toRgb).filter(Boolean);
   const name = document.getElementById('theme')?.textContent.match(/@theme (\S+)/)?.[1] ?? null;
   const colors = document.getElementById('colors')?.textContent.match(/@colors (\S+)/)?.[1] ?? null;
-  const grain = document.getElementById('grain')?.textContent.match(/@grain (\S+)/)?.[1] ?? null;
+  const grain = document.getElementById('grain')?.textContent.match(/@(?:grain|liquid) (\S+)/)?.[1] ?? null;
   return { vars, coverColors, name, colors, grain };
 }, THEME_VARS);
 // 色は、テーマのファイルと同じ OKLCH の書き方で知らせる
@@ -189,10 +189,10 @@ for (let i = 0; i < total; i++) {
   const file = join(outDir, `slide-${pad(i + 1)}.png`);
   await page.screenshot({ path: file });
   shots.push(file);
-  // グレイングラデーションの表紙と章の区切り。文字を消して写した画像で、文字の後ろで最も見分けにくい所とのコントラスト比を測る（bg-contrast.mjs）
+  // グレイングラデーション・リキッドグラデーションの表紙と章の区切り。文字を消して写した画像で、文字の後ろで最も見分けにくい所とのコントラスト比を測る（bg-contrast.mjs）
   if (theme.grain && await page.evaluate(() => document.querySelector('.slide.is-current').matches('.slide-cover, .slide-section'))) {
     for (const m of await contrastOverImage(page, '.slide.is-current')) {
-      if (m.ratio < 4.5) problems.push(`スライド ${i + 1}: グレイングラデーションの上の文字のコントラスト比が ${m.ratio.toFixed(2)}:1（${toOklch(m.fg)} / 文字の後ろで最も見分けにくい所 ${toOklch(m.bg)}）。文字を短くして、左の幅（--grain-measure）に収める:「${m.text}」`);
+      if (m.ratio < 4.5) problems.push(`スライド ${i + 1}: 背景のグラデーションの上の文字のコントラスト比が ${m.ratio.toFixed(2)}:1（${toOklch(m.fg)} / 文字の後ろで最も見分けにくい所 ${toOklch(m.bg)}）。文字を短くして、左の幅（--grain-measure）に収める:「${m.text}」`);
     }
   }
   await fontOf('見出し', '.slide.is-current h2, .slide.is-current h1');
@@ -433,7 +433,8 @@ for (let i = 0; i < total; i++) {
       const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
       if (hasText) addColor(cs.color, el);
       addColor(cs.backgroundColor, el);
-      // グレイングラデーションの表紙と章の区切りの背景は、グランドルールの「黒と2色」の例外にする（apply-grain.mjs が、色相の数を知らせる）
+      // グレイングラデーション・リキッドグラデーションの表紙と章の区切りの背景は、グランドルールの「黒と2色」の例外にする
+      // （apply-grain.mjs・apply-liquid.mjs が、色相の数を知らせる）
       const grainBg = grain && el === slide && slide.matches('.slide-cover, .slide-section');
       if (!grainBg) for (const g of cs.backgroundImage.match(/(?:rgba?|color|oklab|oklch)\([^)]*\)/g) || []) addColor(g, el);
       for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${side}Width`]) > 0) addColor(cs[`border${side}Color`], el);
