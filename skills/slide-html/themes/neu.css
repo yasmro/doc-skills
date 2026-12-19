@@ -7,6 +7,7 @@
    - 凸のカード（段組み・流れ・コード・表・数字・補足）は、左上から右下へ淡い灰色になるグラデーション（150°）に、
      左上の白い影と右下の灰色の影を付ける。枠線は透明にして幅だけ残す
    - 凹（メーターの帯・コードの文字・キー）は、右下の灰色と左上の白を、内側に落とす
+   - 吹き出しは、青い枠線をやめて凸のカードにする。つのは、カードの左端の明るさに近い単色の三角 1 枚にする
    - 現在地は、glass と同じく黒に近い色（--current）で塗る。影は、下へ落ちる濃い影にする
    - 暗い配色はない（スライドは明るい配色だけ）
    手で書いたテーマ。色を直したら、check-slides.mjs でコントラスト比を確かめる */
@@ -53,3 +54,9 @@
 .slide kbd { border-color: transparent; background: var(--glass-panel); }
 .browser-url { background: var(--glass-well); box-shadow: inset 4px 4px 8px oklch(66% 0.02 255 / 0.3), inset -4px -4px 8px var(--neu-hi); }
 
+
+/* 吹き出し。青い枠線をやめ、凸のカードにする（枠線は透明にして幅だけ残す）。
+   つのは、枠線の色の三角と、面の色の三角の 2 枚で描いていた。枠線がないので 1 枚にし、カードの左端の明るさに近い単色で塗る */
+.callout { border-color: transparent; background: var(--glass-panel); box-shadow: var(--glass-shadow-sm); }
+.callout::before { background: oklch(98.4% 0.002 265); }
+.callout::after { content: none; }
