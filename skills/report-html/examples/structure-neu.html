@@ -2289,8 +2289,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     --glass-card: oklch(93.4% 0.004 265);
     --glass-line: transparent;
     --glass-edge: transparent;
-    --glass-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.98), inset 0 -1px 0 oklch(66% 0.02 255 / 0.26), -8px -8px 18px oklch(100% 0 0 / 0.95), 10px 12px 22px oklch(66% 0.02 255 / 0.4);
-    --glass-shadow-sm: inset 0 1px 0 oklch(100% 0 0 / 0.98), inset 0 -1px 0 oklch(66% 0.02 255 / 0.26), -4px -4px 9px oklch(100% 0 0 / 0.95), 5px 6px 11px oklch(66% 0.02 255 / 0.4);
+    --glass-shadow: -8px -8px 18px oklch(100% 0 0 / 0.95), 10px 12px 22px oklch(66% 0.02 255 / 0.4);
+    --glass-shadow-sm: -4px -4px 9px oklch(100% 0 0 / 0.95), 5px 6px 11px oklch(66% 0.02 255 / 0.4);
     --glass-well: oklch(92.4% 0.005 265);
     --glass-well-shadow: inset 4px 5px 9px oklch(66% 0.02 255 / 0.42), inset -4px -4px 8px oklch(100% 0 0 / 0.95);
     --glass-glow: linear-gradient(transparent, transparent);
@@ -2308,8 +2308,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     --glass-card: oklch(93.4% 0.004 265);
     --glass-line: transparent;
     --glass-edge: transparent;
-    --glass-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.98), inset 0 -1px 0 oklch(66% 0.02 255 / 0.26), -8px -8px 18px oklch(100% 0 0 / 0.95), 10px 12px 22px oklch(66% 0.02 255 / 0.4);
-    --glass-shadow-sm: inset 0 1px 0 oklch(100% 0 0 / 0.98), inset 0 -1px 0 oklch(66% 0.02 255 / 0.26), -4px -4px 9px oklch(100% 0 0 / 0.95), 5px 6px 11px oklch(66% 0.02 255 / 0.4);
+    --glass-shadow: -8px -8px 18px oklch(100% 0 0 / 0.95), 10px 12px 22px oklch(66% 0.02 255 / 0.4);
+    --glass-shadow-sm: -4px -4px 9px oklch(100% 0 0 / 0.95), 5px 6px 11px oklch(66% 0.02 255 / 0.4);
     --glass-well: oklch(92.4% 0.005 265);
     --glass-well-shadow: inset 4px 5px 9px oklch(66% 0.02 255 / 0.42), inset -4px -4px 8px oklch(100% 0 0 / 0.95);
     --glass-glow: linear-gradient(transparent, transparent);
@@ -2318,6 +2318,8 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
   }
 }
 @media screen {
+  /* 強める数字の黒いカードは、外側の 1px の輪を外し、凸の影だけにする */
+  .kpi.is-key { box-shadow: var(--glass-shadow-sm); }
   /* 凸のカードのグラデーション。明るい配色のときだけ重ねる */
   :root[data-theme="light"] :is(.figure, pre, .details, .page-nav a, .kpi:not(.is-key), .decision, .sidebar) { background-image: linear-gradient(150deg, oklch(99% 0.002 265), oklch(96.6% 0.003 265) 50%, oklch(93.4% 0.004 265)); }
 }
