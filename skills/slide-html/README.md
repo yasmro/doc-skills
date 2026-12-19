@@ -73,7 +73,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `icons.md` | アイコンの置き方・使える名前・決まり。アイコンを置くときに Claude が読む |
 | `presenting.md` | 発表のときの操作（キーの一覧・URL の `#`・印刷）。利用者に伝えるときに Claude が読む |
 | `artifact.md` | Claude の Artifact にして共有する手順と決まり。頼まれたときに Claude が読む |
-| `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`・`glass`・`rim`） |
+| `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`・`glass`・`rim`・`neu`） |
 | `examples/` | テーマごとの見本（テーマを選ぶときに、利用者に見せる）、カラーパレットごとの見本（`colors-` で始まるもの。テーマは dads）、手本（`exemplar-` で始まるもの）。`icons.html` は、使えるアイコンを名前付きで並べた一覧。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `types/` | 型の見本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る |

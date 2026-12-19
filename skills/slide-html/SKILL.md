@@ -43,7 +43,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 | ファイル | 中身 | 使う手順 |
 |---|---|---|
 | `template.html` | 見本のスライド（14枚）で、CSS・すべての型とコンポーネント・スライドを動かすスクリプトが入っている | 6 |
-| `themes/` | テーマ（`dads`・`navy-gold`・`soft-shadow`・`glass`・`rim`・`dads-gen`・`dads-gen-puvi`） | 1・6 |
+| `themes/` | テーマ（`dads`・`navy-gold`・`soft-shadow`・`glass`・`rim`・`neu`・`dads-gen`・`dads-gen-puvi`） | 1・6 |
 | `scripts/apply-theme.mjs` | スライドにテーマを入れる（`<style id="theme">` の中身を差し替える） | 6 |
 | `scripts/apply-colors.mjs`・`apply-grain.mjs` | キーカラーだけを替える・表紙と章の区切りの背景をグレイングラデーションにする（`themes.md`） | 6 |
 | `scripts/chart.mjs` | スライドに書いたグラフと図のデータ（JSON）から、テーマの色の SVG を描いて入れる | 5・6 |
@@ -64,6 +64,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 - **`soft-shadow`**: うすい青灰色の背景と青。コンポーネントを影で浮かせる。書体は dads と同じで、題名は太さ 700
 - **`glass`**: 淡い青灰の背景に、すりガラスのカードを浮かせる。現在地と強める数字は黒に近い紺、推奨は上の端の斜線の模様。補足・注意・エラー・成功・情報の囲みと要点（`.takeaway`）は、淡いグラデーションにする。メーターの帯はくぼませる。章の区切りは淡い背景に今の章の題名だけを出す。書体は dads と同じ
 - **`rim`**: glass のカードの縁を、左上が白く光り右下へ青灰に沈む縁（光る縁）にする。ほかは glass と同じ
+- **`neu`**: 灰色の一色の背景から、カードを影だけで凸に、メーターの帯・コードの文字・キーをくぼみにする（ニューモーフィズム）。カードは左上から右下へ淡くなるグラデーション。現在地は黒に近い色。ほかは glass と同じ
 - **`dads-gen`**: dads と同じ色で、書体を Gen Interface JP にしたもの
 - **`dads-gen-puvi`**: dads-gen の英数字を Zoho Puvi にしたもの。Puvi がなければ Graphik、どちらも手元になければ dads-gen と同じ見た目。太字の英数字は dads と同じく Semibold の字形
 
@@ -309,6 +310,7 @@ PDF も要るときは `--pdf <出力.pdf>` を足す。1枚が1ページにな�
 | 書体だけ指定された（「Gen Interface JP で」「Noto Sans JP で」「デジタル庁の書体で」） | `dads-gen` を使う |
 | 「ダッシュボードのように」「すりガラスで」「glass で」と言われた | `glass` を使う（見本は `examples/types-dashboard.html`（数字とメーター）と `examples/glass.html`） |
 | 「光る縁で」「ガラスの縁取りで」「rim で」と言われた | `rim` を使う（見本は `examples/rim.html`） |
+| 「ニューモーフィズムで」「影だけで凸凹に」「neu で」と言われた | `neu` を使う（見本は `examples/neu.html`） |
 | 雰囲気だけ言われた（「落ち着いた感じで」） | 既にあるテーマの見本（`examples/<テーマ>.html`）を見せて選んでもらう |
 | キーカラーだけ決まっている（「緑で」「会社の色で」「デジタル庁のダッシュボードの色で」） | テーマは変えず（指定がなければ dads）、`themes.md` の「キーカラーだけを替える」でカラーパレットを入れる |
 | セカンダリカラーや書体も決まっている（会社の色とイベントの色・会社の書体） | `themes.md` の「テーマの作り方」で作る |

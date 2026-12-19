@@ -112,7 +112,7 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `template.html` | 見本のページ。CSS とコンポーネントとスクリプトが入っている。資料はこれをコピーして作る |
 | `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi・Graphik と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
-| `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード。`rim.css`: glass に光る縁を重ねる） |
+| `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード。`rim.css`: glass に光る縁を重ねる。`neu.css`: 灰色の一色の背景に、影だけで凸凹を表す） |
 | `scripts/apply-look.mjs` | 資料の見た目を、`looks/` の見た目に差し替える |
 | `scripts/apply-colors.mjs` | 資料のキーカラーを、カラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統・マゼンタ・ゴールド・紫と、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
 | `scripts/make-palette.mjs` | 好きな 1色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |

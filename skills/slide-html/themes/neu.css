@@ -1,0 +1,63 @@
+/* @theme neu
+   灰色の一色の背景から、カードを影だけで凸に、メーターの帯と表紙の円をくぼみにする（ニューモーフィズム）
+   @extends glass
+   利用者が見本に見せたウェブページ（Lentic のランディングページ、2026年12月）のボタンとカードのグラデーション・影を取り入れたもの。波紋の動きは取り入れない（利用者の指示）。
+   名前は利用者が決めた（neu）。apply-theme.mjs は、@extends に書いた themes/glass.css を先に入れ、このファイルをそのあとに入れる。glass を直すと、neu にも反映される
+   - 背景は、灰色の一色（明るさ 94.4%）。左上の光も、グラデーションも置かない。カードとの差は、影だけで出す
+   - 凸のカード（段組み・流れ・コード・表・数字・補足）は、左上から右下へ淡い灰色になるグラデーション（150°）に、
+     左上の白い影と右下の灰色の影を付ける。枠線は透明にして幅だけ残す
+   - 凹（メーターの帯・コードの文字・キー）は、右下の灰色と左上の白を、内側に落とす
+   - 吹き出しは、青い枠線をやめて凸のカードにする。つのは、カードの左端の明るさに近い単色の三角 1 枚にする
+   - 補足・注意・エラー・成功・情報の囲みと要点は、色の枠線をやめる（利用者の指示）。色は、左上のグラデーションとラベルの色で示す。推奨の段組みと強める箱の青い枠は残す（推奨を示すため）
+   - 現在地は、glass と同じく黒に近い色（--current）で塗る。影は、下へ落ちる濃い影にする
+   - 暗い配色はない（スライドは明るい配色だけ）
+   手で書いたテーマ。色を直したら、check-slides.mjs でコントラスト比を確かめる */
+:root {
+  /* 背景は一色。--paper は check-slides.mjs が文字のコントラスト比を確かめる色 */
+  --paper: oklch(94.4% 0.004 265);
+  --paper-sub: oklch(91.5% 0.006 265);
+  --rule: oklch(84% 0.008 265);
+  --rule-strong: oklch(66% 0.012 262);
+  --cover-bg: radial-gradient(ellipse 52% 60% at 70% 0%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 72%), oklch(94.4% 0.004 265);
+  --section-bg: oklch(94.4% 0.004 265);
+  /* 影の色。左上に白、右下に灰色を落とす */
+  --neu-hi: oklch(100% 0 0 / 0.95);
+  --neu-lo: oklch(66% 0.02 255 / 0.4);
+  --glass-bg: linear-gradient(transparent, transparent);
+  /* 凸の面と、面より明るい単色（強める箱・吹き出し・キーの背景） */
+  --glass-panel: linear-gradient(150deg, oklch(99% 0.002 265), oklch(96.6% 0.003 265) 50%, oklch(93.4% 0.004 265));
+  --glass-solid: oklch(96.4% 0.003 265);
+  --glass-line: transparent;
+  /* 凸の影（カード・小さいコンポーネント）。上端の白い線と、下端の灰色の線で縁を作る */
+  --glass-shadow: -14px -14px 30px var(--neu-hi), 16px 20px 36px var(--neu-lo);
+  --glass-shadow-sm: -8px -8px 18px var(--neu-hi), 10px 12px 22px var(--neu-lo);
+  /* 凹（メーターの帯）。背景に近い色で、内側に影を落とす */
+  --glass-well: oklch(92.4% 0.005 265);
+  --glass-well-shadow: inset 8px 10px 18px oklch(66% 0.02 255 / 0.42), inset -8px -8px 16px var(--neu-hi);
+  /* 現在地は黒に近い色。ほかの色は glass の組を使う */
+  --current: oklch(17% 0.01 285);
+  /* 斜線は、凸のカードの上でも読めるよう、glass より薄くする */
+  --hatch-lines: repeating-linear-gradient(135deg, transparent 0 10px, oklch(55% 0.02 262 / 0.06) 10px 12px);
+}
+
+/* 現在地の黒は、下へ落ちる濃い影で浮かせる */
+.slide-closing .next,
+.tree-node.is-root,
+.kpis:not(.is-stack) > .kpi.is-key {
+  box-shadow: inset 0 2px 0 oklch(100% 0 0 / 0.14), 0 28px 48px -20px oklch(17% 0.01 285 / 0.5);
+}
+
+/* 補足・注意・エラー・成功・情報の囲みと要点は、色の枠線をやめる（利用者の指示）。色は、左上のグラデーションとラベルの色で示す */
+.slide .takeaway, .slide .note, .slide .note:is(.note-warning, .note-error, .note-success, .note-info) { border-color: transparent; box-shadow: var(--glass-shadow-sm); }
+
+/* コードの文字・キーは、凹にする */
+.slide code:not(pre code) { background: var(--glass-well); box-shadow: inset 3px 3px 6px oklch(66% 0.02 255 / 0.3), inset -3px -3px 6px var(--neu-hi); }
+.slide kbd { border-color: transparent; background: var(--glass-panel); }
+.browser-url { background: var(--glass-well); box-shadow: inset 4px 4px 8px oklch(66% 0.02 255 / 0.3), inset -4px -4px 8px var(--neu-hi); }
+
+
+/* 吹き出し。青い枠線をやめ、凸のカードにする（枠線は透明にして幅だけ残す）。
+   つのは、枠線の色の三角と、面の色の三角の 2 枚で描いていた。枠線がないので 1 枚にし、カードの左端の明るさに近い単色で塗る */
+.callout { border-color: transparent; background: var(--glass-panel); box-shadow: var(--glass-shadow-sm); }
+.callout::before { background: oklch(98.4% 0.002 265); }
+.callout::after { content: none; }
