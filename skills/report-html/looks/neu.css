@@ -1,0 +1,56 @@
+/* @look neu
+   灰色の一色の背景から、目次・図・コード・補足・開閉・数字のカードを影だけで凸に、メーターの帯をくぼみにする（ニューモーフィズム）
+   @extends glass
+   利用者が見本に見せたウェブページ（Lentic のランディングページ、2026年12月）のボタンとカードのグラデーション・影を取り入れたもの。波紋の動きは取り入れない（利用者の指示）。
+   名前は利用者が決めた（neu）。slide-html のテーマ neu と同じ見た目。apply-look.mjs は、@extends に書いた looks/glass.css を先に入れ、このファイルをそのあとに入れる。glass を直すと、neu にも反映される
+   - 背景は、灰色の一色（明るさ 94.4%）。目次のにじみも置かない。カードとの差は、影だけで出す
+   - 凸のカードは、左上から右下へ淡い灰色になるグラデーション（150°）に、左上の白い影と右下の灰色の影を付ける。
+     グラデーションは background-image に重ね、background-color には、グラデーションのいちばん暗い色を単色で置く（check.mjs が背景に画像のある要素の中を調べないため。単色で調べた値が下限になる）
+   - 補足・注意・エラー・成功・情報の囲みと要点は、glass の色のグラデーションを残し、色の縁の影を凸の影に替える
+   - 暗い配色は glass のまま（凸の影は明るい配色のためのもの）
+   - 現在地は、黒に近い色（--current）で塗る */
+@media screen {
+  :root[data-theme="light"] {
+    --page-bg: oklch(94.4% 0.004 265);
+    --surface: oklch(96.4% 0.003 265);
+    --figure-bg: var(--surface);
+    --glass-bg: linear-gradient(transparent, transparent);
+    --glass-panel: oklch(94.4% 0.004 265);
+    --glass-card: oklch(93.4% 0.004 265);
+    --glass-line: transparent;
+    --glass-edge: transparent;
+    --glass-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.98), inset 0 -1px 0 oklch(66% 0.02 255 / 0.26), -8px -8px 18px oklch(100% 0 0 / 0.95), 10px 12px 22px oklch(66% 0.02 255 / 0.4);
+    --glass-shadow-sm: inset 0 1px 0 oklch(100% 0 0 / 0.98), inset 0 -1px 0 oklch(66% 0.02 255 / 0.26), -4px -4px 9px oklch(100% 0 0 / 0.95), 5px 6px 11px oklch(66% 0.02 255 / 0.4);
+    --glass-well: oklch(92.4% 0.005 265);
+    --glass-well-shadow: inset 4px 5px 9px oklch(66% 0.02 255 / 0.42), inset -4px -4px 8px oklch(100% 0 0 / 0.95);
+    --glass-glow: linear-gradient(transparent, transparent);
+    --current: oklch(17% 0.01 285);
+    --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(55% 0.02 262 / 0.06) 8px 9.5px);
+  }
+}
+@media screen and (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --page-bg: oklch(94.4% 0.004 265);
+    --surface: oklch(96.4% 0.003 265);
+    --figure-bg: var(--surface);
+    --glass-bg: linear-gradient(transparent, transparent);
+    --glass-panel: oklch(94.4% 0.004 265);
+    --glass-card: oklch(93.4% 0.004 265);
+    --glass-line: transparent;
+    --glass-edge: transparent;
+    --glass-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.98), inset 0 -1px 0 oklch(66% 0.02 255 / 0.26), -8px -8px 18px oklch(100% 0 0 / 0.95), 10px 12px 22px oklch(66% 0.02 255 / 0.4);
+    --glass-shadow-sm: inset 0 1px 0 oklch(100% 0 0 / 0.98), inset 0 -1px 0 oklch(66% 0.02 255 / 0.26), -4px -4px 9px oklch(100% 0 0 / 0.95), 5px 6px 11px oklch(66% 0.02 255 / 0.4);
+    --glass-well: oklch(92.4% 0.005 265);
+    --glass-well-shadow: inset 4px 5px 9px oklch(66% 0.02 255 / 0.42), inset -4px -4px 8px oklch(100% 0 0 / 0.95);
+    --glass-glow: linear-gradient(transparent, transparent);
+    --current: oklch(17% 0.01 285);
+    --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(55% 0.02 262 / 0.06) 8px 9.5px);
+  }
+}
+@media screen {
+  /* 凸のカードのグラデーション。明るい配色のときだけ重ねる */
+  :root[data-theme="light"] :is(.figure, pre, .details, .page-nav a, .kpi:not(.is-key), .decision, .sidebar) { background-image: linear-gradient(150deg, oklch(99% 0.002 265), oklch(96.6% 0.003 265) 50%, oklch(93.4% 0.004 265)); }
+}
+@media screen and (prefers-color-scheme: light) {
+  :root:not([data-theme]) :is(.figure, pre, .details, .page-nav a, .kpi:not(.is-key), .decision, .sidebar) { background-image: linear-gradient(150deg, oklch(99% 0.002 265), oklch(96.6% 0.003 265) 50%, oklch(93.4% 0.004 265)); }
+}

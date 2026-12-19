@@ -3303,8 +3303,10 @@ yomiyasu" data-shape="rectangle">
       <h3 id="report-features-look"><span data-i18n lang="ja">3.1.7 見た目</span><span data-i18n lang="en">3.1.7 Look</span></h3>
       <p data-i18n lang="ja">標準のほかに、glass を選べる。淡い青灰の背景に目次をすりガラスのカードで浮かせ、目次の今の節を黒に近い紺で塗る。図・コード・補足・数字は白いカードになる。目次の上の光のにじみは、キーカラーから作る。暗い配色でも使え、印刷では標準の見た目に戻る。</p>
       <p data-i18n lang="ja">rim は、glass のカードとボタンの縁を、左上が白く光り右下へ青灰に沈む縁にした見た目。補足・注意・要点などの囲みは、左上から右下へ淡くなるグラデーションにする。この資料は rim で作った。</p>
+      <p data-i18n lang="ja">neu は、灰色の一色の背景に、カードを影だけで凸に、メーターの帯をくぼみにした見た目。カードは左上から右下へ淡くなるグラデーションに、左上の白い影と右下の灰色の影を付ける。暗い配色は glass のままになる。</p>
       <p data-i18n lang="en">Besides the default, you can choose glass. The table of contents floats as a frosted-glass card on a pale blue-gray background, and its current section is filled with a near-black navy. Diagrams, code, notes, and numbers become white cards. The glow above the table of contents is made from the key color. It also works in dark mode, and printing goes back to the default look.</p>
       <p data-i18n lang="en">rim takes glass and gives cards and buttons a lit edge: white at the top left, sinking into blue-gray toward the bottom right. Boxes such as notes, cautions, and the summary get a light gradient that fades from the top left to the bottom right. This report uses rim.</p>
+      <p data-i18n lang="en">neu uses a single flat gray background, with cards raised and meter bars sunken by shadows alone. Cards get a gradient that lightens from the top left to the bottom right, with a white shadow on the top left and a gray shadow on the bottom right. Dark mode stays as glass.</p>
 
       <h3 id="report-features-components"><span data-i18n lang="ja">3.1.8 コンポーネント</span><span data-i18n lang="en">3.1.8 Components</span></h3>
       <p data-i18n lang="ja">使えるコンポーネントは 31 種あり、主なものは次の9つ。</p>
@@ -6555,6 +6557,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">要点・補足・注意にアイコンを付ける</th><td>「要点・補足・注意のラベルにアイコンを付けて」</td></tr>
             <tr><th scope="row">見た目をすりガラスにする</th><td>「glass の見た目で」「ダッシュボードのように」</td></tr>
             <tr><th scope="row">カードの縁を光らせる</th><td>「rim の見た目で」「光る縁で」</td></tr>
+            <tr><th scope="row">影だけで凸凹に見せる</th><td>「neu の見た目で」「ニューモーフィズムで」</td></tr>
             <tr><th scope="row">業務の流れを担い手ごとに描く</th><td>「この業務の流れをスイムレーンで描いて」</td></tr>
             <tr><th scope="row">構成図を LikeC4 で描く</th><td>「この構成を LikeC4 で描いて」</td></tr>
             <tr><th scope="row">全体から中へ移れる構成図にする</th><td>「全体の図から中の図に移れるようにして」</td></tr>
@@ -6575,6 +6578,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">Add icons to summaries, notes, and cautions</th><td>"Add icons to the summary, note, and caution labels"</td></tr>
             <tr><th scope="row">Use the frosted-glass look</th><td>"Use the glass look" / "Make it look like a dashboard"</td></tr>
             <tr><th scope="row">Give cards a lit edge</th><td>"Use the rim look" / "With lit edges"</td></tr>
+            <tr><th scope="row">Show raised and sunken shapes with shadows only</th><td>"Use the neu look" / "Neumorphism"</td></tr>
             <tr><th scope="row">Draw a business flow by actor</th><td>"Draw this business flow as a swimlane diagram"</td></tr>
             <tr><th scope="row">Draw an architecture diagram with LikeC4</th><td>"Draw this structure with LikeC4"</td></tr>
             <tr><th scope="row">Let readers move from the whole to the inside</th><td>"Let readers switch from the overall diagram to the inside diagram"</td></tr>
@@ -6612,9 +6616,9 @@ yomiyasu" data-shape="rectangle">
       <p data-i18n lang="en">What slide-html can do is described below in 8 areas.</p>
 
       <h3 id="slides-features-themes"><span data-i18n lang="ja">4.1.1 テーマ</span><span data-i18n lang="en">4.1.1 Themes</span></h3>
-      <p data-i18n lang="ja">テーマは、dads（標準。report-html と同じ色と書体）・dads-gen・dads-gen-puvi・navy-gold・soft-shadow・glass・rim の7つから選べる。glass は淡い青灰の背景にすりガラスのカードを浮かせ、表紙と章の区切りに、キーカラーから作った光のにじみを置く。rim は、glass のカードの縁を光る縁にし、補足・注意・要点を淡いグラデーションにする。キーカラーだけを替えても、glass と rim の表紙と章の区切りは淡い背景のままになる。</p>
+      <p data-i18n lang="ja">テーマは、dads（標準。report-html と同じ色と書体）・dads-gen・dads-gen-puvi・navy-gold・soft-shadow・glass・rim・neu の8つから選べる。glass は淡い青灰の背景にすりガラスのカードを浮かせ、表紙と章の区切りに、キーカラーから作った光のにじみを置く。rim は、glass のカードの縁を光る縁にし、補足・注意・要点を淡いグラデーションにする。neu は、灰色の一色の背景に、カードを影だけで凸に、メーターの帯をくぼみにする。キーカラーだけを替えても、glass・rim・neu の表紙と章の区切りは淡い背景のままになる。</p>
       <p data-i18n lang="ja">決めた2色と書体から、新しいテーマも作れる。テーマはそのままで、キーカラーだけを report-html と同じカラーパレットに替えることもできる。色の値は OKLCH で書く。</p>
-      <p data-i18n lang="en">You can choose from seven themes: dads (the default, with the same colors and fonts as report-html), dads-gen, dads-gen-puvi, navy-gold, soft-shadow, glass, and rim. glass floats frosted-glass cards on a pale blue-gray background, and puts a glow made from the key color on the cover and section slides. rim gives the glass cards a lit edge, and gives notes, cautions, and the summary a light gradient. When only the key color is changed, the cover and section slides of glass and rim keep the pale background.</p>
+      <p data-i18n lang="en">You can choose from eight themes: dads (the default, with the same colors and fonts as report-html), dads-gen, dads-gen-puvi, navy-gold, soft-shadow, glass, rim, and neu. glass floats frosted-glass cards on a pale blue-gray background, and puts a glow made from the key color on the cover and section slides. rim gives the glass cards a lit edge, and gives notes, cautions, and the summary a light gradient. neu puts cards on a single flat gray background and raises them, and sinks the meter bars, with shadows alone. When only the key color is changed, the cover and section slides of glass, rim, and neu keep the pale background.</p>
       <p data-i18n lang="en">You can also make a new theme from two chosen colors and a font. You can also keep the theme and change only the key color to the same color palettes as report-html. Color values are written in OKLCH.</p>
 
       <h3 id="slides-features-cover-and-section-slides"><span data-i18n lang="ja">4.1.2 表紙と章の区切り</span><span data-i18n lang="en">4.1.2 Cover and section slides</span></h3>
@@ -6680,6 +6684,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">確かめた結果を囲みで示す</th><td>「確認の結果を、エラーと成功の囲みで見せて」</td></tr>
             <tr><th scope="row">ダッシュボードのように見せる</th><td>「glass のテーマで」「数字とメーターで見せて」</td></tr>
             <tr><th scope="row">カードの縁を光らせる</th><td>「rim のテーマで」「光る縁で」</td></tr>
+            <tr><th scope="row">影だけで凸凹に見せる</th><td>「neu のテーマで」「ニューモーフィズムで」</td></tr>
             <tr><th scope="row">構成図を LikeC4 で描く</th><td>「この構成を LikeC4 で1枚にして」</td></tr>
             <tr><th scope="row">既にあるスライドを直す</th><td>「このスライドの構成を直して」</td></tr>
           </tbody>
@@ -6699,6 +6704,7 @@ yomiyasu" data-shape="rectangle">
             <tr><th scope="row">Show check results in boxes</th><td>"Show the check results in error and success boxes"</td></tr>
             <tr><th scope="row">Make it look like a dashboard</th><td>"Use the glass theme" / "Show it with numbers and meters"</td></tr>
             <tr><th scope="row">Give cards a lit edge</th><td>"Use the rim theme" / "With lit edges"</td></tr>
+            <tr><th scope="row">Show raised and sunken shapes with shadows only</th><td>"Use the neu theme" / "Neumorphism"</td></tr>
             <tr><th scope="row">Draw an architecture diagram with LikeC4</th><td>"Put this structure on one slide with LikeC4"</td></tr>
             <tr><th scope="row">Fix existing slides</th><td>"Fix the structure of these slides"</td></tr>
           </tbody>

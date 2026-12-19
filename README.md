@@ -164,6 +164,20 @@ glass と並べて、カードとボタンの縁を光る縁にした見た目�
 - カードの面には画像を置かない。面に明暗を付けると、文字の後ろが画像になり、report-html のコントラスト比の検査が効かなくなるため
 - 見本は slide-html の `examples/rim.html`、report-html の `examples/<見本>-rim.html`
 
+### 影だけで凸凹を表す見た目（neu）
+
+glass・rim と並べて、灰色の一色の背景から、カードを影だけで凸に、メーターの帯をくぼみにする見た目（neu）も選べる。作者が見本に選んだウェブページ（Lentic のランディングページ）の、ボタンとカードのグラデーション・影を取り入れたもの。波紋の動きは取り入れていない。
+
+| スキル | 入れ方 | 替わる所 |
+|---|---|---|
+| slide-html | テーマ `neu`（`node scripts/apply-theme.mjs <HTML> neu`） | 背景・段組み・流れ・コード・表・数字・補足のカードと、メーターの帯・コードの文字・キー |
+| report-html | 見た目 `neu`（`node scripts/apply-look.mjs <HTML> neu`） | 背景・目次・図・コード・補足・開閉・数字のカードと、メーターの帯 |
+
+- 背景は灰色の一色（明るさ 94.4%）。カードは、左上から右下へ淡くなるグラデーション（150°）に、左上の白い影と右下の灰色の影を付ける。現在地は黒に近い色
+- neu のファイルには glass との違いだけを書いた。頭のコメントの `@extends glass` を見て、apply-theme.mjs と apply-look.mjs が glass を先に入れる
+- report-html の暗い配色は、glass のまま（凸の影は明るい配色のためのもの）。report-html のカードのグラデーションは `background-image` に重ね、`background-color` には、いちばん暗い色を単色で置く（check.mjs が検査できるように）
+- 見本は slide-html の `examples/neu.html`、report-html の `examples/<見本>-neu.html`
+
 ## 言語
 
 資料は日本語で書く。report-html は 1つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の `bilingual.md`）。英語の文の書き方は、いまはそのファイルの短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
