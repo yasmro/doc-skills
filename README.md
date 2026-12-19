@@ -174,6 +174,7 @@ glass・rim と並べて、灰色の一色の背景から、カードを影だ�
 | report-html | 見た目 `neu`（`node scripts/apply-look.mjs <HTML> neu`） | 背景・目次・図・コード・補足・開閉・数字のカードと、メーターの帯 |
 
 - 背景は灰色の一色（明るさ 94.4%）。カードは、左上から右下へ淡くなるグラデーション（150°）に、左上の白い影と右下の灰色の影を付ける。現在地は黒に近い色
+- 補足・注意・エラー・成功・情報の囲みと要点は、色の枠線をやめる。色は、左上のグラデーションとラベルの色で示す。slide-html の吹き出しも、青い枠線をやめて凸のカードにする。推奨の段組みと強める箱の青い枠は残す
 - neu のファイルには glass との違いだけを書いた。頭のコメントの `@extends glass` を見て、apply-theme.mjs と apply-look.mjs が glass を先に入れる
 - report-html の暗い配色は、glass のまま（凸の影は明るい配色のためのもの）。report-html のカードのグラデーションは `background-image` に重ね、`background-color` には、いちばん暗い色を単色で置く（check.mjs が検査できるように）
 - 見本は slide-html の `examples/neu.html`、report-html の `examples/<見本>-neu.html`
