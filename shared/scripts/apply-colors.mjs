@@ -101,6 +101,11 @@ if (next === html && !re.test(html)) {
 const grain = refreshGrain(next);
 next = grain.html;
 if (grain.changed) notes.push(`グレイングラデーション（key）を、新しいキーカラー ${grain.key} で作り直した`);
+// リキッドグラデーション（apply-liquid.mjs の key）も同じ。liquid.mjs は slide-html にだけあるので、あるときだけ読み込む
+const { refreshLiquid = h => ({ html: h, changed: false }) } = await import('./liquid.mjs').catch(() => ({}));
+const liquid = refreshLiquid(next);
+next = liquid.html;
+if (liquid.changed) notes.push(`リキッドグラデーション（key）を、新しいキーカラー ${liquid.key} で作り直した`);
 if (next !== html) writeFileSync(target, next);
 console.log(`カラーパレット ${palette ? name : 'default（標準）'} を入れた: ${target}`);
 if (notes.length) {

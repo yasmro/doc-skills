@@ -88,6 +88,8 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
 | `scripts/apply-grain.mjs` | 表紙と章の区切りの背景を、グレイングラデーションにする（`<style id="grain">` の中身を差し替える）。`themes.md` の「グレイングラデーションを入れる」（リポジトリの `shared/` の写し） |
 | `scripts/grain.mjs` | 用意した 10組のグレイングラデーションと、キーカラーから作る計算。apply-grain.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/apply-liquid.mjs` | 表紙と章の区切りの背景を、リキッドグラデーションにする（グレイングラデーションと同じ `<style id="grain">` の中身を差し替える）。`themes.md` の「リキッドグラデーションを入れる」（リポジトリの `shared/` の写し） |
+| `scripts/liquid.mjs` | 用意した 14組のリキッドグラデーションと、キーカラーから作る計算。apply-liquid.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check-slides.mjs が使う（リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |

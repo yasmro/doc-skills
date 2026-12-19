@@ -78,6 +78,8 @@ const SKILLS = {
       'scripts/make-palette.mjs': 'scripts/make-palette.mjs',
       'scripts/grain.mjs': 'scripts/grain.mjs',
       'scripts/apply-grain.mjs': 'scripts/apply-grain.mjs',
+      'scripts/liquid.mjs': 'scripts/liquid.mjs',
+      'scripts/apply-liquid.mjs': 'scripts/apply-liquid.mjs',
       'scripts/bg-contrast.mjs': 'scripts/bg-contrast.mjs',
       'reference/dads-tokens-2.1.0.css': 'reference/dads-tokens-2.1.0.css',
       'reference/LICENSE-dads-design-tokens': 'reference/LICENSE-dads-design-tokens',

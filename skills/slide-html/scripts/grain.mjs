@@ -237,7 +237,11 @@ export function keyColorOf(html) {
 // グレイングラデーションを入れる（name が null なら外す）。p は { about, colors }、tone は light か dark
 export function putGrain(html, name, p, tone = 'light') {
   const isSlide = /<style id="theme">/.test(html);
-  const css = name ? `\n${(isSlide ? slideCss : reportCss)(name, p, tone)}\n` : '';
+  return putStyle(html, name ? `\n${(isSlide ? slideCss : reportCss)(name, p, tone)}\n` : '');
+}
+// <style id="grain"> の中身を css に差し替える（なければ足す）。リキッドグラデーション（slide-html の liquid.mjs）も、同じ場所に入れる
+export function putStyle(html, css) {
+  const isSlide = /<style id="theme">/.test(html);
   let next;
   if (STYLE_RE.test(html)) next = html.replace(STYLE_RE, (_, a, b) => `${a}${css}${b}`);
   // 差し替える場所のない HTML には足す。カラーパレットとテーマの値を上書きできるよう、それより後ろに置く
