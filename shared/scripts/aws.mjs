@@ -10,7 +10,7 @@
 //   - --lang en: 英語の図にする。名前を {"ja": "…", "en": "…"} で書いた所は en を使い、凡例・バッジ・読み上げの名前も英語にする
 //   - 線がほかのノードの上を通る・文字が線の区間に収まらないなど、配置に無理があるときは、標準エラーに出す（図は出す）
 //
-// 入力の形（書き方は svg-guidelines.md の「AWS の構成図」）:
+// 入力の形（書き方は diagrams/aws.md の「AWS の構成図」）:
 //   {
 //     "groups": [{ "label": "AWS アカウント（本番）", "kind": "account", "area": [1, 1, 2, 3] }],
 //     "nodes": [{ "id": "api", "icon": "lambda", "label": "API", "sub": "Lambda", "at": [1, 2], "tone": "new" }],

@@ -15,7 +15,8 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 |---|---|---|
 | `SKILL.md` | 手順・道具がそろっていないとき・デザインの決まり | いつも |
 | `components.md` | コンポーネントの使い分け・目次の決まり | 手順 5 で HTML に流し込むとき |
-| `svg-guidelines.md` | 図の描き方の決まり（Mermaid・JSON から描く図・LikeC4 の構成図・手描きの SVG・アイコン） | 手順 4 で図を作るとき、手順 5 の 8 でアイコンを入れるとき |
+| `svg-guidelines.md` | 図の描き方の共通の決まり（どれで描くか・構成図の描き方の選び方・色の意味・描いたあとの確かめ方） | 手順 4 で図を作るとき |
+| `diagrams/*.md` | 図ごとの書き方（`mermaid.md`・`likec4.md`・`aws.md`・`flow.md`・`timeline.md`・`business.md`・`graph.md`・`hand.md`・`icons.md`） | 手順 4 で、描く図のファイルだけ。アイコンを入れるときは `icons.md`（手順 5 の 8） |
 | `styling.md` | 見た目（`looks/`）・書体（`fonts/`）・キーカラー（カラーパレット）・題名の帯のグレイングラデーションの選び方と入れ方 | 標準から変えるとき（手順 5 の 6〜7） |
 | `dev-docs.md` | ADR・設計の説明・PR の土台の、元のファイルの置き場所と決まり | 開発の文書のとき（手順 0・2） |
 | `pages.md` | 節を 1つずつページに分けて見せる形の使い分け・書き方・確かめ方 | ページに分けるとき（手順 5 の 3） |
@@ -73,10 +74,10 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 
 ### 4. 図を作る
 
-`svg-guidelines.md` を読んでから描く。
+`svg-guidelines.md` を読み、そこの「図ごとの決まりのファイル」の表で、描く図のファイル（`diagrams/` の中）だけを読んでから描く。ほかの図のファイルは読まない。
 
 - やり取り・流れ・状態・テーブルの関係 → Mermaid（`scripts/mermaid.mjs`）
-- やり取りを順番に 1手ずつ見せたい（今と目指す形の比べなど）→ LikeC4 のモデルがあれば、動的ビュー（`variant sequence`。`scripts/likec4.mjs`。`svg-guidelines.md` の「やり取りを LikeC4 で描く」）。モデルがなければ、やり取りの図（`scripts/seq.mjs`。書き方は Mermaid の sequenceDiagram）
+- やり取りを順番に 1手ずつ見せたい（今と目指す形の比べなど）→ LikeC4 のモデルがあれば、動的ビュー（`variant sequence`。`scripts/likec4.mjs`。`diagrams/likec4.md` の「やり取りを LikeC4 で描く」）。モデルがなければ、やり取りの図（`scripts/seq.mjs`。書き方は Mermaid の sequenceDiagram）
 - 「どこが問題か」を強調する説明の図 → 手描きの SVG
 - AWS の上の構成（どのサービスがどうつながるか、アカウント・VPC の境目）→ AWS の構成図（`scripts/aws.mjs`。配置を JSON で書く）
 - システムの構成（使う人・外のシステム・中のコンポーネントと、そのつながり）→ 今までの描き方（Mermaid・aws.mjs）か LikeC4（`scripts/likec4.mjs`。モデルを `.c4` で書く）。利用者がどちらとも言っていなければ、`svg-guidelines.md` の「構成図の描き方を選ぶ」の表で違いを示し、どちらで描くかを聞く
@@ -134,7 +135,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
    node scripts/apply-grain.mjs <出力した HTML> key
    ```
 
-8. 要点・補足・注意などのラベルにアイコンを付けたときは、`icons.mjs` でアイコンを入れる（`svg-guidelines.md` の「アイコン」）。名前を直したら、もう一度実行する。
+8. 要点・補足・注意などのラベルにアイコンを付けたときは、`icons.mjs` でアイコンを入れる（`diagrams/icons.md`）。名前を直したら、もう一度実行する。
 
    ```bash
    cd <スキルのフォルダ>
@@ -169,7 +170,7 @@ node scripts/check.mjs <出力した HTML>
 - やり取りの図があれば、場面ごとに全部の手順を出して写した画像（`seq-01-1.png` …）も開く。
 - ダークモードの画像（`dark-01.png` …。ページに分けた資料では `dark-page-01-<節の id>-01.png` …）も、すべて開く。見るところ: 図の文字と線が暗い背景の上で読めるか、色で塗ったラベル・バッジ・オンの状態のボタンの文字が読めるか。
 - 埋め込んだとき（Orca など）の画像 `embedded-01.png`・`embedded-02.png` も開く。2枚目はスクロールしたあとで、目次が左上に残っていればよい。
-- 「注意（直さなくても終わる。見直す）」の一覧が出たら、そのアイコンが要る場面かを見直す（`svg-guidelines.md` の「アイコン」）。
+- 「注意（直さなくても終わる。見直す）」の一覧が出たら、そのアイコンが要る場面かを見直す（`diagrams/icons.md`）。
 - 画像で見て直したら、もう一度実行して画像を見直す。
 
 ### Orca のチャットで見せるとき
