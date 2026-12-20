@@ -7,7 +7,7 @@
 | スキル | 中身 | 状態 |
 |---|---|---|
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形と、1つの資料の中で日本語と英語を切り替える形も選べる。AWS の構成図（AWS 公式のアイコン）・判断の流れの図・時間の流れの図・グラフも、JSON から描ける。システムの構成図は、Mermaid のほかに LikeC4 のモデルからも描ける | 使える |
-| [writing](skills/writing/SKILL.md) | 文章の書き方（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く。決まりの一部は、日本語のスキル nihongo（技術文書の型）、公用文作成の考え方（文化審議会建議。文の書き方と用語。例の一覧は `skills/writing/koyobun.md`）、freee Developers Hub の記事（製品マニュアルの書き方）、日本語のスキル humanizer-ja（飾りの言い回し）から取り入れている（出典は `skills/writing/SKILL.md` の冒頭） | 使える |
+| [writing](skills/writing/SKILL.md) | 文章の書き方（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く。決まりの一部は、日本語のスキル nihongo（技術文書の型）、公用文作成の考え方（文化審議会建議。文の書き方と用語。例の一覧は `skills/writing/koyobun.md`）、freee Developers Hub の記事（製品マニュアルの書き方）、日本語のスキル humanizer-ja（飾りの言い回し）から取り入れている（出典は `skills/writing/SOURCES.md`） | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83型の索引、グラフ、想定質問と補足資料も扱う | 使える |
 | [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
 | [term-feedback](skills/term-feedback/SKILL.md) | 用語の使い方を指摘されたときに、writing の用語の表と `.yomiyasu-words/` の一覧に語を足し、指摘された文を直して、推敲の PR を作る。ほかの箇所は、全体的に直すよう言われたときだけ直す | 使える |
@@ -60,7 +60,7 @@ writing では次の順に進める。
 - yomiyasu で整えた文は、好みで言い換えない
 - 受け取った文書を直すだけのときに手順 3 を飛ばすのは、yomiyasu の検査が受け取った文書と最終稿を比べるようにするため
 - 道具のスキルがスキルの一覧にないときは、そのステップを自分で行い、そのことを報告に書く
-- 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある。決まった場面でだけ読む決まりは、同じフォルダの `forms.md`（形を選ぶ）・`non-developer.md`（開発者でない読み手）・`revising.md`（利用者の文書を直す）に分けてある
+- 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある。文の細かい決まり（紛らわしい言葉・表記・文の組み立て）と見直しの手順は、手順 4 からしか使わないので `review.md` に分けてある（読み込むたびに載る量を減らすため）。決まった場面でだけ読む決まりは、同じフォルダの `forms.md`（形を選ぶ）・`non-developer.md`（開発者でない読み手）・`revising.md`（利用者の文書を直す）に分けてある
 
 ### スキルごとの点検の仕方
 
