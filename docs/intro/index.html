@@ -2667,7 +2667,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
   <nav class="sidebar" aria-label="目次">
     <p class="sidebar-title"><span data-i18n lang="ja">doc-skills の紹介</span><span data-i18n lang="en">Introduction to doc-skills</span></p>
-    <p class="sidebar-meta"><span data-i18n lang="ja">2026-12-11 時点</span><span data-i18n lang="en">As of 2026-12-11</span></p>
+    <p class="sidebar-meta"><span data-i18n lang="ja">2026-12-21 時点</span><span data-i18n lang="en">As of 2026-12-21</span></p>
     <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
 
     <div class="nav-group">
@@ -2689,11 +2689,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     <section class="section" id="top" aria-labelledby="top-title">
       <h1 class="page-title" id="top-title"><span data-i18n lang="ja">doc-skills の紹介</span><span data-i18n lang="en">Introduction to doc-skills</span></h1>
       <ul class="meta" data-i18n lang="ja">
-        <li><span class="meta-label">対象:</span> リポジトリ yasmro/doc-skills の main（2026-12-11 時点）</li>
+        <li><span class="meta-label">対象:</span> リポジトリ yasmro/doc-skills の main（2026-12-21 時点）</li>
         <li><span class="meta-label">もとにしたもの:</span> 各スキルの README・SKILL.md。5章は、リポジトリ docs-share で試した結果（2026-12-06）も使っている</li>
       </ul>
       <ul class="meta" data-i18n lang="en">
-        <li><span class="meta-label">Scope:</span> The main branch of the yasmro/doc-skills repository (as of 2026-12-11)</li>
+        <li><span class="meta-label">Scope:</span> The main branch of the yasmro/doc-skills repository (as of 2026-12-21)</li>
         <li><span class="meta-label">Sources:</span> The README and SKILL.md of each skill. Chapter 5 also uses the results of a trial on the docs-share repository (2026-12-06)</li>
       </ul>
 
@@ -2933,148 +2933,185 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       </div>
 
       <h2 id="writing-flow"><span data-i18n lang="ja">2.1 書く流れ</span><span data-i18n lang="en">2.1 Writing steps</span></h2>
-      <p data-i18n lang="ja">writing は図2の6つのステップで文書を書く。</p>
-      <p data-i18n lang="en">writing writes a document in the six steps in Figure 2.</p>
+      <p data-i18n lang="ja">writing は図2の6つのステップで文書を書く。図2は、各ステップを受け持つ担い手を列に分けて示す。</p>
+      <p data-i18n lang="en">writing writes a document in the six steps in Figure 2. The figure shows which actor handles each step, one column per actor.</p>
 
-      <!-- node scripts/mermaid.mjs writing-steps.mmd "<代替テキスト>" 1.0 の出力（英語は writing-steps-en.mmd と --lang en） -->
+      <!-- node scripts/swimlane.mjs docs/intro/writing-steps.json "<代替テキスト>" の出力（英語は --lang en） -->
       <figure class="figure" data-i18n lang="ja">
-<div class="figure-scroll" tabindex="0" role="region" aria-label="writing で文書を書く流れ。0 形を選ぶ、1 書く前に決める、2 構成を作る、3 natural-japanese で本文を書く、4 yomiyasu で推敲する、5 見直す、の順に進む（横に送って見られる）">
-<svg id="mmd-writing-steps" class="mermaid" width="202" height="503" role="img" aria-label="writing で文書を書く流れ。0 形を選ぶ、1 書く前に決める、2 構成を作る、3 natural-japanese で本文を書く、4 yomiyasu で推敲する、5 見直す、の順に進む" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 201.84099999999998 503.20000000000005" style="--bg:var(--figure-bg, #ffffff);--fg:var(--gray-900, #1a1a1a);--line:var(--gray-600, #666666);--accent:var(--gray-800, #333333);--muted:var(--gray-700, #4d4d4d);--surface:var(--key-50, #e8f1fe);--border:var(--key-900, #0017c1)">
-<style>
-
-  #mmd-writing-steps {
-    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
-    --_text:          var(--fg);
-    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
-    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
-    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
-    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
-    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
-    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
-    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
-    --_group-fill:    var(--bg);
-    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
-    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
-    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
-  }
-</style>
-<defs>
-  <marker id="mmd-writing-steps-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
-    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
-  </marker>
-  <marker id="mmd-writing-steps-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
-    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
-  </marker>
-</defs>
-<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="100.92049999999999,60.900000000000006 100.92049999999999,100.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-arrowhead)" />
-<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="100.92049999999999,137.8 100.92049999999999,177.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-arrowhead)" />
-<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="100.92049999999999,214.70000000000002 100.92049999999999,254.70000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-arrowhead)" />
-<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="100.92049999999999,308.5 100.92049999999999,348.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-arrowhead)" />
-<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="100.92049999999999,402.30000000000007 100.92049999999999,442.30000000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-arrowhead)" />
-<g class="node" data-id="A" data-label="0. 形を選ぶ" data-shape="rectangle">
-  <rect x="44.00699999999999" y="24" width="113.827" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="100.92049999999999" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">0. 形を選ぶ</text>
-</g>
-<g class="node" data-id="B" data-label="1. 書く前に決める" data-shape="rectangle">
-  <rect x="24" y="100.9" width="153.84099999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="100.92049999999999" y="119.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">1. 書く前に決める</text>
-</g>
-<g class="node" data-id="C" data-label="2. 構成を作る" data-shape="rectangle">
-  <rect x="36.596999999999994" y="177.8" width="128.647" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="100.92049999999999" y="196.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">2. 構成を作る</text>
-</g>
-<g class="node" data-id="D" data-label="3. 本文を書く
-natural-japanese" data-shape="rectangle">
-  <rect x="29.927999999999983" y="254.70000000000002" width="141.985" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="100.92049999999999" y="281.6" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="100.92049999999999" dy="-3.9000000000000012">3. 本文を書く</tspan><tspan x="100.92049999999999" dy="16.900000000000002">natural-japanese</tspan></text>
-</g>
-<g class="node" data-id="E" data-label="4. 推敲する
-yomiyasu" data-shape="rectangle">
-  <rect x="44.00699999999999" y="348.5" width="113.827" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="100.92049999999999" y="375.4" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="100.92049999999999" dy="-3.9000000000000012">4. 推敲する</tspan><tspan x="100.92049999999999" dy="16.900000000000002">yomiyasu</tspan></text>
-</g>
-<g class="node" data-id="F" data-label="5. 見直す" data-shape="rectangle">
-  <rect x="51.41699999999999" y="442.30000000000007" width="99.007" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="100.92049999999999" y="460.75000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">5. 見直す</text>
-</g>
+        <div class="figure-scroll" tabindex="0" role="region" aria-label="writing で文書を書く流れ。元の会話が形を選び、読み手と分量を決めて見出しを並べる。natural-japanese が本文を書き、スクリプトが表記を直す。サブエージェントの yomiyasu が1回だけ推敲し、スクリプトが意味が変わる恐れを出す。元の会話が見直し、文を直したら lint と検査をやり直す（横に送って見られます）">
+<svg id="swimlane-writing-steps" class="swimlane" width="956" height="1256" viewBox="0 0 956 1256" role="img" aria-label="writing で文書を書く流れ。元の会話が形を選び、読み手と分量を決めて見出しを並べる。natural-japanese が本文を書き、スクリプトが表記を直す。サブエージェントの yomiyasu が1回だけ推敲し、スクリプトが意味が変わる恐れを出す。元の会話が見直し、文を直したら lint と検査をやり直す" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="74" width="262" height="1182" fill="none" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<rect x="0" y="0" width="262" height="74" fill="var(--purple-50, #f1eafa)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="131" y="23" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">元の会話</text>
+<text x="131" y="43" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">（writing）</text>
+<text x="131" y="61" font-size="12" text-anchor="middle" fill="var(--purple-800, #5c10be)">AI</text>
+<rect x="262" y="74" width="191" height="1182" fill="none" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<rect x="262" y="0" width="191" height="74" fill="var(--purple-50, #f1eafa)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="357.5" y="33" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">natural-japanese</text>
+<text x="357.5" y="51" font-size="12" text-anchor="middle" fill="var(--purple-800, #5c10be)">AI</text>
+<rect x="453" y="74" width="228" height="1182" fill="none" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<rect x="453" y="0" width="228" height="74" fill="var(--purple-50, #f1eafa)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="567" y="23" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">サブエージェント</text>
+<text x="567" y="43" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">（yomiyasu）</text>
+<text x="567" y="61" font-size="12" text-anchor="middle" fill="var(--purple-800, #5c10be)">AI</text>
+<rect x="681" y="74" width="275" height="1182" fill="none" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<rect x="681" y="0" width="275" height="74" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="818.5" y="33" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">スクリプト</text>
+<text x="818.5" y="51" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">システム</text>
+<path d="M131,139 L131,194" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M131,201 L126.5,193 L135.5,193 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M131,261 L131,316" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M131,323 L126.5,315 L135.5,315 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M223,363 L351.5,363 Q357.5,363 357.5,369 L357.5,458" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M357.5,465 L353,457 L362,457 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M357.5,525 L357.5,611 Q357.5,617 363.5,617 L754.5,617" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M761.5,617 L753.5,621.5 L753.5,612.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M818.5,647 L818.5,733 Q818.5,739 812.5,739 L649,739" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M642,739 L650,734.5 L650,743.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M567,769 L567,855 Q567,861 573,861 L713,861" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M720,861 L712,865.5 L712,856.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M818.5,891 L818.5,977 Q818.5,983 812.5,983 L222.5,983" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M215.5,983 L223.5,978.5 L223.5,987.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M131,1013 L131,1068" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M131,1075 L126.5,1067 L135.5,1067 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M131,1129 L131,1184" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M131,1191 L126.5,1183 L135.5,1183 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M198,1102 L930,1102 Q936,1102 936,1096 L936,867 Q936,861 930,861 L924,861" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M917,861 L925,856.5 L925,865.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<rect x="58" y="102" width="146" height="36" rx="18" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<circle cx="77" cy="120" r="4" fill="var(--gray-700, #4d4d4d)"/>
+<text x="139" y="125" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">文書を頼まれる</text>
+<rect x="82.5" y="202" width="97" height="58" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="96.5" y="222" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">forms.md</text>
+<text x="96.5" y="245" font-size="14" fill="var(--gray-900, #1a1a1a)">0 形を選ぶ</text>
+<rect x="40" y="324" width="182" height="78" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="54" y="344" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">SKILL.md</text>
+<text x="54" y="367" font-size="14" fill="var(--gray-900, #1a1a1a)">1-2 読み手と分量を決め</text>
+<text x="54" y="387" font-size="14" fill="var(--gray-900, #1a1a1a)">見出しを並べる</text>
+<rect x="302" y="466" width="111" height="58" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="316" y="486" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">クイック</text>
+<text x="316" y="509" font-size="14" fill="var(--gray-900, #1a1a1a)">3 本文を書く</text>
+<rect x="762.5" y="588" width="112" height="58" rx="8" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="776.5" y="608" font-size="12" fill="var(--gray-700, #4d4d4d)" font-weight="700">lint.mjs --fix</text>
+<text x="776.5" y="631" font-size="14" fill="var(--gray-900, #1a1a1a)">3 表記を直す</text>
+<rect x="493" y="710" width="148" height="58" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="507" y="730" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">yomiyasu</text>
+<text x="507" y="753" font-size="14" fill="var(--gray-900, #1a1a1a)">4 1回だけ推敲する</text>
+<rect x="721" y="832" width="195" height="58" rx="8" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="735" y="852" font-size="12" fill="var(--gray-700, #4d4d4d)" font-weight="700">run・verify</text>
+<text x="735" y="875" font-size="14" fill="var(--gray-900, #1a1a1a)">4 意味が変わる恐れを出す</text>
+<rect x="47.5" y="954" width="167" height="58" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="61.5" y="974" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">review.md</text>
+<text x="61.5" y="997" font-size="14" fill="var(--gray-900, #1a1a1a)">5 意味と構成を見直す</text>
+<path d="M131,1076 L197,1102 L131,1128 L65,1102 Z" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="131" y="1107" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">文を直したか</text>
+<rect x="63" y="1192" width="136" height="36" rx="18" fill="var(--green-50, #e6f5ec)" stroke="var(--green-900, #115a36)" stroke-width="1.5"/>
+<circle cx="82" cy="1210" r="4.5" fill="none" stroke="var(--green-900, #115a36)" stroke-width="2"/>
+<text x="139" y="1215" font-size="14" text-anchor="middle" fill="var(--green-900, #115a36)" font-weight="700">文書ができた</text>
+<rect x="107" y="1135" width="48" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-700, #4d4d4d)"/>
+<text x="131" y="1149" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">いいえ</text>
+<rect x="204" y="1092" width="165" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-700, #4d4d4d)"/>
+<text x="286.5" y="1106" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">はい: lint と検査をやり直す</text>
 </svg>
 </div>
-        <figcaption>図2　writing で文書を書く流れ</figcaption>
+        <figcaption>図2　writing で文書を書く流れ（横に送って見られます）</figcaption>
       </figure>
       <figure class="figure" data-i18n lang="en">
-<div class="figure-scroll" tabindex="0" role="region" aria-label="How writing writes a document: 0 choose the form, 1 decide before writing, 2 make the outline, 3 write the body with natural-japanese, 4 polish with yomiyasu, 5 review (scroll sideways to see all)">
-<svg id="mmd-writing-steps-en" class="mermaid" width="221" height="503" role="img" aria-label="How writing writes a document: 0 choose the form, 1 decide before writing, 2 make the outline, 3 write the body with natural-japanese, 4 polish with yomiyasu, 5 review" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 221.107 503.20000000000005" style="--bg:var(--figure-bg, #ffffff);--fg:var(--gray-900, #1a1a1a);--line:var(--gray-600, #666666);--accent:var(--gray-800, #333333);--muted:var(--gray-700, #4d4d4d);--surface:var(--key-50, #e8f1fe);--border:var(--key-900, #0017c1)">
-<style>
-
-  #mmd-writing-steps-en {
-    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
-    --_text:          var(--fg);
-    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
-    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
-    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
-    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
-    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
-    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
-    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
-    --_group-fill:    var(--bg);
-    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
-    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
-    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
-  }
-</style>
-<defs>
-  <marker id="mmd-writing-steps-en-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
-    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
-  </marker>
-  <marker id="mmd-writing-steps-en-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
-    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
-  </marker>
-</defs>
-<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="110.5535,60.900000000000006 110.5535,100.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-en-arrowhead)" />
-<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="110.5535,137.8 110.5535,177.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-en-arrowhead)" />
-<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="110.5535,214.70000000000002 110.5535,254.70000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-en-arrowhead)" />
-<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="110.5535,308.5 110.5535,348.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-en-arrowhead)" />
-<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="110.5535,402.30000000000007 110.5535,442.30000000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#mmd-writing-steps-en-arrowhead)" />
-<g class="node" data-id="A" data-label="0. Choose the form" data-shape="rectangle">
-  <rect x="36.596999999999994" y="24" width="147.913" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="110.5535" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">0. Choose the form</text>
-</g>
-<g class="node" data-id="B" data-label="1. Decide before writing" data-shape="rectangle">
-  <rect x="24" y="100.9" width="173.107" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="110.5535" y="119.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">1. Decide before writing</text>
-</g>
-<g class="node" data-id="C" data-label="2. Make the outline" data-shape="rectangle">
-  <rect x="36.2265" y="177.8" width="148.654" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="110.5535" y="196.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">2. Make the outline</text>
-</g>
-<g class="node" data-id="D" data-label="3. Write the body
-natural-japanese" data-shape="rectangle">
-  <rect x="39.56099999999999" y="254.70000000000002" width="141.985" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="110.5535" y="281.6" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="110.5535" dy="-3.9000000000000012">3. Write the body</tspan><tspan x="110.5535" dy="16.900000000000002">natural-japanese</tspan></text>
-</g>
-<g class="node" data-id="E" data-label="4. Polish
-yomiyasu" data-shape="rectangle">
-  <rect x="61.420500000000004" y="348.5" width="98.26599999999999" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="110.5535" y="375.4" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="110.5535" dy="-3.9000000000000012">4. Polish</tspan><tspan x="110.5535" dy="16.900000000000002">yomiyasu</tspan></text>
-</g>
-<g class="node" data-id="F" data-label="5. Review" data-shape="rectangle">
-  <rect x="61.791" y="442.30000000000007" width="97.525" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="110.5535" y="460.75000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">5. Review</text>
-</g>
+        <div class="figure-scroll" tabindex="0" role="region" aria-label="How writing writes a document. The original conversation chooses the form, decides the reader and length, and lists the headings. natural-japanese writes the body and a script fixes the notation. yomiyasu in a subagent polishes once, and a script lists possible meaning changes. The original conversation reviews, and reruns lint and the checks if it changes a sentence (scroll sideways to see all)">
+<svg id="swimlane-writing-steps-en" class="swimlane" width="1009" height="1316" viewBox="0 0 1009 1316" role="img" aria-label="How writing writes a document. The original conversation chooses the form, decides the reader and length, and lists the headings. natural-japanese writes the body and a script fixes the notation. yomiyasu in a subagent polishes once, and a script lists possible meaning changes. The original conversation reviews, and reruns lint and the checks if it changes a sentence" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="74" width="335" height="1242" fill="none" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<rect x="0" y="0" width="335" height="74" fill="var(--purple-50, #f1eafa)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="167.5" y="23" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">Original conversation</text>
+<text x="167.5" y="43" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">(writing)</text>
+<text x="167.5" y="61" font-size="12" text-anchor="middle" fill="var(--purple-800, #5c10be)">AI</text>
+<rect x="335" y="74" width="229" height="1242" fill="none" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<rect x="335" y="0" width="229" height="74" fill="var(--purple-50, #f1eafa)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="449.5" y="33" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">natural-japanese</text>
+<text x="449.5" y="51" font-size="12" text-anchor="middle" fill="var(--purple-800, #5c10be)">AI</text>
+<rect x="564" y="74" width="206" height="1242" fill="none" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<rect x="564" y="0" width="206" height="74" fill="var(--purple-50, #f1eafa)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="667" y="23" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">Subagent</text>
+<text x="667" y="43" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">(yomiyasu)</text>
+<text x="667" y="61" font-size="12" text-anchor="middle" fill="var(--purple-800, #5c10be)">AI</text>
+<rect x="770" y="74" width="239" height="1242" fill="none" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<rect x="770" y="0" width="239" height="74" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1"/>
+<text x="889.5" y="33" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)" font-weight="700">Scripts</text>
+<text x="889.5" y="51" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">System</text>
+<path d="M167.5,139 L167.5,194" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M167.5,201 L163,193 L172,193 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M167.5,261 L167.5,316" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M167.5,323 L163,315 L172,315 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M167.5,423 L167.5,509 Q167.5,515 173.5,515 L367,515" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M374,515 L366,519.5 L366,510.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M449.5,545 L449.5,631 Q449.5,637 455.5,637 L802,637" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M809,637 L801,641.5 L801,632.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M889.5,667 L889.5,753 Q889.5,759 883.5,759 L738,759" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M731,759 L739,754.5 L739,763.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M667,789 L667,885 Q667,891 673,891 L803.5,891" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M810.5,891 L802.5,895.5 L802.5,886.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M889.5,931 L889.5,1027 Q889.5,1033 883.5,1033 L257,1033" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M250,1033 L258,1028.5 L258,1037.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M167.5,1073 L167.5,1128" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M167.5,1135 L163,1127 L172,1127 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M167.5,1189 L167.5,1244" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M167.5,1251 L163,1243 L172,1243 Z" fill="var(--gray-700, #4d4d4d)"/>
+<path d="M296,1162 L983,1162 Q989,1162 989,1156 L989,897 Q989,891 983,891 L975.5,891" fill="none" stroke="var(--gray-700, #4d4d4d)" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M968.5,891 L976.5,886.5 L976.5,895.5 Z" fill="var(--gray-700, #4d4d4d)"/>
+<rect x="63" y="102" width="209" height="36" rx="18" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<circle cx="82" cy="120" r="4" fill="var(--gray-700, #4d4d4d)"/>
+<text x="175.5" y="125" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">Asked for a document</text>
+<rect x="86" y="202" width="163" height="58" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="100" y="222" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">forms.md</text>
+<text x="100" y="245" font-size="14" fill="var(--gray-900, #1a1a1a)">0 Choose the form</text>
+<rect x="87" y="324" width="161" height="98" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="101" y="344" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">SKILL.md</text>
+<text x="101" y="367" font-size="14" fill="var(--gray-900, #1a1a1a)">1-2 Decide the</text>
+<text x="101" y="387" font-size="14" fill="var(--gray-900, #1a1a1a)">reader and length,</text>
+<text x="101" y="407" font-size="14" fill="var(--gray-900, #1a1a1a)">list the headings</text>
+<rect x="375" y="486" width="149" height="58" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="389" y="506" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">quick</text>
+<text x="389" y="529" font-size="14" fill="var(--gray-900, #1a1a1a)">3 Write the body</text>
+<rect x="810" y="608" width="159" height="58" rx="8" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="824" y="628" font-size="12" fill="var(--gray-700, #4d4d4d)" font-weight="700">lint.mjs --fix</text>
+<text x="824" y="651" font-size="14" fill="var(--gray-900, #1a1a1a)">3 Fix the notation</text>
+<rect x="604" y="730" width="126" height="58" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="618" y="750" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">yomiyasu</text>
+<text x="618" y="773" font-size="14" fill="var(--gray-900, #1a1a1a)">4 Polish once</text>
+<rect x="811.5" y="852" width="156" height="78" rx="8" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5"/>
+<text x="825.5" y="872" font-size="12" fill="var(--gray-700, #4d4d4d)" font-weight="700">run・verify</text>
+<text x="825.5" y="895" font-size="14" fill="var(--gray-900, #1a1a1a)">4 List possible</text>
+<text x="825.5" y="915" font-size="14" fill="var(--gray-900, #1a1a1a)">meaning changes</text>
+<rect x="86" y="994" width="163" height="78" rx="8" fill="var(--purple-50, #f1eafa)" stroke="var(--purple-800, #5c10be)" stroke-width="1.5"/>
+<text x="100" y="1014" font-size="12" fill="var(--purple-800, #5c10be)" font-weight="700">review.md</text>
+<text x="100" y="1037" font-size="14" fill="var(--gray-900, #1a1a1a)">5 Review meaning</text>
+<text x="100" y="1057" font-size="14" fill="var(--gray-900, #1a1a1a)">and structure</text>
+<path d="M167.5,1136 L295,1162 L167.5,1188 L40,1162 Z" fill="var(--gray-50, #f2f2f2)" stroke="var(--gray-420, #949494)" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="167.5" y="1167" font-size="14" text-anchor="middle" fill="var(--gray-900, #1a1a1a)">Changed any sentence?</text>
+<rect x="84.5" y="1252" width="166" height="36" rx="18" fill="var(--green-50, #e6f5ec)" stroke="var(--green-900, #115a36)" stroke-width="1.5"/>
+<circle cx="103.5" cy="1270" r="4.5" fill="none" stroke="var(--green-900, #115a36)" stroke-width="2"/>
+<text x="175.5" y="1275" font-size="14" text-anchor="middle" fill="var(--green-900, #115a36)" font-weight="700">Document done</text>
+<rect x="153" y="1195" width="29" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-700, #4d4d4d)"/>
+<text x="167.5" y="1209" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">No</text>
+<rect x="302" y="1152" width="176" height="20" rx="4" fill="var(--figure-bg, #ffffff)" stroke="var(--gray-700, #4d4d4d)"/>
+<text x="390" y="1166" font-size="12" text-anchor="middle" fill="var(--gray-700, #4d4d4d)">Yes: rerun lint and checks</text>
 </svg>
 </div>
-        <figcaption>Figure 2 How writing writes a document</figcaption>
+        <figcaption>Figure 2 How writing writes a document (scroll sideways to see all)</figcaption>
       </figure>
 
       <ul data-i18n lang="ja">
-        <li>natural-japanese と yomiyasu は交互に何度もかけない。片方が直した所を、もう片方が打ち消すことがあるため</li>
-        <li>yomiyasu はサブエージェントで動かし、元の会話には報告と検査の結果だけを戻す。yomiyasu の本文（約3.6万トークン）を、そのあとの会話で持ち続けないため</li>
+        <li>本文を書くステップでは、必ず natural-japanese を呼ぶ。writing の手順が呼ぶときは、名前を出して頼んだものとして扱う。natural-japanese の決まりとぶつかるとき（見出しに結論を書く・箇条書きを避ける・結びでまとめ直す）は、writing の決まりに従う</li>
+        <li>本文はまずファイルに保存し、表記の点検（<code>scripts/lint.mjs</code>）と yomiyasu の検査をそのファイルにかける。送り先が Claude Docs や <code>gh</code> でも同じにする</li>
+        <li>yomiyasu はサブエージェントで動かし、元の会話には報告と検査の結果だけを戻す。yomiyasu の本文（約3.6万トークン）を、そのあとの会話で持ち続けないため。natural-japanese と yomiyasu は、交互に何度もかけない</li>
+        <li>文の細かい決まり（表記・文の組み立てなど）と見直しの手順は <code>review.md</code> に分けてあり、推敲の結果が戻ってから読む。writing を読み込むたびに載る量を減らすため</li>
         <li>受け取った文書を直すだけのときは、本文を書くステップを飛ばし、受け取った文書をそのまま yomiyasu で推敲する。推敲のあと、yomiyasu が残すあいまいな言い方（「〜と考えられる」「いくつか」など）は、writing の見直しで直す</li>
         <li>一文を60字ほどまでにする決まりと、3つ以上の情報を箇条書きにする決まりは、新しく書くときだけ当てる。受け取った文書を直すときは、yomiyasu と同じく当てない</li>
       </ul>
       <ul data-i18n lang="en">
-        <li>natural-japanese and yomiyasu are not applied back and forth many times, because one can undo what the other fixed</li>
-        <li>yomiyasu runs in a subagent, and only its report and check results come back to the original conversation. This keeps the body of yomiyasu (about 36,000 tokens) out of the rest of the conversation</li>
+        <li>The body is always written with natural-japanese. When writing's steps call it, it counts as asked for by name. Where natural-japanese's rules conflict with writing's (putting conclusions in headings, avoiding bulleted lists, summing up at the end), writing's rules win</li>
+        <li>The body is first saved to a file, and the notation check (<code>scripts/lint.mjs</code>) and yomiyasu's checks run on that file. This also applies when the destination is Claude Docs or <code>gh</code></li>
+        <li>yomiyasu runs in a subagent, and only its report and check results come back to the original conversation. This keeps the body of yomiyasu (about 36,000 tokens) out of the rest of the conversation. natural-japanese and yomiyasu are not applied back and forth many times</li>
+        <li>Detailed sentence rules (notation, sentence structure and so on) and the review steps are in <code>review.md</code>, read only after the polishing comes back. This keeps down what loading writing adds every time</li>
         <li>When writing only fixes a document you received, it skips the step of writing the body and polishes the received document with yomiyasu as is. After the polishing, writing's review fixes the vague wording that yomiyasu leaves (such as "it is thought that" and "some")</li>
         <li>The rules that keep a sentence to about 60 characters and that put three or more items in a bulleted list apply only to new documents. Like yomiyasu, writing does not apply them when fixing a document you received</li>
       </ul>

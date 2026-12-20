@@ -1,0 +1,33 @@
+{
+  "direction": "vertical",
+  "lanes": [
+    { "id": "main", "label": {"ja": "元の会話\n（writing）", "en": "Original conversation\n(writing)"}, "kind": "ai" },
+    { "id": "nj", "label": "natural-japanese", "kind": "ai" },
+    { "id": "sub", "label": {"ja": "サブエージェント\n（yomiyasu）", "en": "Subagent\n(yomiyasu)"}, "kind": "ai" },
+    { "id": "script", "label": {"ja": "スクリプト", "en": "Scripts"}, "kind": "system" }
+  ],
+  "nodes": [
+    { "id": "s", "lane": "main", "kind": "start", "label": {"ja": "文書を頼まれる", "en": "Asked for a document"} },
+    { "id": "form", "lane": "main", "n": "0", "tool": "forms.md", "label": {"ja": "形を選ぶ", "en": "Choose the form"} },
+    { "id": "plan", "lane": "main", "n": "1-2", "tool": "SKILL.md", "label": {"ja": "読み手と分量を決め\n見出しを並べる", "en": "Decide the reader and length,\nlist the headings"} },
+    { "id": "write", "lane": "nj", "n": "3", "tool": {"ja": "クイック", "en": "quick"}, "label": {"ja": "本文を書く", "en": "Write the body"} },
+    { "id": "lint", "lane": "script", "n": "3", "tool": "lint.mjs --fix", "label": {"ja": "表記を直す", "en": "Fix the notation"} },
+    { "id": "polish", "lane": "sub", "n": "4", "tool": "yomiyasu", "label": {"ja": "1回だけ推敲する", "en": "Polish once"} },
+    { "id": "check", "lane": "script", "n": "4", "tool": "run・verify", "label": {"ja": "意味が変わる恐れを出す", "en": "List possible\nmeaning changes"} },
+    { "id": "review", "lane": "main", "n": "5", "tool": "review.md", "label": {"ja": "意味と構成を見直す", "en": "Review meaning\nand structure"} },
+    { "id": "fixed", "lane": "main", "kind": "decision", "label": {"ja": "文を直したか", "en": "Changed any sentence?"} },
+    { "id": "e", "lane": "main", "kind": "end", "label": {"ja": "文書ができた", "en": "Document done"} }
+  ],
+  "edges": [
+    { "from": "s", "to": "form" },
+    { "from": "form", "to": "plan" },
+    { "from": "plan", "to": "write" },
+    { "from": "write", "to": "lint" },
+    { "from": "lint", "to": "polish" },
+    { "from": "polish", "to": "check" },
+    { "from": "check", "to": "review" },
+    { "from": "review", "to": "fixed" },
+    { "from": "fixed", "to": "e", "label": {"ja": "いいえ", "en": "No"} },
+    { "from": "fixed", "to": "check", "label": {"ja": "はい: lint と検査をやり直す", "en": "Yes: rerun lint and checks"}, "kind": "return" }
+  ]
+}
