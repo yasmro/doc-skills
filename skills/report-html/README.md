@@ -28,7 +28,7 @@
 
 ### 必ず要るもの
 
-| もの | 確かめ方 | 用途 |
+| もの | 確認の方法 | 用途 |
 |---|---|---|
 | Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
 | スクリプトの依存パッケージ | スキルのフォルダで `npm install` | 下の 5つが入る |
@@ -122,12 +122,12 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `scripts/grain.mjs` | 用意した 10組のグレイングラデーションと、キーカラーから作る計算。apply-grain.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check.mjs が使う（リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
-| `svg-guidelines.md` | 図の描き方の共通の決まり（どれで描くか・色の意味・確かめ方） |
+| `svg-guidelines.md` | 図の描き方の共通の決まり（どれで描くか・色の意味・確認の方法） |
 | `diagrams/*.md` | 図ごとの書き方（Mermaid・LikeC4・AWS・判断の流れ・時間の流れ・業務の図・グラフ・手描きの SVG・アイコン） |
 | `styling.md` | 見た目（`looks/`）・書体（`fonts/`）・キーカラー・題名の帯のグレイングラデーションの選び方と入れ方。標準から変えるときに Claude が読む |
 | `dev-docs.md` | 開発の文書（ADR・設計の説明・PR の土台）の、元のファイルの置き場所と決まり。開発の文書のときに Claude が読む |
-| `pages.md` | 節を 1つずつページに分けて見せる形の使い分け・書き方・確かめ方。ページに分けるときに Claude が読む |
-| `bilingual.md` | 日本語と英語を切り替える形の書き方・確かめ方。日英を切り替えるときに Claude が読む |
+| `pages.md` | 節を 1つずつページに分けて見せる形の使い分け・書き方・確認の方法。ページに分けるときに Claude が読む |
+| `bilingual.md` | 日本語と英語を切り替える形の書き方・確認の方法。日英を切り替えるときに Claude が読む |
 | `artifact.md` | Claude の Artifact にして共有する手順と決まり。頼まれたときに Claude が読む |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1手ずつ送って見られる図にする（`shared/` の写し） |

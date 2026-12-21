@@ -6854,7 +6854,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         </table>
       </div>
 
-      <h2 id="dev-check"><span data-i18n lang="ja">5.5 確かめ方</span><span data-i18n lang="en">5.5 Checking</span></h2>
+      <h2 id="dev-check"><span data-i18n lang="ja">5.5 確認の方法</span><span data-i18n lang="en">5.5 Checking</span></h2>
       <p data-i18n lang="ja">人に読みやすいかは、レビューで確かめる。AI に読みやすいかは、何も知らない新しい AI に、文書だけで質問に答えさせて確かめる。手順は次のとおり。</p>
       <p data-i18n lang="en">Check whether people can read the documents through review. Check whether AI can read them by having a new AI that knows nothing answer questions from the documents alone. The steps are as follows.</p>
       <ol data-i18n lang="ja">
@@ -6968,7 +6968,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
         <li>After installing, ask using the examples in <a href="#writing-requests">2.4</a>, <a href="#report-requests">3.5</a>, <a href="#slides-requests">4.2</a>, and <a href="#dev-requests">5.4</a></li>
       </ul>
 
-<h2 id="setup-check"><span data-i18n lang="ja">6.3 スキルを直したときの確かめ方</span><span data-i18n lang="en">6.3 Checks after changing a skill</span></h2>
+<h2 id="setup-check"><span data-i18n lang="ja">6.3 スキルを直したときの確認の方法</span><span data-i18n lang="en">6.3 Checks after changing a skill</span></h2>
       <p data-i18n lang="ja">スキルを直したら、リポジトリの直下で次の2つのコマンドを実行する。1つ目は、<code>shared/</code> の写しと各スキルの中身が一致するかを確かめる。2つ目は、description を直したときに、依頼文34件を <code>claude -p</code> に渡し、呼ばれるべきスキルが呼ばれるかを数える。</p>
       <p data-i18n lang="en">After changing a skill, run the following two commands at the top of the repository. The first checks that the copies of <code>shared/</code> match the contents of each skill. The second, for when you change a description, sends 34 requests to <code>claude -p</code> and counts whether the right skill is called.</p>
 <pre><code class="language-bash" data-colored="bash 9753966a"><span class="t-key">npm </span>run build:check

@@ -22,7 +22,7 @@
 
 ## セットアップ
 
-| もの | 確かめ方 | 用途 |
+| もの | 確認の方法 | 用途 |
 |---|---|---|
 | Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
 | スクリプトの依存パッケージ | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.65.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 9.0.0（コードの中の文字参照を、ブラウザと同じに読む）・mathjax-full 3.2.2（LaTeX の数式を SVG にする）。shiki は Node.js 20 以上が要る |
@@ -62,7 +62,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `SKILL.md` | Claude が読む手順・デザインの決まり・型。場面ごとの決まりは、下の `themes.md` などに分けてある |
 | `components.md` | Claude が HTML に流し込むときに読む、コンポーネントの使い分け |
 | `template.html` | 見本のスライド（14枚）。CSS と型とコンポーネントとスクリプトが入っている。スライドはこれをコピーして作る |
-| `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
+| `ground-rules.md` | グランドルール（ガイドのページと、確認の方法） |
 | `structure.md` | 構成の決め方（ピラミッド・ストーリーボード・構成を確かめる表・既にある資料の組み直し） |
 | `types.md` | 型の索引（ワイヤーフレームの 83 型を、目的から選ぶ表と、コンポーネントでの組み方） |
 | `numbers.md` | 数値とグラフの決まり（素材にない数値を作らない・〈…〉で空ける・グラフの選び方と見た目・chart.mjs の書き方） |

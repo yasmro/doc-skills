@@ -942,7 +942,7 @@ export function chartProblems(html) {
     const have = svg?.[1];
     if (!have) out.push('グラフのデータはあるが、図が描かれていない');
     else if (have !== want) out.push('グラフのデータを直したあと、図を描き直していない');
-    // 図の種類の印（data-kind）がないのは、この印より前の chart.mjs で描いた図。出典などの確かめに要るので描き直す
+    // 図の種類の印（data-kind）がないのは、この印より前の chart.mjs で描いた図。出典などの確認に要るので描き直す
     else if (!/\bdata-kind="/.test(svg[0])) out.push('前の chart.mjs で描いた図で、図の種類の印（data-kind）がない。描き直す');
   }
   for (const [table] of html.matchAll(HEAT_RE)) {
