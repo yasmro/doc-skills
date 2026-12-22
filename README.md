@@ -214,7 +214,7 @@ doc-skills/
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
 │   ├── term-feedback/   … 用語の指摘を、writing の決まりに反映する PR を作る。語の置き換えは scripts/replace.mjs（Node.js だけで動く）
-│   └── writing/         … 文章だけのスキル。表記は scripts/lint.mjs（Node.js だけで動く）で調べる
+│   └── writing/         … 文章だけのスキル。表記は scripts/lint.mjs（Node.js だけで動く）で調べ、hooks/lint-on-write.mjs でフックからも動かせる
 ├── evals/
 │   └── trigger/         … description の発火の検査に使う依頼文（queries.json）と、依頼文が指す仮のファイル（fixtures/）
 └── scripts/
@@ -248,6 +248,32 @@ cd ~/src/doc-skills/skills/slide-html && npm install
 2. リポジトリの直下で `npm run build`（写しと見本を作り直す）
 3. 各スキルの README の手順で見た目を確かめる（report-html なら `check.mjs`、slide-html なら `check-slides.mjs` で画像を見る）
 4. `npm run build:check` で、写しの食い違いがないことを確かめてからコミットする
+
+## 表記の点検をフックで必ず動かす
+
+writing の表記の点検（`skills/writing/scripts/lint.mjs`）は、Claude Code の PostToolUse フックに登録すると、writing のスキルが呼ばれなくても動く。Claude が Markdown を書くたびに、書いた部分の指摘が Claude に伝わる。
+
+`~/.claude/settings.json` の `hooks` に、次を足す。
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [{ "type": "command", "command": "node ~/.claude/skills/writing/hooks/lint-on-write.mjs" }]
+      }
+    ]
+  }
+}
+```
+
+- 調べるのは、Write・Edit・MultiEdit で書いた `.md` の、今回書いた部分だけ（Write は全文、Edit は書き換えたあとの文）。もとからある文には指摘しない
+- ファイルは書き換えない。指摘を伝えるだけで、作業は止めない。直すかどうかは Claude が決める（「そのまま書いて」と頼まれたときは直さない）
+- 日本語を含まない部分、スキルの定義（`SKILL.md` と `skills/` の下）、`.claude/` と `node_modules/` の下は調べない。ほかにも調べないフォルダがあれば、環境変数 `WRITING_LINT_SKIP` に、パスに含まれる文字列をコンマで区切って書く
+- 指摘が20件を超えたら、先頭の20件だけを伝える
+- Node.js が要る。点検はスクリプトだけで済むが、指摘は Claude への入力に加わるので、その分のトークンを使う。指摘がなければ何も渡さない
+- Bash で書いた `.md` は調べない
 
 ## description の発火の検査
 
