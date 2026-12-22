@@ -124,7 +124,7 @@ function loadModel() {
   if (result.missing) {
     console.error(`LikeC4（${LIKEC4}）が入っていない。次を実行してよいかを利用者に聞き、よければ実行してから、もう一度実行すること（npm のキャッシュに入る）:`);
     console.error(`  npm exec --yes --package=${LIKEC4} -- likec4 --version`);
-    console.error('入れられないとき（ネットにつながらないなど）は、LikeC4 をやめて、今までの描き方（Mermaid・aws.mjs・手描きの SVG）で描く。');
+    console.error('入れられないとき（ネットにつながらないなど）は、LikeC4 をやめて、Mermaid・aws.mjs・手描きの SVG のどれかで描く。');
     process.exit(3);
   }
   if (result.errors) fail(`LikeC4 がモデルを読めなかった（.c4 の書き方を直す。Line の番号は 0 から数える）:\n${result.errors.join('\n')}`);

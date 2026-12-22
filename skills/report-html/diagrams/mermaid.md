@@ -4,7 +4,7 @@ report-html の `svg-guidelines.md` から分けた、Mermaid で描く図の決
 
 ## Mermaid で描く
 
-1. `.mmd` ファイルを、作業用のフォルダ（`/tmp/report-html-work/` など）に書く。
+1. `.mmd` ファイルを、作業用のフォルダに書く。
 2. `node scripts/mermaid.mjs <ファイル.mmd> "<代替テキスト>"` を実行する。
    - デジタル庁の色で SVG にし、`<div class="figure-scroll">` で包んだ `<svg>` を出す。
    - 書体の指定を消すので、ページ本文の書体（Web フォントを含む）と字形の機能（palt など）がそのまま効く。クラス図の属性・操作の行と ER 図の属性の行は、ページの等幅の書体で描く。この行の幅は、日本語の字の幅で見積もり直すので、日本語の名前でも箱に収まる。

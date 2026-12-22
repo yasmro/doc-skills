@@ -90,13 +90,14 @@ doc-skills の紹介資料（日英）は `docs/intro/index.html` にある。re
 
 - 直すときは、`docs/intro/index.html` を直接直す。日本語と英語は同じ HTML の中に並べて書いてあるので、両方を直す
 - 直したら、`skills/report-html/` で `node scripts/check.mjs ../../docs/intro/index.html --max-chars 0` を実行し、画像を見て確かめる（紹介資料は使い方を調べるための資料なので、本文の字数の目安を当てない）
-- Artifact で共有するときは、同じフォルダで `node scripts/to-artifact.mjs ../../docs/intro/index.html` を実行し、できた `docs/intro/index.artifact.html` を公開する。このファイルはコミットしない（`.gitignore` に入れてある）
+- Artifact で共有するときは、同じフォルダで `node scripts/to-artifact.mjs ../../docs/intro/index.html` を実行し、できた `docs/intro/index.artifact.html` を公開する（MCP のツールで公開するときは、`--full` を付けて実行する）。このファイルはコミットしない（`.gitignore` に入れてある）
 
 ## Claude の Artifact で共有する
 
 report-html と slide-html で作った HTML は、Claude の Artifact（claude.ai の上に置く Web ページ）にして、リンクで共有できる。Artifact には外から読み込めるものなどに決まりがあるので、`scripts/to-artifact.mjs` で作り替えてから公開する。手順は各スキルの `artifact.md` にある。
 
 - 公開先は Claude Code にログインしているアカウントの組織になる。公開のたびには選べないので、公開の前に `claude auth status` で組織を確かめる
+- Artifact ツールがないときは、Artifact を公開できる MCP のツール（`publish_files` など）で公開する。公開先は、MCP のサーバーにつないだアカウントの組織になる
 - 公開した直後は、自分だけが見られる。見せる範囲（組織の中・リンク）は、公開したページの共有（Share）メニューで決める
 
 ## 書体
