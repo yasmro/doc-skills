@@ -3104,9 +3104,9 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       </figure>
 
       <ul data-i18n lang="ja">
-        <li>本文を書くステップでは、必ず natural-japanese を呼ぶ。writing の手順が呼ぶときは、名前を出して頼んだものとして扱う。natural-japanese の決まりとぶつかるとき（見出しに結論を書く・箇条書きを避ける・結びでまとめ直す）は、writing の決まりに従う</li>
+        <li>本文を書くステップでは、必ず natural-japanese を呼ぶ。writing の手順が呼ぶときは、名前を出して頼んだものとして扱う。natural-japanese の決まりとぶつかるとき（見出しに結論を書く・箇条書きを避ける・結びでまとめる）は、writing の決まりに従う</li>
         <li>本文はまずファイルに保存し、表記の点検（<code>scripts/lint.mjs</code>）と yomiyasu の検査をそのファイルにかける。送り先が Claude Docs や <code>gh</code> でも同じにする</li>
-        <li>yomiyasu はサブエージェントで動かし、元の会話には報告と検査の結果だけを戻す。yomiyasu の本文（約3.6万トークン）を、そのあとの会話で持ち続けないため。natural-japanese と yomiyasu は、交互に何度もかけない</li>
+        <li>yomiyasu はサブエージェントで動かし、元の会話には報告と検査の結果だけを戻す。yomiyasu が読み込むスキルの本文と参照ファイルを、そのあとの会話で持ち続けないため。natural-japanese と yomiyasu は、交互に何度もかけない</li>
         <li>文の細かい決まり（表記・文の組み立てなど）と見直しの手順は <code>review.md</code> に分けてあり、推敲の結果が戻ってから読む。writing を読み込むたびに載る量を減らすため</li>
         <li>受け取った文書を直すだけのときは、本文を書くステップを飛ばし、受け取った文書をそのまま yomiyasu で推敲する。推敲のあと、yomiyasu が残すあいまいな言い方（「〜と考えられる」「いくつか」など）は、writing の見直しで直す</li>
         <li>一文を60字ほどまでにする決まりと、3つ以上の情報を箇条書きにする決まりは、新しく書くときだけ当てる。受け取った文書を直すときは、yomiyasu と同じく当てない</li>
@@ -3114,7 +3114,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
       <ul data-i18n lang="en">
         <li>The body is always written with natural-japanese. When writing's steps call it, it counts as asked for by name. Where natural-japanese's rules conflict with writing's (putting conclusions in headings, avoiding bulleted lists, summing up at the end), writing's rules win</li>
         <li>The body is first saved to a file, and the notation check (<code>scripts/lint.mjs</code>) and yomiyasu's checks run on that file. This also applies when the destination is Claude Docs or <code>gh</code></li>
-        <li>yomiyasu runs in a subagent, and only its report and check results come back to the original conversation. This keeps the body of yomiyasu (about 36,000 tokens) out of the rest of the conversation. natural-japanese and yomiyasu are not applied back and forth many times</li>
+        <li>yomiyasu runs in a subagent, and only its report and check results come back to the original conversation. This keeps the skill text and reference files that yomiyasu loads out of the rest of the conversation. natural-japanese and yomiyasu are not applied back and forth many times</li>
         <li>Detailed sentence rules (notation, sentence structure and so on) and the review steps are in <code>review.md</code>, read only after the polishing comes back. This keeps down what loading writing adds every time</li>
         <li>When writing only fixes a document you received, it skips the step of writing the body and polishes the received document with yomiyasu as is. After the polishing, writing's review fixes the vague wording that yomiyasu leaves (such as "it is thought that" and "some")</li>
         <li>The rules that keep a sentence to about 60 characters and that put three or more items in a bulleted list apply only to new documents. Like yomiyasu, writing does not apply them when fixing a document you received</li>
