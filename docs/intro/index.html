@@ -2667,7 +2667,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 
   <nav class="sidebar" aria-label="目次">
     <p class="sidebar-title"><span data-i18n lang="ja">doc-skills の紹介</span><span data-i18n lang="en">Introduction to doc-skills</span></p>
-    <p class="sidebar-meta"><span data-i18n lang="ja">2026-12-22 時点</span><span data-i18n lang="en">As of 2026-12-22</span></p>
+    <p class="sidebar-meta"><span data-i18n lang="ja">2026-12-23 時点</span><span data-i18n lang="en">As of 2026-12-23</span></p>
     <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
 
     <div class="nav-group">
@@ -2689,11 +2689,11 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     <section class="section" id="top" aria-labelledby="top-title">
       <h1 class="page-title" id="top-title"><span data-i18n lang="ja">doc-skills の紹介</span><span data-i18n lang="en">Introduction to doc-skills</span></h1>
       <ul class="meta" data-i18n lang="ja">
-        <li><span class="meta-label">対象:</span> リポジトリ yasmro/doc-skills の main（2026-12-22 時点）</li>
+        <li><span class="meta-label">対象:</span> リポジトリ yasmro/doc-skills の main（2026-12-23 時点）</li>
         <li><span class="meta-label">もとにしたもの:</span> 各スキルの README・SKILL.md。5章は、リポジトリ docs-share で試した結果（2026-12-06）も使っている</li>
       </ul>
       <ul class="meta" data-i18n lang="en">
-        <li><span class="meta-label">Scope:</span> The main branch of the yasmro/doc-skills repository (as of 2026-12-22)</li>
+        <li><span class="meta-label">Scope:</span> The main branch of the yasmro/doc-skills repository (as of 2026-12-23)</li>
         <li><span class="meta-label">Sources:</span> The README and SKILL.md of each skill. Chapter 5 also uses the results of a trial on the docs-share repository (2026-12-06)</li>
       </ul>
 
@@ -6955,16 +6955,20 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
 <span class="t-key">ln </span><span class="t-attr">-s </span>~/src/doc-skills/skills/design-doc ~/.claude/skills/design-doc
 <span class="t-key">cd </span>~/src/doc-skills/skills/report-html &amp;&amp; <span class="t-key">npm </span>install
 <span class="t-key">cd </span>~/src/doc-skills/skills/slide-html &amp;&amp; <span class="t-key">npm </span>install</code></pre>
-      <p data-i18n lang="ja">natural-japanese と yomiyasu は次のコマンドで入れる。どちらも公開のリポジトリにあり、ライセンスは MIT である。</p>
-      <p data-i18n lang="en">Install natural-japanese and yomiyasu with the following commands. Both are in public repositories and licensed under MIT.</p>
-<pre><code class="language-bash" data-colored="bash 24d2a21d"><span class="t-key">npx </span>skills add coji/natural-japanese <span class="t-attr">-g -s </span>natural-japanese
-<span class="t-key">npx </span>skills add nanaism/yomiyasu <span class="t-attr">-g -s </span>yomiyasu</code></pre>
+      <p data-i18n lang="ja">natural-japanese と yomiyasu も、作者のリポジトリを置いて、スキルのフォルダへリンクを張る。どちらも公開のリポジトリにあり、ライセンスは MIT である。</p>
+      <p data-i18n lang="en">Install natural-japanese and yomiyasu the same way: put each author's repository on your machine and create a link to the skill's folder. Both are in public repositories and licensed under MIT.</p>
+<pre><code class="language-bash" data-colored="bash bcb045dc"><span class="t-key">git </span>clone https://github.com/coji/natural-japanese.git ~/src/natural-japanese
+<span class="t-key">git </span>clone https://github.com/nanaism/yomiyasu.git ~/src/yomiyasu
+<span class="t-key">ln </span><span class="t-attr">-s </span>~/src/natural-japanese/skills/natural-japanese ~/.claude/skills/natural-japanese
+<span class="t-key">ln </span><span class="t-attr">-s </span>~/src/yomiyasu/skills/yomiyasu ~/.claude/skills/yomiyasu</code></pre>
       <ul data-i18n lang="ja">
-        <li>リポジトリで直したものは、そのまま Claude Code に反映される。新しいバージョンにするときは、リポジトリで <code>git pull</code> する</li>
+        <li>natural-japanese と yomiyasu を前に <code>npx skills add</code> で入れた場合は、リンクを張る前に、<code>~/.claude/skills/</code> にある同じ名前のリンクを消す。残っていると、前に入れたものが使われ続ける</li>
+        <li>リポジトリで直したものは、そのまま Claude Code に反映される。新しいバージョンにするときは、それぞれのリポジトリで <code>git pull</code> する</li>
         <li>入れたら、<a href="#writing-requests">2.4</a>・<a href="#report-requests">3.5</a>・<a href="#slides-requests">4.2</a>・<a href="#dev-requests">5.4</a> の頼み方で頼む</li>
       </ul>
       <ul data-i18n lang="en">
-        <li>Changes made in the repository are reflected in Claude Code as is. To get a new version, run <code>git pull</code> in the repository</li>
+        <li>If you installed natural-japanese and yomiyasu earlier with <code>npx skills add</code>, delete the links with the same names in <code>~/.claude/skills/</code> before creating the new ones. If they stay, Claude Code keeps using the old copies</li>
+        <li>Changes made in the repository are reflected in Claude Code as is. To get a new version, run <code>git pull</code> in each repository</li>
         <li>After installing, ask using the examples in <a href="#writing-requests">2.4</a>, <a href="#report-requests">3.5</a>, <a href="#slides-requests">4.2</a>, and <a href="#dev-requests">5.4</a></li>
       </ul>
 
