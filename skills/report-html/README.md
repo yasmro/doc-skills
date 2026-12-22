@@ -5,7 +5,7 @@
 - 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも、図の下の拡大のボタンで大きくできる
 - AWS の構成図は、AWS 公式のアイコン（AWS Architecture Icons）で描く（`scripts/aws.mjs`）。ノードとまとまり（アカウント・VPC など）の配置を JSON で書くと、線の道筋と枠の大きさを決めて SVG にする。新しく作るもの・変えるものは、色の背景とバッジで目立たせる
-- システムの構成図は、LikeC4 のモデル（`.c4`）からも描ける（`scripts/likec4.mjs`）。システムを 1回書けば、全体の図・中の図・流れの図を同じモデルから出せる。箱の位置と線は LikeC4 が決め、色と形はこのスキルの決まりで描き直す。読む人は、箱を押して説明とつながりを見たり、全体の図から中の図へ切り替えたりできる（動きはページの最後のスクリプトが付ける）。今までの描き方（Mermaid・aws.mjs）とどちらで描くかは、資料ごとに選ぶ
+- システムの構成図は、LikeC4 のモデル（`.c4`）からも描ける（`scripts/likec4.mjs`）。システムを 1回書けば、全体の図・中の図・流れの図を同じモデルから出せる。箱の位置と線は LikeC4 が決め、色と形はこのスキルの決まりで描き直す。読む人は、箱を押して説明とつながりを見たり、全体の図から中の図へ切り替えたりできる（動きはページの最後のスクリプトが付ける）。Mermaid・aws.mjs と LikeC4 のどちらで描くかは、資料ごとに選ぶ
 - 判断の流れの図（`scripts/flow.mjs`）と時間の流れの図（`scripts/timeline.mjs`）も、JSON から描ける。判断の流れは、問いを縦に並べ、行き着く先を下の行にまとめる。時間の流れは、行ごとに期間の帯と時点の印を並べる（軸は時刻・日付・数）
 - LaTeX の数式は、`class="math"` の要素に書き、`scripts/math.mjs` で SVG にする（書体のファイルは要らない）。見本は `examples/math-sample.html`
 - 業務の図 3 種も、JSON から描ける。クラス図（`scripts/classes.mjs`）は、業務で扱うものの関係を、まとまりの枠・多重度・継承・集約・未決の印つきで描く。スイムレーン（`scripts/swimlane.mjs`）は、担い手ごとの行に、作業・分岐・始点・終点・差し戻しの点線を並べ、人は青・AI は紫・システムは灰色で分ける。状態遷移図（`scripts/states.mjs`）は、状態の箱の中に「操作 / 結果」の行を持つ。3 つとも、線が重ならない道を選び、重なるときは知らせる。見本は `examples/business-sample.html`
@@ -28,7 +28,7 @@
 
 ### 必ず要るもの
 
-| もの | 確かめ方 | 用途 |
+| もの | 確認の方法 | 用途 |
 |---|---|---|
 | Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
 | スクリプトの依存パッケージ | スキルのフォルダで `npm install` | 下の 5つが入る |
@@ -52,12 +52,12 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | もの | ないとき |
 |---|---|
 | 書体 Zoho Puvi・Graphik・LINE Seed JP（手元に入れる。Graphik は macOS のフォントブックからダウンロードする。ファイルはリポジトリにも Artifact にも入れない） | Puvi がなければ Graphik、Graphik もなければ Web から Inter を読む。LINE Seed JP がなければ Web から読む。ネットにつながっていなければヒラギノなどで表示される |
-| LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm のキャッシュに入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、今までの描き方（Mermaid・aws.mjs）で描く |
+| LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm のキャッシュに入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、Mermaid か aws.mjs で描く |
 | スキル writing | natural-japanese で書き、yomiyasu で推敲する |
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲も Claude が自分で行う |
 | スキル adhd | 構成の案は Claude が 2〜3個出す |
 | Orca（チャットに HTML を表示する） | ファイルのパスだけを伝える |
-| Claude の Artifact（claude.ai のアカウントでログインした Claude Code） | 公開せず、ファイルのパスだけを伝える |
+| Claude の Artifact（claude.ai のアカウントでログインした Claude Code か、Artifact を公開できる MCP のツール） | 公開せず、ファイルのパスだけを伝える |
 
 どれかが足りないときに Claude がどう進めるかは、SKILL.md の「道具がそろっていないとき」に書いてある。足りなかったものは、資料を作ったあとの報告に出る。
 
@@ -112,7 +112,7 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `template.html` | 見本のページ。CSS とコンポーネントとスクリプトが入っている。資料はこれをコピーして作る |
 | `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi・Graphik と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
-| `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード。`rim.css`: glass に光る縁を重ねる） |
+| `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード。`rim.css`: glass に光る縁を重ねる。`neu.css`: 灰色の一色の背景に、影だけで凸凹を表す） |
 | `scripts/apply-look.mjs` | 資料の見た目を、`looks/` の見た目に差し替える |
 | `scripts/apply-colors.mjs` | 資料のキーカラーを、カラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統・マゼンタ・ゴールド・紫と、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
 | `scripts/make-palette.mjs` | 好きな 1色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |
@@ -122,11 +122,12 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `scripts/grain.mjs` | 用意した 10組のグレイングラデーションと、キーカラーから作る計算。apply-grain.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check.mjs が使う（リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
-| `svg-guidelines.md` | 図の描き方（Mermaid と手描きの SVG） |
+| `svg-guidelines.md` | 図の描き方の共通の決まり（どれで描くか・色の意味・確認の方法） |
+| `diagrams/*.md` | 図ごとの書き方（Mermaid・LikeC4・AWS・判断の流れ・時間の流れ・業務の図・グラフ・手描きの SVG・アイコン） |
 | `styling.md` | 見た目（`looks/`）・書体（`fonts/`）・キーカラー・題名の帯のグレイングラデーションの選び方と入れ方。標準から変えるときに Claude が読む |
 | `dev-docs.md` | 開発の文書（ADR・設計の説明・PR の土台）の、元のファイルの置き場所と決まり。開発の文書のときに Claude が読む |
-| `pages.md` | 節を 1つずつページに分けて見せる形の使い分け・書き方・確かめ方。ページに分けるときに Claude が読む |
-| `bilingual.md` | 日本語と英語を切り替える形の書き方・確かめ方。日英を切り替えるときに Claude が読む |
+| `pages.md` | 節を 1つずつページに分けて見せる形の使い分け・書き方・確認の方法。ページに分けるときに Claude が読む |
+| `bilingual.md` | 日本語と英語を切り替える形の書き方・確認の方法。日英を切り替えるときに Claude が読む |
 | `artifact.md` | Claude の Artifact にして共有する手順と決まり。頼まれたときに Claude が読む |
 | `scripts/mermaid.mjs` | Mermaid の図を、デジタル庁の色の SVG にして HTML に貼れる形で出す（`shared/` の写し） |
 | `scripts/seq.mjs` | Mermaid の sequenceDiagram を、やり取りを 1手ずつ送って見られる図にする（`shared/` の写し） |

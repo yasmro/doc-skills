@@ -7,6 +7,8 @@
 //   - グレイングラデーション（grain.mjs）の見本を作る。標準のテーマに、キーカラーから作ったもの（key）を入れた examples/grain-key.html
 //     （淡い背景）と examples/grain-key-dark.html（暗い背景）と、key と用意した 10 組の表紙を、淡い背景と暗い背景で 1 枚ずつ並べた一覧 examples/grain.html
 //   - 追加機能（addons/<名前>/）ごとに、見本のスライド（example-slide.html）を差し込んだ examples/addon-<名前>.html を作る
+//   - リキッドグラデーション（liquid.mjs）の見本を作る。標準のテーマに、キーカラーから作ったもの（key）を入れた examples/liquid-key.html と、
+//     key の 2 つの形と用意した 14 組の表紙を 1 枚ずつ並べた一覧 examples/liquid.html
 //   - 手本（exemplars/<名前>.html）ごとに、そのスライドを template.html で包んだ examples/exemplar-<名前>.html を作る
 //   - 型の見本（types/<名前>.html）ごとに、同じように包んでテーマを入れ、アイコンを入れてグラフを描いた examples/types-<名前>.html を作る
 //   - 使えるアイコンを並べた一覧のページ examples/icons.html を作る（icons.mjs --catalog）
@@ -17,6 +19,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { PRESETS } from './palette.mjs';
 import { PRESETS as GRAINS, fromKey, grainLayers, hueFamilies, keyColorOf } from './grain.mjs';
+import { PRESETS as LIQUIDS, keySet, liquidLayers } from './liquid.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const apply = (html, theme) => execFileSync(process.execPath, [join(root, 'scripts/apply-theme.mjs'), html, theme], { stdio: 'pipe' });
@@ -47,6 +50,14 @@ for (const [file, flags] of [['grain-key.html', []], ['grain-key-dark.html', ['-
   copyFileSync(join(root, 'template.html'), out);
   execFileSync(process.execPath, [join(root, 'scripts/apply-grain.mjs'), out, 'key', ...flags], { stdio: 'pipe' });
   console.log(`グレイングラデーションの見本: skills/slide-html/examples/${file}`);
+}
+
+// リキッドグラデーションの見本。表紙と章の区切りの背景だけが替わる
+{
+  const out = join(outDir, 'liquid-key.html');
+  copyFileSync(join(root, 'template.html'), out);
+  execFileSync(process.execPath, [join(root, 'scripts/apply-liquid.mjs'), out, 'key'], { stdio: 'pipe' });
+  console.log('リキッドグラデーションの見本: skills/slide-html/examples/liquid-key.html');
 }
 
 // 追加機能の見本。コードのスライド（10枚目）のあとに見本のスライドを差し込み、追加機能を組み立てる。
@@ -125,6 +136,35 @@ if (existsSync(exemplarDir)) {
     .replace(/<title>[\s\S]*?<\/title>/, () => '<title>グレイングラデーションの一覧</title>'));
   execFileSync(process.execPath, [join(root, 'scripts/apply-grain.mjs'), out, 'key'], { stdio: 'pipe' });
   console.log('グレイングラデーションの一覧: skills/slide-html/examples/grain.html');
+}
+
+// リキッドグラデーションの一覧。key（標準のテーマのキーカラーから作ったもの）の 2 つの形と、用意した組の表紙を 1 枚ずつ並べる。
+// 表紙ごとに、style で --liquid-lit・--liquid-mask・--liquid-rest を替える（ふつうの資料では、apply-liquid.mjs で資料全体に 1 つだけ入れる）
+{
+  const key = keyColorOf(template);
+  const options = [
+    ['key', { ...keySet(key, 'rise'), about: '標準。資料のキーカラーから作る' }, 'key'],
+    ['key', { ...keySet(key, 'fall'), about: '資料のキーカラーから作り、形を fall にする' }, 'key --fall'],
+    ...Object.entries(LIQUIDS).map(([name, p]) => [name, p, name]),
+  ];
+  const attr = v => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/\s*\n\s*/g, ' ');
+  const slides = options.map(([name, p, arg], i) => {
+    const l = liquidLayers(p.colors, p.shape);
+    return `<!-- ============ ${i + 1}. ${arg} ============ -->
+<section class="slide slide-cover" style="--liquid-lit: ${attr(l.lit)}; --liquid-mask: ${attr(l.mask)}; --liquid-rest: ${attr(l.rest)}">
+  <span class="kicker">リキッドグラデーション ${i + 1} / ${options.length}・${p.shape}</span>
+  <h1>${name}</h1>
+  <p class="cover-sub">${p.about}</p>
+  <p class="cover-meta"><strong>apply-liquid.mjs &lt;HTML&gt; ${arg}</strong>${hueFamilies(p.colors) ? `色相 ${hueFamilies(p.colors)} 系統` : '灰色だけ'}</p>
+</section>`;
+  }).join('\n\n');
+  const out = join(outDir, 'liquid.html');
+  writeFileSync(out, template
+    .replace(DECK_RE, (_, open, close) => `${open}${slides}\n\n${close}`)
+    .replace(DEMO_RE, '')
+    .replace(/<title>[\s\S]*?<\/title>/, () => '<title>リキッドグラデーションの一覧</title>'));
+  execFileSync(process.execPath, [join(root, 'scripts/apply-liquid.mjs'), out, 'key'], { stdio: 'pipe' });
+  console.log('リキッドグラデーションの一覧: skills/slide-html/examples/liquid.html');
 }
 
 // 型の見本。types/<名前>.html にはスライドだけを書く。頭の注釈に「<!-- title: 題名 -->」と「<!-- theme: テーマ -->」、

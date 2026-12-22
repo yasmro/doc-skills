@@ -8,6 +8,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { refreshGrain } from './grain.mjs';
+import { refreshLiquid } from './liquid.mjs';
 
 const themesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'themes');
 const [, , target, themeArg] = process.argv;
@@ -44,9 +45,12 @@ if (!re.test(html)) {
   console.error(`${target} にテーマを入れる場所（<style id="theme">）がない。template.html から作り直したものか確かめること。`);
   process.exit(1);
 }
-// キーカラーから作ったグレイングラデーション（apply-grain.mjs の key）が入っていれば、新しいテーマのキーカラーで作り直す
+// キーカラーから作ったグレイングラデーション（apply-grain.mjs の key）かリキッドグラデーション（apply-liquid.mjs の key）が入っていれば、
+// 新しいテーマのキーカラーで作り直す
 const grain = refreshGrain(html.replace(re, (_, a, b) => `${a}\n${theme}\n${b}`));
-const next = grain.html;
+const liquid = refreshLiquid(grain.html);
+const next = liquid.html;
 if (next !== html) writeFileSync(target, next);
 console.log(`テーマ ${themePath.split('/').pop()} を入れた: ${target}`);
 if (grain.changed) console.log(`グレイングラデーション（key）を、キーカラー ${grain.key} で作り直した`);
+if (liquid.changed) console.log(`リキッドグラデーション（key）を、キーカラー ${liquid.key} で作り直した`);

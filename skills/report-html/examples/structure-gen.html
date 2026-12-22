@@ -67,6 +67,10 @@ body {
      数字の幅をそろえる tnum は、表（table.data）だけに付ける。本文では数字を詰めたほうが読みやすいため */
   font-feature-settings: "palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10";
 }
+
+/* コードは、打ったとおりの文字で見せる。Fira Code は >= や -> を1つの記号につなげるので、合字を止める。
+   .mono は Mermaid の図の中のコード */
+code, pre, kbd, .mono { font-variant-ligatures: none; }
 /* @shared-end fonts-ja.css */
 
 /* @shared-begin tokens.css
@@ -2075,7 +2079,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     <div class="nav-group">
       <ul class="nav-list">
         <li><a href="#top"><span class="nav-name">要点</span><span class="nav-status">2 つの描き方</span></a></li>
-        <li><a href="#mermaid"><span class="nav-name">1. Mermaid</span><span class="nav-status">今までの描き方</span></a></li>
+        <li><a href="#mermaid"><span class="nav-name">1. Mermaid</span><span class="nav-status">図ごとに描く</span></a></li>
         <li><a href="#likec4"><span class="nav-name">2. LikeC4</span><span class="nav-status">モデルから描く</span></a></li>
         <li><a href="#compare"><span class="nav-name">3. 違い</span><span class="nav-status">選び方</span></a></li>
       </ul>
@@ -2107,7 +2111,7 @@ html:not([data-lang]):lang(en) [data-i18n]:not(:lang(en)) { display: none !impor
     <section class="section" id="mermaid" aria-labelledby="mermaid-title">
       <a class="backlink" href="#top">← 先頭へ戻る</a>
       <h2 id="mermaid-title">1. Mermaid</h2>
-      <p>今までの描き方。図 1 枚ごとに、<code>.mmd</code> のファイルを 1 つ書く。システムの境目は <code>subgraph</code> で囲み、データベースは円柱の形（<code>[( )]</code>）にした。</p>
+      <p>図 1 枚ごとに、<code>.mmd</code> のファイルを 1 つ書く。システムの境目は <code>subgraph</code> で囲み、データベースは円柱の形（<code>[( )]</code>）にした。</p>
       <!-- node scripts/mermaid.mjs examples/structure.mmd "<代替テキスト>" の出力 -->
       <figure class="figure">
 <div class="figure-scroll" tabindex="0" role="region" aria-label="会議室予約システムの中の構成。社員と総務の担当者は、予約の画面を使う。画面は予約の API に予約を送り、API は予約のデータベースを読み書きする。API は人事システムで社員を調べ、予定表のサービスに予定を送る（横に送って見られます）">
@@ -2729,7 +2733,7 @@ PostgreSQL" data-shape="cylinder">
             <tr>
               <th scope="row">箱の形</th>
               <td>四角・角の丸い箱・円柱など</td>
-              <td>人・ブラウザ・データベース・待ち行列など、構成図向けの形</td>
+              <td>人・ブラウザ・データベース・キューなど、構成図向けの形</td>
             </tr>
             <tr>
               <th scope="row">線</th>

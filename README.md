@@ -7,9 +7,10 @@
 | スキル | 中身 | 状態 |
 |---|---|---|
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形と、1つの資料の中で日本語と英語を切り替える形も選べる。AWS の構成図（AWS 公式のアイコン）・判断の流れの図・時間の流れの図・グラフも、JSON から描ける。システムの構成図は、Mermaid のほかに LikeC4 のモデルからも描ける | 使える |
-| [writing](skills/writing/SKILL.md) | 文章の書き方（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く。決まりの一部は、日本語のスキル nihongo（技術文書の型）、公用文作成の考え方（文化審議会建議。文の書き方と用語。例の一覧は `skills/writing/koyobun.md`）、freee Developers Hub の記事（製品マニュアルの書き方）、日本語のスキル humanizer-ja（飾りの言い回し）から取り入れている（出典は `skills/writing/SKILL.md` の冒頭） | 使える |
+| [writing](skills/writing/SKILL.md) | 文章の書き方（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く。決まりの一部は、日本語のスキル nihongo（技術文書の型）、公用文作成の考え方（文化審議会建議。文の書き方と用語。例の一覧は `skills/writing/koyobun.md`）、freee Developers Hub の記事（製品マニュアルの書き方）、日本語のスキル humanizer-ja（飾りの言い回し）、英語のスキル documentation-guidelines（会話の跡を残さない決まり）から取り入れている（出典は `skills/writing/SOURCES.md`） | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83型の索引、グラフ、想定質問と補足資料も扱う | 使える |
 | [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
+| [term-feedback](skills/term-feedback/SKILL.md) | 用語の使い方を指摘されたときに、writing の用語の表と `.yomiyasu-words/` の一覧に語を足し、指摘された文を直して、推敲の PR を作る。ほかの箇所は、全体的に直すよう言われたときだけ直す | 使える |
 
 形は場面に合わせて3つから選ぶ。形の決まっていない依頼（「まとめて」「資料にして」）では、writing が最初に形を選び、HTML なら report-html か slide-html に引き継ぐ。
 
@@ -56,10 +57,12 @@ writing では次の順に進める。
 ### 手順の決まり
 
 - natural-japanese と yomiyasu を交互に何度もかけない。片方が直した所を、もう片方が打ち消すことがあるため
+- 手順 3 は、natural-japanese を必ず呼ぶ。writing の手順が呼ぶときは、名前を出して頼んだものとして扱う。natural-japanese の決まりとぶつかるとき（見出し・箇条書き・結び）は、writing の決まりに従う
+- 送り先が Claude Docs や `gh` でも、本文はまずファイルに保存し、lint と yomiyasu の検査をそのファイルにかける
 - yomiyasu で整えた文は、好みで言い換えない
 - 受け取った文書を直すだけのときに手順 3 を飛ばすのは、yomiyasu の検査が受け取った文書と最終稿を比べるようにするため
 - 道具のスキルがスキルの一覧にないときは、そのステップを自分で行い、そのことを報告に書く
-- 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある。決まった場面でだけ読む決まりは、同じフォルダの `forms.md`（形を選ぶ）・`non-developer.md`（開発者でない読み手）・`revising.md`（利用者の文書を直す）に分けてある
+- 詳しい決まりは [skills/writing/SKILL.md](skills/writing/SKILL.md) にある。文の細かい決まり（紛らわしい言葉・表記・文の組み立て）と見直しの手順は、手順 4 からしか使わないので `review.md` に分けてある（読み込むたびに載る量を減らすため）。決まった場面でだけ読む決まりは、同じフォルダの `forms.md`（形を選ぶ）・`non-developer.md`（開発者でない読み手）・`revising.md`（利用者の文書を直す）に分けてある
 
 ### スキルごとの点検の仕方
 
@@ -78,7 +81,7 @@ writing では次の順に進める。
 
 - どの点検も、手順どおりにモデルが呼んだときだけ動く。yomiyasu と nihongo にはフックで止める仕組みがあるが、登録していない
 - 推敲の前後で意味を比べる道具は 3つある（yomiyasu の差分・nihongo の `check_meaning_diff`・natural-japanese の `newfacts.py`）。writing が使うのは yomiyasu の差分だけで、6つの観点で読む
-- 外部のスキルの説明文は名前を出したときだけ使う形に手元で書き換えて入れている。変えたところは各スキルのフォルダの `SOURCE.md` に書いてある。`npx skills update` で更新すると元に戻るので、更新したら入れ直す
+- 外部のスキルの説明文は名前を出したときだけ使う形に手元で書き換えて入れている。変えたところは各スキルのフォルダの `SOURCE.md` に書いてある。新しいバージョンにするときは、clone したリポジトリで `git stash`・`git pull`・`git stash pop` の順に実行し、書き換えを残す
 - japanese-tech-writing と cognitive-rhythm-writing は、どのスキルの手順からも呼ばない。結論を後に置く決まりがあり、結論から書く writing の決まりと合わないため
 
 ## 紹介資料
@@ -87,13 +90,14 @@ doc-skills の紹介資料（日英）は `docs/intro/index.html` にある。re
 
 - 直すときは、`docs/intro/index.html` を直接直す。日本語と英語は同じ HTML の中に並べて書いてあるので、両方を直す
 - 直したら、`skills/report-html/` で `node scripts/check.mjs ../../docs/intro/index.html --max-chars 0` を実行し、画像を見て確かめる（紹介資料は使い方を調べるための資料なので、本文の字数の目安を当てない）
-- Artifact で共有するときは、同じフォルダで `node scripts/to-artifact.mjs ../../docs/intro/index.html` を実行し、できた `docs/intro/index.artifact.html` を公開する。このファイルはコミットしない（`.gitignore` に入れてある）
+- Artifact で共有するときは、同じフォルダで `node scripts/to-artifact.mjs ../../docs/intro/index.html` を実行し、できた `docs/intro/index.artifact.html` を公開する（MCP のツールで公開するときは、`--full` を付けて実行する）。このファイルはコミットしない（`.gitignore` に入れてある）
 
 ## Claude の Artifact で共有する
 
 report-html と slide-html で作った HTML は、Claude の Artifact（claude.ai の上に置く Web ページ）にして、リンクで共有できる。Artifact には外から読み込めるものなどに決まりがあるので、`scripts/to-artifact.mjs` で作り替えてから公開する。手順は各スキルの `artifact.md` にある。
 
 - 公開先は Claude Code にログインしているアカウントの組織になる。公開のたびには選べないので、公開の前に `claude auth status` で組織を確かめる
+- Artifact ツールがないときは、Artifact を公開できる MCP のツール（`publish_files` など）で公開する。公開先は、MCP のサーバーにつないだアカウントの組織になる
 - 公開した直後は、自分だけが見られる。見せる範囲（組織の中・リンク）は、公開したページの共有（Share）メニューで決める
 
 ## 書体
@@ -133,6 +137,18 @@ node scripts/apply-grain.mjs <HTML> ruby --dark   # 用意した 10 組から選
 - 用意した 10組は、作者が見本に選んだ Grain Orbs の色を OKLCH で書いたもの。値と計算は `shared/scripts/grain.mjs` にある
 - 文字の後ろのコントラスト比は、check.mjs と check-slides.mjs が、文字を消して写した画像の明るさで確かめる（`shared/scripts/bg-contrast.mjs`）
 
+## リキッドグラデーション
+
+slide-html では、表紙と章の区切りに、暗い背景に色の光が霧のようににじんで広がる背景（リキッドグラデーション）も入れられる。グレイングラデーションと並ぶ 2つ目の背景で、スライドに入れられるのはどちらか 1つ。形は、下から色が立ちのぼる `rise`（光は右寄りの弧の縁で終わる）と、右上が明るく左下へ暗く沈む `fall` の 2つで、文字は白。スライドを開くと光が一度だけ流れて止まり、動きを減らす設定・PDF・印刷では、止まったあとの形になる。report-html には入れない。
+
+```bash
+node scripts/apply-liquid.mjs <HTML> key          # キーカラーから作る（形は rise。--fall で fall）
+node scripts/apply-liquid.mjs <HTML> aurora       # 用意した 14 組から選ぶ（--list で一覧）
+```
+
+- 用意した 14組は、作者が見本に選んだ 2つの連作（Dark Horizon の 10組・35mm Cinema の 4組）の色を OKLCH で書いたもの。値と計算は `shared/scripts/liquid.mjs` にある
+- 文字の後ろのコントラスト比は、check-slides.mjs が、光が止まったあとの画像で確かめる
+
 ## すりガラスの見た目（glass）
 
 両方のスキルで、淡い青灰の背景に、すりガラスのカードを浮かせる見た目（glass）を選べる。作者が見本に選んだダッシュボードの画像 5枚から、共通する見た目を取り出したもの。現在地と強める数字は黒に近い紺で塗り、推奨の所には細い斜線の模様（ハッチング）を端だけに置く。標準の見た目は変わらない。
@@ -163,6 +179,21 @@ glass と並べて、カードとボタンの縁を光る縁にした見た目�
 - カードの面には画像を置かない。面に明暗を付けると、文字の後ろが画像になり、report-html のコントラスト比の検査が効かなくなるため
 - 見本は slide-html の `examples/rim.html`、report-html の `examples/<見本>-rim.html`
 
+### 影だけで凸凹を表す見た目（neu）
+
+glass・rim と並べて、灰色の一色の背景から、カードを影だけで凸に、メーターの帯をくぼみにする見た目（neu）も選べる。作者が見本に選んだウェブページ（Lentic のランディングページ）の、ボタンとカードのグラデーション・影を取り入れたもの。波紋の動きは取り入れていない。
+
+| スキル | 入れ方 | 替わる所 |
+|---|---|---|
+| slide-html | テーマ `neu`（`node scripts/apply-theme.mjs <HTML> neu`） | 背景・段組み・流れ・コード・表・数字・補足のカードと、メーターの帯・コードの文字・キー |
+| report-html | 見た目 `neu`（`node scripts/apply-look.mjs <HTML> neu`） | 背景・目次・図・コード・補足・開閉・数字のカードと、メーターの帯 |
+
+- 背景は灰色の一色（明るさ 94.4%）。カードは、左上から右下へ淡くなるグラデーション（150°）に、左上の白い影と右下の灰色の影を付ける。現在地は黒に近い色
+- 補足・注意・エラー・成功・情報の囲みと要点は、色の枠線をやめる。色は、左上のグラデーションとラベルの色で示す。slide-html の吹き出しも、青い枠線をやめて凸のカードにする。推奨の段組みと強める箱の青い枠は残す
+- neu のファイルには glass との違いだけを書いた。頭のコメントの `@extends glass` を見て、apply-theme.mjs と apply-look.mjs が glass を先に入れる
+- report-html の暗い配色は、glass のまま（凸の影は明るい配色のためのもの）。report-html のカードのグラデーションは `background-image` に重ね、`background-color` には、いちばん暗い色を単色で置く（check.mjs が検査できるように）
+- 見本は slide-html の `examples/neu.html`、report-html の `examples/<見本>-neu.html`
+
 ## 言語
 
 資料は日本語で書く。report-html は 1つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の `bilingual.md`）。英語の文の書き方は、いまはそのファイルの短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
@@ -182,6 +213,7 @@ doc-skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
+│   ├── term-feedback/   … 用語の指摘を、writing の決まりに反映する PR を作る。語の置き換えは scripts/replace.mjs（Node.js だけで動く）
 │   └── writing/         … 文章だけのスキル。表記は scripts/lint.mjs（Node.js だけで動く）で調べ、hooks/lint-on-write.mjs でフックからも動かせる
 ├── evals/
 │   └── trigger/         … description の発火の検査に使う依頼文（queries.json）と、依頼文が指す仮のファイル（fixtures/）
@@ -203,6 +235,7 @@ ln -s ~/src/doc-skills/skills/report-html ~/.claude/skills/report-html
 ln -s ~/src/doc-skills/skills/slide-html ~/.claude/skills/slide-html
 ln -s ~/src/doc-skills/skills/writing ~/.claude/skills/writing
 ln -s ~/src/doc-skills/skills/design-doc ~/.claude/skills/design-doc
+ln -s ~/src/doc-skills/skills/term-feedback ~/.claude/skills/term-feedback
 cd ~/src/doc-skills/skills/report-html && npm install
 cd ~/src/doc-skills/skills/slide-html && npm install
 ```
@@ -239,8 +272,10 @@ writing の表記の点検（`skills/writing/scripts/lint.mjs`）は、Claude Co
 - ファイルは書き換えない。指摘を伝えるだけで、作業は止めない。直すかどうかは Claude が決める（「そのまま書いて」と頼まれたときは直さない）
 - 日本語を含まない部分、スキルの定義（`SKILL.md` と `skills/` の下）、`.claude/` と `node_modules/` の下は調べない。ほかにも調べないフォルダがあれば、環境変数 `WRITING_LINT_SKIP` に、パスに含まれる文字列をコンマで区切って書く
 - 指摘が20件を超えたら、先頭の20件だけを伝える
-- Node.js が要る。フックが Node.js のスクリプトを動かすだけなので、トークンは使わない
+- Node.js が要る。点検はスクリプトだけで済むが、指摘は Claude への入力に加わるので、その分のトークンを使う。指摘がなければ何も渡さない
+- Bash で書いた `.md` は調べない
 
+## description の発火の検査
 
 スキルの description を直したら、依頼文を `claude -p` に流して、呼ばれるべきスキルが呼ばれるかを測る。description は、Claude がスキルを呼ぶかどうかを決める唯一の手がかりなので、言い回しを少し変えただけで、ほかのスキル（nihongo・Claude Docs・pptx など）に依頼を取られることがある。
 

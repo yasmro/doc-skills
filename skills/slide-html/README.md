@@ -22,7 +22,7 @@
 
 ## セットアップ
 
-| もの | 確かめ方 | 用途 |
+| もの | 確認の方法 | 用途 |
 |---|---|---|
 | Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
 | スクリプトの依存パッケージ | スキルのフォルダで `npm install` | beautiful-mermaid 1.1.3（図を描く）・playwright-core 1.65.1（Chrome を動かす）・shiki 4.6.0（コードに色を付ける・追加機能 magic-move を組み立てる）・@shikijs/magic-move 4.6.0（magic-move を組み立てる）・entities 9.0.0（コードの中の文字参照を、ブラウザと同じに読む）・mathjax-full 3.2.2（LaTeX の数式を SVG にする）。shiki は Node.js 20 以上が要る |
@@ -62,7 +62,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `SKILL.md` | Claude が読む手順・デザインの決まり・型。場面ごとの決まりは、下の `themes.md` などに分けてある |
 | `components.md` | Claude が HTML に流し込むときに読む、コンポーネントの使い分け |
 | `template.html` | 見本のスライド（14枚）。CSS と型とコンポーネントとスクリプトが入っている。スライドはこれをコピーして作る |
-| `ground-rules.md` | グランドルール（ガイドのページと、確かめ方） |
+| `ground-rules.md` | グランドルール（ガイドのページと、確認の方法） |
 | `structure.md` | 構成の決め方（ピラミッド・ストーリーボード・構成を確かめる表・既にある資料の組み直し） |
 | `types.md` | 型の索引（ワイヤーフレームの 83 型を、目的から選ぶ表と、コンポーネントでの組み方） |
 | `numbers.md` | 数値とグラフの決まり（素材にない数値を作らない・〈…〉で空ける・グラフの選び方と見た目・chart.mjs の書き方） |
@@ -73,7 +73,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `icons.md` | アイコンの置き方・使える名前・決まり。アイコンを置くときに Claude が読む |
 | `presenting.md` | 発表のときの操作（キーの一覧・URL の `#`・印刷）。利用者に伝えるときに Claude が読む |
 | `artifact.md` | Claude の Artifact にして共有する手順と決まり。頼まれたときに Claude が読む |
-| `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`・`glass`・`rim`） |
+| `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`・`glass`・`rim`・`neu`） |
 | `examples/` | テーマごとの見本（テーマを選ぶときに、利用者に見せる）、カラーパレットごとの見本（`colors-` で始まるもの。テーマは dads）、手本（`exemplar-` で始まるもの）。`icons.html` は、使えるアイコンを名前付きで並べた一覧。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `types/` | 型の見本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る |
@@ -88,6 +88,8 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/theme-lib.mjs` | 色の計算（`shared/` の写し） |
 | `scripts/apply-grain.mjs` | 表紙と章の区切りの背景を、グレイングラデーションにする（`<style id="grain">` の中身を差し替える）。`themes.md` の「グレイングラデーションを入れる」（リポジトリの `shared/` の写し） |
 | `scripts/grain.mjs` | 用意した 10組のグレイングラデーションと、キーカラーから作る計算。apply-grain.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
+| `scripts/apply-liquid.mjs` | 表紙と章の区切りの背景を、リキッドグラデーションにする（グレイングラデーションと同じ `<style id="grain">` の中身を差し替える）。`themes.md` の「リキッドグラデーションを入れる」（リポジトリの `shared/` の写し） |
+| `scripts/liquid.mjs` | 用意した 14組のリキッドグラデーションと、キーカラーから作る計算。apply-liquid.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check-slides.mjs が使う（リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
 | `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |

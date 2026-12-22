@@ -2,12 +2,14 @@
 // このファイルは shared/scripts/to-artifact.mjs の写し。直すときは shared の方を直し、リポジトリの直下で npm run build を実行する
 // 作った HTML を、Claude の Artifact で公開できる形に作り替える。そのあと、Artifact の中と同じ決まりで開いて確かめる。
 //
-// 使い方: node scripts/to-artifact.mjs <file.html> [--out <出力.html>] [--shots <フォルダ>]
+// 使い方: node scripts/to-artifact.mjs <file.html> [--full] [--out <出力.html>] [--shots <フォルダ>]
 //   - もとの HTML と同じフォルダに <名前>.artifact.html を作る（前に作ったものは上書きする）。公開するのはこのファイル
+//   - --full は、Artifact を公開できる MCP のツール（publish_files など）で公開するときに付ける。<!doctype html> から始まる完全な HTML にする。
+//     Artifact ツールは公開するときに骨組みで包むが、MCP のツールは完全な HTML を求めるため
 //   - 作り替えること（Artifact の決まりに合わせる）:
-//       * <!doctype>・<html>・<head>・<body> を外す。公開するときに Artifact の側で包むため。<title> は先頭に置く（Artifact は先頭の 8KB しか見ない）
+//       * <!doctype>・<html>・<head>・<body> を外す。公開するときに Artifact の側で包むため（--full では外さない）。<title> は先頭に置く（Artifact は先頭の 8KB しか見ない）
 //       * 目印の <meta name="doc-skills:host" content="artifact"> を入れる。テンプレートはこれを見て、枠の中でも Orca 用の表示にしない
-//       * <html lang> は外れるので、同じ値をスクリプトで付け直す（日本語の字形の選び方に効く）
+//       * <html lang> は外れるので、同じ値をスクリプトで付け直す（日本語の字形の選び方に効く。--full では <html lang> のまま残す）
 //       * Google Fonts 以外から読む書体のファイル（Inter など）を取り寄せ、data URI で埋め込む。Artifact は Google Fonts の書体しか読ませない
 //       * 書体の CSS ごと jsDelivr から読む Gen Interface JP は、CSS を取り寄せ、文書で使う字を含むファイルだけを埋め込んだ @font-face に置き換える
 //       * 同じフォルダに置いた画像（<img src="相対パス">）を data URI で埋め込む
@@ -39,9 +41,10 @@ const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const outArg = opt('--out');
 const shotsArg = opt('--shots');
+const full = args.includes('--full');
 const input = args.find(a => !a.startsWith('--'));
 if (!input) {
-  console.error('使い方: node scripts/to-artifact.mjs <file.html> [--out <出力.html>] [--shots <フォルダ>]');
+  console.error('使い方: node scripts/to-artifact.mjs <file.html> [--full] [--out <出力.html>] [--shots <フォルダ>]');
   process.exit(2);
 }
 
@@ -133,13 +136,26 @@ if (notesCount) {
   done.push(`スライドのメモ（.notes）を ${notesCount} 個外した`);
 }
 
-let out = [
+const headHtml = [
   title,
   '<meta name="doc-skills:host" content="artifact">',
-  lang && `<script>document.documentElement.lang = ${JSON.stringify(lang)};</script>`,
+  !full && lang && `<script>document.documentElement.lang = ${JSON.stringify(lang)};</script>`,
   head.trim(),
-  body.trim(),
-].filter(Boolean).join('\n') + '\n';
+].filter(Boolean).join('\n');
+let out = full
+  ? `<!doctype html>
+<html${lang ? ` lang="${lang}"` : ''}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${headHtml}
+</head>
+<body>
+${body.trim()}
+</body>
+</html>
+`
+  : `${headHtml}\n${body.trim()}\n`;
 
 // ---- 2. Google Fonts 以外の書体のファイルを埋め込む ----
 const fetched = new Map();
@@ -356,10 +372,10 @@ for (const [, ref] of cssText.replace(/@import[^;]*;/g, '').matchAll(/url\(\s*['
 const bytes = Buffer.byteLength(out);
 if (bytes > MAX_BYTES) problems.push(`大きさが ${(bytes / 1024 / 1024).toFixed(1)}MB で、Artifact の上限の 16MB を超えている。画像を減らすか小さくする`);
 const titleText = title?.replace(/<\/?title>/gi, '').trim();
-if (titleText && /[:：]/.test(titleText)) notes.push(`題名「${titleText}」が「名前: 説明」の形になっている。題名は Artifact の一覧に出る名前なので、名前だけにし、説明は公開するときの description に書く`);
+if (titleText && /[:：]/.test(titleText)) notes.push(`題名「${titleText}」が「名前: 説明」の形になっている。題名は Artifact の一覧に出る名前なので、名前だけに${full ? 'する' : 'し、説明は公開するときの description に書く'}`);
 
 writeFileSync(outPath, out);
-console.log(`Artifact 用のファイル: ${outPath}（${(bytes / 1024).toFixed(1)}KB）`);
+console.log(`Artifact 用のファイル: ${outPath}（${(bytes / 1024).toFixed(1)}KB。${full ? 'MCP のツール' : 'Artifact ツール'}で公開する形）`);
 if (done.length) {
   console.log('\n作り替えたこと:');
   for (const d of done) console.log(`  - ${d}`);
@@ -379,7 +395,7 @@ process.once('exit', code => {
 });
 
 // ---- 6. Artifact の中と同じ形で開いて確かめる ----
-// Artifact が公開するときに包む骨組み（Artifact の決まりに書かれた中身を写したもの。実物と細部は違うことがある）
+// Artifact ツールが公開するときに包む骨組み（Artifact の決まりに書かれた中身を写したもの。実物と細部は違うことがある）。--full では包まない
 const SKELETON = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
 const CSP = [
   "default-src 'none'",
@@ -419,7 +435,7 @@ for (const v of [
   });
   await context.route(/^https?:\/\//, route => {
     const u = route.request().url();
-    if (u === ARTIFACT) return route.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': CSP }, body: SKELETON + out + '</body></html>' });
+    if (u === ARTIFACT) return route.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': CSP }, body: full ? out : SKELETON + out + '</body></html>' });
     if (u === VIEWER) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: VIEWER_HTML });
     // 同じ場所のほかのファイル（相対パスの画像など）は、Artifact には載らない。記録して 404 にする
     if (u.startsWith(ARTIFACT) && !u.endsWith('/favicon.ico')) missing.add(u.slice(ARTIFACT.length));

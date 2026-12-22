@@ -9,7 +9,7 @@
 //   - --lang en: 英語の図にする。名前を {"ja": "…", "en": "…"} で書いた所は en を使い、読み上げの名前も英語にする。
 //     目標の線の既定の名前は「Target」、減った値の印は「-」にする（日本語の図では「目標」と「△」）
 //
-// 入力の形（書き方は svg-guidelines.md の「グラフ」）:
+// 入力の形（書き方は diagrams/graph.md の「グラフ」）:
 //   { "type": "col", "categories": ["2021", "2022", "2023"], "values": [18, 21, 24], "emph": -1 }
 //   - type は col・hbar・line・stacked・waterfall・scatter。項目は slide-html の chart.mjs と同じ（alt は引数で渡す。font は書かない）
 //   - 図の幅は、図の枠の内側の幅（750px）。高さは 300px。"width" と "height" で変えられる
