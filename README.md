@@ -81,7 +81,7 @@ writing では次の順に進める。
 
 - どの点検も、手順どおりにモデルが呼んだときだけ動く。yomiyasu と nihongo にはフックで止める仕組みがあるが、登録していない
 - 推敲の前後で意味を比べる道具は 3つある（yomiyasu の差分・nihongo の `check_meaning_diff`・natural-japanese の `newfacts.py`）。writing が使うのは yomiyasu の差分だけで、6つの観点で読む
-- 外部のスキルの説明文は名前を出したときだけ使う形に手元で書き換えて入れている。変えたところは各スキルのフォルダの `SOURCE.md` に書いてある。`npx skills update` で更新すると元に戻るので、更新したら入れ直す
+- 外部のスキルの説明文は名前を出したときだけ使う形に手元で書き換えて入れている。変えたところは各スキルのフォルダの `SOURCE.md` に書いてある。新しいバージョンにするときは、clone したリポジトリで `git stash`・`git pull`・`git stash pop` の順に実行し、書き換えを残す
 - japanese-tech-writing と cognitive-rhythm-writing は、どのスキルの手順からも呼ばない。結論を後に置く決まりがあり、結論から書く writing の決まりと合わないため
 
 ## 紹介資料
