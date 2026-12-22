@@ -135,7 +135,7 @@ natural-japanese か yomiyasu がスキルの一覧にないときは、その�
 - writing の手順が natural-japanese を呼ぶときは、利用者が名前を出して頼んだものとして扱う。natural-japanese は呼ぶかどうかを迷わずに呼ぶ
 - 重いと考えて飛ばさない。クイックで読むのは、natural-japanese の SKILL.md と、文書の種類ごとの型のファイル1つだけ
 - モードはクイックにする。社外向け・経営向けのときだけフルにする
-- natural-japanese の「1. 書く前に決める」では、文書の種類に合う型のファイル（`references/doctypes/`）を読むことだけを行い、ほかは飛ばす。読み手・目的・見出しは、手順 1〜2 で決めてある。手順 2 で並べた見出しに、本文を書き入れる
+- natural-japanese の「1. 書く前に決める」では、文書の種類に合う型のファイル（`references/doctypes/`）だけを読み、ほかは飛ばす。読み手・目的・見出しは、手順 1〜2 で決めてある。手順 2 で並べた見出しに、本文を書き入れる
 - natural-japanese の lint（`lint.py`）と、仕上げの `calques.py` も、natural-japanese の手順どおり実行する。調べるもの（禁止語・翻訳調・たとえの動詞）が writing の `lint.mjs`（表記）と違うので、どれも実行する
 - natural-japanese の決まりと writing の決まりがぶつかるときは、writing の決まりに従う。ぶつかるのは、次の3つ
 
