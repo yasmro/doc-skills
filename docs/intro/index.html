@@ -68,6 +68,10 @@ body {
      数字の幅をそろえる tnum は、表（table.data）だけに付ける。本文では数字を詰めたほうが読みやすいため */
   font-feature-settings: "palt", "case", "cv02", "cv03", "cv04", "cv08", "cv10";
 }
+
+/* コードは、打ったとおりの文字で見せる。Fira Code は >= や -> を1つの記号につなげるので、合字を止める。
+   .mono は Mermaid の図の中のコード */
+code, pre, kbd, .mono { font-variant-ligatures: none; }
 /* @shared-end fonts-ja.css */
 
 /* @shared-begin tokens.css
