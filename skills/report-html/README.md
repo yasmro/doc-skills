@@ -57,7 +57,7 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲も Claude が自分で行う |
 | スキル adhd | 構成の案は Claude が 2〜3個出す |
 | Orca（チャットに HTML を表示する） | ファイルのパスだけを伝える |
-| Claude の Artifact（claude.ai のアカウントでログインした Claude Code） | 公開せず、ファイルのパスだけを伝える |
+| Claude の Artifact（claude.ai のアカウントでログインした Claude Code か、Artifact を公開できる MCP のツール） | 公開せず、ファイルのパスだけを伝える |
 
 どれかが足りないときに Claude がどう進めるかは、SKILL.md の「道具がそろっていないとき」に書いてある。足りなかったものは、資料を作ったあとの報告に出る。
 
