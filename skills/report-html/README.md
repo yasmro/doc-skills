@@ -31,19 +31,19 @@
 | もの | 確認の方法 | 用途 |
 |---|---|---|
 | Node.js 20.6 以上 | `node --version` | スクリプト（図を描く・画像で確かめる）を動かす。図を描く `mermaid.mjs` が、20.6 で入った `module.register` を使う |
-| スクリプトの依存パッケージ | スキルのフォルダで `npm install` | 下の 5つが入る |
+| スクリプトの依存パッケージ | スキルのフォルダで `npm install` | 下の表のものが入る |
 | Google Chrome（なければ Edge） | ふつうに入っていればよい | 画像で確かめるときに、画面なしで動かす |
 
-`npm install` で入るもの:
+`npm install` で入るもの（バージョンは `package.json` にある）:
 
-| パッケージ | バージョン | 用途 |
-|---|---|---|
-| beautiful-mermaid | 1.1.3 | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
-| playwright-core | 1.65.1 | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
-| shiki | 4.6.0 | コードに色を付ける（`scripts/code-colors.mjs`）。Node.js 20 以上が要る |
-| mathjax-full | 3.2.2 | LaTeX の数式を SVG にする（`scripts/math.mjs`）。Node.js が要る。資料の HTML には入らない |
-| entities | 9.0.0 | コードの中の文字参照（`&lt;`・`&hellip;` など）を、ブラウザと同じに読む（`scripts/code-colors.mjs`） |
-| @dagrejs/dagre | 1.1.8 | LikeC4 の関係の図とつながりの詳細の枠の並べ方を、組み立てるときに計算する（`scripts/likec4.mjs`）。LikeC4 と同じバージョン。資料の HTML には入らない |
+| パッケージ | 用途 |
+|---|---|
+| beautiful-mermaid | Mermaid の図を SVG にする（`scripts/mermaid.mjs`） |
+| playwright-core | Chrome を動かしてページを画像にする（`scripts/check.mjs`）。ブラウザ本体は入らない |
+| shiki | コードに色を付ける（`scripts/code-colors.mjs`）。Node.js 20 以上が要る |
+| mathjax-full | LaTeX の数式を SVG にする（`scripts/math.mjs`）。Node.js が要る。資料の HTML には入らない |
+| entities | コードの中の文字参照（`&lt;`・`&hellip;` など）を、ブラウザと同じに読む（`scripts/code-colors.mjs`） |
+| @dagrejs/dagre | LikeC4 の関係の図とつながりの詳細の枠の並べ方を、組み立てるときに計算する（`scripts/likec4.mjs`）。LikeC4 と同じバージョン。資料の HTML には入らない |
 
 Chrome も Edge もないときは、`npx playwright-core install chromium` で Playwright 用の Chromium（約 150MB）を入れる。`check.mjs` は Chrome → Edge → Chromium の順に探す。
 
