@@ -5,7 +5,7 @@
 - 本文は Markdown で書き、writing スキル（natural-japanese・yomiyasu を使う）で整えてから HTML にする
 - 図は Mermaid か、手描きの SVG で描く。どちらも、図の下の拡大のボタンで大きくできる
 - AWS の構成図は、AWS 公式のアイコン（AWS Architecture Icons）で描く（`scripts/aws.mjs`）。ノードとまとまり（アカウント・VPC など）の配置を JSON で書くと、線の道筋と枠の大きさを決めて SVG にする。新しく作るもの・変えるものは、色の背景とバッジで目立たせる
-- システムの構成図は、LikeC4 のモデル（`.c4`）からも描ける（`scripts/likec4.mjs`）。システムを 1回書けば、全体の図・中の図・流れの図を同じモデルから出せる。箱の位置と線は LikeC4 が決め、色と形はこのスキルの決まりで描き直す。読む人は、箱を押して説明とつながりを見たり、全体の図から中の図へ切り替えたりできる（動きはページの最後のスクリプトが付ける）。今までの描き方（Mermaid・aws.mjs）とどちらで描くかは、資料ごとに選ぶ
+- システムの構成図は、LikeC4 のモデル（`.c4`）からも描ける（`scripts/likec4.mjs`）。システムを 1回書けば、全体の図・中の図・流れの図を同じモデルから出せる。箱の位置と線は LikeC4 が決め、色と形はこのスキルの決まりで描き直す。読む人は、箱を押して説明とつながりを見たり、全体の図から中の図へ切り替えたりできる（動きはページの最後のスクリプトが付ける）。Mermaid・aws.mjs と LikeC4 のどちらで描くかは、資料ごとに選ぶ
 - 判断の流れの図（`scripts/flow.mjs`）と時間の流れの図（`scripts/timeline.mjs`）も、JSON から描ける。判断の流れは、問いを縦に並べ、行き着く先を下の行にまとめる。時間の流れは、行ごとに期間の帯と時点の印を並べる（軸は時刻・日付・数）
 - LaTeX の数式は、`class="math"` の要素に書き、`scripts/math.mjs` で SVG にする（書体のファイルは要らない）。見本は `examples/math-sample.html`
 - 業務の図 3 種も、JSON から描ける。クラス図（`scripts/classes.mjs`）は、業務で扱うものの関係を、まとまりの枠・多重度・継承・集約・未決の印つきで描く。スイムレーン（`scripts/swimlane.mjs`）は、担い手ごとの行に、作業・分岐・始点・終点・差し戻しの点線を並べ、人は青・AI は紫・システムは灰色で分ける。状態遷移図（`scripts/states.mjs`）は、状態の箱の中に「操作 / 結果」の行を持つ。3 つとも、線が重ならない道を選び、重なるときは知らせる。見本は `examples/business-sample.html`
@@ -52,7 +52,7 @@ Chrome も Edge もないときは、`npx playwright-core install chromium` で 
 | もの | ないとき |
 |---|---|
 | 書体 Zoho Puvi・Graphik・LINE Seed JP（手元に入れる。Graphik は macOS のフォントブックからダウンロードする。ファイルはリポジトリにも Artifact にも入れない） | Puvi がなければ Graphik、Graphik もなければ Web から Inter を読む。LINE Seed JP がなければ Web から読む。ネットにつながっていなければヒラギノなどで表示される |
-| LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm のキャッシュに入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、今までの描き方（Mermaid・aws.mjs）で描く |
+| LikeC4 1.61.1（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version` で npm のキャッシュに入る。約 190MB。Node.js 22.23.3 以上を求めるが、22.22.2 でも動いた） | 構成図は、Mermaid か aws.mjs で描く |
 | スキル writing | natural-japanese で書き、yomiyasu で推敲する |
 | スキル natural-japanese・yomiyasu | 本文は Claude がそのまま書き、推敲も Claude が自分で行う |
 | スキル adhd | 構成の案は Claude が 2〜3個出す |

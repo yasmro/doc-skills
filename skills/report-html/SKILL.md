@@ -60,7 +60,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 
 ### 2. 本文を書く（writing）
 
-本文は、HTML にする前に **Markdown（.md）で書く**。作業用のフォルダ（`/tmp/report-html-work/<資料の名前>/`）に置く。開発の文書なら、作業用のフォルダではなく、`dev-docs.md` の場所に置く。
+本文は、HTML にする前に **Markdown（.md）で書く**。作業用のフォルダ（スクラッチパッドがあればその中の `<資料の名前>/`、なければ `/tmp/report-html-work/<資料の名前>/`）に置く。開発の文書なら、作業用のフォルダではなく、`dev-docs.md` の場所に置く。
 
 - `/writing` の手順で書く。natural-japanese で書き、yomiyasu で1回だけ推敲するところまでが、writing の手順に入っている。推敲の前と後で、意味が変わっていないかを確かめるところまで含む。natural-japanese をフルにするのは社外向け・経営向けのときだけで、長い文書では 15〜20分かかるので、始める前に伝える。
 - 見出しは、何についての節かがわかる名詞句にし、「1.」「1.1」「1.1.1」の番号を付ける。4段目は「(a)」にする（writing の「6. 見出し」）。結論は見出しにせず、次の要点に書く。
@@ -80,7 +80,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 - やり取りを順番に 1手ずつ見せたい（今と目指す形の比べなど）→ LikeC4 のモデルがあれば、動的ビュー（`variant sequence`。`scripts/likec4.mjs`。`diagrams/likec4.md` の「やり取りを LikeC4 で描く」）。モデルがなければ、やり取りの図（`scripts/seq.mjs`。書き方は Mermaid の sequenceDiagram）
 - 「どこが問題か」を強調する説明の図 → 手描きの SVG
 - AWS の上の構成（どのサービスがどうつながるか、アカウント・VPC の境目）→ AWS の構成図（`scripts/aws.mjs`。配置を JSON で書く）
-- システムの構成（使う人・外のシステム・中のコンポーネントと、そのつながり）→ 今までの描き方（Mermaid・aws.mjs）か LikeC4（`scripts/likec4.mjs`。モデルを `.c4` で書く）。利用者がどちらとも言っていなければ、`svg-guidelines.md` の「構成図の描き方を選ぶ」の表で違いを示し、どちらで描くかを聞く
+- システムの構成（使う人・外のシステム・中のコンポーネントと、そのつながり）→ Mermaid・aws.mjs か LikeC4（`scripts/likec4.mjs`。モデルを `.c4` で書く）。利用者がどちらとも言っていなければ、`svg-guidelines.md` の「構成図の描き方を選ぶ」の表で違いを示し、どちらで描くかを聞く
 - 問いに「はい」「いいえ」で答えると行き先が決まる判断 → 判断の流れの図（`scripts/flow.mjs`。ノードと線を JSON で書く）
 - いつ何が起きるか（待ち時間・障害の経過・予定）→ 時間の流れの図（`scripts/timeline.mjs`。行と出来事を JSON で書く）
 - 業務で扱うものの関係（名前・属性・多重度・継承・集約。まとまりの枠・未決の印が要るもの）→ クラス図（`scripts/classes.mjs`。クラスと関係を JSON で書く）。名前・属性・線だけでよいなら Mermaid の classDiagram
@@ -215,7 +215,7 @@ node scripts/check.mjs <出力した HTML>
 ### LikeC4
 
 - 気づき方: likec4.mjs が「LikeC4（likec4@1.61.1）が入っていない」と出して終了コード 3 で終わる。
-- どうするか: 出てきたコマンド（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version`。約 190MB）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ、構成図を今までの描き方（Mermaid・aws.mjs）で描き、そのことを報告に書く。
+- どうするか: 出てきたコマンド（`npm exec --yes --package=likec4@1.61.1 -- likec4 --version`。約 190MB）を実行してよいか利用者に聞き、よければ実行してやり直す。入れられなければ、構成図を Mermaid か aws.mjs で描き、そのことを報告に書く。
 
 ### Chrome（または Edge）
 
