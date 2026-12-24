@@ -9,7 +9,7 @@
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形と、1つの資料の中で日本語と英語を切り替える形も選べる。AWS の構成図（AWS 公式のアイコン）・判断の流れの図・時間の流れの図・グラフも、JSON から描ける。システムの構成図は、Mermaid のほかに LikeC4 のモデルからも描ける | 使える |
 | [writing](skills/writing/SKILL.md) | 文章の書き方（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く。決まりの一部は、日本語のスキル nihongo（技術文書の型）、公用文作成の考え方（文化審議会建議。文の書き方と用語。例の一覧は `skills/writing/koyobun.md`）、freee Developers Hub の記事（製品マニュアルの書き方）、日本語のスキル humanizer-ja（飾りの言い回し）、英語のスキル documentation-guidelines（会話の跡を残さない決まり）から取り入れている（出典は `skills/writing/SOURCES.md`） | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83型の索引、グラフ、想定質問と補足資料も扱う | 使える |
-| [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。いまはソフトウェアの文書だけを扱う | 使える |
+| [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。現時点ではソフトウェアの文書だけを扱う | 使える |
 | [term-feedback](skills/term-feedback/SKILL.md) | 用語の使い方を指摘されたときに、writing の用語の表と `.yomiyasu-words/` の一覧に語を足し、指摘された文を直して、推敲の PR を作る。ほかの箇所は、全体的に直すよう言われたときだけ直す | 使える |
 
 形は場面に合わせて3つから選ぶ。形の決まっていない依頼（「まとめて」「資料にして」）では、writing が最初に形を選び、HTML なら report-html か slide-html に引き継ぐ。
@@ -196,7 +196,7 @@ glass・rim と並べて、灰色の一色の背景から、カードを影だ�
 
 ## 言語
 
-資料は日本語で書く。report-html は 1つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の `bilingual.md`）。英語の文の書き方は、いまはそのファイルの短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
+資料は日本語で書く。report-html は 1つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の `bilingual.md`）。英語の文の書き方は、現時点ではそのファイルの短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。
 
 ## フォルダの形
 
@@ -205,7 +205,7 @@ doc-skills/
 ├── shared/              … スキルどうしで共通のもの。直すのはここ
 │   ├── css/
 │   │   ├── tokens.css   … 色・背景・余白（言語に依らない）
-│   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。いまは report-html だけ）
+│   │   ├── tokens-dark.css … ダークモードの色（tokens.css の色を暗い配色の値で置き換える。現時点では report-html だけ）
 │   │   └── fonts-ja.css … 日本語の資料の書体と字形の機能
 │   ├── scripts/         … mermaid.mjs（図を描く）・seq.mjs（やり取りを 1 手ずつ見せる図）・aws.mjs と aws-icons.mjs（AWS の構成図）・flow.mjs（判断の流れの図）・timeline.mjs（時間の流れの図）・classes.mjs・swimlane.mjs・states.mjs（業務の図 3 種。クラス図・スイムレーン・状態遷移図）・graph.mjs（report-html のグラフ）・chart.mjs（グラフを描く本体。slide-html と report-html で使う）・icons.mjs と icons-data.mjs（補足のラベル・段組み・図のノードに置くアイコン）・diagram.mjs（JSON から描く図の共通のモジュール）・code-colors.mjs（コードに色を付ける）・check.mjs（画像にして確かめる）・to-artifact.mjs（Artifact 用に作り替える）・palette.mjs と apply-colors.mjs と make-palette.mjs（カラーパレット）・grain.mjs と apply-grain.mjs（グレイングラデーション）・bg-contrast.mjs（画像の上の文字のコントラスト比）・theme-lib.mjs（色の計算）
 │   └── reference/       … デジタル庁のデザイントークンの全体とライセンス
