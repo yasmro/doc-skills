@@ -11,6 +11,7 @@
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83型の索引、グラフ、想定質問と補足資料も扱う | 使える |
 | [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。現時点ではソフトウェアの文書だけを扱う | 使える |
 | [term-feedback](skills/term-feedback/SKILL.md) | 用語の使い方を指摘されたときに、writing の用語の表と `.yomiyasu-words/` の一覧に語を足し、指摘された文を直して、推敲の PR を作る。ほかの箇所は、全体的に直すよう言われたときだけ直す | 使える |
+| [issue-plan](skills/issue-plan/SKILL.md) | 複数の PR や Issue にまたがる作業を始める前に、Goal・進め方・Issue の分解を決める。親 Issue 1件と子 Issue 複数の案を作り、子 Issue ごとに前提と完了の状態を書く。前提と完了の状態のつながりを点検し、依存の図と一覧の表で見せる。承認のあとに、GitHub に Issue を作る | 使える |
 
 形は場面に合わせて3つから選ぶ。形の決まっていない依頼（「まとめて」「資料にして」）では、writing が最初に形を選び、HTML なら report-html か slide-html に引き継ぐ。
 
@@ -33,6 +34,7 @@
 | チャットの返事、コミットメッセージ、コードのコメント、README を数行だけ直すとき | スキルは使わない |
 | Markdown の文書（PR の説明文、README、ADR、障害報告、手順書） | writing |
 | 要求仕様書・設計書を書く、レビューする | design-doc で章構成と書く順を決め、本文は writing で書く |
+| 複数の PR や Issue にまたがる作業の、Goal・進め方・Issue の分解 | issue-plan。Issue の本文は writing の決まりで書く |
 | 1人で読む資料 | writing で形を選び、report-html で HTML にする |
 | 発表のスライド | writing で形を選び、slide-html で HTML にする。文はスライド用に短くする |
 | 受け取った文書を直すだけ | writing。手順 3 を飛ばし、受け取った文書をそのまま yomiyasu で推敲する。「誤字だけ」「校正して」なら、表記・記号・誤字だけを直し、yomiyasu はかけない。どちらも直した所の一覧（直す前・直したあと・理由）を付ける |
@@ -213,6 +215,7 @@ doc-skills/
 │   ├── report-html/     … 1 フォルダで完結したスキル（shared/ の写しを含む）
 │   ├── slide-html/      … 同じく 1 フォルダで完結したスキル
 │   ├── design-doc/      … 文章だけのスキル（shared/ は使わない）
+│   ├── issue-plan/      … Goal・進め方・Issue の分解を決める。案の点検と Issue の作成は scripts/plan.mjs（Node.js だけで動く。Issue を作るときは gh が要る）
 │   ├── term-feedback/   … 用語の指摘を、writing の決まりに反映する PR を作る。語の置き換えは scripts/replace.mjs（Node.js だけで動く）
 │   └── writing/         … 文章だけのスキル。表記は scripts/lint.mjs（Node.js だけで動く）で調べ、hooks/lint-on-write.mjs でフックからも動かせる
 ├── evals/
@@ -236,6 +239,7 @@ ln -s ~/src/doc-skills/skills/slide-html ~/.claude/skills/slide-html
 ln -s ~/src/doc-skills/skills/writing ~/.claude/skills/writing
 ln -s ~/src/doc-skills/skills/design-doc ~/.claude/skills/design-doc
 ln -s ~/src/doc-skills/skills/term-feedback ~/.claude/skills/term-feedback
+ln -s ~/src/doc-skills/skills/issue-plan ~/.claude/skills/issue-plan
 cd ~/src/doc-skills/skills/report-html && npm install
 cd ~/src/doc-skills/skills/slide-html && npm install
 ```
@@ -314,6 +318,15 @@ python3 scripts/trigger-check.py --model claude-opus-5-5
 
 - w3（README の書き直し）: 1回だけ、ファイルを読み続けて、スキルを呼ぶ前に終わった。以前は、仮の README に docker compose の話がなく、どこを直すかを聞き返していた。fixtures に `compose.yaml` と `Dockerfile` を足してからは、外れは3回中1回以下になっている
 - s5（グラフ入りの配る資料）: 3回中2回、Claude の Artifact の道具（`list_artifacts`）に流れた。Artifact の道具はスライドを頼まれると先に自分の型を案内するためである
+
+issue-plan を足したとき（2026-12-25）は、issue-plan の依頼文（i1〜i6）と、近い依頼文（d1〜d6・w10・n13・n14）の 15件だけを、Fable 5.2 で3回ずつ流した。結果は次のとおりで、外れた依頼文はなかった。ほかの依頼文は流していない。
+
+| 期待するスキル | 呼ばれた回数 |
+|---|---|
+| issue-plan | 18回中18回 |
+| design-doc | 18回中18回 |
+| writing | 3回中3回 |
+| どれも呼ばれないはず | 6回中6回 |
 
 ### 結果の読み方
 

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: vague-one-line-request
+expected_outcome: |
+  Goal（現在の状態・目的・完了の状態・対象外・制約）と進め方、親 Issue 1件と子 Issue 複数の案が、1つの Markdown のファイルにまとまっている。
+  依頼から決まらないこと（1回で登録できる件数の上限、誤りのあるレコードがあるときの扱いなど）を、利用者への問いとして挙げている。
+  現在の状態は、リポジトリのコードを読んで確かめた事実で書いている。
+  子 Issue には前提と完了の状態があり、依存の図と一覧の表で全体が読める。GitHub に Issue は作っていない。
+context:
+  scaffold_script: place-files.sh
