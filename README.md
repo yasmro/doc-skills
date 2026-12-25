@@ -94,6 +94,14 @@ doc-skills の紹介資料（日英）は `docs/intro/index.html` にある。re
 - 直したら、`skills/report-html/` で `node scripts/check.mjs ../../docs/intro/index.html --max-chars 0` を実行し、画像を見て確かめる（紹介資料は使い方を調べるための資料なので、本文の字数の目安を当てない）
 - Artifact で共有するときは、同じフォルダで `node scripts/to-artifact.mjs ../../docs/intro/index.html` を実行し、できた `docs/intro/index.artifact.html` を公開する（MCP のツールで公開するときは、`--full` を付けて実行する）。このファイルはコミットしない（`.gitignore` に入れてある）
 
+## issue-plan の参考資料
+
+issue-plan の使い方と、GitHub にできる Issue の例をまとめた参考資料は `docs/issue-plan/index.html` にある。report-html で作った HTML で、このファイルが元のファイルである。Markdown の原稿は置いていない。
+
+- 例は、このリポジトリに作ったテスト用の Issue #147〜#153 である。7件とも、確かめたあとに閉じた
+- 図1（頼んでから Issue ができるまでの流れ）の元のファイルは `docs/issue-plan/flow.json` である。`skills/report-html/` で `node scripts/swimlane.mjs` を実行して描いた
+- 直したら、`skills/report-html/` で `node scripts/check.mjs ../../docs/issue-plan/index.html --max-chars 0` を実行し、画像を見て確かめる
+
 ## Claude の Artifact で共有する
 
 report-html と slide-html で作った HTML は、Claude の Artifact（claude.ai の上に置く Web ページ）にして、リンクで共有できる。Artifact には外から読み込めるものなどに決まりがあるので、`scripts/to-artifact.mjs` で作り替えてから公開する。手順は各スキルの `artifact.md` にある。
