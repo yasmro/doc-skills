@@ -202,7 +202,8 @@
   .kpi-value { font-size: 40px; font-weight: 300; letter-spacing: -0.03em; }
   .kpi-value small { color: var(--gray-700); font-weight: 400; }
   .kpi.is-key :is(.kpi-value, .kpi-value small) { color: var(--on-current); }
-  .kpi.is-key :is(.kpi-label, .kpi-compare) { color: var(--on-current-sub); }
+  .kpi.is-key :is(.kpi-label, .kpi-compare, .card-label, .card-meta) { color: var(--on-current-sub); }
+  .kpi.is-key .card-label::before { background: var(--on-current); }
   .kpi.is-key .kpi-delta { background: color-mix(in oklab, var(--on-current) 16%, transparent); color: var(--on-current); }
 
   /* メーター。帯は白いカードの上の目盛りにし、印は紺にする */

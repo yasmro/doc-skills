@@ -12,7 +12,7 @@
 - 印刷すると 1枚 1 ページの PDF になる
 - 配る資料（事前に配る・オンラインで各自が読む）は、文字を小さくした「配る資料の大きさ」で作れる。それでも、どの文字も 28px（14pt）より小さくしない
 - 構成はピラミッドで組み、ストーリーボード（1枚ずつの見出し・型・数値の表）にして見せてから作る（`structure.md`）。判断してもらう資料には、想定質問への答えを補足資料として付ける（`appendix.md`）
-- 1枚の中身の組み立て方（型）を、ワイヤーフレームの 83 型から目的で選べる（`types.md`）。見本は `examples/types-handout.html`（数字とメーターは `examples/types-dashboard.html`）。数式（LaTeX）は `scripts/math.mjs` で SVG にする（見本は `examples/types-math.html`）
+- 1枚の中身の組み立て方（型）を、ワイヤーフレームの 83 型から目的で選べる（`types.md`）。見本は `examples/types-handout.html`（数字とメーターは `examples/types-dashboard.html`、カードは `examples/types-cards.html`）。数式（LaTeX）は `scripts/math.mjs` で SVG にする（見本は `examples/types-math.html`）
 - グラフ（縦棒・横棒・折れ線・積み上げ・ウォーターフォール・散布図）と、関係や流れの図（関係図・循環・ベン図・同心円・スイムレーン・ガント・ビジネスモデル）は、スライドに書いたデータから、テーマの色の SVG で描く（`scripts/chart.mjs`）。強調する項目だけをキーカラーにし、凡例を使わず名前を直接書く
 - 段組みの段・流れの手順の見出しの上と、関係図・循環・ビジネスモデルのノードには、アイコン（Material Symbols）を置ける（`scripts/icons.mjs`）。色は隣の文字と同じになる。使えるアイコンは `examples/icons.html` で見られる
 - 最後に、全部のスライドを画像にして、崩れとグランドルールに反する所（小さい文字・テーマにない色・足りないコントラスト比・AI が作りがちな形など）を確かめる（`scripts/check-slides.mjs`）
@@ -69,11 +69,11 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `diagrams.md` | 図のコンポーネント（chart.mjs で描く関係や流れの図、ヒートマップ、CSS で組む図）の書き方 |
 | `appendix.md` | 想定質問と補足資料（Appendix）の作り方 |
 | `themes.md` | テーマの作り方・キーカラーだけを替える・グレイングラデーションを入れる・テーマの変数。テーマを作るときなどに Claude が読む |
-| `addons.md` | 追加機能 `magic-move` と `controls` の書き方と入れ方。追加機能を入れると決めたときに Claude が読む |
+| `addons.md` | 追加機能 `magic-move`・`controls`・`count-up` の書き方と入れ方。追加機能を入れると決めたときに Claude が読む |
 | `icons.md` | アイコンの置き方・使える名前・決まり。アイコンを置くときに Claude が読む |
 | `presenting.md` | 発表のときの操作（キーの一覧・URL の `#`・印刷）。利用者に伝えるときに Claude が読む |
 | `artifact.md` | Claude の Artifact にして共有する手順と決まり。頼まれたときに Claude が読む |
-| `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`・`glass`・`rim`・`neu`） |
+| `themes/` | テーマ（`dads`・`dads-gen`・`dads-gen-puvi`・`navy-gold`・`soft-shadow`・`glass`・`rim`・`neu`・`minimal`） |
 | `examples/` | テーマごとの見本（テーマを選ぶときに、利用者に見せる）、カラーパレットごとの見本（`colors-` で始まるもの。テーマは dads）、手本（`exemplar-` で始まるもの）。`icons.html` は、使えるアイコンを名前付きで並べた一覧。`npm run build` で作り直す |
 | `exemplars/` | 手本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、`examples/exemplar-<名前>.html` を作る |
 | `types/` | 型の見本のスライド（スライドだけを書いたもの）。`npm run build` が template.html で包み、テーマを入れ、グラフを描いて `examples/types-<名前>.html` を作る |
@@ -92,7 +92,7 @@ Claude Code に「このメモを slide-html でスライドにして」のよ�
 | `scripts/liquid.mjs` | 用意した 14組のリキッドグラデーションと、キーカラーから作る計算。apply-liquid.mjs が使う。直接は実行しない（リポジトリの `shared/` の写し） |
 | `scripts/bg-contrast.mjs` | 背景が画像やグラデーションの所で、文字を消して写した画像から、文字の後ろの明るさを測る。check-slides.mjs が使う（リポジトリの `shared/` の写し） |
 | `palettes/` | make-palette.mjs で作ったカラーパレット。作るまではない |
-| `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）と `controls/`（画面の下に操作パネルを出す）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
+| `addons/` | 追加機能（入れたいときだけ足す）。`magic-move/`（コードの書き換わりを動かして見せる）・`controls/`（画面の下に操作パネルを出す）・`count-up/`（数字を数え上げ、線と棒を左から描く）に、それぞれ組み立てのスクリプト・スライドの中で動く部分・見本のスライド |
 | `scripts/check-slides.mjs` | スライドを 1枚ずつ画像にし、はみ出し・文字の大きさ・AI が作りがちな形・グラフの描き直し忘れ・〈…〉・コードのコピーのボタン・操作・PDF を調べる |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/code-colors.mjs` | スライドの中のコード（`<code class="language-…">`）に、言語の文法どおりの色を付ける（`shared/` の写し） |

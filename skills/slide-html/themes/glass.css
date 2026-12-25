@@ -106,6 +106,7 @@ pre.code,
 .org-node,
 .layers > li,
 .stack > li,
+.card,
 .note {
   border: 2px solid var(--glass-line);
   background: var(--glass-panel);
@@ -163,7 +164,8 @@ table.data thead th { padding-top: 28px; }
 .kpi-label { font-weight: 400; }
 .kpis:not(.is-stack) > .kpi.is-key { border-color: var(--current); background: var(--current); color: var(--on-current); }
 .kpis:not(.is-stack) > .kpi.is-key :is(.kpi-value, .kpi-value small) { color: var(--on-current); }
-.kpis:not(.is-stack) > .kpi.is-key :is(.kpi-label, .kpi-compare) { color: var(--on-current-sub); }
+.kpis:not(.is-stack) > .kpi.is-key :is(.kpi-label, .kpi-compare, .card-label, .card-meta) { color: var(--on-current-sub); }
+.kpis:not(.is-stack) > .kpi.is-key .card-label::before { background: var(--on-current); }
 .kpis:not(.is-stack) > .kpi.is-key .kpi-delta { background: oklch(100% 0 0 / 0.16); color: var(--on-current); }
 
 /* メーター。帯はくぼませ、印は紺にする */

@@ -84,7 +84,7 @@ Claude Code に「この調査メモを report-html で資料にして」のよ�
    - 標準と違う書体は、`fonts/<名前>.css` を直す。書体の CSS を読む URL を足したりバージョンを上げたりしたら、`shared/scripts/to-artifact.mjs` の `KNOWN_STYLES` にも sha256 を足す。
 2. リポジトリの直下で `npm run build` を実行し、shared/ の写しと見本（`examples/*.html`）を作り直す。`fonts/` の書体ごとに `examples/elements-<書体>.html`、`looks/` の見た目ごとに `examples/elements-<見た目>.html`、`blue` を除くカラーパレットごとに `examples/elements-colors-<カラーパレット>.html` もできる
 3. `node scripts/check.mjs template.html` と `node scripts/check.mjs examples/elements.html` を実行し、出てきた画像を見る。日英の切り替えにかかわる所を直したら `examples/bilingual.html` も見る。`aws.mjs`・`flow.mjs`・`timeline.mjs`・`graph.mjs`・`chart.mjs`・`diagram.mjs`・`likec4.mjs` を直したら、見本の図（`examples/*.json` と `examples/likec4-reserve/`）を描き直して本文に貼り直す。`classes.mjs`・`swimlane.mjs`・`states.mjs` を直したら、`node scripts/build-examples.mjs` で `examples/business-sample.html` を作り直し、`node scripts/check.mjs examples/business-sample.html` を実行して、ライトとダークの画像を全部見る（本文の中のコメントに、描いたコマンドを書いてある）。書体にかかわる所を直したら `examples/elements-gen.html` も、目次とページの切り替えにかかわる所を直したら `examples/pages.html` も見る
-4. 新しいコンポーネントを足したら、`examples/elements.body.html` に使う例を足し、`components.md` の「コンポーネントの使い分け」にも書く
+4. 新しいコンポーネントを足したら、`examples/elements.body.html` に使う例を足し、`components.md` の「コンポーネントの使い分け」にも書く。要素の見本は、本文の字数の目安（2,500字）の近くまで書いてあるので、例を足すと目安を超えるときは、別の見本に書く（カードと、その中に置くコンポーネントは `examples/cards-sample.body.html`）
 5. コミットする。区切りのよいところでタグを付ける
 
 補足と注意のラベルなどに使うアイコン（Material Symbols）を足すとき・新しいバージョンに替えるとき:
@@ -112,7 +112,7 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `template.html` | 見本のページ。CSS とコンポーネントとスクリプトが入っている。資料はこれをコピーして作る |
 | `fonts/` | 標準と違う書体（`gen.css`: Gen Interface JP、`gen-puvi.css`: Zoho Puvi・Graphik と Gen Interface JP） |
 | `scripts/apply-fonts.mjs` | 資料の書体を、`fonts/` の書体に差し替える |
-| `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード。`rim.css`: glass に光る縁を重ねる。`neu.css`: 灰色の一色の背景に、影だけで凸凹を表す） |
+| `looks/` | 標準と違う見た目（`glass.css`: 淡い青灰の背景に、すりガラスのカード。`rim.css`: glass に光る縁を重ねる。`neu.css`: 灰色の一色の背景に、影だけで凸凹を表す。`minimal.css`: 温かみのある灰色の一色の背景に、角を大きく丸めた明るいカード） |
 | `scripts/apply-look.mjs` | 資料の見た目を、`looks/` の見た目に差し替える |
 | `scripts/apply-colors.mjs` | 資料のキーカラーを、カラーパレット（デジタル庁のダッシュボードのガイドブックの 7 系統・マゼンタ・ゴールド・紫と、make-palette.mjs で作ったもの）に差し替える（`shared/` の写し） |
 | `scripts/make-palette.mjs` | 好きな 1色からカラーパレットを作り、コントラスト比を確かめる（`shared/` の写し） |
@@ -151,7 +151,7 @@ AWS のアイコンを足すとき・新しいバージョンのアイコンに�
 | `scripts/check.mjs` | ページを画像にし、はみ出し・図の文字どうしの重なり・書体・拡大表示・コードのコピーのボタン・見出しの id・コードの色の付け忘れと付け直し忘れ・目次の決まりと、読んでいる見出しの強調・決まった値で色を書いた図・文字と背景のコントラスト・日英の書き方・アイコンの入れ忘れと置き場所・埋め込んだときの表示・本文の字数（目安は 2,500字）を調べ、ダークモードでも写す。ページに分けた資料では、ページの切り替えも試し、ページごとに写す（`shared/` の写し） |
 | `scripts/to-artifact.mjs` | Claude の Artifact で公開できる形に作り替え、Artifact の中と同じ決まりで開いて確かめる（`shared/` の写し） |
 | `scripts/build-examples.mjs` | `examples/*.body.html` を template.html の CSS とスクリプトで包み、見本を作る。`fonts/` の書体ごとの見本（`elements-gen.html` など）と、`looks/` の見た目ごとの見本（`elements-glass.html` など）と、カラーパレットごとの見本（`elements-colors-green.html` など。`blue` は標準と同じなので作らない）も作る |
-| `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料、`structure` は構成図の 2つの描き方（Mermaid と LikeC4）。`icons.html` は使えるアイコンの一覧。図の元（`.mmd`、AWS の構成図の `.json`、LikeC4 のモデル `likec4-reserve/`）もある |
+| `examples/` | 見本のページ（本文と、組み立てたもの）。`elements` は全部の要素、`pages` はページに分けた資料、`bilingual` は日英を切り替える資料、`structure` は構成図の 2つの描き方（Mermaid と LikeC4）。`cards-sample` はカード・丸の行列・進み具合の線・内訳の横棒と凡例（見た目ごとの組だけを作る）。`icons.html` は使えるアイコンの一覧。図の元（`.mmd`、AWS の構成図の `.json`、LikeC4 のモデル `likec4-reserve/`）もある |
 | `reference/` | デジタル庁のデザイントークンの全体と、そのライセンス（`shared/` の写し） |
 
 ## 使っているもの

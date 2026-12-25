@@ -1,0 +1,113 @@
+<!-- title: 型の見本（カード） -->
+<!-- theme: minimal -->
+<!--
+  型の見本。カード（.cards）と、カードの見出し・丸の行列・進み具合の線・内訳の横棒と凡例を、テーマ minimal で作ったもの。映す大きさ（配る資料の大きさではない）。
+  ここにはスライドだけを書く。npm run build が template.html で包み、テーマ minimal を入れて
+  examples/types-cards.html を作る。どのスライドも、同じ話（社内ポータルの表示を速くする直しの週報）で作った。
+  数値は見本のための仮の値。増減・差・合計は、数値どうしで合うように決めてある。
+  各スライドの .kicker は章の名前、話す人のメモは使ったコンポーネント。
+-->
+
+<!-- ============ 表紙 ============ -->
+<section class="slide slide-cover">
+  <span class="kicker">社内ポータルの改善　12月第3週の報告</span>
+  <h1>3つの画面が、<br>1秒以内になった</h1>
+  <p class="cover-sub">一覧ページは、22日のリリースで直す</p>
+  <p class="cover-meta"><strong>ポータル開発チーム</strong>2026年12月19日・数値は見本のための仮の値</p>
+  <aside class="notes">表紙。テーマ minimal の表紙は、灰色の一色の背景の右に、カードを並べた絵を置く。</aside>
+</section>
+
+<!-- ============ 数字（カードの見出し） ============ -->
+<section class="slide">
+  <span class="kicker">今週の結果</span>
+  <h2>検索と設定は 1 秒以内。一覧だけが、まだ 2.9 秒かかる</h2>
+  <div class="body is-center">
+    <div class="kpis">
+      <div class="kpi is-key"><div class="card-head"><span class="card-label">一覧ページ</span><span class="card-meta">p50</span></div><span class="kpi-value">2<small class="kpi-decimal">.9</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">△ 1.9秒</span>先週は 4.8 秒</span></div>
+      <div class="kpi"><div class="card-head"><span class="card-label">検索ページ</span><span class="card-meta">p50</span></div><span class="kpi-value">0<small class="kpi-decimal">.9</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">△ 2.5秒</span>先週は 3.4 秒</span></div>
+      <div class="kpi"><div class="card-head"><span class="card-label">設定ページ</span><span class="card-meta">p50</span></div><span class="kpi-value">0<small class="kpi-decimal">.8</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">△ 2.3秒</span>先週は 3.1 秒</span></div>
+    </div>
+  </div>
+  <p class="source">表示までの時間の中央値（p50）。目標は 1 秒。数値は見本のための仮の値</p>
+  <aside class="notes">数字（.kpis）。名前の代わりに、カードの見出し（.card-head）を置いた。左に点と名前（.card-label）、右に等幅の短い補足（.card-meta）。テーマ minimal では、強める数字（.is-key）は黒いカードになる。</aside>
+</section>
+
+<!-- ============ カード（内訳の横棒と凡例） ============ -->
+<section class="slide">
+  <span class="kicker">今週の結果</span>
+  <h2>問い合わせ 61 回のうち、37 回を一覧ページが出している</h2>
+  <div class="cards" style="--n: 2">
+    <div class="card">
+      <div class="card-head"><span class="card-label">1 回の表示の問い合わせ</span><span class="card-meta">単位: 回</span></div>
+      <span class="kpi-value">61<small>回</small></span>
+      <span class="kpi-compare">目標は、4 画面の合計で 12 回</span>
+      <ul class="breakdown">
+        <li class="is-key" style="--value: 37"><span class="breakdown-name">一覧</span><span class="breakdown-value">37</span></li>
+        <li style="--value: 12"><span class="breakdown-name">検索</span><span class="breakdown-value">12</span></li>
+        <li style="--value: 9"><span class="breakdown-name">設定</span><span class="breakdown-value">9</span></li>
+        <li style="--value: 3"><span class="breakdown-name">詳細</span><span class="breakdown-value">3</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-label">キャッシュから返した割合</span><span class="card-meta">12/19</span></div>
+      <span class="kpi-value">82<small>%</small></span>
+      <span class="kpi-compare">先週は 41%</span>
+      <span class="card-note">部署の一覧を、1 時間ごとに作り直すようにした。</span>
+    </div>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">カード（.cards ＞ .card）と、内訳の横棒と凡例（ul.breakdown）。区分の幅は li の --value で決まる。強める区分だけを .is-key（キーカラー）にし、ほかは黒から淡い灰色の順に塗る。カードの数字にも、比べる相手（.kpi-compare）を書く。</aside>
+</section>
+
+<!-- ============ 進み具合の線 ============ -->
+<section class="slide">
+  <span class="kicker">直しの進み具合</span>
+  <h2>一覧ページの直しは、4 工程のうち検証まで進んだ</h2>
+  <div class="cards" style="--n: 1">
+    <div class="card">
+      <div class="card-head"><span class="card-label">一覧ページの直し</span><span class="card-meta">12/19 時点</span></div>
+      <ol class="progress">
+        <li class="is-done">原因の特定</li>
+        <li class="is-done">修正</li>
+        <li aria-current="step">検証</li>
+        <li>リリース</li>
+      </ol>
+      <span class="card-note">検証は、本番と同じ件数のデータで 12月19日に始めた。リリースは 22日の予定。</span>
+    </div>
+  </div>
+  <aside class="notes">進み具合の線（ol.progress）。済んだ所は .is-done、今いる所は aria-current="step"。手順そのものを説明するときは、流れ（.flow）を使う。</aside>
+</section>
+
+<!-- ============ 丸の行列 ============ -->
+<section class="slide">
+  <span class="kicker">直しの進み具合</span>
+  <h2>木曜には、一覧ページのほかの 3 画面が 1 秒以内になった</h2>
+  <div class="cards" style="--n: 1">
+    <div class="card">
+      <div class="card-head"><span class="card-label">画面ごとの計測</span><span class="card-meta">12/15〜12/19</span></div>
+      <span class="card-note">濃い丸は、その日の表示が目標の 1 秒以内だった日。金曜は、これから測る。</span>
+      <table class="dots">
+        <thead><tr><td></td><th scope="col">月</th><th scope="col">火</th><th scope="col">水</th><th scope="col">木</th><th scope="col" class="is-key">金</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">一覧ページ</th><td aria-label="1 秒をこえた"></td><td aria-label="1 秒をこえた"></td><td aria-label="1 秒をこえた"></td><td aria-label="1 秒をこえた"></td><td class="is-next" aria-label="これから測る"></td></tr>
+          <tr><th scope="row">検索ページ</th><td aria-label="1 秒をこえた"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-next" aria-label="これから測る"></td></tr>
+          <tr><th scope="row">設定ページ</th><td aria-label="1 秒をこえた"></td><td aria-label="1 秒をこえた"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-next" aria-label="これから測る"></td></tr>
+          <tr><th scope="row">詳細ページ</th><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-next" aria-label="これから測る"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">丸の行列（table.dots）。td は空にし、意味を aria-label に書く。濃い丸（.is-on）・淡い丸（クラスなし）・キーカラーの輪（.is-next）。丸の意味は、カードの補足（.card-note）か図表の題に書く。</aside>
+</section>
+
+<!-- ============ 終わり ============ -->
+<section class="slide slide-closing">
+  <span class="kicker">まとめ</span>
+  <h2>3 画面は 1 秒以内。一覧ページは、<br>22日のリリースで直す</h2>
+  <div class="next">
+    <span class="kicker">次にしてほしいこと</span>
+    12月22日のリリースを、20日までに認めてほしい
+  </div>
+  <aside class="notes">終わり（.slide-closing）。テーマ minimal では、次にしてほしいこと（.next）を黒いカードにする。</aside>
+</section>

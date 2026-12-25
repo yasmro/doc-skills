@@ -1,0 +1,23 @@
+/* 追加機能 count-up の見た目。runtime.js が、動かす所に .is-counting を付ける。
+   進み具合の線・内訳の横棒・メーターの塗りを、左から 1回だけ伸ばして止める。
+   動きを減らす設定・一覧・印刷・PDF では動かさない（はじめから伸びきった形で出る） */
+@media screen and (prefers-reduced-motion: no-preference) {
+  body:not(.is-overview) ol.progress.is-counting > li:is(.is-done, [aria-current])::after {
+    transform-origin: left center;
+    animation: count-up-grow 0.45s cubic-bezier(0.3, 0.6, 0.2, 1) calc(0.25s + (var(--count-up-i, 1) - 1) * 0.3s) backwards;
+  }
+  body:not(.is-overview) ol.progress.is-counting > li:is(.is-done, [aria-current]):not(:first-child)::before {
+    animation: count-up-dot 0.25s ease-out calc(0.6s + (var(--count-up-i, 1) - 1) * 0.3s) backwards;
+  }
+  body:not(.is-overview) ul.breakdown.is-counting > li::before {
+    transform-origin: left center;
+    animation: count-up-grow 0.6s cubic-bezier(0.3, 0.6, 0.2, 1) calc(0.25s + var(--count-up-i, 0) * 0.12s) backwards;
+  }
+  body:not(.is-overview) ul.meters.is-counting .meter-bar::before {
+    animation: count-up-fill 0.9s cubic-bezier(0.3, 0.6, 0.2, 1) calc(0.25s + var(--count-up-i, 0) * 0.12s) backwards;
+  }
+}
+@keyframes count-up-grow { from { transform: scaleX(0); } }
+@keyframes count-up-fill { from { width: 0; } }
+/* 済んだ所の丸は、線が届くまで、これからの丸と同じ輪にしておく */
+@keyframes count-up-dot { from { background: var(--paper); box-shadow: inset 0 0 0 4px var(--rule-strong); } }

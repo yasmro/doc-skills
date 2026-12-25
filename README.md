@@ -196,6 +196,22 @@ glass・rim と並べて、灰色の一色の背景から、カードを影だ�
 - report-html の暗い配色は、glass のまま（凸の影は明るい配色のためのもの）。report-html のカードのグラデーションは `background-image` に重ね、`background-color` には、いちばん暗い色を単色で置く（check.mjs が検査できるように）
 - 見本は slide-html の `examples/neu.html`、report-html の `examples/<見本>-neu.html`
 
+### 線と色を減らしたカードの見た目（minimal）
+
+glass・rim・neu と並べて、温かみのある灰色の一色の背景に、角を大きく丸めた明るいカードを並べる見た目（minimal）も選べる。作者が見本に選んだ X の投稿の動画（Sean Galt さんの「minimalistic cards」）のカードの見た目を取り入れたもの。動画の時計・地図・スイッチ・ボタンは、操作の画面のものなので取り入れていない。
+
+| スキル | 入れ方 | 替わる所 |
+|---|---|---|
+| slide-html | テーマ `minimal`（`node scripts/apply-theme.mjs <HTML> minimal`） | 背景・段組み・流れ・コード・表・数字・補足・カードの面と影、角の丸み、現在地の色、表紙の絵 |
+| report-html | 見た目 `minimal`（`node scripts/apply-look.mjs <HTML> minimal`） | 背景・目次・図・コード・補足・開閉・数字・カードの面と影、角の丸み、現在地の色。暗い配色もある |
+
+- 背景は一色（明るさ 93.8%）、カードは背景より明るい一色（明るさ 97.4%）。縁の線とグラデーションは置かず、下へ落ちる淡い影だけで浮かせる。色は黒とキーカラーの 1色だけで、現在地と強める数字は黒に近い色
+- 補足・注意・エラー・成功・情報の囲みと要点は、その色の淡い一色にする。数字は細い字で大きく出し、名前の頭にキーカラーの点を置く
+- minimal のファイルには glass との違いだけを書いた。頭のコメントの `@extends glass` を見て、apply-theme.mjs と apply-look.mjs が glass を先に入れる
+- どちらのスキルにも、動画のカードにあった 4つのコンポーネントを足した。カードの見出し（`.card-head`。左に点と名前、右に等幅の短い補足）・丸の行列（`table.dots`）・進み具合の線（`ol.progress`）・内訳の横棒と凡例（`ul.breakdown`）で、カード（`.cards` ＞ `.card`）の中に置く。どの見た目・テーマでも使える
+- 動画の動き（数字が 0 から数え上がる・線が描かれる）は、slide-html の追加機能 `count-up` にした（`node addons/count-up/build.mjs <HTML>`。約 8KB）。スライドを開くたびに 1回だけ動いて止まり、動きを減らす設定・一覧・印刷では動かない。report-html には入れていない
+- 見本は slide-html の `examples/types-cards.html`（社内ポータルの直しの週報の 6枚）・`examples/minimal.html`・`examples/addon-count-up.html`、report-html の `examples/cards-sample-minimal.html` と `examples/<見本>-minimal.html`
+
 ## 言語
 
 資料は日本語で書く。report-html は 1つの資料の中で日本語と英語を並べて書き、読み手が切り替えて読む形に対応している（report-html の `bilingual.md`）。英語の文の書き方は、現時点ではそのファイルの短い決まりだけで、writing は日本語の文書だけを扱う。英語だけの資料に向けた書体（`shared/css/fonts-en.css`）と、writing の英語の決まりは、まだない。

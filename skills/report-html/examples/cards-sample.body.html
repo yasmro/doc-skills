@@ -1,0 +1,117 @@
+<!-- カードの見本の本文。カード（.cards）と、カードの見出し・丸の行列・進み具合の線・内訳の横棒と凡例を並べる。CSS とスクリプトは scripts/build-examples.mjs が template.html から取って組み立てる。見た目を見比べるための見本なので、見た目（looks/）ごとの組だけを作る。数値は見本のための仮の値 -->
+<div class="layout">
+
+  <nav class="sidebar" aria-label="目次">
+    <p class="sidebar-title">カードの見本</p>
+    <p class="sidebar-meta">2026-12-19 時点</p>
+    <button type="button" class="width-toggle" aria-pressed="false" hidden>本文を画面の幅に広げる</button>
+    <div class="nav-group">
+      <ul class="nav-list">
+        <li><a href="#top"><span class="nav-name">要点</span><span class="nav-status">3 画面が 1 秒以内</span></a></li>
+        <li><a href="#week"><span class="nav-name">1. 今週の結果</span><span class="nav-status">数字と内訳</span></a></li>
+        <li><a href="#progress"><span class="nav-name">2. 直しの進み具合</span><span class="nav-status">工程と計測</span></a></li>
+        <li><a href="#howto"><span class="nav-name">3. HTML への書き方</span><span class="nav-status">クラスの一覧</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <section class="section" id="top" aria-labelledby="top-title">
+      <header class="title-band">
+        <h1 class="page-title" id="top-title">カードの見本: 社内ポータルの表示を速くする直しの週報</h1>
+        <ul class="meta">
+          <li><span class="meta-label">期間:</span> 2026年12月15日〜19日</li>
+          <li><span class="meta-label">数値:</span> 見本のための仮の値</li>
+        </ul>
+      </header>
+      <div class="summary">
+        <span class="summary-label"><span class="icon" data-icon="flag"></span>要点</span>
+        <ul>
+          <li>4 画面のうち 3 画面が、木曜に目標の 1 秒以内</li>
+          <li>問い合わせは 61 回で、一覧ページが 37 回</li>
+          <li>一覧ページの直しは、検証の工程</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="week" aria-labelledby="week-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="week-title">1. 今週の結果</h2>
+      <p>一覧ページの表示は、先週より 1.9 秒速くなった。目標の 1 秒には、まだ 1.9 秒届かない。</p>
+      <div class="kpis">
+        <div class="kpi is-key"><div class="card-head"><span class="card-label">一覧ページ</span><span class="card-meta">p50</span></div><span class="kpi-value">2<small class="kpi-decimal">.9</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">△ 1.9秒</span>先週の 4.8 秒から</span></div>
+        <div class="kpi"><div class="card-head"><span class="card-label">検索ページ</span><span class="card-meta">p50</span></div><span class="kpi-value">0<small class="kpi-decimal">.9</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">△ 2.5秒</span>先週の 3.4 秒から</span></div>
+        <div class="kpi"><div class="card-head"><span class="card-label">設定ページ</span><span class="card-meta">p50</span></div><span class="kpi-value">0<small class="kpi-decimal">.8</small><small>秒</small></span><span class="kpi-compare"><span class="kpi-delta">△ 2.3秒</span>先週の 3.1 秒から</span></div>
+      </div>
+      <p>1 回の表示で出す問い合わせは、4 画面の合計で 61 回ある。そのうち一覧ページが 37 回を占める。</p>
+      <div class="cards" style="--n: 2">
+        <div class="card">
+          <div class="card-head"><span class="card-label">1 回の表示の問い合わせ</span><span class="card-meta">単位: 回</span></div>
+          <span class="kpi-value">61<small>回</small></span>
+          <span class="kpi-compare">目標は、4 画面の合計で 12 回</span>
+          <ul class="breakdown">
+            <li class="is-key" style="--value: 37"><span class="breakdown-name">一覧</span><span class="breakdown-value">37</span></li>
+            <li style="--value: 12"><span class="breakdown-name">検索</span><span class="breakdown-value">12</span></li>
+            <li style="--value: 9"><span class="breakdown-name">設定</span><span class="breakdown-value">9</span></li>
+            <li style="--value: 3"><span class="breakdown-name">詳細</span><span class="breakdown-value">3</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-label">キャッシュから返した割合</span><span class="card-meta">12/19</span></div>
+          <span class="kpi-value">82<small>%</small></span>
+          <span class="kpi-compare">先週は 41%</span>
+          <span class="card-note">部署の一覧を 1 時間ごとに作り直すようにした。</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="progress" aria-labelledby="progress-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="progress-title">2. 直しの進み具合</h2>
+      <p>一覧ページの直しは、4 工程のうち 3 つ目の検証まで進んだ。リリースは 12月22日の予定。</p>
+      <div class="cards" style="--n: 2">
+        <div class="card is-wide">
+          <div class="card-head"><span class="card-label">一覧ページの直し</span><span class="card-meta">12/19 時点</span></div>
+          <ol class="progress">
+            <li class="is-done">原因の特定</li>
+            <li class="is-done">修正</li>
+            <li aria-current="step">検証</li>
+            <li>リリース</li>
+          </ol>
+        </div>
+        <div class="card is-wide">
+          <div class="card-head"><span class="card-label">画面ごとの計測</span><span class="card-meta">12/15〜12/19</span></div>
+          <span class="card-note">濃い丸は、その日の表示が目標の 1 秒以内だった日。金曜は、これから測る。</span>
+          <table class="dots">
+            <thead><tr><td></td><th scope="col">月</th><th scope="col">火</th><th scope="col">水</th><th scope="col">木</th><th scope="col" class="is-key">金</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">一覧ページ</th><td aria-label="1 秒をこえた"></td><td aria-label="1 秒をこえた"></td><td aria-label="1 秒をこえた"></td><td aria-label="1 秒をこえた"></td><td class="is-next" aria-label="これから測る"></td></tr>
+              <tr><th scope="row">検索ページ</th><td aria-label="1 秒をこえた"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-next" aria-label="これから測る"></td></tr>
+              <tr><th scope="row">設定ページ</th><td aria-label="1 秒をこえた"></td><td aria-label="1 秒をこえた"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-next" aria-label="これから測る"></td></tr>
+              <tr><th scope="row">詳細ページ</th><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-next" aria-label="これから測る"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="howto" aria-labelledby="howto-title">
+      <a class="backlink" href="#top">← 先頭へ戻る</a>
+      <h2 id="howto-title">3. HTML への書き方</h2>
+      <p>カードは <code>.cards</code> の中に <code>.card</code> を並べる。見出しは <code>.card-head</code> に書き、数字には比べる相手（<code>.kpi-compare</code>）を添える。</p>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th scope="col">コンポーネント</th><th scope="col">クラス</th><th scope="col">見せるもの</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">カードの見出し</th><td><code>.card-head</code></td><td>話題の名前と、短い補足</td></tr>
+            <tr><th scope="row">内訳の横棒と凡例</th><td><code>ul.breakdown</code></td><td>1つの合計の内訳</td></tr>
+            <tr><th scope="row">進み具合の線</th><td><code>ol.progress</code></td><td>今どの工程まで来たか</td></tr>
+            <tr><th scope="row">丸の行列</th><td><code>table.dots</code></td><td>項目と日ごとの、できた・できていない</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>

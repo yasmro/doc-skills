@@ -1,0 +1,31 @@
+<!-- ============ 追加機能 count-up（数字の数え上がりと、線が描かれる動き）の見本（build-examples.mjs が、コードのスライドのあとに差し込む） ============ -->
+<section class="slide">
+  <span class="kicker">追加機能 count-up</span>
+  <h2>スライドを開くと、数字が数え上がり、線が左から描かれる</h2>
+  <div class="cards" style="--n: 2">
+    <div class="card">
+      <div class="card-head"><span class="card-label">1 回の表示の問い合わせ</span><span class="card-meta">単位: 回</span></div>
+      <span class="kpi-value">61<small>回</small></span>
+      <span class="kpi-compare">目標は、4 画面の合計で 12 回</span>
+      <ul class="breakdown">
+        <li class="is-key" style="--value: 37"><span class="breakdown-name">一覧</span><span class="breakdown-value">37</span></li>
+        <li style="--value: 12"><span class="breakdown-name">検索</span><span class="breakdown-value">12</span></li>
+        <li style="--value: 9"><span class="breakdown-name">設定</span><span class="breakdown-value">9</span></li>
+        <li style="--value: 3"><span class="breakdown-name">詳細</span><span class="breakdown-value">3</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-label">一覧ページの表示</span><span class="card-meta">p50</span></div>
+      <span class="kpi-value">2<small class="kpi-decimal">.9</small><small>秒</small></span>
+      <span class="kpi-compare">先週は 4.8 秒</span>
+      <ol class="progress">
+        <li class="is-done">特定</li>
+        <li class="is-done">修正</li>
+        <li aria-current="step">検証</li>
+        <li>リリース</li>
+      </ol>
+    </div>
+  </div>
+  <p class="source">数値は見本のための仮の値</p>
+  <aside class="notes">追加機能 count-up。スライドの中には何も書かない。addons/count-up/build.mjs を実行すると、スライドを開くたびに、数字が 0 から数え上がり、進み具合の線と内訳の横棒が左から伸びて、1回で止まる。動きを減らす設定・一覧・印刷では動かない。</aside>
+</section>
