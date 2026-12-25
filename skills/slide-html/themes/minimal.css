@@ -1,0 +1,86 @@
+/* @theme minimal
+   温かみのある灰色の一色の背景に、角を大きく丸めた明るいカードを並べる。色は黒とキーカラーの 1色だけにし、縁の線とグラデーションを置かない
+   @extends glass
+   利用者が見本に見せた X の投稿の動画（Sean Galt さんの「minimalistic cards」、2026年12月）のカードの見た目を取り入れたもの。
+   時計・地図・スイッチ・ボタンは操作の画面のものなので取り入れない。動き（数字の数え上がり・線が描かれる）は、追加機能 count-up にした（利用者の指示）。
+   名前は仮に minimal。report-html の見た目 minimal と同じ見た目。apply-theme.mjs は、@extends に書いた themes/glass.css を先に入れ、このファイルをそのあとに入れる。glass を直すと、minimal にも反映される
+   - 背景は、温かみのある灰色の一色（明るさ 93.8%）。左上の光も、表紙と章の区切りのにじみも置かない
+   - カード（段組み・流れ・コード・表・数字・補足・.card）は、背景より明るい一色（明るさ 97.4%）にし、縁の線をやめて、下へ落ちる淡い影だけで浮かせる。角は glass より大きく丸める（40px）
+   - 補足・注意・エラー・成功・情報の囲みと要点は、グラデーションと色の枠線をやめ、その色の淡い一色にする。色は、背景の色とラベルの色で示す。推奨の段組みと強める箱の青い枠は残す（推奨を示すため）
+   - 現在地（番号の丸・ラベル・強める数字・次にしてほしいこと）は、紺ではなく黒に近い色（--current）で塗る
+   - 数字（.kpi-value）は、細い字で大きく出す。名前（.kpi-label）の頭に、カードの見出しと同じキーカラーの点を置く。増減のバッジ（.kpi-delta）は、キーカラーで塗る（書体は本文と同じ。利用者の指示）
+   - メーターの帯と丸の行列の淡い丸は、くぼませずに淡い灰色の一色にする
+   - 表紙は、同じ背景の右に、カードを並べた絵を置く。絵は、黒・白・灰色だけで描く（キーカラーを替えても合うように）
+   - 暗い配色はない（スライドは明るい配色だけ）
+   手で書いたテーマ。色を直したら、check-slides.mjs でコントラスト比を確かめる */
+:root {
+  /* 黒（文字）。背景に合わせて、わずかに温かみを足す（彩度 0.004。色みのない黒として数える） */
+  --ink: oklch(20% 0.003 100);
+  --ink-sub: oklch(40% 0.004 100);
+  --ink-muted: oklch(48% 0.004 100);
+  /* 背景は一色。--paper は check-slides.mjs が文字のコントラスト比を確かめる色 */
+  --paper: oklch(93.8% 0.004 106);
+  --paper-sub: oklch(90.5% 0.005 106);
+  --rule: oklch(84% 0.005 100);
+  --rule-strong: oklch(66% 0.006 100);
+  /* キーカラー（青）。見本の動画の、点・線・バッジの青 */
+  --primary-light: oklch(93% 0.03 267);
+  --primary: oklch(49% 0.23 267);
+  --primary-dark: oklch(38% 0.19 267);
+  --primary-text: oklch(49% 0.23 267);
+  --mark: oklch(90% 0.05 267);
+  /* 表紙（右に、カードを並べた絵）と章の区切り。どちらも、スライドと同じ一色の背景 */
+  --cover-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 1080'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%25' y='-30%25' width='160%25' height='180%25'%3E%3CfeGaussianBlur in='SourceAlpha' stdDeviation='22'/%3E%3CfeOffset dy='26' result='b'/%3E%3CfeFlood flood-color='oklch(30%25 0.01 100)' flood-opacity='0.16'/%3E%3CfeComposite in2='b' operator='in'/%3E%3CfeMerge%3E%3CfeMergeNode/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23s)'%3E%3Crect x='120' y='170' width='300' height='300' rx='56' fill='oklch(97.4%25 0.004 95)'/%3E%3Crect x='456' y='170' width='320' height='300' rx='56' fill='oklch(97.4%25 0.004 95)'/%3E%3Crect x='120' y='506' width='656' height='190' rx='56' fill='oklch(97.4%25 0.004 95)'/%3E%3Crect x='456' y='732' width='320' height='200' rx='56' fill='oklch(97.4%25 0.004 95)'/%3E%3Crect x='120' y='732' width='300' height='200' rx='56' fill='oklch(18%25 0.003 100)'/%3E%3C/g%3E%3Ccircle cx='180' cy='232' r='9' fill='oklch(18%25 0.003 100)'/%3E%3Crect x='202' y='224' width='110' height='16' rx='8' fill='oklch(84%25 0.005 100)'/%3E%3Crect x='172' y='308' width='150' height='52' rx='26' fill='oklch(18%25 0.003 100)'/%3E%3Crect x='172' y='388' width='196' height='16' rx='8' fill='oklch(84%25 0.005 100)'/%3E%3Ccircle cx='524' cy='258' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Ccircle cx='586' cy='258' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Ccircle cx='648' cy='258' r='23' fill='oklch(91%25 0.005 100)'/%3E%3Ccircle cx='710' cy='258' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Ccircle cx='524' cy='320' r='23' fill='oklch(91%25 0.005 100)'/%3E%3Ccircle cx='586' cy='320' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Ccircle cx='648' cy='320' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Ccircle cx='710' cy='320' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Ccircle cx='524' cy='382' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Ccircle cx='586' cy='382' r='23' fill='oklch(91%25 0.005 100)'/%3E%3Ccircle cx='648' cy='382' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Ccircle cx='710' cy='382' r='23' fill='oklch(18%25 0.003 100)'/%3E%3Cpath d='M196 586h510' stroke='oklch(84%25 0.005 100)' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M196 586h340' stroke='oklch(18%25 0.003 100)' stroke-width='6' stroke-linecap='round'/%3E%3Cg fill='oklch(18%25 0.003 100)'%3E%3Ccircle cx='196' cy='586' r='13'/%3E%3Ccircle cx='366' cy='586' r='13'/%3E%3Ccircle cx='536' cy='586' r='13'/%3E%3C/g%3E%3Ccircle cx='706' cy='586' r='11' fill='oklch(97.4%25 0.004 95)' stroke='oklch(66%25 0.006 100)' stroke-width='5'/%3E%3Cg fill='oklch(84%25 0.005 100)'%3E%3Crect x='156' y='626' width='80' height='14' rx='7'/%3E%3Crect x='326' y='626' width='80' height='14' rx='7'/%3E%3Crect x='666' y='626' width='80' height='14' rx='7'/%3E%3C/g%3E%3Crect x='496' y='626' width='80' height='14' rx='7' fill='oklch(48%25 0.004 100)'/%3E%3Ccircle cx='180' cy='794' r='9' fill='oklch(100%25 0 0)'/%3E%3Crect x='202' y='786' width='96' height='16' rx='8' fill='oklch(100%25 0 0)' fill-opacity='0.5'/%3E%3Crect x='172' y='846' width='130' height='40' rx='20' fill='oklch(100%25 0 0)'/%3E%3Ccircle cx='516' cy='794' r='9' fill='oklch(18%25 0.003 100)'/%3E%3Crect x='538' y='786' width='96' height='16' rx='8' fill='oklch(84%25 0.005 100)'/%3E%3Crect x='508' y='846' width='104' height='22' rx='11' fill='oklch(18%25 0.003 100)'/%3E%3Crect x='622' y='846' width='56' height='22' rx='11' fill='oklch(48%25 0.004 100)'/%3E%3Crect x='688' y='846' width='34' height='22' rx='11' fill='oklch(66%25 0.006 100)'/%3E%3Crect x='732' y='846' width='16' height='22' rx='8' fill='oklch(84%25 0.005 100)'/%3E%3C/svg%3E") right 24px center / auto 100% no-repeat, oklch(93.8% 0.004 106);
+  --cover-ink: oklch(20% 0.003 100);
+  --section-bg: oklch(93.8% 0.004 106);
+  --section-ink: oklch(20% 0.003 100);
+  --section-ink-sub: oklch(48% 0.004 100);
+  --section-glow: linear-gradient(transparent, transparent);
+  /* 角の丸み */
+  --radius: 40px;
+  /* カード。背景より明るい一色に、下へ落ちる淡い影。縁の線は置かない */
+  --glass-bg: linear-gradient(transparent, transparent);
+  --glass-panel: oklch(97.4% 0.004 95);
+  --glass-solid: oklch(97.4% 0.004 95);
+  --glass-line: transparent;
+  --glass-shadow: 0 2px 4px oklch(30% 0.01 100 / 0.05), 0 36px 72px -36px oklch(30% 0.01 100 / 0.2);
+  --glass-shadow-sm: 0 2px 4px oklch(30% 0.01 100 / 0.05), 0 24px 48px -28px oklch(30% 0.01 100 / 0.18);
+  /* メーターの帯と淡い丸。くぼませず、淡い灰色の一色にする */
+  --glass-well: oklch(90.5% 0.005 100);
+  --glass-well-shadow: none;
+  /* 現在地は黒に近い色 */
+  --current: oklch(18% 0.003 100);
+  --on-current: oklch(100% 0 0);
+  --on-current-sub: oklch(86% 0.004 100);
+  --hatch-lines: repeating-linear-gradient(135deg, transparent 0 10px, oklch(55% 0.01 100 / 0.07) 10px 12px);
+}
+
+/* 補足・注意・エラー・成功・情報の囲みと要点は、グラデーションと色の枠線をやめ、その色の淡い一色にする */
+.slide :is(.note, .takeaway),
+.slide .note:is(.note-warning, .note-error, .note-success, .note-info) { border-color: transparent; background: var(--note-tint); box-shadow: var(--glass-shadow-sm); }
+
+/* 数字。名前の頭にキーカラーの点を置く。増減のバッジは、キーカラーで塗る（書体は本文と同じ） */
+.kpi-value { letter-spacing: -0.04em; }
+.kpi-label::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  vertical-align: 0.08em;
+}
+.kpis:not(.is-stack) > .kpi.is-key .kpi-label::before { background: var(--on-current); }
+.kpi-delta { background: var(--primary); color: var(--on-primary); }
+
+/* 丸の行列の淡い丸は、メーターの帯と同じ淡い灰色にする。進み具合のこれからの丸は、カードの面の色で塗る */
+table.dots tbody td:not(.is-on, .is-key, .is-next)::before { background: var(--glass-well); }
+ol.progress > li:not(.is-done, [aria-current])::before { background: var(--glass-solid); }
+
+/* 吹き出し・キー・コードの文字は、カードと同じ面にする */
+.slide code:not(pre code) { background: var(--glass-well); }
+.browser-url { background: var(--glass-well); }
+
+/* 表紙の文字は、右のカードの絵（左の端が 1136px）に重ならない幅で折り返す */
+.slide-cover h1, .slide-cover .cover-sub { max-width: 960px; }

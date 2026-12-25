@@ -165,6 +165,80 @@ LaTeX の数式は、Markdown の `$…$` を `<span class="math">…</span>`（
 
 行ごとに範囲が違うときは、`li` に `--max` を書く。`.meter-target` の `span` に、印の名前と値（「上限 80%」）を書く（ないと check.mjs が問題として出す）。円のゲージは使わない（`diagrams/graph.md`）。
 
+### カードとカードの見出し
+
+クラス: `.cards`（`style="--n: 2"`）＞ `.card`（2列分の幅にするときは `.is-wide`）＞ `.card-head`（`.card-label` ＋ `.card-meta`）＋ 中身
+
+1つの話題（1つの数字・1つの内訳・1つの進み具合）を、見出しと一緒に1枚にまとめて並べる。数字だけを並べるなら `.kpis`、文章が主なら本文に書く。横に並べる数は `--n`（既定は 3。幅 768px より狭い画面では 1）。
+
+カードの見出し（`.card-head`）は、左に点と名前（`.card-label`）、右に等幅の短い補足（`.card-meta`。日付・単位・件数など。なくてもよい）。`.kpi` の中で、`.kpi-label` の代わりにも置ける。
+
+中身には、数字（`.kpi-value` と `.kpi-compare`）・補足の1行（`.card-note`）・丸の行列・進み具合の線・内訳の横棒と凡例を置く。数字を置いたら、比べる相手（`.kpi-compare`）も置く（ないと check.mjs が問題として出す）。
+
+```html
+<div class="cards" style="--n: 2">
+  <div class="card">
+    <div class="card-head"><span class="card-label">1 回の表示の問い合わせ</span><span class="card-meta">単位: 回</span></div>
+    <span class="kpi-value">61<small>回</small></span>
+    <span class="kpi-compare">目標は、4 画面の合計で 12 回</span>
+  </div>
+</div>
+```
+
+見本は `examples/cards-sample.html`（見た目ごとに `examples/cards-sample-<見た目>.html`）。
+
+### 丸の行列（`table.dots`）
+
+行（項目）と列（曜日・週・担当など）の組ごとに、できた・できていないを丸の濃さで見せる。値の大きさを見せるときは、表かグラフを使う。
+
+`thead` に列の名前、`tbody` の行の頭の `th` に行の名前を書く。`td` は空にし、意味を `aria-label` に書く（「済」「未」。ないと check.mjs が問題として出す）。丸の意味（濃い丸は何か）は、本文かカードの補足（`.card-note`）に書く。
+
+- `td.is-on`: 濃い丸（できた）
+- クラスなし: 淡い丸（できていない）
+- `td.is-key`: キーカラーの丸（強める。今日の分など）
+- `td.is-next`: キーカラーの輪（これから）
+
+強める列は、列の名前の `th` にも `.is-key` を付ける。
+
+```html
+<table class="dots">
+  <thead><tr><td></td><th scope="col">月</th><th scope="col">火</th><th scope="col" class="is-key">水</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">一覧ページ</th><td aria-label="1 秒をこえた"></td><td class="is-on" aria-label="1 秒以内"></td><td class="is-next" aria-label="これから測る"></td></tr>
+  </tbody>
+</table>
+```
+
+### 進み具合の線（`ol.progress`）
+
+決まった順に進むものが、今どこまで来たかを、線でつないだ丸で見せる。済んだ所は `li.is-done`、今いる所は `li` に `aria-current="step"`、その先はクラスなし。
+
+手順そのものを説明するときは、番号のリスト（`ol`）か流れの図を使う。
+
+```html
+<ol class="progress">
+  <li class="is-done">原因の特定</li>
+  <li class="is-done">修正</li>
+  <li aria-current="step">検証</li>
+  <li>リリース</li>
+</ol>
+```
+
+### 内訳の横棒と凡例（`ul.breakdown`）
+
+クラス: `ul.breakdown` ＞ `li`（`style="--value: 37"`。強める区分は `.is-key`）＞ `.breakdown-name` ＋ `.breakdown-value`
+
+1つの合計を、区分ごとの幅に分けた1本の横棒で見せ、下に区分の名前と値を並べる。区分は 4つまでにし、5つ目からは「その他」にまとめる。推移や、合計どうしを比べるときは、グラフ（`graph.mjs` の積み上げ）を使う。
+
+棒の幅は `--value` の比で決まる。色は、並べた順に濃い灰色から淡い灰色で、強める区分（`.is-key`）だけがキーカラー。凡例は 2列（`ul.breakdown.is-stack` で 1列）。値の桁が多いときは `style="--v: 5em"` で値の幅を広げる（既定は 3em）。
+
+```html
+<ul class="breakdown">
+  <li class="is-key" style="--value: 37"><span class="breakdown-name">一覧</span><span class="breakdown-value">37</span></li>
+  <li style="--value: 12"><span class="breakdown-name">検索</span><span class="breakdown-value">12</span></li>
+</ul>
+```
+
 ### 補足（`.note`）
 
 本筋から外れる情報。ラベル（`.note-label`）の頭にアイコン `info` を置いてよい（`diagrams/icons.md`）。

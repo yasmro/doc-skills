@@ -115,7 +115,7 @@ SKILL.md が読むよう指す .md と、いつ読むか:
 
    ```bash
    cd <スキルのフォルダ>
-   node scripts/apply-look.mjs <出力した HTML> glass   # glass・rim・neu のどれか
+   node scripts/apply-look.mjs <出力した HTML> glass   # glass・rim・neu・minimal のどれか
    ```
 
    書体を標準から変えるときは、`apply-fonts.mjs` で入れる（`styling.md` の「書体を選ぶ」）。`<style id="fonts">` は手で書き換えない。

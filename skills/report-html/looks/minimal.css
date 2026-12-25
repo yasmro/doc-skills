@@ -1,0 +1,118 @@
+/* @look minimal
+   温かみのある灰色の一色の背景に、角を大きく丸めた明るいカードを並べる。色は黒とキーカラーの 1色だけにし、縁の線とグラデーションを置かない
+   @extends glass
+   利用者が見本に見せた X の投稿の動画（Sean Galt さんの「minimalistic cards」、2026年12月）のカードの見た目を取り入れたもの。
+   時計・地図・スイッチ・ボタンは操作の画面のものなので取り入れない。動き（数字の数え上がり・線が描かれる）は、slide-html の追加機能 count-up にした（利用者の指示）。
+   名前は仮に minimal。slide-html のテーマ minimal と同じ見た目。apply-look.mjs は、@extends に書いた looks/glass.css を先に入れ、このファイルをそのあとに入れる。glass を直すと、minimal にも反映される
+   - 背景は、温かみのある灰色の一色（明るさ 93.8%）。左上の光も、目次のにじみも置かない
+   - カード（目次・図・コード・補足・開閉・数字・未決論点・.card）は、背景より明るい一色（明るさ 97.4%）にし、縁の線をやめて、下へ落ちる淡い影だけで浮かせる。
+     角は glass より大きく丸める（目次 28px・数字とカード 24px・ほか 20px）
+   - 補足・注意・エラー・成功・情報の囲みと要点は、グラデーションと色の縁をやめ、その色の淡い一色にする。色は、背景の色とラベルの色で示す
+   - 現在地と強める数字は、紺ではなく黒に近い色（--current）で塗る
+   - 数字（.kpi-value）は、glass より大きく（48px）細い字で出す。名前（.kpi-label）の頭に、カードの見出しと同じキーカラーの点を置く。
+     増減のバッジ（.kpi-delta）は、キーカラーで塗る（書体は本文と同じ。利用者の指示）
+   - メーターの帯と丸の行列の淡い丸は、くぼませずに淡い灰色の一色にする
+   - 暗い配色では、黒に近い一色の背景に、少し明るい一色のカードを並べる。現在地は明るい色で塗る
+   文字の色はトークンのまま。どれも、文字の後ろの背景に対して 4.5:1 以上ある（check.mjs が明るい配色と暗い配色の両方で確かめる） */
+@media screen {
+  :root {
+    --page-bg: oklch(93.8% 0.004 106);
+    --surface: oklch(97.4% 0.004 95);
+    --figure-bg: var(--surface);
+    --glass-bg: linear-gradient(transparent, transparent);
+    --glass-panel: oklch(97.4% 0.004 95);
+    --glass-card: oklch(97.4% 0.004 95);
+    --glass-line: transparent;
+    --glass-edge: transparent;
+    --glass-shadow: 0 1px 2px oklch(30% 0.01 100 / 0.05), 0 18px 40px -18px oklch(30% 0.01 100 / 0.16);
+    --glass-shadow-sm: 0 1px 2px oklch(30% 0.01 100 / 0.05), 0 12px 28px -16px oklch(30% 0.01 100 / 0.14);
+    --glass-well: oklch(91.5% 0.005 100);
+    --glass-well-shadow: none;
+    --glass-glow: linear-gradient(transparent, transparent);
+    --current: oklch(18% 0.003 100);
+    --on-current: oklch(100% 0 0);
+    --on-current-sub: oklch(86% 0.004 100);
+    --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(55% 0.01 100 / 0.08) 8px 9.5px);
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page-bg: oklch(16% 0.003 100);
+    --surface: oklch(21% 0.003 100);
+    --glass-bg: linear-gradient(transparent, transparent);
+    --glass-panel: oklch(21% 0.003 100);
+    --glass-card: oklch(21% 0.003 100);
+    --glass-line: transparent;
+    --glass-edge: oklch(100% 0 0 / 0.06);
+    --glass-shadow: 0 1px 2px oklch(0% 0 0 / 0.3), 0 18px 40px -18px oklch(0% 0 0 / 0.55);
+    --glass-shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.3), 0 12px 28px -16px oklch(0% 0 0 / 0.5);
+    --glass-well: oklch(100% 0 0 / 0.08);
+    --glass-well-shadow: none;
+    --glass-glow: linear-gradient(transparent, transparent);
+    --current: oklch(94% 0.003 100);
+    --on-current: oklch(18% 0.003 100);
+    --on-current-sub: oklch(38% 0.003 100);
+    --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(100% 0 0 / 0.07) 8px 9.5px);
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    --page-bg: oklch(16% 0.003 100);
+    --surface: oklch(21% 0.003 100);
+    --glass-bg: linear-gradient(transparent, transparent);
+    --glass-panel: oklch(21% 0.003 100);
+    --glass-card: oklch(21% 0.003 100);
+    --glass-line: transparent;
+    --glass-edge: oklch(100% 0 0 / 0.06);
+    --glass-shadow: 0 1px 2px oklch(0% 0 0 / 0.3), 0 18px 40px -18px oklch(0% 0 0 / 0.55);
+    --glass-shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.3), 0 12px 28px -16px oklch(0% 0 0 / 0.5);
+    --glass-well: oklch(100% 0 0 / 0.08);
+    --glass-well-shadow: none;
+    --glass-glow: linear-gradient(transparent, transparent);
+    --current: oklch(94% 0.003 100);
+    --on-current: oklch(18% 0.003 100);
+    --on-current-sub: oklch(38% 0.003 100);
+    --hatch-lines: repeating-linear-gradient(135deg, transparent 0 8px, oklch(100% 0 0 / 0.07) 8px 9.5px);
+  }
+}
+
+@media screen {
+  /* 角を、glass より大きく丸める */
+  .sidebar { border-radius: 28px; }
+  .sidebar::before { border-radius: 28px 28px 0 0; }
+  .figure, pre, .note, .details, .page-nav a, .summary { border-radius: 20px; }
+  .code-block > pre { border-radius: 20px; }
+  .details > summary { border-radius: 19px; }
+  .details[open] > summary { border-radius: 19px 19px 0 0; }
+  .kpi, .kpi.is-key, .decision { border-radius: 24px; }
+
+  /* 補足・注意・エラー・成功・情報の囲みと要点は、グラデーションと色の縁をやめ、その色の淡い一色にする */
+  :is(.note, .note-warning, .note-error, .note-success, .note-info, .summary) {
+    border-color: transparent;
+    background-color: var(--note-tint);
+    box-shadow: var(--glass-shadow-sm);
+  }
+  :is(.note, .summary)::before { content: none; }
+
+  /* 数字。大きく細い字で出し、名前の頭にキーカラーの点を置く。増減のバッジは、キーカラーで塗る（書体は本文と同じ） */
+  .kpi.is-key { box-shadow: var(--glass-shadow-sm); }
+  .kpi-value { font-size: 48px; letter-spacing: -0.04em; }
+  .kpi-value small { letter-spacing: 0; }
+  .kpi-label::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--key-900);
+    vertical-align: 0.05em;
+  }
+  .kpi.is-key .kpi-label::before { background: var(--on-current); }
+  .kpi-delta { background: var(--key-900); color: var(--on-fill); }
+
+  /* カード（.card）も、ほかのカードと同じ面と影にする */
+  .card { padding: var(--sp-3); border-color: transparent; border-radius: 24px; background: var(--glass-card); box-shadow: var(--glass-shadow-sm); }
+  /* 丸の行列の淡い丸は、メーターの帯と同じ淡い灰色（--glass-well）にする。灰色の細い輪は残す */
+  table.dots tbody td:not(.is-on, .is-key, .is-next)::before { background: var(--glass-well); box-shadow: inset 0 0 0 1px var(--gray-420); }
+}

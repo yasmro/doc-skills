@@ -13,6 +13,7 @@
 //         ただし書体の配信元（browser.mjs の isFontRequest）は通す
 //       * 「#」のリンクが付いていない見出し・id がなく番号で補った見出し・同じ id の重なり
 //       * 比べる相手（.kpi-compare）のない数字（.kpi）。上限・目標の印（.meter-target）か、値・範囲（--value・--max）のないメーター（.meters）
+//       * カード（.card）の中の、比べる相手のない数字（.kpi-value）。意味（aria-label）のない丸（table.dots の td）。値（--value）か名前・値の文字のない内訳の区分（ul.breakdown の li）
 //       * 未決論点（.decisions）の書き忘れ: 問い（legend）のない枠・name のない欄・2 つの問いにまたがるラジオボタンの name
 //       * 目次の見出しの一覧（.nav-sub）で、読んでいる見出しが強調されない（見出しへ移って試す）
 //       * 目次の決まり（components.md）に合わないもの: 目次にない節・本文と違う目次の並び・優先度でない印・リンクにしたまとまりの名前
@@ -448,11 +449,17 @@ const compares = await page.evaluate(() => {
     kpi: [...document.querySelectorAll('.kpi')].filter(k => !k.querySelector('.kpi-compare')?.textContent.trim()).map(label),
     meter: [...document.querySelectorAll('.meters > li')].filter(m => !m.querySelector('.meter-target')?.textContent.trim()).map(label),
     range: [...document.querySelectorAll('.meters > li')].filter(m => !getComputedStyle(m).getPropertyValue('--value').trim() || !getComputedStyle(m).getPropertyValue('--max').trim()).map(label),
+    card: [...document.querySelectorAll('.card')].filter(c => c.querySelector('.kpi-value') && !c.querySelector('.kpi-compare')?.textContent.trim()).map(label),
+    dots: [...document.querySelectorAll('table.dots')].filter(t => [...t.querySelectorAll('tbody td')].some(td => !td.getAttribute('aria-label')?.trim() && !td.textContent.trim())).map(label),
+    breakdown: [...document.querySelectorAll('ul.breakdown > li')].filter(li => !getComputedStyle(li).getPropertyValue('--value').trim() || !li.querySelector('.breakdown-name')?.textContent.trim() || !li.querySelector('.breakdown-value')?.textContent.trim()).map(label),
   };
 });
 for (const t of compares.kpi) problems.push(`数字に比べる相手がない（.kpi-compare に前の値・目標などを書く）: 「${t}」`);
 for (const t of compares.meter) problems.push(`メーターに比べる相手がない（.meter-target の中に上限・目標の名前と値を書き、--target に位置を書く）: 「${t}」`);
 for (const t of compares.range) problems.push(`メーターの値か範囲がない（.meters の --max と、各行の --value を書く）: 「${t}」`);
+for (const t of compares.card) problems.push(`カードの数字に比べる相手がない（.kpi-value の下の .kpi-compare に前の値・目標などを書く）: 「${t}」`);
+for (const t of compares.dots) problems.push(`丸の行列に、意味を書いていない丸がある（td の aria-label に「済」「未」などを書く）: 「${t}」`);
+for (const t of compares.breakdown) problems.push(`内訳の区分に、値か名前がない（li の --value と、.breakdown-name・.breakdown-value を書く）: 「${t}」`);
 // 未決論点（.decisions）。答えを覚える・コピーするのに、問い（legend）と欄の name が要る（components.md の「未決論点」）
 const decisions = await page.evaluate(() => {
   const label = el => (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);

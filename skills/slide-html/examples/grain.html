@@ -1355,6 +1355,161 @@ table.data td.is-total { font-weight: 700; }
 /* 囲みを縦に積むときの並び */
 .note-stack { display: flex; flex-direction: column; gap: 32px; }
 
+/* 4-33. カード。1つの話題（1つの数字・1つの内訳・1つの進み具合）を、見出しと一緒に1枚にまとめて並べる。
+   .cards ＞ .card ＞ .card-head（.card-label ＋ .card-meta）＋ 中身（.kpi-value と .kpi-compare、.card-note、table.dots、ol.progress、ul.breakdown）。
+   横に並べる数は style="--n: 2"（既定は 3）。2列分の幅にするカードは .card.is-wide。
+   カードの見出し（.card-head）は、左に点と名前（.card-label）、右に等幅の短い補足（.card-meta。なくてもよい）。.kpi の中で、.kpi-label の代わりにも置ける。
+   数字（.kpi-value）を置いたら、比べる相手（.kpi-compare）も置く（ないと check-slides.mjs が問題として出す）。
+   案を比べるときは段組み（.cols）、数字だけを並べるときは .kpis を使う */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  align-content: center;
+  gap: 40px;
+  flex: 1;
+  min-height: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 40px 48px;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.card.is-wide { grid-column: span 2; }
+.card > :is(table.dots, ol.progress, ul.breakdown) { margin-top: 16px; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 32px; }
+.card-label { font-size: var(--fs-small); color: var(--ink-sub); }
+.card-label::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  vertical-align: 0.08em;
+}
+.card-meta { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--ink-sub); white-space: nowrap; }
+.card-note { color: var(--ink-sub); }
+.card .kpi-value { font-size: var(--fs-heading); }
+
+/* 4-34. 丸の行列。行（項目）と列（曜日・週・担当など）の組ごとに、できた・できていないを丸の濃さで見せる。
+   table.dots ＞ thead（列の名前）＋ tbody ＞ tr ＞ th（行の名前）＋ td。td は空にし、意味を aria-label に書く（「済」「未」。ないと check-slides.mjs が問題として出す）。
+   td.is-on は濃い丸（できた）、クラスなしは淡い丸（できていない）、td.is-key はキーカラーの丸（強める。今日の分など）、td.is-next はキーカラーの輪（これから）。
+   強める列は、列の名前の th にも .is-key を付ける。丸の意味（濃い丸は何か）は、図表の題（.caption）かカードの補足（.card-note）に書く */
+table.dots { align-self: flex-start; border-collapse: separate; border-spacing: 12px; font-size: var(--fs-small); line-height: 1.3; }
+table.dots th { padding: 0; font-weight: 400; text-align: left; }
+table.dots tbody th { padding-right: 32px; white-space: nowrap; }
+table.dots thead th { font-family: var(--font-mono); color: var(--ink-sub); text-align: center; }
+table.dots thead th.is-key { color: var(--primary-text); font-weight: 700; }
+table.dots td { width: 56px; padding: 0; }
+table.dots tbody td::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--paper-sub);
+  box-shadow: inset 0 0 0 2px var(--rule-strong);
+}
+table.dots tbody td.is-on::before { background: var(--ink); box-shadow: none; }
+table.dots tbody td.is-key::before { background: var(--primary); box-shadow: none; }
+table.dots tbody td.is-next::before { background: none; box-shadow: inset 0 0 0 4px var(--primary); }
+
+/* 4-35. 進み具合の線。決まった順に進むものが、今どこまで来たかを、線でつないだ丸で見せる。
+   ol.progress ＞ li。済んだ所は li.is-done、今いる所は li に aria-current="step"。その先はクラスなし。
+   済んだ所と今いる所の丸と、そこまでの線をキーカラーで塗る。その先は輪だけ。今いる所は、名前を太字にし、丸の周りに淡い輪を付ける。
+   手順そのものを説明するときは、流れ（.flow）を使う */
+ol.progress { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+ol.progress > li {
+  position: relative;
+  padding: 56px 8px 0;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--ink-sub);
+  text-align: center;
+}
+ol.progress > li::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 4px var(--rule-strong);
+}
+ol.progress > li + li::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  background: var(--rule);
+}
+ol.progress > li:is(.is-done, [aria-current])::before { background: var(--primary); box-shadow: none; }
+ol.progress > li:is(.is-done, [aria-current])::after { background: var(--primary); }
+ol.progress > li[aria-current] { color: var(--ink); font-weight: 700; }
+ol.progress > li[aria-current]::before { box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 22%, transparent); }
+
+/* 4-36. 内訳の横棒と凡例。1つの合計を、区分ごとの幅に分けた1本の横棒で見せ、下に区分の名前と値を並べる。
+   ul.breakdown ＞ li（style="--value: 412"）＞ .breakdown-name ＋ .breakdown-value。区分は 4つまで（5つ目からは「その他」にまとめる）。
+   棒の区切りは li::before に描き、li は箱を作らない（display: contents）。棒 → 改行（ul::before）→ 凡例の順に、order で並べる。
+   色は、並べた順に黒から淡い灰色。強める区分は li.is-key（キーカラー）。凡例は 2列（ul.breakdown.is-stack で 1列）。値の幅は style="--v: 5em"（既定は 3em）。
+   推移や、合計どうしを比べるときは、グラフ（chart.mjs の積み上げ）を使う */
+ul.breakdown {
+  --g: 16px;
+  --v: 3em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--g);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+ul.breakdown::before { content: ""; order: 2; flex: 0 0 100%; height: 8px; }
+ul.breakdown > li { display: contents; --seg: var(--ink); }
+ul.breakdown > li:nth-child(2) { --seg: var(--ink-muted); }
+ul.breakdown > li:nth-child(3) { --seg: var(--rule-strong); }
+ul.breakdown > li:nth-child(n + 4) { --seg: var(--rule); --seg-ring: var(--rule-strong); }
+ul.breakdown > li.is-key { --seg: var(--primary); --seg-ring: transparent; }
+ul.breakdown > li::before {
+  content: "";
+  order: 1;
+  flex: var(--value) 1 0px;
+  min-width: 8px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--seg);
+  box-shadow: inset 0 0 0 2px var(--seg-ring, transparent);
+}
+.breakdown-name { order: 3; flex: 0 0 calc((100% - 3 * var(--g) - 2 * var(--v) - 48px) / 2); min-width: 0; }
+.breakdown-name::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 16px;
+  border-radius: 50%;
+  background: var(--seg);
+  box-shadow: inset 0 0 0 2px var(--seg-ring, transparent);
+  vertical-align: 0.08em;
+}
+.breakdown-value { order: 3; flex: 0 0 var(--v); font-family: var(--font-mono); color: var(--ink-sub); text-align: right; white-space: nowrap; }
+/* 凡例の 2列の間を空ける。左の列（奇数番目の区分）の値の右に、すき間を足す */
+ul.breakdown:not(.is-stack) > li:nth-child(odd) > .breakdown-value { margin-right: 48px; }
+ul.breakdown.is-stack .breakdown-name { flex-basis: calc(100% - var(--g) - var(--v)); }
+
 /* 配る資料では、コンポーネントの間と中の余白を詰める。段組み・流れは高さいっぱいに伸ばさず、中身の高さにする
    （文字が小さいぶん、伸ばすと中が空いた大きな箱になる） */
 .deck.is-handout .slide { gap: 32px; }
@@ -1375,6 +1530,8 @@ table.data td.is-total { font-weight: 700; }
 .deck.is-handout .bars-bar { height: 36px; }
 .deck.is-handout .split-side { padding: 32px; }
 .deck.is-handout .note { padding: 24px 32px; }
+.deck.is-handout .cards { gap: 32px; }
+.deck.is-handout .card { padding: 32px; gap: 12px; }
 .deck.is-handout .note-stack { gap: 24px; }
 .deck.is-handout .kpis { gap: 40px; }
 .deck.is-handout .tree-node { padding: 16px 24px; }
