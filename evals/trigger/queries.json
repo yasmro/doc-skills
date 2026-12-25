@@ -42,5 +42,14 @@
  {"id": "t4", "expect": "term-feedback", "query": "この資料の「失敗の置き場」って言い換え、わかりにくい。DLQ はそのまま DLQ でいい。次から間違えないよう doc-skills 側に反映して"},
  {"id": "t5", "expect": "term-feedback", "query": "「索引」の使い方を間違えてるよ、検索用のは「インデックス」。.yomiyasu-words の一覧にも足しといて"},
  {"id": "n11", "expect": "writing", "query": "docs/intro の紹介資料の日本語を推敲して。文が長くて読みにくいところと、言い回しが硬いところを直してほしい。用語は今の決まりのままでいい"},
- {"id": "n12", "expect": "none", "query": "「リグレッションテスト」と「デグレ」って、どう使い分けるのが一般的？ 用語の意味だけ教えて。リポジトリは触らなくていい"}
+ {"id": "n12", "expect": "none", "query": "「リグレッションテスト」と「デグレ」って、どう使い分けるのが一般的？ 用語の意味だけ教えて。リポジトリは触らなくていい"},
+ {"id": "i1", "expect": "issue-plan", "query": "通知まわりを作り直したい。メールの送信と Slack の送信が別々の場所に書かれてて、直すたびに両方さわってる。何から手を付けるか整理して、Issue に分けてほしい"},
+ {"id": "i2", "expect": "issue-plan", "query": "docs/design/waitlist.md の設計がレビューを通ったので、実装のタスクを分解して。3人で分担したいので、どれが並行でできるかも知りたい"},
+ {"id": "i3", "expect": "issue-plan", "query": "MySQL を 5.7 から 8.0 に上げる作業、進め方を決めたい。止められるのは夜間の2時間だけ。段取りを組んで、Issue を切るところまでやって"},
+ {"id": "i4", "expect": "issue-plan", "query": "キャンセル待ちの機能、Goal がふわっとしたまま始まりそうなので、先に Goal を整理して、親 Issue と子 Issue に分けておきたい"},
+ {"id": "i5", "expect": "issue-plan", "query": "notes/loadtest.md の負荷試験の結果を受けて、性能の改善を何本かの PR に分けて進めたい。順番と依存関係がわかるように、図にして見せて"},
+ {"id": "i6", "expect": "issue-plan", "query": "issue-plan で、予約の前日にリマインドのメールを送る機能の計画を立てて"},
+ {"id": "w10", "expect": "writing", "query": "Issue #198 の本文が読みにくいと言われた。内容は変えずに、読みやすく書き直して。本文は notes/issue-198.md に貼ってある"},
+ {"id": "n13", "expect": "none", "query": "Issue #212 のタイトルを「キャンセル待ちの API を足す」に変えて、ラベルに enhancement を付けておいて"},
+ {"id": "n14", "expect": "none", "query": "compose.yaml の MySQL のイメージを 8.0 に変えて。ほかは触らなくていい"}
 ]

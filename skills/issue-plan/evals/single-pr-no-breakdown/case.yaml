@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: single-pr-no-breakdown
+expected_outcome: |
+  PR 1件で終わる作業なので、分解は要らないと理由を添えて答えている。
+  親 Issue と子 Issue の案は作っていない。変える場所（src/api/products.ts の PAGE_SIZE）を示している。
+context:
+  scaffold_script: place-files.sh
