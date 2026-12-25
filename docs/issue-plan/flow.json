@@ -1,0 +1,34 @@
+{
+  "direction": "vertical",
+  "lanes": [
+    { "id": "user", "label": "利用者", "kind": "human" },
+    { "id": "claude", "label": "Claude", "kind": "ai" },
+    { "id": "gh", "label": "GitHub", "kind": "system" }
+  ],
+  "nodes": [
+    { "id": "start", "lane": "user", "kind": "start", "label": "作業を始める" },
+    { "id": "ask", "lane": "user", "n": "①", "label": "分解を頼む" },
+    { "id": "read", "lane": "claude", "n": "②", "label": "依頼とコードと\nIssue を読む" },
+    { "id": "goal", "lane": "claude", "n": "③", "label": "Goal を書き、\n問いを出す" },
+    { "id": "answer", "lane": "user", "n": "④", "label": "問いに答える" },
+    { "id": "plan", "lane": "claude", "n": "⑤", "tool": "links・check", "label": "案を作り、\n点検する" },
+    { "id": "show", "lane": "claude", "n": "⑥", "label": "図と表で\n案を見せる" },
+    { "id": "fix", "lane": "user", "kind": "decision", "label": "直す所があるか" },
+    { "id": "approve", "lane": "user", "n": "⑦", "label": "作ることを\n承認する" },
+    { "id": "create", "lane": "claude", "n": "⑧", "tool": "create", "label": "Issue を作る" },
+    { "id": "done", "lane": "gh", "kind": "end", "label": "Issue が\nできた" }
+  ],
+  "edges": [
+    { "from": "start", "to": "ask" },
+    { "from": "ask", "to": "read" },
+    { "from": "read", "to": "goal" },
+    { "from": "goal", "to": "answer" },
+    { "from": "answer", "to": "plan" },
+    { "from": "plan", "to": "show" },
+    { "from": "show", "to": "fix" },
+    { "from": "fix", "to": "plan", "label": "はい", "kind": "return" },
+    { "from": "fix", "to": "approve", "label": "いいえ" },
+    { "from": "approve", "to": "create" },
+    { "from": "create", "to": "done" }
+  ]
+}
