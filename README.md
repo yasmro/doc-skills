@@ -9,7 +9,7 @@
 | [report-html](skills/report-html/README.md) | 調査レポートや報告資料を、決まったデザインの HTML 1ファイルに起こす。PR ごとの QA 資料のように、節をページに分けて切り替える形と、1つの資料の中で日本語と英語を切り替える形も選べる。AWS の構成図（AWS 公式のアイコン）・判断の流れの図・時間の流れの図・グラフも、JSON から描ける。システムの構成図は、Mermaid のほかに LikeC4 のモデルからも描ける | 使える |
 | [writing](skills/writing/SKILL.md) | 文章の書き方（HTML・GitHub の Markdown・スライドに依らない）。natural-japanese・yomiyasu を道具として使い、その上に自分の決まりを足す。技術文書と設計の説明も、このスキルで書く。決まりの一部は、日本語のスキル nihongo（技術文書の型）、公用文作成の考え方（文化審議会建議。文の書き方と用語。例の一覧は `skills/writing/koyobun.md`）、freee Developers Hub の記事（製品マニュアルの書き方）、日本語のスキル humanizer-ja（飾りの言い回し）、英語のスキル documentation-guidelines（会話の跡を残さない決まり）から取り入れている（出典は `skills/writing/SOURCES.md`） | 使える |
 | [slide-html](skills/slide-html/README.md) | 発表用のスライドを、決まったデザインの HTML 1ファイルに起こす。色と書体は report-html と共通。配る資料の大きさ、ピラミッドで組む構成、ワイヤーフレームの 83型の索引、グラフ、想定質問と補足資料も扱う | 使える |
-| [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動）を決める。本文は writing で書く。現時点ではソフトウェアの文書だけを扱う | 使える |
+| [design-doc](skills/design-doc/SKILL.md) | 要求仕様書と設計書で、何をどの順で決めて書くか（章構成、ユースケース、検討した案、データモデル、インタフェース、挙動、DFD）を決める。本文は writing で書く。DFD の決まりは、フューチャー社の『DFDガイドライン』（CC BY 4.0）をもとにした（出典は `skills/design-doc/SOURCES.md`）。現時点ではソフトウェアの文書だけを扱う | 使える |
 | [term-feedback](skills/term-feedback/SKILL.md) | 用語の使い方を指摘されたときに、writing の用語の表と `.yomiyasu-words/` の一覧に語を足し、指摘された文を直して、推敲の PR を作る。ほかの箇所は、全体的に直すよう言われたときだけ直す | 使える |
 | [issue-plan](skills/issue-plan/SKILL.md) | 複数の PR や Issue にまたがる作業を始める前に、Goal・進め方・Issue の分解を決める。親 Issue 1件と子 Issue 複数の案を作り、子 Issue ごとに前提と完了の状態を書く。前提と完了の状態のつながりを点検し、依存の図と一覧の表で見せる。承認のあとに、GitHub に Issue を作る | 使える |
 
