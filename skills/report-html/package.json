@@ -8,6 +8,6 @@
     "entities": "9.0.0",
     "mathjax-full": "3.2.2",
     "playwright-core": "1.66.1",
-    "shiki": "4.6.1"
+    "shiki": "4.8.2"
   }
 }
